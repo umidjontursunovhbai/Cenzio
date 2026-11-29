@@ -522,6 +522,7 @@ struct ExpenseListView: View {
                 } label: {
                     Label("delete".localized, systemImage: "trash")
                 }
+                .tint(.red)
             }
         }
         .swipeActions(edge: .leading) {
