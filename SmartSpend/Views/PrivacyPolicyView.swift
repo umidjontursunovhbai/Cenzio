@@ -165,7 +165,7 @@ struct PrivacyPolicyView: View {
 
     private var contactSection: some View {
         VStack(alignment: .leading, spacing: 14) {
-            NightSectionHeader(title: "Questions", figure: .snacker)
+            NightSectionHeader(title: "Questions", figure: .snacker, loops: true)
                 .padding(.horizontal, 4)
 
             Text("Write to Cenzio support about this policy or your data. Your email provider handles the message; it is used only to answer you.")
@@ -329,6 +329,8 @@ private struct PrivacyDataMap: View {
     static let period = 16.2
     /// Street line, the tower door and the stall.
     private static let ground = 206.0, doorX = 69.0, stallX = 164.0
+    /// The seller stands behind the counter, raised a little so the head clears it.
+    private static let sellerX = 195.0, sellerGround = 204.0
     /// The person is drawn at 0.9x (about 23 pt tall).
     private static let personScale = 0.9
     private static let walkOut = (start: 0.2, length: 4.0)          // door -> stall
@@ -571,9 +573,10 @@ private struct PrivacyDataMap: View {
         ctx.fill(circle(235, 154, 1.8), with: .color(warm))
 
         // somsa stall (only while the story plays)
-        if t != nil {
+        if let t {
             let awning = c(Self.rgb(0x8A94A8), ink.opacity(0.45))
             let counter = c(Self.rgb(0x2A3350), ink.opacity(0.7))
+            drawSeller(ctx, t: t)
             ctx.fill(rect(176, 176, 34, 5), with: .color(awning))
             for x in stride(from: 176.0, to: 210, by: 7) {
                 ctx.fill(rect(x, 181, 3.5, 2), with: .color(awning.opacity(0.6)))
@@ -586,6 +589,32 @@ private struct PrivacyDataMap: View {
 
         // the street
         ctx.fill(rect(0, Self.ground, Self.size.width, 1), with: .color(fg.opacity(0.22)))
+    }
+
+    /// The seller behind the stall counter, facing the street (left). Drawn before the
+    /// counter, so only the head and shoulders show. Breathes all the time (a whole number
+    /// of bobs per loop, so the loop has no jump) and reaches over the counter to take the
+    /// bill and to hand over the bag.
+    private func drawSeller(_ ctx: GraphicsContext, t: Double) {
+        let s = 0.85, x = Self.sellerX
+        let bob = 0.4 * sin(t / Self.period * 2 * .pi * 8)
+        let y = Self.sellerGround - bob
+        StreetCast.person(ctx, x, y, .init(dir: -1, scale: s), color: NightTheme.figure(scheme), reduce: true)
+
+        // reach: 0 = arm down behind the counter, 1 = hand over the counter
+        func bump(_ from: Double, _ length: Double) -> Double {
+            let k = Self.prog(t, from, length)
+            return sin(k * .pi)
+        }
+        let reach = max(bump(Self.billAt + 0.2, 0.7), bump(Self.bagAt - 0.3, 0.7))
+        guard reach > 0 else { return }
+        let shoulder = CGPoint(x: x, y: y - 17.5 * s)
+        let hand = CGPoint(x: x - 3 - 7 * reach, y: shoulder.y + 6 - 3 * reach)
+        var arm = Path()
+        arm.move(to: shoulder)
+        arm.addLine(to: hand)
+        ctx.stroke(arm, with: .color(NightTheme.figure(scheme)),
+                   style: StrokeStyle(lineWidth: 2 * s, lineCap: .round))
     }
 
     /// The person, the taxi, the bill and bag, and the flying record chips at time `t`.
