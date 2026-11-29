@@ -15,9 +15,7 @@ final class InlineVoiceExpenseController: ObservableObject {
     @Published private(set) var audioLevel: Float = 0
     @Published private(set) var needsAIConsent = false
     @Published private(set) var canRetry = false
-    @Published private(set) var remainingCount = 0
-    @Published var prefill: VoiceExpensePrefill?
-    /// Two or more drafts from one input are reviewed together instead of one sheet each.
+    /// Every draft of one voice input (one or more) is reviewed on one full-screen page.
     @Published var batch: VoiceExpenseBatch?
     private let speech = ExpenseSpeechRecorder()
     private let defaults: UserDefaults
@@ -27,8 +25,6 @@ final class InlineVoiceExpenseController: ObservableObject {
     private var generation = UUID()
     private var requestID = UUID()
     private var reference = Date()
-    private var pending: [VoiceExpensePrefill] = []
-    private var advanceAfterReview = false
 
     init(defaults: UserDefaults = .standard, prepare: @escaping Prepare = { text, categories, currency, reference, id in
         try await VoiceAPI.drafts(text: text, categories: categories, currency: currency, reference: reference, requestID: id)
@@ -52,11 +48,7 @@ final class InlineVoiceExpenseController: ObservableObject {
         generation = UUID()
         requestID = UUID()
         reference = Date()
-        prefill = nil
         batch = nil
-        pending = []
-        advanceAfterReview = false
-        remainingCount = 0
         transcript = ""
         message = nil
         needsAIConsent = false
@@ -138,13 +130,14 @@ final class InlineVoiceExpenseController: ObservableObject {
                 let response = try await self.prepare(text, categories, currency, self.reference, self.requestID)
                 try Task.checkCancellation()
                 guard self.generation == identifier else { return }
-                self.pending = try VoiceAIReviewBatch.prefills(response: response, categories: categories, currency: currency.rawValue, reference: self.reference)
-                self.remainingCount = self.pending.count
+                let drafts = try VoiceAIReviewBatch.prefills(response: response, categories: categories, currency: currency.rawValue, reference: self.reference)
                 self.message = response.unresolvedFields.isEmpty ? nil : response.unresolvedFields.joined(separator: "\n")
-                if self.pending.isEmpty {
+                if drafts.isEmpty {
                     self.message = voiceText("No supported expense found. Nothing was saved.", "Поддерживаемый расход не найден. Ничего не сохранено.")
+                } else {
+                    self.isVisible = false
+                    self.batch = VoiceExpenseBatch(items: drafts)
                 }
-                self.reviewNext()
             } catch is CancellationError { }
             catch {
                 guard self.generation == identifier else { return }
@@ -152,16 +145,6 @@ final class InlineVoiceExpenseController: ObservableObject {
                 self.canRetry = true
                 // Deliberately no regex/keyword/category fallback.
             }
-        }
-    }
-
-    func reviewNext() {
-        guard prefill == nil, batch == nil, let next = pending.first else { return }
-        isVisible = false
-        if pending.count > 1 {
-            batch = VoiceExpenseBatch(items: pending)
-        } else {
-            prefill = next
         }
     }
 
@@ -180,32 +163,10 @@ final class InlineVoiceExpenseController: ObservableObject {
     }
     #endif
 
-    func didSave() {
-        if let id = prefill?.id { pending.removeAll { $0.id == id } }
-        prefill = nil
-        remainingCount = pending.count
-        isVisible = false
-        advanceAfterReview = !pending.isEmpty
-    }
-
-    /// Saved or cancelled, the batch review ends this voice input.
+    /// Saved or cancelled, the result page ends this voice input.
     func batchDidDismiss() {
         batch = nil
-        pending = []
-        remainingCount = 0
         cancel()
-    }
-
-    func reviewDidDismiss() {
-        let advance = advanceAfterReview
-        advanceAfterReview = false
-        if advance {
-            reviewNext()
-        } else {
-            pending = []
-            remainingCount = 0
-            cancel()
-        }
     }
 
     func cancel() {
@@ -219,7 +180,6 @@ final class InlineVoiceExpenseController: ObservableObject {
         audioLevel = 0
         needsAIConsent = false
         canRetry = false
-        advanceAfterReview = false
     }
 
     private func refresh() {
@@ -393,7 +353,7 @@ private struct VoiceExpenseOverlayModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         content.overlay(alignment: .top) {
-            if controller.isVisible && controller.prefill == nil && needsAttention {
+            if controller.isVisible && controller.batch == nil && needsAttention {
                 InlineVoiceExpenseStatus(controller: controller)
                     .padding(.horizontal, 16).padding(.top, 8)
                     .transition(reduceMotion ? .opacity : .move(edge: .top).combined(with: .opacity))
