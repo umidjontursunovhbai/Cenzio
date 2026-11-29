@@ -525,16 +525,6 @@ struct ExpenseListView: View {
                 .tint(.red)
             }
         }
-        .swipeActions(edge: .leading) {
-            if !isSelecting {
-                Button {
-                    editingExpense = expense
-                } label: {
-                    Label("exp_edit".localized, systemImage: "pencil")
-                }
-                .tint(Color(.systemGray))
-            }
-        }
         .contextMenu {
             if !isSelecting {
                 Button {
