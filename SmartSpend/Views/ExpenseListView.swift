@@ -519,16 +519,7 @@ struct ExpenseListView: View {
                 } label: {
                     Label("delete".localized, systemImage: "trash")
                 }
-            }
-        }
-        .swipeActions(edge: .leading) {
-            if !isSelecting {
-                Button {
-                    editingExpense = expense
-                } label: {
-                    Label("exp_edit".localized, systemImage: "pencil")
-                }
-                .tint(Color(.systemGray))
+                .tint(.red)
             }
         }
         .contextMenu {

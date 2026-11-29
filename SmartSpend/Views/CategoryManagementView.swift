@@ -35,6 +35,7 @@ struct CategoryManagementView: View {
                             } label: {
                                 HeroIconLabel(title: "Delete", systemName: "trash")
                             }
+                            .tint(.red)
                         }
                         .swipeActions(edge: .leading) {
                             Button {
