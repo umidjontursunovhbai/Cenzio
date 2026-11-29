@@ -22,6 +22,8 @@ struct ExpenseListView: View {
     @State private var openRangeAfterFilter = false
     @State private var showingDeleted = false
     @State private var editingExpense: Expense?
+    /// Set while a finger drags a row, so the tap that ends a swipe does not open it.
+    @State private var rowDragEndedAt: Date = .distantPast
 
     // Selection & undo
     @State private var isSelecting = false
@@ -495,21 +497,32 @@ struct ExpenseListView: View {
 
     private func row(_ expense: Expense, category: UserCategory) -> some View {
         let isSelected = selection.contains(expense.id)
-        return Button {
+        let open: () -> Void = {
             if isSelecting {
                 toggleSelection(expense.id)
             } else {
                 editingExpense = expense
             }
-        } label: {
-            ExpenseRowView(
-                expense: expense,
-                category: category,
-                currency: currency,
-                selection: isSelecting ? isSelected : nil
-            )
         }
-        .buttonStyle(.plain)
+        // A tap gesture (not a Button) so a horizontal swipe on the row never counts as a tap.
+        return ExpenseRowView(
+            expense: expense,
+            category: category,
+            currency: currency,
+            selection: isSelecting ? isSelected : nil
+        )
+        .contentShape(Rectangle())
+        .onTapGesture {
+            guard Date().timeIntervalSince(rowDragEndedAt) > 0.35 else { return }
+            open()
+        }
+        .simultaneousGesture(
+            DragGesture(minimumDistance: 8)
+                .onChanged { _ in rowDragEndedAt = Date() }
+                .onEnded { _ in rowDragEndedAt = Date() }
+        )
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAction(.default, open)
         .listRowBackground(isSelecting && isSelected ? NightTheme.accent.opacity(0.14) : NightTheme.glassFill)
         .listRowSeparatorTint(NightTheme.hair)
         .swipeActions(edge: .trailing, allowsFullSwipe: true) {
