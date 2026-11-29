@@ -363,24 +363,37 @@ struct RecurringExpensesView: View {
 
     private func row(_ recurring: RecurringExpense) -> some View {
         let isSelected = selectedRecurringExpenses.contains(recurring.id)
-        return Button {
+        let open: () -> Void = {
             if isSelectionMode {
                 toggleSelection(recurring)
             } else {
                 selectedRecurring = recurring
             }
-        } label: {
-            RecurringRowView(
-                recurringExpense: recurring,
-                category: dataManager.resolveCategory(id: recurring.categoryId),
-                currency: currency,
-                selection: isSelectionMode ? isSelected : nil
-            )
         }
-        .buttonStyle(.plain)
+        // A tap gesture (not a Button) so a horizontal swipe on the row never counts as a tap.
+        return RecurringRowView(
+            recurringExpense: recurring,
+            category: dataManager.resolveCategory(id: recurring.categoryId),
+            currency: currency,
+            selection: isSelectionMode ? isSelected : nil
+        )
+        .contentShape(Rectangle())
+        .onTapGesture(perform: open)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAction(.default, open)
         .accessibilityIdentifier("recurringExpenseCard")
         .listRowBackground(isSelectionMode && isSelected ? NightTheme.accent.opacity(0.14) : NightTheme.glassFill)
         .listRowSeparatorTint(NightTheme.hair)
+        .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+            if !isSelectionMode {
+                Button(role: .destructive) {
+                    pendingDeletion = [recurring.id]
+                } label: {
+                    Label("delete".localized, systemImage: "trash")
+                }
+                .tint(.red)
+            }
+        }
         .contextMenu {
             if !isSelectionMode {
                 Button {
