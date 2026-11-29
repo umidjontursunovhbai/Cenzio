@@ -22,6 +22,8 @@ struct ExpenseListView: View {
     @State private var openRangeAfterFilter = false
     @State private var showingDeleted = false
     @State private var editingExpense: Expense?
+    /// Set while a finger drags a row, so the tap that ends a swipe does not open it.
+    @State private var rowDragEndedAt: Date = .distantPast
 
     // Selection & undo
     @State private var isSelecting = false
@@ -510,7 +512,15 @@ struct ExpenseListView: View {
             selection: isSelecting ? isSelected : nil
         )
         .contentShape(Rectangle())
-        .onTapGesture(perform: open)
+        .onTapGesture {
+            guard Date().timeIntervalSince(rowDragEndedAt) > 0.35 else { return }
+            open()
+        }
+        .simultaneousGesture(
+            DragGesture(minimumDistance: 8)
+                .onChanged { _ in rowDragEndedAt = Date() }
+                .onEnded { _ in rowDragEndedAt = Date() }
+        )
         .accessibilityAddTraits(.isButton)
         .accessibilityAction(.default, open)
         .listRowBackground(isSelecting && isSelected ? NightTheme.accent.opacity(0.14) : NightTheme.glassFill)

@@ -11,6 +11,8 @@ struct RecurringExpensesView: View {
     @State private var selectedRecurringExpenses: Set<UUID> = []
     @State private var filter: RecurringFilter = .all
     @State private var pendingDeletion: Set<UUID> = []
+    /// Set while a finger drags a row, so the tap that ends a swipe does not open it.
+    @State private var rowDragEndedAt: Date = .distantPast
 
     private enum RecurringFilter: CaseIterable, Identifiable {
         case all
@@ -378,7 +380,15 @@ struct RecurringExpensesView: View {
             selection: isSelectionMode ? isSelected : nil
         )
         .contentShape(Rectangle())
-        .onTapGesture(perform: open)
+        .onTapGesture {
+            guard Date().timeIntervalSince(rowDragEndedAt) > 0.35 else { return }
+            open()
+        }
+        .simultaneousGesture(
+            DragGesture(minimumDistance: 8)
+                .onChanged { _ in rowDragEndedAt = Date() }
+                .onEnded { _ in rowDragEndedAt = Date() }
+        )
         .accessibilityAddTraits(.isButton)
         .accessibilityAction(.default, open)
         .accessibilityIdentifier("recurringExpenseCard")
