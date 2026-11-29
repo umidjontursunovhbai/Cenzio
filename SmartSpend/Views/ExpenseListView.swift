@@ -40,9 +40,9 @@ struct ExpenseListView: View {
         NavigationStack {
             VStack(spacing: 0) {
                 header
-                    .opacity(voice.isVisible && voice.prefill == nil ? 0 : 1)
-                    .allowsHitTesting(!voice.isVisible || voice.prefill != nil)
-                    .accessibilityHidden(voice.isVisible && voice.prefill == nil)
+                    .opacity(voice.isVisible && voice.batch == nil ? 0 : 1)
+                    .allowsHitTesting(!voice.isVisible || voice.batch != nil)
+                    .accessibilityHidden(voice.isVisible && voice.batch == nil)
 
                 if !dataManager.expenses.isEmpty {
                     AppSearchField(text: $query.searchText, prompt: "search_expenses".localized, style: .glass)
@@ -67,11 +67,8 @@ struct ExpenseListView: View {
             .fullScreenCover(isPresented: $showingAddExpense) {
                 AddExpenseView()
             }
-            .fullScreenCover(item: $voice.prefill, onDismiss: { voice.reviewDidDismiss() }) { item in
-                AddExpenseView(prefill: item) { voice.didSave() }
-            }
-            .sheet(item: $voice.batch, onDismiss: { voice.batchDidDismiss() }) { batch in
-                VoiceExpenseBatchView(batch: batch)
+            .fullScreenCover(item: $voice.batch, onDismiss: { voice.batchDidDismiss() }) { batch in
+                VoiceResultView(batch: batch)
             }
             .fullScreenCover(item: $editingExpense) { expense in
                 EditExpenseView(expense: expense) { archive([expense]) }

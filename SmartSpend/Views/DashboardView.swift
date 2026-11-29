@@ -60,8 +60,8 @@ struct DashboardView: View {
                         .padding(.top, 10)
                         // The voice HUD temporarily replaces the header visually,
                         // keeping its layout space without duplicate controls behind it.
-                        .opacity(voice.isVisible && voice.prefill == nil ? 0 : 1)
-                        .accessibilityHidden(voice.isVisible && voice.prefill == nil)
+                        .opacity(voice.isVisible && voice.batch == nil ? 0 : 1)
+                        .accessibilityHidden(voice.isVisible && voice.batch == nil)
 
                     heroStreet
                         .padding(.horizontal, margin)
@@ -117,11 +117,8 @@ struct DashboardView: View {
             .fullScreenCover(isPresented: $showingAddExpense) {
                 AddExpenseView()
             }
-            .fullScreenCover(item: $voice.prefill, onDismiss: { voice.reviewDidDismiss() }) { item in
-                AddExpenseView(prefill: item) { voice.didSave() }
-            }
-            .sheet(item: $voice.batch, onDismiss: { voice.batchDidDismiss() }) { batch in
-                VoiceExpenseBatchView(batch: batch)
+            .fullScreenCover(item: $voice.batch, onDismiss: { voice.batchDidDismiss() }) { batch in
+                VoiceResultView(batch: batch)
             }
             .sheet(isPresented: $showingMonthlySalary) {
                 MonthlySalaryView()
