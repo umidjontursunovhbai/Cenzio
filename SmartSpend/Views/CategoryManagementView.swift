@@ -5,67 +5,83 @@ struct CategoryManagementView: View {
     @ObservedObject private var dataManager = DataManager.shared
 
     @State private var editorRoute: CategoryEditorRoute?
+    @State private var pendingDeletion: UserCategory?
 
     var body: some View {
-        NavigationStack {
-            List {
-                if dataManager.userCategories.isEmpty {
-                    Text("No categories yet")
-                        .foregroundStyle(.secondary)
-                } else {
-                    ForEach(dataManager.userCategories) { category in
-                        HStack(spacing: 12) {
-                            HeroIcon(systemName: category.iconSystemName, size: 22)
-                                .foregroundStyle(category.color)
-                                .frame(width: iOSDesignSystem.Size.compactIcon)
-                            Text(category.name)
-                            Spacer()
-                            HeroIcon(systemName: "chevron.right")
-                                .font(.caption)
-                                .foregroundStyle(.tertiary)
+        List {
+            if dataManager.userCategories.isEmpty {
+                Text("No categories yet")
+                    .foregroundStyle(.secondary)
+            } else {
+                ForEach(dataManager.userCategories) { category in
+                    HStack(spacing: 12) {
+                        HeroIcon(systemName: category.iconSystemName, size: 22)
+                            .foregroundStyle(category.color)
+                            .frame(width: iOSDesignSystem.Size.compactIcon)
+                        Text(category.name)
+                        Spacer()
+                        HeroIcon(systemName: "chevron.right")
+                            .font(.caption)
+                            .foregroundStyle(.tertiary)
+                    }
+                    .frame(minHeight: iOSDesignSystem.Size.minimumTapTarget)
+                    .contentShape(Rectangle())
+                    .onTapGesture {
+                        editorRoute = .edit(category)
+                    }
+                    .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                        // No destructive role: the row must stay until the confirm dialog says delete.
+                        Button {
+                            pendingDeletion = category
+                        } label: {
+                            HeroIconLabel(title: "Delete", systemName: "trash")
                         }
-                        .frame(minHeight: iOSDesignSystem.Size.minimumTapTarget)
-                        .contentShape(Rectangle())
-                        .onTapGesture {
+                        .tint(.red)
+                    }
+                    .swipeActions(edge: .leading) {
+                        Button {
                             editorRoute = .edit(category)
+                        } label: {
+                            HeroIconLabel(title: "Edit", systemName: "pencil")
                         }
-                        .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                            Button(role: .destructive) {
-                                dataManager.deleteUserCategory(category)
-                            } label: {
-                                HeroIconLabel(title: "Delete", systemName: "trash")
-                            }
-                            .tint(.red)
-                        }
-                        .swipeActions(edge: .leading) {
-                            Button {
-                                editorRoute = .edit(category)
-                            } label: {
-                                HeroIconLabel(title: "Edit", systemName: "pencil")
-                            }
-                            .tint(.orange)
-                        }
+                        .tint(.orange)
                     }
                 }
             }
-            .listStyle(.insetGrouped)
-            .navigationTitle("categories".localized)
-            .navigationBarTitleDisplayMode(.large)
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        editorRoute = .add
-                    } label: {
-                        HeroIcon("plus", size: 21)
-                            .iOSMinimumTapTarget()
-                    }
-                    .liquidGlassButtonStyle()
+        }
+        .listStyle(.insetGrouped)
+        .navigationTitle("categories".localized)
+        .navigationBarTitleDisplayMode(.large)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    editorRoute = .add
+                } label: {
+                    HeroIcon("plus", size: 21)
+                        .iOSMinimumTapTarget()
+                }
+                .liquidGlassButtonStyle()
+            }
+        }
+        .sheet(item: $editorRoute) { route in
+            CategoryEditorView(category: route.category)
+                .presentationDetents([.large])
+        }
+        .confirmationDialog(
+            pendingDeletion?.name ?? "",
+            isPresented: Binding(
+                get: { pendingDeletion != nil },
+                set: { if !$0 { pendingDeletion = nil } }
+            ),
+            titleVisibility: .visible,
+            presenting: pendingDeletion
+        ) { category in
+            Button("delete".localized, role: .destructive) {
+                withAnimation {
+                    dataManager.deleteUserCategory(category)
                 }
             }
-            .sheet(item: $editorRoute) { route in
-                CategoryEditorView(category: route.category)
-                    .presentationDetents([.large])
-            }
+            Button("cancel".localized, role: .cancel) { }
         }
     }
 }
@@ -251,5 +267,7 @@ struct CategoryEditorView: View {
 }
 
 #Preview {
-    CategoryManagementView()
+    NavigationStack {
+        CategoryManagementView()
+    }
 }

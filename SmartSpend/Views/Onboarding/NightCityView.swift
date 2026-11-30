@@ -518,11 +518,13 @@ extension CityFrame {
             movie(&ctx)
         case .add:
             let L = reduce ? 1.9 : t.truncatingRemainder(dividingBy: 6.4)
-            var cx = L < 1.6 ? -60 + 190 * (1 - pow(1 - L / 1.6, 3)) : 130
+            // starts far enough left that the 110-unit beam is off screen too
+            var cx = L < 1.6 ? -120 + 250 * (1 - pow(1 - L / 1.6, 3)) : 130
             if L > 2.9 { let k = min(1, (L - 2.9) / 1.5); cx = 130 + 420 * k * k }
             let px = max(178, 262 - 44 * L)
             if L < 2.3 {
-                person(&ctx, px, HY, Pose(walk: px > 178, ph: L * 9, dir: -1, alpha: L > 1.95 ? 1 - (L - 1.95) / 0.35 : 1))
+                // fades in at each loop start instead of popping in mid-street
+                person(&ctx, px, HY, Pose(walk: px > 178, ph: L * 9, dir: -1, alpha: min(L / 0.35, L > 1.95 ? 1 - (L - 1.95) / 0.35 : 1)))
             }
             taxi(&ctx, cx, HY)
         case .voice:
@@ -691,10 +693,14 @@ private struct CityOverlay: View {
     private func floating(_ title: String, _ sub: String, chip: String, at: Double, chipAt: Double) -> some View {
         if let w = frame.walker {
             let chipOn = frame.reduce ? 1 : max(0, min(1, (t - chipAt) / 0.4))
+            let x = max(52, min(City.W - 52, w.x))
+            // fades out as the walker leaves the tag's clamped range, so it never hangs at
+            // the edge with nobody under it and then jumps across
+            let follow = max(0, 1 - abs(w.x - x) / 30)
             tagBox(title, sub, chip: chip, chipOn: chipOn)
                 .frame(width: 0, height: 0, alignment: .bottom)
-                .position(x: max(52, min(City.W - 52, w.x)) * sx, y: (w.y - 6) * sy)
-                .opacity(fade(at))
+                .position(x: x * sx, y: (w.y - 6) * sy)
+                .opacity(fade(at) * follow)
         }
     }
 

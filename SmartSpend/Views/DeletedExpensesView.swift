@@ -41,7 +41,8 @@ struct DeletedExpensesView: View {
                             DeletedExpenseRowView(deletedExpense: expense)
                                 // Swipe left only: Delete sits at the edge, Restore next to the row.
                                 .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                                    Button(role: .destructive) {
+                                    // No destructive role: the row must stay until the dialog confirms.
+                                    Button {
                                         pendingPermanentDelete = expense
                                     } label: {
                                         Label("delete_button".localized, systemImage: "trash")

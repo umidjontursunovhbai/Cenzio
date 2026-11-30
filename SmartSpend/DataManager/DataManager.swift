@@ -1081,20 +1081,33 @@ class DataManager: ObservableObject {
         return alerts
     }
     
-    func updateSpendingGoalProgress() {
-        guard !spendingGoals.isEmpty else { return }
+    /// Counts each goal's category spending from the day it was made through its deadline day,
+    /// and marks it completed when that reaches the target.
+    /// Returns the goals that just became completed.
+    @discardableResult
+    func updateSpendingGoalProgress() -> Set<UUID> {
+        guard !spendingGoals.isEmpty else { return [] }
 
-        let totalsByCategory = expenses.reduce(into: [UUID: Double]()) { totals, expense in
-            totals[expense.categoryId, default: 0] += expense.amount
-        }
+        let calendar = Calendar.current
         var updatedGoals = spendingGoals
+        var newlyCompleted: Set<UUID> = []
         var didChange = false
 
         for index in updatedGoals.indices {
             let goal = updatedGoals[index]
-            let totalSpent = totalsByCategory[goal.categoryId, default: 0]
-            guard updatedGoals[index].currentAmount != totalSpent else { continue }
+            let start = goal.createdAt.map { calendar.startOfDay(for: $0) } ?? .distantPast
+            let deadlineDay = calendar.startOfDay(for: goal.deadline)
+            let end = calendar.date(byAdding: .day, value: 1, to: deadlineDay) ?? goal.deadline
+            let totalSpent = expenses.reduce(0.0) { total, expense in
+                guard expense.categoryId == goal.categoryId,
+                      expense.date >= start, expense.date < end else { return total }
+                return total + expense.amount
+            }
+            let isCompleted = goal.targetAmount > 0 && totalSpent >= goal.targetAmount
+            if isCompleted && !goal.isCompleted { newlyCompleted.insert(goal.id) }
+            guard goal.currentAmount != totalSpent || goal.isCompleted != isCompleted else { continue }
             updatedGoals[index].currentAmount = totalSpent
+            updatedGoals[index].isCompleted = isCompleted
             didChange = true
         }
 
@@ -1102,6 +1115,7 @@ class DataManager: ObservableObject {
             spendingGoals = updatedGoals
             saveData()
         }
+        return newlyCompleted
     }
     
     func getRecurringExpenseNotifications() -> [RecurringExpenseNotification] {
@@ -1147,8 +1161,10 @@ class DataManager: ObservableObject {
         }
     }
     
+    /// Also removes the category's budget so budget totals never count a category that is gone.
     func deleteUserCategory(_ category: UserCategory) {
         userCategories.removeAll { $0.id == category.id }
+        categoryBudgets.removeAll { $0.categoryId == category.id }
         saveData()
     }
     

@@ -134,7 +134,9 @@ struct RecurringExpenseFormView: View {
                 }
             }
             .sheet(isPresented: $showingCategoryManagement) {
-                CategoryManagementView()
+                NavigationStack {
+                    CategoryManagementView()
+                }
             }
             .confirmationDialog(
                 "recurring_delete_title".localized,

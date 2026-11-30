@@ -22,6 +22,11 @@ struct DashboardView: View {
     @State private var payRun = 0
     /// Lower sections grow in once they scroll into view; reset when the screen goes away.
     @State private var monthsShown = false
+    /// Raw scroll visibility of the history card, kept across leaving the screen so the
+    /// bars grow in again on return (covers and pushes do not send a new scroll event).
+    @State private var historyOnScreen = false
+    /// False while the Dashboard is covered, pushed over, or on another tab.
+    @State private var isOnScreen = false
     /// Weekly highlights: the insight shown, whether the card is on screen, and a token
     /// bumped on manual changes so the 5 s timer starts over.
     @State private var insightIndex = 0
@@ -58,10 +63,11 @@ struct DashboardView: View {
                     monthHeader
                         .padding(.horizontal, margin)
                         .padding(.top, 10)
-                        // The voice HUD temporarily replaces the header visually,
+                        // The voice status card temporarily replaces the header visually,
                         // keeping its layout space without duplicate controls behind it.
-                        .opacity(voice.isVisible && voice.batch == nil ? 0 : 1)
-                        .accessibilityHidden(voice.isVisible && voice.batch == nil)
+                        .opacity(voice.showsStatusCard ? 0 : 1)
+                        .accessibilityHidden(voice.showsStatusCard)
+                        .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: voice.showsStatusCard)
 
                     heroStreet
                         .padding(.horizontal, margin)
@@ -109,7 +115,7 @@ struct DashboardView: View {
                 showingAddExpense = true
             }, onVoice: {
                 voice.start()
-            }, onStop: { voice.stop() }))
+            }, onStop: { voice.stop() }, onCancel: { voice.cancel() }))
             .voiceExpenseOverlay(controller: voice)
             .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
@@ -130,8 +136,13 @@ struct DashboardView: View {
             .navigationDestination(isPresented: $showingBudgetSettings) {
                 BudgetSettingsView()
             }
-            .onAppear(perform: refreshOverview)
-            .onAppear(perform: playPayScene)
+            .onAppear {
+                isOnScreen = true
+                if historyOnScreen { monthsShown = true }
+                // Fresh overview first: the pay scene's tick starts from it.
+                refreshOverview()
+                playPayScene()
+            }
             #if DEBUG
             .onAppear {
                 // Explicit UI-test replay: no microphone, no save, synthetic text only.
@@ -145,7 +156,7 @@ struct DashboardView: View {
             #endif
             .onDisappear {
                 voice.cancel()
-                insightsVisible = false
+                isOnScreen = false
                 monthsShown = false
             }
             .onChange(of: dataManager.expenses) { _, _ in
@@ -354,7 +365,7 @@ struct DashboardView: View {
                 Text(number)
                     .font(NightTheme.display(60))
                     .monospacedDigit()
-                    .contentTransition(.numericText())
+                    .contentTransition(.numericText(value: max(amount + heroTick, 0)))
                     .lineLimit(1)
                     .minimumScaleFactor(0.45)
                 if currency == .uzs {
@@ -520,6 +531,8 @@ struct DashboardView: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.55)
                 .contentTransition(.numericText())
+                // overview is set without animation; animate only this value so it rolls.
+                .animation(reduceMotion ? nil : .snappy, value: value)
         }
         .padding(.vertical, 12)
         .padding(.leading, first ? 0 : 12)
@@ -842,7 +855,11 @@ struct DashboardView: View {
             NightSectionHeader(title: "dash_spotlight".localized)
 
             VStack(spacing: 0) {
-                Picker("dash_spotlight".localized, selection: $spotlight) {
+                // Animate the state change so the card and the sections below resize with the rows.
+                Picker("dash_spotlight".localized, selection: Binding(
+                    get: { spotlight },
+                    set: { new in withAnimation(reduceMotion ? nil : .snappy) { spotlight = new } }
+                )) {
                     ForEach(Spotlight.allCases, id: \.self) { item in
                         Text(item.title).tag(item)
                     }
@@ -880,7 +897,6 @@ struct DashboardView: View {
                     }
                 }
             }
-            .animation(.snappy, value: spotlight)
             .nightGroup()
         }
     }
@@ -973,7 +989,7 @@ struct DashboardView: View {
     /// Auto-advance runs only while the card is on screen, the app is active, and neither
     /// Reduce Motion nor VoiceOver is on.
     private func autoRotates(_ count: Int) -> Bool {
-        count > 1 && insightsVisible && scenePhase == .active && !reduceMotion && !voiceOverEnabled
+        count > 1 && insightsVisible && isOnScreen && scenePhase == .active && !reduceMotion && !voiceOverEnabled
     }
 
     private func showInsight(_ index: Int, count: Int, manual: Bool) {
@@ -1222,7 +1238,8 @@ struct DashboardView: View {
             .accessibilityLabel(([hasLead ? leadString(leadKey, leadArgs) : ""] + history.map { "\(monthName($0.month)): \(fullMoney($0.amount))" })
                 .filter { !$0.isEmpty }.joined(separator: ". "))
             .onScrollVisibilityChange(threshold: 0.4) { visible in
-                if visible { monthsShown = true }
+                historyOnScreen = visible
+                if visible && isOnScreen { monthsShown = true }
             }
         }
     }
@@ -1320,10 +1337,14 @@ struct PayScene: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.scenePhase) private var scenePhase
     @State private var start: Date?
+    /// Off when the hero row is scrolled away; the endless loop then stops redrawing.
+    @State private var onScreen = true
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1 / 30, paused: reduceMotion || start == nil)) { tl in
+        // Time keeps counting from `start` while paused, so the loop resumes where it would be.
+        TimelineView(.animation(minimumInterval: 1 / 30, paused: reduceMotion || start == nil || !onScreen || scenePhase != .active)) { tl in
             let e = reduceMotion ? Self.duration : start.map { tl.date.timeIntervalSince($0) } ?? 0
             let (t, back) = Self.pingPong(e)
             let facing = e < Self.duration ? 1 : Self.facing(t, back: back)
@@ -1333,6 +1354,7 @@ struct PayScene: View {
         .allowsHitTesting(false)
         .accessibilityHidden(true)
         .onAppear { if start == nil { start = .now } }
+        .onScrollVisibilityChange(threshold: 0.01) { onScreen = $0 }
     }
 
     private static func progress(_ t: Double, from: Double, length: Double) -> Double {
@@ -1453,7 +1475,7 @@ struct PayScene: View {
         // bag: on the counter, handed 20 pt to the buyer, then swings slightly in the hand
         let g = Self.progress(t, from: Self.walkEnd + 0.7, length: 0.6)
         let ge = 1 - pow(1 - g, 4)
-        ctx.fill(Path(roundedRect: CGRect(x: 68 - 20 * ge + bagSwing, y: 15 + 2 * ge - buyerBob, width: 5, height: 6), cornerRadius: 1), with: .color(warm))
+        ctx.fill(Path(roundedRect: CGRect(x: 68 - 20 * ge + bagSwing * ge, y: 15 + 2 * ge - buyerBob * ge, width: 5, height: 6), cornerRadius: 1), with: .color(warm))
 
         // buyer walks in 34 pt and fades in, then breathes (head, body and arm bob; feet stay).
         // Walk cycle: the step phase follows the distance walked, so a planted foot keeps

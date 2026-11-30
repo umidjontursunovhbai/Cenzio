@@ -10,12 +10,13 @@ struct ExpenseRowView: View {
     var selection: Bool? = nil
 
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         HStack(spacing: iOSDesignSystem.Spacing.medium) {
             if let isSelected = selection {
                 selectionMark(isSelected)
-                    .transition(.move(edge: .leading).combined(with: .opacity))
+                    .transition(reduceMotion ? .opacity : .move(edge: .leading).combined(with: .opacity))
             }
 
             // White icon on a glass tile, like the dashboard rows.

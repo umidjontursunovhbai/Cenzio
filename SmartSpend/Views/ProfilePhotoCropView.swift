@@ -11,29 +11,36 @@ struct ProfilePhotoCropView: View {
     @State private var lastScale: CGFloat = 1
     @State private var offset: CGSize = .zero
     @State private var lastOffset: CGSize = .zero
+    /// Drag translation not yet folded into `lastOffset`, and the part of the current
+    /// drag's translation that already is (a pinch ended mid-drag). Same for the pinch.
+    @State private var drag: CGSize = .zero
+    @State private var dragUsed: CGSize = .zero
+    @State private var mag: CGFloat = 1
+    @State private var magUsed: CGFloat = 1
+    /// Pinch point, from the view center.
+    @State private var pinchAnchor: CGSize = .zero
 
     var body: some View {
         GeometryReader { geo in
             let d = min(geo.size.width - 40, 340)
             let base = d / min(image.size.width, image.size.height)
             let k = base * scale
+            let center = CGPoint(x: geo.size.width / 2, y: geo.size.height / 2)
             ZStack {
                 Color.black.ignoresSafeArea()
                 Image(uiImage: image)
                     .resizable()
                     .frame(width: image.size.width * k, height: image.size.height * k)
                     .offset(offset)
-                    .position(x: geo.size.width / 2, y: geo.size.height / 2)
-                // dim everything outside the circle
-                Rectangle()
-                    .fill(Color.black.opacity(0.6))
-                    .mask {
-                        Rectangle()
-                            .overlay(Circle().frame(width: d, height: d).blendMode(.destinationOut))
-                            .compositingGroup()
-                    }
-                    .allowsHitTesting(false)
-                    .ignoresSafeArea()
+                    .position(center)
+                // dim everything outside the circle; drawn in the same space as the ring and
+                // the photo, reaching past the safe area so it still covers the whole screen
+                Path { p in
+                    p.addRect(CGRect(x: -1000, y: -1000, width: geo.size.width + 2000, height: geo.size.height + 2000))
+                    p.addEllipse(in: CGRect(x: center.x - d / 2, y: center.y - d / 2, width: d, height: d))
+                }
+                .fill(Color.black.opacity(0.6), style: FillStyle(eoFill: true))
+                .allowsHitTesting(false)
                 Circle()
                     .strokeBorder(Color.white.opacity(0.7), lineWidth: 1)
                     .frame(width: d, height: d)
@@ -44,17 +51,25 @@ struct ProfilePhotoCropView: View {
                 SimultaneousGesture(
                     MagnifyGesture()
                         .onChanged { v in
-                            scale = min(5, max(1, lastScale * v.magnification))
-                            offset = clamp(offset, k: base * scale, d: d)
+                            pinchAnchor = CGSize(width: v.startLocation.x - center.x, height: v.startLocation.y - center.y)
+                            mag = v.magnification / magUsed
+                            scale = min(5, max(1, lastScale * mag))
+                            refit(base: base, d: d)
                         }
-                        .onEnded { _ in lastScale = scale; lastOffset = offset },
+                        .onEnded { _ in
+                            commit()
+                            magUsed = 1
+                        },
                     DragGesture()
                         .onChanged { v in
-                            let next = CGSize(width: lastOffset.width + v.translation.width,
-                                              height: lastOffset.height + v.translation.height)
-                            offset = clamp(next, k: k, d: d)
+                            drag = CGSize(width: v.translation.width - dragUsed.width,
+                                          height: v.translation.height - dragUsed.height)
+                            refit(base: base, d: d)
                         }
-                        .onEnded { _ in lastOffset = offset }
+                        .onEnded { _ in
+                            commit()
+                            dragUsed = .zero
+                        }
                 )
             )
             .overlay(alignment: .bottom) {
@@ -78,6 +93,24 @@ struct ProfilePhotoCropView: View {
                 .padding(.bottom, 24)
             }
         }
+    }
+
+    /// Zoom keeps the photo point under the pinch in place; the drag moves on top of it.
+    private func refit(base: CGFloat, d: CGFloat) {
+        let r = scale / lastScale
+        let next = CGSize(width: pinchAnchor.width * (1 - r) + lastOffset.width * r + drag.width,
+                          height: pinchAnchor.height * (1 - r) + lastOffset.height * r + drag.height)
+        offset = clamp(next, k: base * scale, d: d)
+    }
+
+    /// Folds the current zoom and drag into the resting state.
+    private func commit() {
+        lastScale = scale
+        lastOffset = offset
+        dragUsed = CGSize(width: dragUsed.width + drag.width, height: dragUsed.height + drag.height)
+        drag = .zero
+        magUsed *= mag
+        mag = 1
     }
 
     /// Keeps the photo covering the circle.

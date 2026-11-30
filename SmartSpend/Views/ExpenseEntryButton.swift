@@ -17,6 +17,10 @@ struct ExpenseEntryBar: View {
     var onAdd: () -> Void
     var onVoice: () -> Void
     var onStop: () -> Void
+    /// When set, the voice button turns into a cancel (xmark) button while the expense is prepared.
+    var onCancel: (() -> Void)? = nil
+
+    private var canCancelProcessing: Bool { isProcessing && onCancel != nil }
 
     var body: some View {
         if compact {
@@ -60,12 +64,21 @@ struct ExpenseEntryBar: View {
 
     private func voiceButton(size: CGFloat, iconSize: CGFloat, tint: Color) -> some View {
         Button {
-            guard !isProcessing else { return }
+            if isProcessing {
+                guard let onCancel else { return }
+                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                onCancel()
+                return
+            }
             UIImpactFeedbackGenerator(style: isRecording ? .light : .heavy).impactOccurred()
             if isRecording { onStop() } else { onVoice() }
         } label: {
             ZStack {
-                if isProcessing {
+                if canCancelProcessing {
+                    Image(systemName: "xmark")
+                        .font(.system(size: iconSize, weight: .semibold))
+                        .foregroundStyle(tint)
+                } else if isProcessing {
                     ProgressView()
                 } else {
                     Image(systemName: isRecording ? "stop.fill" : "mic.fill")
@@ -81,9 +94,10 @@ struct ExpenseEntryBar: View {
             .contentShape(Circle())
         }
         .buttonStyle(.plain)
-        .disabled(isProcessing)
+        .disabled(isProcessing && !canCancelProcessing)
         .accessibilityIdentifier("\(accessibilityPrefix).voice-expense")
-        .accessibilityLabel(isRecording ? voiceText("Stop recording", "Остановить запись") : isProcessing ? voiceText("Preparing expense", "Подготовка расхода") : voiceText("Add expense by voice", "Добавить расход голосом"))
+        .accessibilityValue(canCancelProcessing ? voiceText("Preparing expense", "Подготовка расхода") : "")
+        .accessibilityLabel(canCancelProcessing ? "cancel".localized : isRecording ? voiceText("Stop recording", "Остановить запись") : isProcessing ? voiceText("Preparing expense", "Подготовка расхода") : voiceText("Add expense by voice", "Добавить расход голосом"))
     }
 
     private var regularBar: some View {

@@ -94,6 +94,10 @@ struct DataExportView: View {
                 }
                 .listRowBackground(NightTheme.glassFill)
                 .listRowSeparatorTint(NightTheme.hair)
+                .onChange(of: startDate) { _, newStart in
+                    // The end picker's range only limits new picks; keep an older end valid.
+                    if endDate < newStart { endDate = newStart }
+                }
             }
             .scrollContentBackground(.hidden)
             .background(NightGround())
@@ -151,13 +155,18 @@ struct DataExportView: View {
     
     private func exportData() {
         isExporting = true
+        // Read state and data here on main; the background queue only formats.
+        let dateRange = useDateRange ? Self.wholeDays(from: startDate, to: endDate) : nil
+        let dataTypes = selectedDataTypes
+        let format = selectedFormat
+        let snapshot = DataExporter.Snapshot()
         
         DispatchQueue.global(qos: .userInitiated).async {
-            let dateRange = useDateRange ? DateInterval(start: startDate, end: endDate) : nil
             let fileURL = exporter.exportData(
-                dataTypes: selectedDataTypes,
-                format: selectedFormat,
-                dateRange: dateRange
+                dataTypes: dataTypes,
+                format: format,
+                dateRange: dateRange,
+                data: snapshot
             )
             
             DispatchQueue.main.async {
@@ -173,6 +182,16 @@ struct DataExportView: View {
                 }
             }
         }
+    }
+
+    /// Start of the start day to the last moment of the end day. Never traps:
+    /// an end before the start collapses to the start day.
+    private static func wholeDays(from start: Date, to end: Date) -> DateInterval {
+        let cal = Calendar.current
+        let first = cal.startOfDay(for: start)
+        let lastDay = max(first, cal.startOfDay(for: end))
+        let next = cal.date(byAdding: .day, value: 1, to: lastDay) ?? lastDay.addingTimeInterval(86_400)
+        return DateInterval(start: first, end: max(first, next.addingTimeInterval(-0.001)))
     }
 }
 

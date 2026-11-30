@@ -70,7 +70,10 @@ struct EditExpenseView: View {
                     )
                     .accessibilityIdentifier("edit-expense.category")
 
-                    DatePicker("column_date".localized, selection: $selectedDate, displayedComponents: [.date, .hourAndMinute])
+                    // No future dates, like Add; an expense already dated later keeps its date.
+                    DatePicker("column_date".localized, selection: $selectedDate,
+                               in: ...max(AddExpenseDraft.latestAllowedDate(), expense.date),
+                               displayedComponents: [.date, .hourAndMinute])
                 } header: {
                     StreetSectionHeader(title: "expense_details".localized, figure: .cyclist)
                 } footer: {
@@ -122,7 +125,9 @@ struct EditExpenseView: View {
                 }
             }
             .sheet(isPresented: $showingCategoryManagement) {
-                CategoryManagementView()
+                NavigationStack {
+                    CategoryManagementView()
+                }
             }
         }
     }
@@ -165,7 +170,8 @@ struct EditExpenseView: View {
             updatedExpense.title = titleValue
             updatedExpense.amount = amountValue
             updatedExpense.categoryId = selectedCategory?.id ?? expense.categoryId
-            updatedExpense.date = selectedDate
+            updatedExpense.date = selectedDate == expense.date
+                ? selectedDate : min(selectedDate, AddExpenseDraft.latestAllowedDate())
             dataManager.updateExpense(updatedExpense)
         }
 
