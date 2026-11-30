@@ -32,8 +32,6 @@ struct DashboardView: View {
     @State private var insightIndex = 0
     @State private var insightsVisible = false
     @State private var insightTimerToken = 0
-    /// Fill of the current story segment while the highlights auto-advance.
-    @State private var insightProgress: CGFloat = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverEnabled
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -1001,11 +999,6 @@ struct DashboardView: View {
     private func showInsight(_ index: Int, count: Int, manual: Bool) {
         guard count > 0 else { return }
         let next = ((index % count) + count) % count
-        if manual {
-            var still = Transaction()
-            still.disablesAnimations = true
-            withTransaction(still) { insightProgress = 0 }
-        }
         withAnimation(.easeOut(duration: 0.45)) { insightIndex = next }
         if manual { insightTimerToken += 1 }
     }
@@ -1016,68 +1009,40 @@ struct DashboardView: View {
     }
 
     private func insightContent(_ insight: DashboardOverview.WeeklyInsight) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 3) {
             Text(insight.kickerKey.localized)
                 .font(.caption2.weight(.semibold))
-                .tracking(1.2)
+                .tracking(1)
                 .textCase(.uppercase)
                 .foregroundStyle(weekAmber)
                 .lineLimit(1)
-            leadText(insight.headlineKey, insight.headlineArgs,
-                     strongFont: NightTheme.display(29, weight: .heavy, relativeTo: .title))
-                .font(NightTheme.display(29, weight: .semibold, relativeTo: .title))
-                .lineLimit(typeSize.isAccessibilitySize ? nil : 2)
+            leadText(insight.headlineKey, insight.headlineArgs, strongFont: .subheadline.weight(.semibold))
+                .font(.subheadline)
+                .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
                 .minimumScaleFactor(0.8)
-                .fixedSize(horizontal: false, vertical: true)
             Text(insight.caption)
-                .font(.footnote)
+                .font(.caption)
                 .foregroundStyle(NightTheme.secondaryLabel)
-                .fixedSize(horizontal: false, vertical: true)
+                .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
+                .minimumScaleFactor(0.85)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// Seven bars from the calendar's first weekday; the insight's day(s) glow like lit windows.
+    /// Seven small bars from the calendar's first weekday; the insight's day(s) glow like lit windows.
     private func weekBars(_ insight: DashboardOverview.WeeklyInsight) -> some View {
         let order = (0..<7).map { (calendar.firstWeekday - 1 + $0) % 7 + 1 }
         let peak = max(insight.dayValues.max() ?? 0, 0.0001)
         let barAmber = colorScheme == .dark ? NightTheme.window : Color(red: 0.85, green: 0.52, blue: 0.1)
-        return HStack(alignment: .bottom, spacing: 7) {
+        return HStack(alignment: .bottom, spacing: 4) {
             ForEach(order, id: \.self) { weekday in
-                let lit = insight.highlight.contains(weekday)
                 let value = insight.dayValues.indices.contains(weekday - 1) ? insight.dayValues[weekday - 1] : 0
-                VStack(spacing: 6) {
-                    RoundedRectangle(cornerRadius: 4, style: .continuous)
-                        .fill(lit ? barAmber : NightTheme.secondaryLabel.opacity(0.28))
-                        .frame(height: max(4, 64 * value / peak))
-                        .frame(height: 64, alignment: .bottom)
-                        .shadow(color: lit && colorScheme == .dark ? NightTheme.window.opacity(0.45) : .clear, radius: 8)
-                    Text(calendar.veryShortWeekdaySymbols[weekday - 1])
-                        .font(.caption2.weight(lit ? .semibold : .regular))
-                        .foregroundStyle(lit ? Color.primary : NightTheme.secondaryLabel)
-                        .lineLimit(1)
-                }
-                .frame(maxWidth: .infinity)
+                RoundedRectangle(cornerRadius: 2, style: .continuous)
+                    .fill(insight.highlight.contains(weekday) ? barAmber : NightTheme.secondaryLabel.opacity(0.3))
+                    .frame(width: 8, height: max(3, 30 * value / peak))
             }
         }
-        .accessibilityHidden(true)
-    }
-
-    /// Story-style progress: past segments full, the current one fills over the 5 s rotation.
-    private func storySegments(count: Int, index: Int, rotates: Bool) -> some View {
-        HStack(spacing: 4) {
-            ForEach(0..<count, id: \.self) { segment in
-                Capsule()
-                    .fill(NightTheme.track)
-                    .overlay(alignment: .leading) {
-                        Capsule()
-                            .fill(NightTheme.accent)
-                            .scaleEffect(x: segment < index ? 1 : segment == index ? (rotates ? insightProgress : 1) : 0,
-                                         anchor: .leading)
-                    }
-                    .frame(height: 3)
-            }
-        }
+        .frame(height: 30, alignment: .bottom)
         .accessibilityHidden(true)
     }
 
@@ -1094,9 +1059,7 @@ struct DashboardView: View {
         return VStack(alignment: .leading, spacing: 6) {
             NightSectionHeader(title: "dash_week_title".localized)
 
-            VStack(alignment: .leading, spacing: 0) {
-                storySegments(count: count, index: index, rotates: rotates)
-
+            HStack(alignment: .center, spacing: 14) {
                 // Every insight laid out hidden keeps the card at the tallest one's height,
                 // so rotating never moves the page.
                 ZStack(alignment: .topLeading) {
@@ -1107,19 +1070,25 @@ struct DashboardView: View {
                         .id(current.id)
                         .transition(transition)
                 }
-                .padding(.top, 16)
 
-                weekBars(current)
-                    .padding(.top, 18)
-                    .animation(reduceMotion ? nil : .easeOut(duration: 0.45), value: current.id)
-
-                Text("dash_week_footnote".localized)
-                    .font(.caption2)
-                    .foregroundStyle(NightTheme.secondaryLabel)
-                    .lineLimit(1)
-                    .padding(.top, 12)
+                VStack(alignment: .trailing, spacing: 7) {
+                    if !typeSize.isAccessibilitySize {
+                        weekBars(current)
+                            .animation(reduceMotion ? nil : .easeOut(duration: 0.45), value: current.id)
+                    }
+                    HStack(spacing: 4) {
+                        ForEach(0..<count, id: \.self) { dot in
+                            Capsule()
+                                .fill(dot == index ? NightTheme.accent : NightTheme.secondaryLabel.opacity(0.35))
+                                .frame(width: dot == index ? 12 : 4, height: 4)
+                        }
+                    }
+                    .accessibilityHidden(true)
+                    .transaction { if reduceMotion { $0.animation = nil } }
+                }
             }
-            .padding(16)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
             .nightGroup()
             .contentShape(Rectangle())
             .onTapGesture { showInsight(index + 1, count: count, manual: true) }
@@ -1131,7 +1100,7 @@ struct DashboardView: View {
                 }
             )
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(current.kickerKey.localized + ". " + leadString(current.headlineKey, current.headlineArgs) + ". " + current.caption)
+            .accessibilityLabel(current.kickerKey.localized + ". " + leadString(current.headlineKey, current.headlineArgs) + ". " + current.caption + ". " + "dash_week_footnote".localized)
             .accessibilityHint("dash_week_hint".localized)
             .accessibilityAdjustableAction { direction in
                 let step: Int
@@ -1152,17 +1121,9 @@ struct DashboardView: View {
             }
             .task(id: rotates ? insightTimerToken : -1) {
                 guard rotates else { return }
-                var still = Transaction()
-                still.disablesAnimations = true
                 while !Task.isCancelled {
-                    withTransaction(still) { insightProgress = 0 }
-                    // One frame at zero first, so the linear fill starts from empty.
-                    try? await Task.sleep(for: .milliseconds(40))
+                    try? await Task.sleep(for: .seconds(5))
                     guard !Task.isCancelled else { break }
-                    withAnimation(.linear(duration: 4.96)) { insightProgress = 1 }
-                    try? await Task.sleep(for: .seconds(4.96))
-                    guard !Task.isCancelled else { break }
-                    withTransaction(still) { insightProgress = 0 }
                     showInsight(insightIndex + 1, count: count, manual: false)
                 }
             }
