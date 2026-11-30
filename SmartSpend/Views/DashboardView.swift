@@ -32,6 +32,8 @@ struct DashboardView: View {
     @State private var insightIndex = 0
     @State private var insightsVisible = false
     @State private var insightTimerToken = 0
+    /// Direction of the last highlight change: forward slides in from the right.
+    @State private var insightForward = true
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverEnabled
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -996,10 +998,11 @@ struct DashboardView: View {
         count > 1 && insightsVisible && isOnScreen && scenePhase == .active && !reduceMotion && !voiceOverEnabled
     }
 
-    private func showInsight(_ index: Int, count: Int, manual: Bool) {
+    private func showInsight(_ index: Int, count: Int, manual: Bool, forward: Bool = true) {
         guard count > 0 else { return }
         let next = ((index % count) + count) % count
-        withAnimation(.easeOut(duration: 0.45)) { insightIndex = next }
+        insightForward = forward
+        withAnimation(.easeOut(duration: 0.35)) { insightIndex = next }
         if manual { insightTimerToken += 1 }
     }
 
@@ -1036,8 +1039,10 @@ struct DashboardView: View {
         let rotates = autoRotates(count)
         let transition: AnyTransition = reduceMotion
             ? .opacity
-            : .asymmetric(insertion: .opacity.combined(with: .offset(y: 6)),
-                          removal: .opacity.combined(with: .offset(y: -6)))
+            // Follows the finger: swipe left brings the next one in from the right, swipe right
+            // brings the previous one in from the left.
+            : .asymmetric(insertion: .opacity.combined(with: .offset(x: insightForward ? 48 : -48)),
+                          removal: .opacity.combined(with: .offset(x: insightForward ? -48 : 48)))
 
         return VStack(alignment: .leading, spacing: 6) {
             NightSectionHeader(title: "dash_week_title".localized)
@@ -1061,7 +1066,7 @@ struct DashboardView: View {
                 DragGesture(minimumDistance: 20).onEnded { value in
                     let dx = value.translation.width
                     guard abs(dx) > 40, abs(dx) > abs(value.translation.height) else { return }
-                    showInsight(index + (dx < 0 ? 1 : -1), count: count, manual: true)
+                    showInsight(index + (dx < 0 ? 1 : -1), count: count, manual: true, forward: dx < 0)
                 }
             )
             .accessibilityElement(children: .ignore)
@@ -1075,7 +1080,7 @@ struct DashboardView: View {
                 @unknown default: return
                 }
                 let next = ((index + step) % count + count) % count
-                showInsight(next, count: count, manual: true)
+                showInsight(next, count: count, manual: true, forward: step > 0)
                 let insight = insights[next]
                 AccessibilityNotification.Announcement(
                     insight.kickerKey.localized + ". " + leadString(insight.headlineKey, insight.headlineArgs) + ". " + insight.caption
