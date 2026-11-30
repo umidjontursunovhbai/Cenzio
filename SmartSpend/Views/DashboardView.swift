@@ -1029,23 +1029,6 @@ struct DashboardView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// Seven small bars from the calendar's first weekday; the insight's day(s) glow like lit windows.
-    private func weekBars(_ insight: DashboardOverview.WeeklyInsight) -> some View {
-        let order = (0..<7).map { (calendar.firstWeekday - 1 + $0) % 7 + 1 }
-        let peak = max(insight.dayValues.max() ?? 0, 0.0001)
-        let barAmber = colorScheme == .dark ? NightTheme.window : Color(red: 0.85, green: 0.52, blue: 0.1)
-        return HStack(alignment: .bottom, spacing: 4) {
-            ForEach(order, id: \.self) { weekday in
-                let value = insight.dayValues.indices.contains(weekday - 1) ? insight.dayValues[weekday - 1] : 0
-                RoundedRectangle(cornerRadius: 2, style: .continuous)
-                    .fill(insight.highlight.contains(weekday) ? barAmber : NightTheme.secondaryLabel.opacity(0.3))
-                    .frame(width: 8, height: max(3, 30 * value / peak))
-            }
-        }
-        .frame(height: 30, alignment: .bottom)
-        .accessibilityHidden(true)
-    }
-
     private func weeklyHighlightsSection(_ insights: [DashboardOverview.WeeklyInsight]) -> some View {
         let count = insights.count
         let index = insightIndex % count
@@ -1071,21 +1054,15 @@ struct DashboardView: View {
                         .transition(transition)
                 }
 
-                VStack(alignment: .trailing, spacing: 7) {
-                    if !typeSize.isAccessibilitySize {
-                        weekBars(current)
-                            .animation(reduceMotion ? nil : .easeOut(duration: 0.45), value: current.id)
+                HStack(spacing: 4) {
+                    ForEach(0..<count, id: \.self) { dot in
+                        Capsule()
+                            .fill(dot == index ? NightTheme.accent : NightTheme.secondaryLabel.opacity(0.35))
+                            .frame(width: dot == index ? 12 : 4, height: 4)
                     }
-                    HStack(spacing: 4) {
-                        ForEach(0..<count, id: \.self) { dot in
-                            Capsule()
-                                .fill(dot == index ? NightTheme.accent : NightTheme.secondaryLabel.opacity(0.35))
-                                .frame(width: dot == index ? 12 : 4, height: 4)
-                        }
-                    }
-                    .accessibilityHidden(true)
-                    .transaction { if reduceMotion { $0.animation = nil } }
                 }
+                .accessibilityHidden(true)
+                .transaction { if reduceMotion { $0.animation = nil } }
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
@@ -1689,10 +1666,6 @@ struct DashboardOverview {
         let caption: String
         /// Short label above the headline (localization key).
         let kickerKey: String
-        /// Weekdays (1 = Sunday … 7 = Saturday) the insight talks about; lit in the bar strip.
-        let highlight: Set<Int>
-        /// Per-weekday values for the bar strip, index 0 = Sunday.
-        let dayValues: [Double]
         var id: Kind { kind }
     }
 
@@ -1707,7 +1680,6 @@ struct DashboardOverview {
         var insights: [WeeklyInsight] = []
         let averages = Dictionary(uniqueKeysWithValues: weekdayAverages.map { ($0.weekday, $0.average) })
         func average(_ weekday: Int) -> Double { averages[weekday] ?? 0 }
-        let allDays = (1...7).map(average)
         func percent(_ share: Double) -> String { share.formatted(.percent.precision(.fractionLength(0))) }
         func topCategory(_ totals: [UUID: Double]) -> (id: UUID, amount: Double)? {
             totals
@@ -1729,9 +1701,7 @@ struct DashboardOverview {
                     headlineKey: "dash_week_peak_format",
                     headlineArgs: [weekdayName(peak.weekday)],
                     caption: String(format: "dash_week_peak_caption_format".localized, money(peak.average), money(above)),
-                    kickerKey: "dash_week_kicker_peak",
-                    highlight: [peak.weekday],
-                    dayValues: allDays
+                    kickerKey: "dash_week_kicker_peak"
                 ))
             }
         }
@@ -1746,9 +1716,7 @@ struct DashboardOverview {
                 headlineKey: "dash_week_light_format",
                 headlineArgs: [weekdayName(light.weekday)],
                 caption: String(format: "dash_week_light_caption_format".localized, money(light.average)),
-                kickerKey: "dash_week_kicker_light",
-                highlight: [light.weekday],
-                dayValues: allDays
+                kickerKey: "dash_week_kicker_light"
             ))
         }
 
@@ -1766,9 +1734,7 @@ struct DashboardOverview {
                     headlineKey: more ? "dash_week_weekend_more_format" : "dash_week_weekend_less_format",
                     headlineArgs: [String(format: "dash_week_times_format".localized, times)],
                     caption: String(format: "dash_week_weekend_caption_format".localized, money(weekend), money(workdays)),
-                    kickerKey: "dash_week_kicker_weekend",
-                    highlight: [1, 7],
-                    dayValues: allDays
+                    kickerKey: "dash_week_kicker_weekend"
                 ))
             }
         }
@@ -1787,9 +1753,7 @@ struct DashboardOverview {
                     headlineKey: "dash_week_day_category_format",
                     headlineArgs: [weekdayName(peak.weekday), info.name],
                     caption: String(format: "dash_week_day_category_caption_format".localized, percent(share)),
-                    kickerKey: "dash_week_kicker_peak_category",
-                    highlight: [peak.weekday],
-                    dayValues: allDays
+                    kickerKey: "dash_week_kicker_peak_category"
                 ))
             }
         }
@@ -1817,10 +1781,7 @@ struct DashboardOverview {
                 headlineKey: "dash_week_category_day_format",
                 headlineArgs: [info.name, weekdayName(best.weekday)],
                 caption: String(format: "dash_week_category_day_caption_format".localized, percent(best.share)),
-                kickerKey: "dash_week_kicker_category_day",
-                highlight: [best.weekday],
-                // This one is about one category, so the bars show that category's days.
-                dayValues: (1...7).map { weekdayCategoryTotals[$0]?[best.category] ?? 0 }
+                kickerKey: "dash_week_kicker_category_day"
             ))
         }
 
