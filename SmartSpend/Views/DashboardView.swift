@@ -1032,6 +1032,12 @@ struct DashboardView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
+    /// Kicker, headline and caption as one spoken line for VoiceOver.
+    private func insightSpeech(_ insight: DashboardOverview.WeeklyInsight) -> String {
+        let headline: String = leadString(insight.headlineKey, insight.headlineArgs)
+        return [insight.kickerKey.localized, headline, insight.caption].joined(separator: ". ")
+    }
+
     private func weeklyHighlightsSection(_ insights: [DashboardOverview.WeeklyInsight]) -> some View {
         let count = insights.count
         let index = insightIndex % count
@@ -1057,6 +1063,8 @@ struct DashboardView: View {
                     .id(current.id)
                     .transition(transition)
             }
+            // Sliding text stops at the card's edges instead of drawing over them.
+            .mask { Rectangle().padding(.horizontal, -16).padding(.vertical, -6) }
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
             .nightGroup()
@@ -1070,7 +1078,7 @@ struct DashboardView: View {
                 }
             )
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(current.kickerKey.localized + ". " + leadString(current.headlineKey, current.headlineArgs) + ". " + current.caption + ". " + "dash_week_footnote".localized)
+            .accessibilityLabel(insightSpeech(current) + ". " + "dash_week_footnote".localized)
             .accessibilityHint("dash_week_hint".localized)
             .accessibilityAdjustableAction { direction in
                 let step: Int
@@ -1079,12 +1087,9 @@ struct DashboardView: View {
                 case .decrement: step = -1
                 @unknown default: return
                 }
-                let next = ((index + step) % count + count) % count
+                let next: Int = ((index + step) % count + count) % count
                 showInsight(next, count: count, manual: true, forward: step > 0)
-                let insight = insights[next]
-                AccessibilityNotification.Announcement(
-                    insight.kickerKey.localized + ". " + leadString(insight.headlineKey, insight.headlineArgs) + ". " + insight.caption
-                ).post()
+                AccessibilityNotification.Announcement(insightSpeech(insights[next])).post()
             }
             .onScrollVisibilityChange(threshold: 0.4) { visible in
                 insightsVisible = visible
