@@ -22,6 +22,9 @@ struct SpendingGoal: Identifiable, Codable {
     var deadline: Date
     var isCompleted: Bool
     var categoryId: UUID
+    /// When the goal was made; progress counts from this day. Nil for goals saved before
+    /// this field existed: those count from the first expense.
+    var createdAt: Date?
     
     var progress: Double {
         guard targetAmount > 0 else { return 0 }
@@ -36,6 +39,7 @@ struct SpendingGoal: Identifiable, Codable {
         self.deadline = deadline
         self.isCompleted = false
         self.categoryId = categoryId
+        self.createdAt = Date()
     }
 }
 

@@ -5,6 +5,7 @@ struct ExpenseListView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.floatingTabBarClearance) private var tabBarClearance
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @StateObject private var voice = InlineVoiceExpenseController()
 
     // Filtering. Results are cached and recomputed only when an input changes,
@@ -14,6 +15,8 @@ struct ExpenseListView: View {
     @State private var resultsTotal: Double = 0
     @State private var groups: [ExpenseDayGroup] = []
     @State private var visibleLimit = ExpenseListView.initialPageSize
+    /// Bumped after a filter or search change has refreshed the rows, so the list starts at the top.
+    @State private var scrollToTopRequest = 0
 
     // Presentation
     @State private var showingAddExpense = false
@@ -41,10 +44,12 @@ struct ExpenseListView: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
+                // Only the voice status card replaces the header; recording and preparing keep it.
                 header
-                    .opacity(voice.isVisible && voice.batch == nil ? 0 : 1)
-                    .allowsHitTesting(!voice.isVisible || voice.batch != nil)
-                    .accessibilityHidden(voice.isVisible && voice.batch == nil)
+                    .opacity(voice.showsStatusCard ? 0 : 1)
+                    .allowsHitTesting(!voice.showsStatusCard)
+                    .accessibilityHidden(voice.showsStatusCard)
+                    .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: voice.showsStatusCard)
 
                 if !dataManager.expenses.isEmpty {
                     AppSearchField(text: $query.searchText, prompt: "search_expenses".localized, style: .glass)
@@ -59,7 +64,7 @@ struct ExpenseListView: View {
                 showingAddExpense = true
             }, onVoice: {
                 voice.start()
-            }, onStop: { voice.stop() }), hidden: isSelecting)
+            }, onStop: { voice.stop() }, onCancel: { voice.cancel() }), hidden: isSelecting)
             .overlay(alignment: .bottom) { bottomBars }
             .voiceExpenseOverlay(controller: voice)
             .navigationTitle("")
@@ -120,6 +125,7 @@ struct ExpenseListView: View {
             .onChange(of: query) { _, _ in
                 visibleLimit = Self.initialPageSize
                 refresh()
+                scrollToTopRequest += 1
             }
             .onChange(of: dataManager.expenses) { _, _ in refresh() }
             .onChange(of: dataManager.userCategories) { _, categories in
@@ -142,7 +148,7 @@ struct ExpenseListView: View {
                 guard undoBatch != nil else { return }
                 try? await Task.sleep(for: .seconds(5))
                 guard !Task.isCancelled else { return }
-                withAnimation(.snappy) { undoBatch = nil }
+                withAnimation(motion) { undoBatch = nil }
             }
         }
         .tint(NightTheme.accent)
@@ -151,6 +157,12 @@ struct ExpenseListView: View {
     // MARK: - Derived data
 
     private var currency: Currency { dataManager.user.currency }
+
+    /// Reduce Motion keeps the fades but drops the springs and slides.
+    private var motion: Animation { reduceMotion ? .easeInOut(duration: 0.2) : .snappy }
+
+    /// Opening a row presents a full-screen cover, which ends a voice input still in flight.
+    private var voiceIsBusy: Bool { voice.isRecording || voice.isProcessing }
 
     private var sortedCategories: [UserCategory] {
         dataManager.userCategories.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
@@ -205,7 +217,7 @@ struct ExpenseListView: View {
             HStack(spacing: 8) {
                 if isSelecting {
                     Button(allResultsSelected ? "exp_deselect_all".localized : "exp_select_all".localized) {
-                        withAnimation(.snappy) {
+                        withAnimation(motion) {
                             selection = ExpenseSelection.toggleAll(selected: selection, visible: results.map(\.id))
                         }
                     }
@@ -290,7 +302,7 @@ struct ExpenseListView: View {
         Menu {
             if !results.isEmpty {
                 Button {
-                    withAnimation(.snappy) { isSelecting = true }
+                    withAnimation(motion) { isSelecting = true }
                 } label: {
                     Label("exp_select".localized, systemImage: "checkmark.circle")
                 }
@@ -332,7 +344,7 @@ struct ExpenseListView: View {
 
                 if !query.categoryIds.isEmpty {
                     chip(categoryChipTitle, systemImage: "xmark", isOn: true) {
-                        withAnimation(.snappy) { query.categoryIds.removeAll() }
+                        withAnimation(motion) { query.categoryIds.removeAll() }
                     }
                     .accessibilityHint("exp_remove_category_filter".localized)
                 }
@@ -446,28 +458,36 @@ struct ExpenseListView: View {
     private var expenseList: some View {
         let lookup = categoryLookup
         let fallback = UserCategory.createDefault()
-        return List {
-            ForEach(groups) { group in
-                Section {
-                    ForEach(group.expenses) { expense in
-                        row(expense, category: lookup[expense.categoryId] ?? fallback)
+        return ScrollViewReader { proxy in
+            List {
+                ForEach(groups) { group in
+                    Section {
+                        ForEach(group.expenses) { expense in
+                            row(expense, category: lookup[expense.categoryId] ?? fallback)
+                        }
+                    } header: {
+                        dayHeader(group)
                     }
-                } header: {
-                    dayHeader(group)
+                }
+
+                if results.count > visibleLimit {
+                    loadMoreRow
                 }
             }
-
-            if results.count > visibleLimit {
-                loadMoreRow
+            .listStyle(.insetGrouped)
+            .listSectionSpacing(12)
+            .scrollContentBackground(.hidden)
+            .scrollDismissesKeyboard(.immediately)
+            // Keeps the last rows scrollable above the entry bar and floating tab bar.
+            .contentMargins(.bottom, 76 + tabBarClearance, for: .scrollContent)
+            .animation(reduceMotion ? .easeInOut(duration: 0.2) : .snappy(duration: 0.25), value: isSelecting)
+            .onChange(of: scrollToTopRequest) { _, _ in
+                guard let first = groups.first?.id else { return }
+                var transaction = Transaction()
+                transaction.disablesAnimations = true
+                withTransaction(transaction) { proxy.scrollTo(first, anchor: .top) }
             }
         }
-        .listStyle(.insetGrouped)
-        .listSectionSpacing(12)
-        .scrollContentBackground(.hidden)
-        .scrollDismissesKeyboard(.immediately)
-        // Keeps the last rows scrollable above the entry bar and floating tab bar.
-        .contentMargins(.bottom, 76 + tabBarClearance, for: .scrollContent)
-        .animation(.snappy(duration: 0.25), value: isSelecting)
     }
 
     /// Big Shoulders day title with the day total; the snacker paces on "Today", never closer
@@ -498,6 +518,7 @@ struct ExpenseListView: View {
     private func row(_ expense: Expense, category: UserCategory) -> some View {
         let isSelected = selection.contains(expense.id)
         let open: () -> Void = {
+            guard !voiceIsBusy else { return }
             if isSelecting {
                 toggleSelection(expense.id)
             } else {
@@ -518,8 +539,13 @@ struct ExpenseListView: View {
         }
         .simultaneousGesture(
             DragGesture(minimumDistance: 8)
-                .onChanged { _ in rowDragEndedAt = Date() }
-                .onEnded { _ in rowDragEndedAt = Date() }
+                // Only sideways drags (swipes); a vertical scroll must not swallow the next tap.
+                .onChanged { value in
+                    if abs(value.translation.width) > abs(value.translation.height) { rowDragEndedAt = Date() }
+                }
+                .onEnded { value in
+                    if abs(value.translation.width) > abs(value.translation.height) { rowDragEndedAt = Date() }
+                }
         )
         .accessibilityAddTraits(.isButton)
         .accessibilityAction(.default, open)
@@ -538,6 +564,7 @@ struct ExpenseListView: View {
         .contextMenu {
             if !isSelecting {
                 Button {
+                    guard !voiceIsBusy else { return }
                     editingExpense = expense
                 } label: {
                     Label("exp_edit".localized, systemImage: "pencil")
@@ -549,7 +576,8 @@ struct ExpenseListView: View {
                 }
                 Divider()
                 Button(role: .destructive) {
-                    archive([expense])
+                    // Wait for the menu to finish closing, so its preview does not fly back into a collapsing row.
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { archive([expense]) }
                 } label: {
                     Label("delete".localized, systemImage: "trash")
                 }
@@ -579,13 +607,13 @@ struct ExpenseListView: View {
             selectionBar
                 .padding(.horizontal, iOSDesignSystem.Spacing.screenMargin)
                 .padding(.bottom, 12 + tabBarClearance)
-                .transition(.move(edge: .bottom).combined(with: .opacity))
+                .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
         } else if let undoBatch {
             undoToast(undoBatch)
                 // Sits above the entry bar's 44pt buttons.
                 .padding(.horizontal, iOSDesignSystem.Spacing.screenMargin)
                 .padding(.bottom, 12 + 44 + 12 + tabBarClearance)
-                .transition(.move(edge: .bottom).combined(with: .opacity))
+                .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
         }
     }
 
@@ -645,7 +673,7 @@ struct ExpenseListView: View {
     // MARK: - Actions
 
     private func clearFilters() {
-        withAnimation(.snappy) {
+        withAnimation(motion) {
             query.period = .all
             query.categoryIds.removeAll()
             query.searchText = ""
@@ -661,7 +689,7 @@ struct ExpenseListView: View {
     }
 
     private func endSelection() {
-        withAnimation(.snappy) {
+        withAnimation(motion) {
             isSelecting = false
             selection.removeAll()
         }
@@ -676,23 +704,29 @@ struct ExpenseListView: View {
     /// Moves expenses to Deleted (recoverable for 30 days) and offers an undo.
     private func archive(_ expenses: [Expense]) {
         guard !expenses.isEmpty else { return }
-        withAnimation(.snappy) {
+        // Rows are derived in refresh(); deriving them here keeps the row change in this animation.
+        withAnimation(motion) {
             dataManager.moveToDeletedExpenses(expenses)
+            refresh()
             undoBatch = UndoBatch(expenseIds: expenses.map(\.id))
         }
         UINotificationFeedbackGenerator().notificationOccurred(.success)
     }
 
     private func undo(_ batch: UndoBatch) {
-        withAnimation(.snappy) {
+        withAnimation(motion) {
             dataManager.restoreExpenses(ids: Set(batch.expenseIds))
+            refresh()
             undoBatch = nil
         }
     }
 
     private func duplicate(_ expense: Expense) {
-        dataManager.addExpense(Expense(title: expense.title, amount: expense.amount,
-                                       categoryId: expense.categoryId, date: Date()))
+        withAnimation(motion) {
+            dataManager.addExpense(Expense(title: expense.title, amount: expense.amount,
+                                           categoryId: expense.categoryId, date: Date()))
+            refresh()
+        }
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
     }
 }
@@ -913,6 +947,10 @@ struct CalendarPickerView: View {
                         }
                     }
                 }
+                // Cells are keyed by grid slot, so a month change would morph days in place.
+                // A new grid per month appears at once instead; the month title still cross-fades.
+                .id(currentMonth)
+                .transaction(value: currentMonth) { $0.animation = nil }
             }
         }
         .padding(iOSDesignSystem.Spacing.medium)

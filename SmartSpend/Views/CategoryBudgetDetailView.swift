@@ -43,6 +43,7 @@ struct BudgetPaceBar: View {
             }
         }
         .frame(height: height + 8)
+        .animation(.easeOut(duration: 0.25), value: progress)
         .accessibilityHidden(true)
     }
 }
@@ -265,12 +266,16 @@ struct CategoryBudgetDetailView: View {
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
 
-            if isEditing {
-                editor(totals: totals)
-                    .padding(.horizontal, 16)
-                    .padding(.bottom, 16)
-                    .transition(.opacity.combined(with: .move(edge: .top)))
+            // Clipped, so the sliding editor stays below the header and inside the card.
+            VStack(spacing: 0) {
+                if isEditing {
+                    editor(totals: totals)
+                        .padding(.horizontal, 16)
+                        .padding(.bottom, 16)
+                        .transition(.opacity.combined(with: .move(edge: .top)))
+                }
             }
+            .clipped()
         }
         .budgetDetailCard()
     }
@@ -361,20 +366,25 @@ struct CategoryBudgetDetailView: View {
     private func startEditing() {
         draftAmount = limit > 0 ? AmountInputFormatter.formatValue(limit) : ""
         withAnimation(.easeInOut(duration: 0.2)) { isEditing = true }
-        amountFocused = true
+        // Next run loop: the field must exist before it can take focus.
+        Task { @MainActor in amountFocused = true }
     }
 
     private func saveLimit() {
         guard let amount = AmountInputFormatter.parse(draftAmount), amount > 0 else { return }
-        setBudget(amount: amount, isEnabled: true)
         amountFocused = false
-        withAnimation(.easeInOut(duration: 0.2)) { isEditing = false }
+        withAnimation(.easeInOut(duration: 0.2)) {
+            setBudget(amount: amount, isEnabled: true)
+            isEditing = false
+        }
     }
 
     private func removeLimit() {
-        setBudget(amount: 0, isEnabled: false)
         amountFocused = false
-        withAnimation(.easeInOut(duration: 0.2)) { isEditing = false }
+        withAnimation(.easeInOut(duration: 0.2)) {
+            setBudget(amount: 0, isEnabled: false)
+            isEditing = false
+        }
     }
 
     private func setBudget(amount: Double, isEnabled: Bool) {

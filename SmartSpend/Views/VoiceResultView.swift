@@ -140,7 +140,9 @@ struct VoiceResultView: View {
                 if isEmpty && !saved { dismiss() }
             }
             .sheet(isPresented: $showingCategoryManagement) {
-                CategoryManagementView()
+                NavigationStack {
+                    CategoryManagementView()
+                }
             }
             .alert("voice_result_not_saved".localized, isPresented: Binding(get: { saveError != nil }, set: { if !$0 { saveError = nil } })) {
                 Button("ok".localized) { saveError = nil }
@@ -208,7 +210,7 @@ struct VoiceResultView: View {
         var stored = 0
         for row in rows {
             guard let amount = AddExpenseDraft.validAmount(row.amount), let categoryID = row.categoryID else {
-                rows.removeFirst(stored)
+                withAnimation(reduceMotion ? nil : .snappy) { rows.removeFirst(stored) }
                 return
             }
             var expense = Expense(title: AddExpenseDraft.normalizedTitle(row.title), amount: amount,
@@ -217,7 +219,7 @@ struct VoiceResultView: View {
             do {
                 try dataManager.addReviewedVoiceExpense(expense, currency: row.currency ?? "")
             } catch {
-                rows.removeFirst(stored)
+                withAnimation(reduceMotion ? nil : .snappy) { rows.removeFirst(stored) }
                 saveError = error.localizedDescription
                 return
             }

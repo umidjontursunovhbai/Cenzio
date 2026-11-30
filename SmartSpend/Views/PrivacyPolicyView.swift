@@ -319,8 +319,9 @@ private struct PrivacyDataMap: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.colorScheme) private var scheme
     @Environment(\.scenePhase) private var scenePhase
-    @State private var start: Date?
     @State private var visible = false
+    /// Story time that only runs while the map animates, so it resumes where it stopped.
+    @State private var clock = StreetClock()
 
     private static let lit = [1, 3, 4, 6, 9, 10, 12, 15, 17, 18, 21, 23, 26, 28, 30]
 
@@ -344,7 +345,8 @@ private struct PrivacyDataMap: View {
     private static let taxiOut = (start: 13.6, length: 1.8)         // away to the left
     private static let lightsOff = (start: 14.8, length: 1.2)
     /// Taxi body left edge: arriving, at the stall, at the tower, gone.
-    private static let taxiFrom = 360.0, taxiStall = stallX - 23, taxiTower = 78.0, taxiGone = -130.0
+    /// Starts far enough right that its 64-unit beam is off the map too.
+    private static let taxiFrom = 425.0, taxiStall = stallX - 23, taxiTower = 78.0, taxiGone = -130.0
     private static var getOutX: Double { taxiTower + 23 }
 
     /// A record chip: where it pops up, when, and the window it lights.
@@ -372,22 +374,20 @@ private struct PrivacyDataMap: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Your records live on your iPhone and sync to your private iCloud. Cenzio keeps no copy.")
         .accessibilityAddTraits(.isImage)
-        .onAppear {
-            visible = true
-            if !reduceMotion, start == nil { start = .now }
-        }
+        .onAppear { visible = true }
         .onDisappear { visible = false }
+        .onChange(of: paused) { _, isPaused in if isPaused { clock.last = nil } }
     }
 
     private var animates: Bool { !reduceMotion }
+    private var paused: Bool { !animates || !visible || scenePhase != .active }
 
     private var map: some View {
         ZStack(alignment: .topLeading) {
-            TimelineView(.animation(minimumInterval: 1 / 30,
-                                    paused: !animates || start == nil || !visible || scenePhase != .active)) { tl in
+            TimelineView(.animation(minimumInterval: 1 / 30, paused: paused)) { tl in
                 let t: Double? = {
-                    guard animates, let start else { return nil }
-                    return tl.date.timeIntervalSince(start).truncatingRemainder(dividingBy: Self.period)
+                    guard animates else { return nil }
+                    return (paused ? clock.t : clock.tick(tl.date)).truncatingRemainder(dividingBy: Self.period)
                 }()
                 Canvas { ctx, _ in
                     draw(ctx, t: t)

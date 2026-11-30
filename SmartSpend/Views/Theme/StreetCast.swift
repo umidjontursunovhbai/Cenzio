@@ -268,6 +268,11 @@ struct StreetFigureView: View {
             try? await Task.sleep(for: .seconds(Self.walkTime + 0.05))
             arrived = true
         }
+        .onChange(of: animates) { _, on in
+            // Reduce Motion turned off while the screen stayed alive: the walk-in never
+            // started, so show the figure at rest instead of hidden before its walk
+            if on && start == nil { arrived = true }
+        }
     }
 
     private func draw(_ ctx: GraphicsContext, color: Color, walking: Bool, ph: Double) {
@@ -299,7 +304,8 @@ extension EnvironmentValues {
 
 /// Accumulates only the time the loop actually ran, so a figure resumes where it
 /// stopped after a scroll or a trip to the background instead of jumping ahead.
-private final class StreetClock {
+/// Also drives the privacy map story.
+final class StreetClock {
     var t: Double = 0
     var last: Date?
 

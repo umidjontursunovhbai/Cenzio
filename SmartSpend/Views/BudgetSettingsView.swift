@@ -8,6 +8,9 @@ struct BudgetSettingsView: View {
     @State private var showingAddGoal = false
     @State private var showingResetConfirmation = false
     @State private var showingInfo = false
+    /// Title of a goal that became completed by the goal just added; shown once the sheet closes.
+    @State private var pendingCompletedGoal: String?
+    @State private var completedGoalTitle: String?
     /// Category whose detail page is pushed.
     @State private var detailCategory: UserCategory?
 
@@ -20,7 +23,9 @@ struct BudgetSettingsView: View {
     }
 
     private var activeBudgets: [CategoryBudget] {
-        dataManager.categoryBudgets.filter { $0.isEnabled && $0.amount > 0 }
+        // Skip budgets left behind by a deleted category.
+        let categoryIDs = Set(dataManager.userCategories.map(\.id))
+        return dataManager.categoryBudgets.filter { $0.isEnabled && $0.amount > 0 && categoryIDs.contains($0.categoryId) }
     }
 
     private var currentMonth: DateInterval {
@@ -124,8 +129,11 @@ struct BudgetSettingsView: View {
             .navigationDestination(isPresented: $showingInfo) {
                 BudgetGoalsInfoPage(example: infoExample, currency: dataManager.user.currency)
             }
-            .sheet(isPresented: $showingAddGoal) {
-                AddSpendingGoalView()
+            .sheet(isPresented: $showingAddGoal, onDismiss: {
+                completedGoalTitle = pendingCompletedGoal
+                pendingCompletedGoal = nil
+            }) {
+                AddSpendingGoalView(onCompleted: { title in pendingCompletedGoal = title })
                     .presentationDetents([.medium, .large])
                     .presentationDragIndicator(.visible)
                     .presentationBackground { NightGround() }
@@ -139,7 +147,16 @@ struct BudgetSettingsView: View {
             } message: {
                 Text("budget_reset_message".localized)
             }
+            .alert("Goal completed", isPresented: Binding(
+                get: { completedGoalTitle != nil },
+                set: { if !$0 { completedGoalTitle = nil } }
+            )) {
+                Button("ok".localized) { }
+            } message: {
+                Text("You reached your goal: \(completedGoalTitle ?? "")")
+            }
             .onAppear {
+                // Silent: a goal that completed while the page was closed shows green, no alert.
                 dataManager.updateSpendingGoalProgress()
             }
             .onDisappear {
@@ -369,13 +386,24 @@ struct BudgetSettingsView: View {
         let calendar = Calendar.current
         let now = Date()
 
-        guard let twoMonthsAgo = calendar.date(byAdding: .month, value: -2, to: now) else { return }
+        // Average over whole past months only (up to 3), from the first month with data, so a
+        // partial current month or one stray old expense does not skew the monthly figure.
+        // With no past month yet, scale this month's spending up to a full month by days.
+        let thisMonth = BudgetPeriodCalculator.monthInterval(containing: now, calendar: calendar)
+        guard let windowStart = calendar.date(byAdding: .month, value: -3, to: thisMonth.start) else { return }
 
-        let recentExpenses = dataManager.expenses.filter { $0.date >= twoMonthsAgo }
-        let groupedByMonth = Dictionary(grouping: recentExpenses) { expense in
-            calendar.dateComponents([.year, .month], from: expense.date)
+        var recentExpenses = dataManager.expenses.filter { $0.date >= windowStart && $0.date < thisMonth.start }
+        let monthCount: Double
+        if let firstDate = recentExpenses.map(\.date).min() {
+            let firstMonthStart = BudgetPeriodCalculator.monthInterval(containing: firstDate, calendar: calendar).start
+            let months = calendar.dateComponents([.month], from: firstMonthStart, to: thisMonth.start).month ?? 1
+            monthCount = Double(max(1, months))
+        } else {
+            recentExpenses = dataManager.expenses.filter { thisMonth.contains($0.date) }
+            let daysInMonth = Double(calendar.range(of: .day, in: .month, for: now)?.count ?? 30)
+            let daysElapsed = Double(calendar.component(.day, from: now))
+            monthCount = max(1, daysElapsed) / daysInMonth
         }
-        let monthCount = max(1, Double(groupedByMonth.count))
 
         for category in dataManager.userCategories {
             let categoryExpenses = recentExpenses.filter { $0.categoryId == category.id }
@@ -526,7 +554,6 @@ struct SpendingGoalRow: View {
     var onDelete: (() -> Void)?
 
     @ObservedObject private var dataManager = DataManager.shared
-    @State private var showingCompletionAlert = false
 
     private var category: UserCategory {
         dataManager.resolveCategory(id: goal.categoryId)
@@ -578,16 +605,6 @@ struct SpendingGoalRow: View {
         .padding(.trailing, 4)
         .frame(minHeight: 60)
         .accessibilityElement(children: .combine)
-        .onChange(of: goal.progress) { _, newProgress in
-            if newProgress >= 1, !goal.isCompleted {
-                showingCompletionAlert = true
-            }
-        }
-        .alert("Goal completed", isPresented: $showingCompletionAlert) {
-            Button("ok".localized) { }
-        } message: {
-            Text("You reached your goal: \(goal.title)")
-        }
     }
 }
 
@@ -609,6 +626,9 @@ struct AddSpendingGoalView: View {
     @State private var targetAmount = ""
     @State private var deadline = Date().addingTimeInterval(30 * 24 * 60 * 60)
     @State private var selectedCategory: UserCategory?
+
+    /// Called with the goal's title when it is already completed on save.
+    var onCompleted: ((String) -> Void)?
 
     private var canSave: Bool {
         guard !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
@@ -784,8 +804,11 @@ struct AddSpendingGoalView: View {
             deadline: deadline,
             categoryId: categoryId
         )
-        dataManager.spendingGoals.append(goal)
-        dataManager.saveSpendingGoals()
+        dataManager.addSpendingGoal(goal)
+        // Fill in its progress now, so the row is right as soon as the sheet closes.
+        if dataManager.updateSpendingGoalProgress().contains(goal.id) {
+            onCompleted?(goal.title)
+        }
         dismiss()
     }
 

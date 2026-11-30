@@ -11,8 +11,8 @@ struct RecurringExpensesView: View {
     @State private var selectedRecurringExpenses: Set<UUID> = []
     @State private var filter: RecurringFilter = .all
     @State private var pendingDeletion: Set<UUID> = []
-    /// Set while a finger drags a row, so the tap that ends a swipe does not open it.
-    @State private var rowDragEndedAt: Date = .distantPast
+    /// Row drag state, kept outside SwiftUI observation so drag frames do not re-render the list.
+    @State private var swipeTracker = RowSwipeTracker()
 
     private enum RecurringFilter: CaseIterable, Identifiable {
         case all
@@ -129,7 +129,7 @@ struct RecurringExpensesView: View {
                     : "recurring_delete_title".localized,
                 isPresented: Binding(
                     get: { !pendingDeletion.isEmpty },
-                    set: { if !$0 { pendingDeletion.removeAll() } }
+                    set: { if !$0 { pendingDeletion.removeAll(); swipeTracker.revealedID = nil } }
                 ),
                 titleVisibility: .visible
             ) {
@@ -336,7 +336,7 @@ struct RecurringExpensesView: View {
         .listSectionSpacing(12)
         .scrollContentBackground(.hidden)
         .scrollIndicators(.hidden)
-        .contentMargins(.bottom, isSelectionMode ? 88 : 12, for: .scrollContent)
+        .contentMargins(.bottom, (isSelectionMode ? 88 : 12) + tabBarClearance, for: .scrollContent)
         .animation(.snappy(duration: 0.28), value: sortedRecurringExpenses.map(\.id))
         .animation(.snappy(duration: 0.25), value: isSelectionMode)
     }
@@ -381,13 +381,23 @@ struct RecurringExpensesView: View {
         )
         .contentShape(Rectangle())
         .onTapGesture {
-            guard Date().timeIntervalSince(rowDragEndedAt) > 0.35 else { return }
+            // A tap while a row shows its Delete button only closes it.
+            if swipeTracker.revealedID != nil {
+                swipeTracker.revealedID = nil
+                return
+            }
+            guard Date().timeIntervalSince(swipeTracker.lastDragAt) > 0.35 else { return }
             open()
         }
         .simultaneousGesture(
             DragGesture(minimumDistance: 8)
-                .onChanged { _ in rowDragEndedAt = Date() }
-                .onEnded { _ in rowDragEndedAt = Date() }
+                .onChanged { _ in swipeTracker.lastDragAt = Date() }
+                .onEnded { value in
+                    swipeTracker.lastDragAt = Date()
+                    let dx = value.translation.width
+                    let revealed = !isSelectionMode && dx < -60 && abs(dx) > abs(value.translation.height)
+                    swipeTracker.revealedID = revealed ? recurring.id : nil
+                }
         )
         .accessibilityAddTraits(.isButton)
         .accessibilityAction(.default, open)
@@ -396,7 +406,9 @@ struct RecurringExpensesView: View {
         .listRowSeparatorTint(NightTheme.hair)
         .swipeActions(edge: .trailing, allowsFullSwipe: true) {
             if !isSelectionMode {
-                Button(role: .destructive) {
+                // No destructive role: the row must stay until the confirm dialog says delete.
+                Button {
+                    swipeTracker.revealedID = nil
                     pendingDeletion = [recurring.id]
                 } label: {
                     Label("delete".localized, systemImage: "trash")
@@ -584,6 +596,7 @@ struct RecurringExpensesView: View {
             }
         }
         pendingDeletion.removeAll()
+        swipeTracker.revealedID = nil
     }
 
     /// Pause/resume goes through `updateRecurringExpense`, so resuming skips the paused period.
@@ -754,4 +767,12 @@ private func exactDueDateText(for date: Date) -> String {
 
 #Preview {
     RecurringExpensesView()
+}
+
+/// Not observed by SwiftUI: written on every drag frame, read only inside gesture closures.
+@MainActor
+private final class RowSwipeTracker {
+    var lastDragAt: Date = .distantPast
+    /// The row whose trailing Delete button is showing after a left swipe.
+    var revealedID: UUID?
 }

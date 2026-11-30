@@ -26,6 +26,13 @@ final class InlineVoiceExpenseController: ObservableObject {
     private var requestID = UUID()
     private var reference = Date()
 
+    /// True exactly while the overlay status card is on screen: it only appears when it needs an answer
+    /// (a message, AI consent or a retry), never while recording or preparing, which the entry bar shows.
+    var showsStatusCard: Bool {
+        guard isVisible, batch == nil, !isRecording, !isProcessing else { return false }
+        return message != nil || needsAIConsent || canRetry
+    }
+
     init(defaults: UserDefaults = .standard, prepare: @escaping Prepare = { text, categories, currency, reference, id in
         try await VoiceAPI.drafts(text: text, categories: categories, currency: currency, reference: reference, requestID: id)
     }) {
@@ -87,7 +94,11 @@ final class InlineVoiceExpenseController: ObservableObject {
             self.refresh()
             self.isProcessing = false
             let text = self.speech.transcript.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !text.isEmpty else { return }
+            guard !text.isEmpty else {
+                // A silent recording with no message to show ends here; nothing is left on screen.
+                if self.message == nil { self.isVisible = false }
+                return
+            }
             self.prepareRecognizedText(text)
         }
     }
@@ -209,7 +220,6 @@ struct InlineVoiceExpenseStatus: View {
     @ObservedObject var controller: InlineVoiceExpenseController
     @Environment(\.verticalSizeClass) private var verticalSizeClass
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var detailsHeight: CGFloat = 44
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -251,15 +261,17 @@ struct InlineVoiceExpenseStatus: View {
                 .accessibilityIdentifier("voice.overlay-close")
             }
             if hasDetails {
-                ScrollView {
+                // Sized from the first layout, so the card never changes height after it slides in.
+                ViewThatFits(in: .vertical) {
                     details
                         .fixedSize(horizontal: false, vertical: true)
-                        .onGeometryChange(for: CGFloat.self) { proxy in proxy.size.height } action: { height in
-                            detailsHeight = height
-                        }
+                    ScrollView {
+                        details
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .scrollBounceBehavior(.basedOnSize)
                 }
-                .scrollBounceBehavior(.basedOnSize)
-                .frame(height: min(max(detailsHeight, 20), verticalSizeClass == .compact ? 96 : 200))
+                .frame(maxHeight: verticalSizeClass == .compact ? 96 : 200)
                 .padding(.horizontal, 8)
                 .padding(.top, 6)
                 .padding(.bottom, 12)
@@ -346,20 +358,15 @@ private struct VoiceExpenseOverlayModifier: ViewModifier {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     // Recording and processing already show on the entry bar; the card only appears when it needs an answer.
-    private var needsAttention: Bool {
-        guard !controller.isRecording, !controller.isProcessing else { return false }
-        return controller.message != nil || controller.needsAIConsent || controller.canRetry
-    }
-
     func body(content: Content) -> some View {
         content.overlay(alignment: .top) {
-            if controller.isVisible && controller.batch == nil && needsAttention {
+            if controller.showsStatusCard {
                 InlineVoiceExpenseStatus(controller: controller)
                     .padding(.horizontal, 16).padding(.top, 8)
                     .transition(reduceMotion ? .opacity : .move(edge: .top).combined(with: .opacity))
             }
         }
-        .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: controller.isVisible && needsAttention)
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: controller.showsStatusCard)
     }
 }
 

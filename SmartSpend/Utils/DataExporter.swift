@@ -80,20 +80,47 @@ class DataExporter: ObservableObject {
     }
     
     // MARK: - Export Methods
-    
+
+    /// Value copy of the data an export needs. Take it on the main thread, then
+    /// format on a background queue: DataManager's arrays are not thread-safe.
+    struct Snapshot {
+        let expenses: [Expense]
+        let recurringExpenses: [RecurringExpense]
+        let categoryBudgets: [CategoryBudget]
+        let spendingGoals: [SpendingGoal]
+        let monthlySalaries: [MonthlySalary]
+        let user: User
+        let userCategories: [UserCategory]
+
+        @MainActor
+        init(_ dataManager: DataManager = .shared) {
+            expenses = dataManager.expenses
+            recurringExpenses = dataManager.recurringExpenses
+            categoryBudgets = dataManager.categoryBudgets
+            spendingGoals = dataManager.spendingGoals
+            monthlySalaries = dataManager.monthlySalaries
+            user = dataManager.user
+            userCategories = dataManager.userCategories
+        }
+
+        func resolveCategory(id: UUID) -> UserCategory {
+            userCategories.first(where: { $0.id == id }) ?? UserCategory.createDefault()
+        }
+    }
+
     func exportData(
         dataTypes: Set<ExportData>,
         format: ExportFormat,
         dateRange: DateInterval? = nil,
-        dataManager: DataManager = .shared
+        data: Snapshot
     ) -> URL? {
         switch format {
         case .csv:
-            return exportToCSV(dataTypes: dataTypes, dataManager: dataManager, dateRange: dateRange)
+            return exportToCSV(dataTypes: dataTypes, data: data, dateRange: dateRange)
         case .json:
-            return exportToJSON(dataTypes: dataTypes, dataManager: dataManager, dateRange: dateRange)
+            return exportToJSON(dataTypes: dataTypes, data: data, dateRange: dateRange)
         case .pdf:
-            return exportToPDF(dataTypes: dataTypes, dataManager: dataManager, dateRange: dateRange)
+            return exportToPDF(dataTypes: dataTypes, data: data, dateRange: dateRange)
         }
     }
     
@@ -101,50 +128,50 @@ class DataExporter: ObservableObject {
     
     private func exportToCSV(
         dataTypes: Set<ExportData>,
-        dataManager: DataManager,
+        data: Snapshot,
         dateRange: DateInterval?
     ) -> URL? {
         var csvContent = ""
         
         if dataTypes.contains(.expenses) || dataTypes.contains(.all) {
-            csvContent += exportExpensesToCSV(dataManager: dataManager, dateRange: dateRange)
+            csvContent += exportExpensesToCSV(data: data, dateRange: dateRange)
             csvContent += "\n\n"
         }
         
         if dataTypes.contains(.recurringExpenses) || dataTypes.contains(.all) {
-            csvContent += exportRecurringExpensesToCSV(dataManager: dataManager)
+            csvContent += exportRecurringExpensesToCSV(data: data)
             csvContent += "\n\n"
         }
         
         if dataTypes.contains(.budgets) || dataTypes.contains(.all) {
-            csvContent += exportBudgetsToCSV(dataManager: dataManager)
+            csvContent += exportBudgetsToCSV(data: data)
             csvContent += "\n\n"
         }
         
         if dataTypes.contains(.spendingGoals) || dataTypes.contains(.all) {
-            csvContent += exportSpendingGoalsToCSV(dataManager: dataManager)
+            csvContent += exportSpendingGoalsToCSV(data: data)
             csvContent += "\n\n"
         }
         
         if dataTypes.contains(.monthlySalaries) || dataTypes.contains(.all) {
-            csvContent += exportMonthlySalariesToCSV(dataManager: dataManager)
+            csvContent += exportMonthlySalariesToCSV(data: data)
         }
         
         return saveToFile(content: csvContent, fileName: "Cenzio_Export", extension: "csv")
     }
     
-    private func exportExpensesToCSV(dataManager: DataManager, dateRange: DateInterval?) -> String {
+    private func exportExpensesToCSV(data: Snapshot, dateRange: DateInterval?) -> String {
         var csv = "EXPENSES\n"
         csv += "Date,Title,Amount,Category,Currency\n"
         
-        let filteredExpenses = filterExpensesByDate(dataManager.expenses, dateRange: dateRange)
+        let filteredExpenses = filterExpensesByDate(data.expenses, dateRange: dateRange)
         
         for expense in filteredExpenses.sorted(by: { $0.date > $1.date }) {
             let dateString = DateFormatter.exportDate.string(from: expense.date)
             let title = escapeCSVField(expense.title)
             let amount = String(expense.amount)
-            let category = escapeCSVField(dataManager.resolveCategory(id: expense.categoryId).name)
-            let currency = dataManager.user.currency.rawValue
+            let category = escapeCSVField(data.resolveCategory(id: expense.categoryId).name)
+            let currency = data.user.currency.rawValue
             
             csv += "\(dateString),\(title),\(amount),\(category),\(currency)\n"
         }
@@ -152,14 +179,14 @@ class DataExporter: ObservableObject {
         return csv
     }
     
-    private func exportRecurringExpensesToCSV(dataManager: DataManager) -> String {
+    private func exportRecurringExpensesToCSV(data: Snapshot) -> String {
         var csv = "RECURRING EXPENSES\n"
         csv += "Title,Amount,Category,Recurrence,Start Date,End Date,Active,Last Processed\n"
         
-        for recurring in dataManager.recurringExpenses {
+        for recurring in data.recurringExpenses {
             let title = escapeCSVField(recurring.title)
             let amount = String(recurring.amount)
-            let category = escapeCSVField(dataManager.resolveCategory(id: recurring.categoryId).name)
+            let category = escapeCSVField(data.resolveCategory(id: recurring.categoryId).name)
             let recurrence = recurring.recurrenceType.rawValue
             let startDate = DateFormatter.exportDate.string(from: recurring.startDate)
             let endDate = recurring.endDate.map { DateFormatter.exportDate.string(from: $0) } ?? ""
@@ -172,12 +199,12 @@ class DataExporter: ObservableObject {
         return csv
     }
     
-    private func exportBudgetsToCSV(dataManager: DataManager) -> String {
+    private func exportBudgetsToCSV(data: Snapshot) -> String {
         var csv = "BUDGETS\n"
         csv += "Category,Amount,Enabled\n"
         
-        for budget in dataManager.categoryBudgets {
-            let category = escapeCSVField(dataManager.resolveCategory(id: budget.categoryId).name)
+        for budget in data.categoryBudgets {
+            let category = escapeCSVField(data.resolveCategory(id: budget.categoryId).name)
             let amount = String(budget.amount)
             let enabled = budget.isEnabled ? "Yes" : "No"
             
@@ -187,16 +214,16 @@ class DataExporter: ObservableObject {
         return csv
     }
     
-    private func exportSpendingGoalsToCSV(dataManager: DataManager) -> String {
+    private func exportSpendingGoalsToCSV(data: Snapshot) -> String {
         var csv = "SPENDING GOALS\n"
         csv += "Title,Target Amount,Current Amount,Deadline,Category,Completed\n"
         
-        for goal in dataManager.spendingGoals {
+        for goal in data.spendingGoals {
             let title = escapeCSVField(goal.title)
             let targetAmount = String(goal.targetAmount)
             let currentAmount = String(goal.currentAmount)
             let deadline = DateFormatter.exportDate.string(from: goal.deadline)
-            let category = escapeCSVField(dataManager.resolveCategory(id: goal.categoryId).name)
+            let category = escapeCSVField(data.resolveCategory(id: goal.categoryId).name)
             let completed = goal.isCompleted ? "Yes" : "No"
             
             csv += "\(title),\(targetAmount),\(currentAmount),\(deadline),\(category),\(completed)\n"
@@ -205,11 +232,11 @@ class DataExporter: ObservableObject {
         return csv
     }
     
-    private func exportMonthlySalariesToCSV(dataManager: DataManager) -> String {
+    private func exportMonthlySalariesToCSV(data: Snapshot) -> String {
         var csv = "MONTHLY SALARIES\n"
         csv += "Year,Month,Amount,Currency\n"
         
-        for salary in dataManager.monthlySalaries.sorted(by: { $0.year > $1.year || ($0.year == $1.year && $0.month > $1.month) }) {
+        for salary in data.monthlySalaries.sorted(by: { $0.year > $1.year || ($0.year == $1.year && $0.month > $1.month) }) {
             csv += "\(salary.year),\(salary.month),\(salary.amount),\(salary.currency.rawValue)\n"
         }
         
@@ -220,7 +247,7 @@ class DataExporter: ObservableObject {
     
     private func exportToJSON(
         dataTypes: Set<ExportData>,
-        dataManager: DataManager,
+        data: Snapshot,
         dateRange: DateInterval?
     ) -> URL? {
         var exportData: [String: Any] = [:]
@@ -228,24 +255,24 @@ class DataExporter: ObservableObject {
         exportData["appVersion"] = "2.0"
         
         if dataTypes.contains(.expenses) || dataTypes.contains(.all) {
-            let filteredExpenses = filterExpensesByDate(dataManager.expenses, dateRange: dateRange)
-            exportData["expenses"] = filteredExpenses.map { expenseToDict($0, currency: dataManager.user.currency, dataManager: dataManager) }
+            let filteredExpenses = filterExpensesByDate(data.expenses, dateRange: dateRange)
+            exportData["expenses"] = filteredExpenses.map { expenseToDict($0, currency: data.user.currency, data: data) }
         }
         
         if dataTypes.contains(.recurringExpenses) || dataTypes.contains(.all) {
-            exportData["recurringExpenses"] = dataManager.recurringExpenses.map { recurringExpenseToDict($0, dataManager: dataManager) }
+            exportData["recurringExpenses"] = data.recurringExpenses.map { recurringExpenseToDict($0, data: data) }
         }
         
         if dataTypes.contains(.budgets) || dataTypes.contains(.all) {
-            exportData["budgets"] = dataManager.categoryBudgets.map { budgetToDict($0, dataManager: dataManager) }
+            exportData["budgets"] = data.categoryBudgets.map { budgetToDict($0, data: data) }
         }
         
         if dataTypes.contains(.spendingGoals) || dataTypes.contains(.all) {
-            exportData["spendingGoals"] = dataManager.spendingGoals.map { spendingGoalToDict($0, dataManager: dataManager) }
+            exportData["spendingGoals"] = data.spendingGoals.map { spendingGoalToDict($0, data: data) }
         }
         
         if dataTypes.contains(.monthlySalaries) || dataTypes.contains(.all) {
-            exportData["monthlySalaries"] = dataManager.monthlySalaries.map(monthlySalaryToDict)
+            exportData["monthlySalaries"] = data.monthlySalaries.map(monthlySalaryToDict)
         }
         
         do {
@@ -261,7 +288,7 @@ class DataExporter: ObservableObject {
     
     private func exportToPDF(
         dataTypes: Set<ExportData>,
-        dataManager: DataManager,
+        data: Snapshot,
         dateRange: DateInterval?
     ) -> URL? {
         var content = "SMARTSPEND DATA EXPORT\n"
@@ -272,33 +299,33 @@ class DataExporter: ObservableObject {
         }
         
         if dataTypes.contains(.expenses) || dataTypes.contains(.all) {
-            content += exportExpensesToText(dataManager: dataManager, dateRange: dateRange)
+            content += exportExpensesToText(data: data, dateRange: dateRange)
             content += "\n\n"
         }
         
         if dataTypes.contains(.recurringExpenses) || dataTypes.contains(.all) {
-            content += exportRecurringExpensesToText(dataManager: dataManager)
+            content += exportRecurringExpensesToText(data: data)
             content += "\n\n"
         }
         
         if dataTypes.contains(.budgets) || dataTypes.contains(.all) {
             content += "BUDGETS\n"
-            for budget in dataManager.categoryBudgets {
-                content += "\(dataManager.resolveCategory(id: budget.categoryId).name) — \(CurrencyFormatter.formatFull(budget.amount, currency: dataManager.user.currency)) — \(budget.isEnabled ? "Enabled" : "Disabled")\n"
+            for budget in data.categoryBudgets {
+                content += "\(data.resolveCategory(id: budget.categoryId).name) — \(CurrencyFormatter.formatFull(budget.amount, currency: data.user.currency)) — \(budget.isEnabled ? "Enabled" : "Disabled")\n"
             }
             content += "\n"
         }
         if dataTypes.contains(.spendingGoals) || dataTypes.contains(.all) {
             content += "SPENDING GOALS\n"
-            for goal in dataManager.spendingGoals {
-                content += "\(goal.title) — \(dataManager.resolveCategory(id: goal.categoryId).name)\n"
-                content += "\(CurrencyFormatter.formatFull(goal.currentAmount, currency: dataManager.user.currency)) / \(CurrencyFormatter.formatFull(goal.targetAmount, currency: dataManager.user.currency)) — Due \(DateFormatter.exportDate.string(from: goal.deadline)) — \(goal.isCompleted ? "Completed" : "In progress")\n"
+            for goal in data.spendingGoals {
+                content += "\(goal.title) — \(data.resolveCategory(id: goal.categoryId).name)\n"
+                content += "\(CurrencyFormatter.formatFull(goal.currentAmount, currency: data.user.currency)) / \(CurrencyFormatter.formatFull(goal.targetAmount, currency: data.user.currency)) — Due \(DateFormatter.exportDate.string(from: goal.deadline)) — \(goal.isCompleted ? "Completed" : "In progress")\n"
             }
             content += "\n"
         }
         if dataTypes.contains(.monthlySalaries) || dataTypes.contains(.all) {
             content += "MONTHLY SALARIES\n"
-            for salary in dataManager.monthlySalaries.sorted(by: { ($0.year, $0.month) > ($1.year, $1.month) }) {
+            for salary in data.monthlySalaries.sorted(by: { ($0.year, $0.month) > ($1.year, $1.month) }) {
                 content += "\(salary.year)-\(String(format: "%02d", salary.month)) — \(CurrencyFormatter.formatFull(salary.amount, currency: salary.currency))\n"
             }
         }
@@ -341,30 +368,30 @@ class DataExporter: ObservableObject {
         }
     }
     
-    private func exportExpensesToText(dataManager: DataManager, dateRange: DateInterval?) -> String {
+    private func exportExpensesToText(data: Snapshot, dateRange: DateInterval?) -> String {
         var text = "EXPENSES\n"
         text += "--------\n"
         
-        let filteredExpenses = filterExpensesByDate(dataManager.expenses, dateRange: dateRange)
+        let filteredExpenses = filterExpensesByDate(data.expenses, dateRange: dateRange)
         
         for expense in filteredExpenses.sorted(by: { $0.date > $1.date }) {
             let dateString = DateFormatter.exportDate.string(from: expense.date)
-            let amount = CurrencyFormatter.formatFull(expense.amount, currency: dataManager.user.currency)
-            let categoryName = dataManager.resolveCategory(id: expense.categoryId).name
+            let amount = CurrencyFormatter.formatFull(expense.amount, currency: data.user.currency)
+            let categoryName = data.resolveCategory(id: expense.categoryId).name
             text += "\(dateString) - \(expense.title) - \(amount) - \(categoryName)\n"
         }
         
         return text
     }
     
-    private func exportRecurringExpensesToText(dataManager: DataManager) -> String {
+    private func exportRecurringExpensesToText(data: Snapshot) -> String {
         var text = "RECURRING EXPENSES\n"
         text += "------------------\n"
         
-        for recurring in dataManager.recurringExpenses {
-            let amount = CurrencyFormatter.formatFull(recurring.amount, currency: dataManager.user.currency)
+        for recurring in data.recurringExpenses {
+            let amount = CurrencyFormatter.formatFull(recurring.amount, currency: data.user.currency)
             let status = recurring.isActive ? "Active" : "Inactive"
-            text += "\(recurring.title) - \(amount) - \(dataManager.resolveCategory(id: recurring.categoryId).name) - \(recurring.recurrenceType.rawValue) - \(status)\n"
+            text += "\(recurring.title) - \(amount) - \(data.resolveCategory(id: recurring.categoryId).name) - \(recurring.recurrenceType.rawValue) - \(status)\n"
             text += "Start: \(DateFormatter.exportDate.string(from: recurring.startDate)); End: \(recurring.endDate.map { DateFormatter.exportDate.string(from: $0) } ?? "None"); Last processed: \(recurring.lastProcessedDate.map { DateFormatter.exportDate.string(from: $0) } ?? "Never")\n"
         }
         
@@ -401,23 +428,23 @@ class DataExporter: ObservableObject {
     
     // MARK: - Dictionary Converters
     
-    private func expenseToDict(_ expense: Expense, currency: Currency, dataManager: DataManager) -> [String: Any] {
+    private func expenseToDict(_ expense: Expense, currency: Currency, data: Snapshot) -> [String: Any] {
         return [
             "id": expense.id.uuidString,
             "title": expense.title,
             "amount": expense.amount,
-            "category": dataManager.resolveCategory(id: expense.categoryId).name,
+            "category": data.resolveCategory(id: expense.categoryId).name,
             "date": DateFormatter.exportDate.string(from: expense.date),
             "currency": currency.rawValue
         ]
     }
     
-    private func recurringExpenseToDict(_ recurring: RecurringExpense, dataManager: DataManager) -> [String: Any] {
+    private func recurringExpenseToDict(_ recurring: RecurringExpense, data: Snapshot) -> [String: Any] {
         var dict: [String: Any] = [
             "id": recurring.id.uuidString,
             "title": recurring.title,
             "amount": recurring.amount,
-            "category": dataManager.resolveCategory(id: recurring.categoryId).name,
+            "category": data.resolveCategory(id: recurring.categoryId).name,
             "recurrenceType": recurring.recurrenceType.rawValue,
             "startDate": DateFormatter.exportDate.string(from: recurring.startDate),
             "isActive": recurring.isActive
@@ -434,22 +461,22 @@ class DataExporter: ObservableObject {
         return dict
     }
     
-    private func budgetToDict(_ budget: CategoryBudget, dataManager: DataManager) -> [String: Any] {
+    private func budgetToDict(_ budget: CategoryBudget, data: Snapshot) -> [String: Any] {
         return [
-            "category": dataManager.resolveCategory(id: budget.categoryId).name,
+            "category": data.resolveCategory(id: budget.categoryId).name,
             "amount": budget.amount,
             "isEnabled": budget.isEnabled
         ]
     }
     
-    private func spendingGoalToDict(_ goal: SpendingGoal, dataManager: DataManager) -> [String: Any] {
+    private func spendingGoalToDict(_ goal: SpendingGoal, data: Snapshot) -> [String: Any] {
         return [
             "id": goal.id.uuidString,
             "title": goal.title,
             "targetAmount": goal.targetAmount,
             "currentAmount": goal.currentAmount,
             "deadline": DateFormatter.exportDate.string(from: goal.deadline),
-            "category": dataManager.resolveCategory(id: goal.categoryId).name,
+            "category": data.resolveCategory(id: goal.categoryId).name,
             "isCompleted": goal.isCompleted
         ]
     }

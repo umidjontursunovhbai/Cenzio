@@ -216,7 +216,9 @@ struct AddExpenseView: View {
                 }
             }
             .sheet(isPresented: $showingCategoryManagement) {
-                CategoryManagementView()
+                NavigationStack {
+                    CategoryManagementView()
+                }
             }
             .alert(voiceText("Expense not saved", "Расход не сохранён"), isPresented: Binding(get: { saveError != nil }, set: { if !$0 { saveError = nil } })) {
                 Button("ok".localized) { saveError = nil }
@@ -237,7 +239,10 @@ struct AddExpenseView: View {
                 }
                 if prefill == nil && title.isEmpty {
                     // The cover needs a beat before a field can become first responder.
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { focusedField = .title }
+                    // Only if the user has not already picked a field in the meantime.
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                        if focusedField == nil { focusedField = .title }
+                    }
                 }
             }
         }
@@ -284,7 +289,12 @@ struct AddExpenseView: View {
         if pressedReturn { focusedField = .amount }
     }
 
+    /// Animated, so the chips row fades in and the form grows smoothly instead of jumping.
     private func updateSuggestions() {
+        withAnimation(reduceMotion ? nil : .snappy) { refreshSuggestions() }
+    }
+
+    private func refreshSuggestions() {
         suggestionCategoryUsed = false
         suggestionPriceUsed = false
         let query = AddExpenseDraft.normalizedTitle(title)

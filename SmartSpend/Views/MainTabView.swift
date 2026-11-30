@@ -32,6 +32,8 @@ struct MainTabView: View {
                     .onAppear { bottomInset = proxy.safeAreaInsets.bottom }
                     .onChange(of: proxy.safeAreaInsets.bottom) { _, inset in bottomInset = inset }
             }
+            // Home-indicator inset only: the keyboard must not change the tab bar clearance.
+            .ignoresSafeArea(.keyboard)
         }
         .overlay(alignment: .bottom) {
             CompactTabBar(selection: $tabManager.selectedTab, bottomInset: bottomInset)

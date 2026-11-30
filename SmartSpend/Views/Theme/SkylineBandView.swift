@@ -85,6 +85,13 @@ enum SkylineBand {
         Color(red: c[0] / 255, green: c[1] / 255, blue: c[2] / 255, opacity: max(0, min(1, a)))
     }
 
+    /// Tower height scale the window grid is laid out at. Fixed, so the grid (49 windows)
+    /// never depends on the band's height or the phone's width: days 1-31 always have a window.
+    /// `draw` squeezes the grid in y to the real tower height.
+    static let referenceScale = 0.25
+    /// Built once at the reference scale.
+    static let referenceWindows = windows(heightScale: referenceScale)
+
     /// All windows of the band towers (street at y = 0, design units), in a fixed shuffled
     /// order so day 1, 2, 3... light windows spread over the city.
     static func windows(heightScale k: Double) -> [Window] {
@@ -141,24 +148,26 @@ enum SkylineBand {
         }
         ctx.fill(bodies, with: .color(towerCol))
 
-        let all = windows(heightScale: k)
+        let all = referenceWindows
+        // windows follow the towers when the band is shorter (keyboard up) or the phone wider
+        let ry = k / referenceScale
+        func rect(_ w: Window) -> CGRect { CGRect(x: w.x, y: w.y * ry, width: 4, height: 5 * ry) }
         var dark = Path()
-        for w in all { dark.addRect(CGRect(x: w.x, y: w.y, width: 4, height: 5)) }
+        for w in all { dark.addRect(rect(w)) }
         ctx.fill(dark, with: .color(rgb([30, 42, 74], 0.55 * (1 - dawn * 0.6))))
 
         let amber = [242.0, 169, 59]
         var on = Path()
         for d in lit where d >= 1 && d <= all.count {
-            let w = all[d - 1]
-            on.addRect(CGRect(x: w.x, y: w.y, width: 4, height: 5))
+            on.addRect(rect(all[d - 1]))
         }
         ctx.fill(on, with: .color(rgb(amber, 0.9)))
         if lit.contains(today), today >= 1, today <= all.count, glow > 0.01 {
-            let w = all[today - 1]
-            ctx.fill(Path(ellipseIn: CGRect(x: w.x - 12, y: w.y - 12, width: 28, height: 29)), with: .radialGradient(
+            let r = rect(all[today - 1])
+            ctx.fill(Path(ellipseIn: CGRect(x: r.minX - 12, y: r.midY - 14.5, width: 28, height: 29)), with: .radialGradient(
                 Gradient(colors: [rgb(amber, 0.55 * glow), rgb(amber, 0)]),
-                center: CGPoint(x: w.x + 2, y: w.y + 2.5), startRadius: 1, endRadius: 14))
-            ctx.fill(Path(CGRect(x: w.x - 1, y: w.y - 1, width: 6, height: 7)), with: .color(rgb([255, 214, 150], glow)))
+                center: CGPoint(x: r.midX, y: r.midY), startRadius: 1, endRadius: 14))
+            ctx.fill(Path(r.insetBy(dx: -1, dy: -1)), with: .color(rgb([255, 214, 150], glow)))
         }
 
         // street line and lamps

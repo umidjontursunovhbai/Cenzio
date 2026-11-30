@@ -27,12 +27,15 @@ struct SignInGateView: View {
         GeometryReader { proxy in
             let width = proxy.size.width
             let fullHeight = proxy.size.height + proxy.safeAreaInsets.top + proxy.safeAreaInsets.bottom
-            // the city keeps the mockup's 390 x 500 shape, but never takes more than 60% of the screen
+            // the city keeps the mockup's 390 x 500 shape, but never takes more than 60% of the screen:
+            // on short phones the top of the sky is cropped instead of squashing the city
             let cityHeight = min(width * 500 / 390, fullHeight * 0.6)
 
             VStack(spacing: 0) {
                 city
-                    .frame(width: width, height: cityHeight)
+                    .frame(width: width, height: width * 500 / 390)
+                    .frame(width: width, height: cityHeight, alignment: .bottom)
+                    .clipped()
 
                 copyTrack(width: width)
                     .padding(.top, 20)
