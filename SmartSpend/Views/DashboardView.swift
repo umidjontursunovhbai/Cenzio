@@ -1042,27 +1042,15 @@ struct DashboardView: View {
         return VStack(alignment: .leading, spacing: 6) {
             NightSectionHeader(title: "dash_week_title".localized)
 
-            HStack(alignment: .center, spacing: 14) {
-                // Every insight laid out hidden keeps the card at the tallest one's height,
-                // so rotating never moves the page.
-                ZStack(alignment: .topLeading) {
-                    ForEach(insights) { insight in
-                        insightContent(insight).hidden()
-                    }
-                    insightContent(current)
-                        .id(current.id)
-                        .transition(transition)
+            // Every insight laid out hidden keeps the card at the tallest one's height,
+            // so rotating never moves the page. Text only (owner, 2026-11-30).
+            ZStack(alignment: .topLeading) {
+                ForEach(insights) { insight in
+                    insightContent(insight).hidden()
                 }
-
-                HStack(spacing: 4) {
-                    ForEach(0..<count, id: \.self) { dot in
-                        Capsule()
-                            .fill(dot == index ? NightTheme.accent : NightTheme.secondaryLabel.opacity(0.35))
-                            .frame(width: dot == index ? 12 : 4, height: 4)
-                    }
-                }
-                .accessibilityHidden(true)
-                .transaction { if reduceMotion { $0.animation = nil } }
+                insightContent(current)
+                    .id(current.id)
+                    .transition(transition)
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
