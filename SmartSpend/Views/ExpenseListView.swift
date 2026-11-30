@@ -46,10 +46,10 @@ struct ExpenseListView: View {
             VStack(spacing: 0) {
                 // Only the voice status card replaces the header; recording and preparing keep it.
                 header
-                    .opacity(voice.showsStatusCard ? 0 : 1)
-                    .allowsHitTesting(!voice.showsStatusCard)
-                    .accessibilityHidden(voice.showsStatusCard)
-                    .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: voice.showsStatusCard)
+                    .opacity(voice.coversHeader ? 0 : 1)
+                    .allowsHitTesting(!voice.coversHeader)
+                    .accessibilityHidden(voice.coversHeader)
+                    .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: voice.coversHeader)
 
                 if !dataManager.expenses.isEmpty {
                     AppSearchField(text: $query.searchText, prompt: "search_expenses".localized, style: .glass)

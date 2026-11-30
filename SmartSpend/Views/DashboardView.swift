@@ -32,6 +32,8 @@ struct DashboardView: View {
     @State private var insightIndex = 0
     @State private var insightsVisible = false
     @State private var insightTimerToken = 0
+    /// Fill of the current story segment while the highlights auto-advance.
+    @State private var insightProgress: CGFloat = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverEnabled
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -65,9 +67,9 @@ struct DashboardView: View {
                         .padding(.top, 10)
                         // The voice status card temporarily replaces the header visually,
                         // keeping its layout space without duplicate controls behind it.
-                        .opacity(voice.showsStatusCard ? 0 : 1)
-                        .accessibilityHidden(voice.showsStatusCard)
-                        .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: voice.showsStatusCard)
+                        .opacity(voice.coversHeader ? 0 : 1)
+                        .accessibilityHidden(voice.coversHeader)
+                        .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: voice.coversHeader)
 
                     heroStreet
                         .padding(.horizontal, margin)
@@ -87,15 +89,19 @@ struct DashboardView: View {
                         // An empty month shows nothing here (owner, 2026-11-26).
                         if hasMonthSpending {
                             spendingPaceSection
-                            categorySection
-                            spotlightSection
                         }
 
+                        // A highlight, so it sits right under the pace (owner, 2026-11-30).
                         if overview.weekdaySampleDays >= 14 {
                             let insights = weeklyInsights
                             if insights.count >= 2 {
                                 weeklyHighlightsSection(insights)
                             }
+                        }
+
+                        if hasMonthSpending {
+                            categorySection
+                            spotlightSection
                         }
 
                         if !overview.previousMonthsWithExpenses.isEmpty {
@@ -995,25 +1001,84 @@ struct DashboardView: View {
     private func showInsight(_ index: Int, count: Int, manual: Bool) {
         guard count > 0 else { return }
         let next = ((index % count) + count) % count
+        if manual {
+            var still = Transaction()
+            still.disablesAnimations = true
+            withTransaction(still) { insightProgress = 0 }
+        }
         withAnimation(.easeOut(duration: 0.45)) { insightIndex = next }
         if manual { insightTimerToken += 1 }
     }
 
+    /// Lit-window amber; a deeper amber by day so the kicker text stays readable on white.
+    private var weekAmber: Color {
+        colorScheme == .dark ? NightTheme.window : Color(red: 0.62, green: 0.38, blue: 0.05)
+    }
+
     private func insightContent(_ insight: DashboardOverview.WeeklyInsight) -> some View {
-        HStack(alignment: .top, spacing: 12) {
-            rowIcon(HeroIcon(systemName: insight.icon, size: 17).foregroundStyle(NightTheme.window))
-            VStack(alignment: .leading, spacing: 4) {
-                leadText(insight.headlineKey, insight.headlineArgs, strongFont: .body.weight(.semibold))
-                    .font(.body)
-                    .lineLimit(3)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text(insight.caption)
-                    .font(.footnote)
-                    .foregroundStyle(NightTheme.secondaryLabel)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
+        VStack(alignment: .leading, spacing: 6) {
+            Text(insight.kickerKey.localized)
+                .font(.caption2.weight(.semibold))
+                .tracking(1.2)
+                .textCase(.uppercase)
+                .foregroundStyle(weekAmber)
+                .lineLimit(1)
+            leadText(insight.headlineKey, insight.headlineArgs,
+                     strongFont: NightTheme.display(29, weight: .heavy, relativeTo: .title))
+                .font(NightTheme.display(29, weight: .semibold, relativeTo: .title))
+                .lineLimit(typeSize.isAccessibilitySize ? nil : 2)
+                .minimumScaleFactor(0.8)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(insight.caption)
+                .font(.footnote)
+                .foregroundStyle(NightTheme.secondaryLabel)
+                .fixedSize(horizontal: false, vertical: true)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Seven bars from the calendar's first weekday; the insight's day(s) glow like lit windows.
+    private func weekBars(_ insight: DashboardOverview.WeeklyInsight) -> some View {
+        let order = (0..<7).map { (calendar.firstWeekday - 1 + $0) % 7 + 1 }
+        let peak = max(insight.dayValues.max() ?? 0, 0.0001)
+        let barAmber = colorScheme == .dark ? NightTheme.window : Color(red: 0.85, green: 0.52, blue: 0.1)
+        return HStack(alignment: .bottom, spacing: 7) {
+            ForEach(order, id: \.self) { weekday in
+                let lit = insight.highlight.contains(weekday)
+                let value = insight.dayValues.indices.contains(weekday - 1) ? insight.dayValues[weekday - 1] : 0
+                VStack(spacing: 6) {
+                    RoundedRectangle(cornerRadius: 4, style: .continuous)
+                        .fill(lit ? barAmber : NightTheme.secondaryLabel.opacity(0.28))
+                        .frame(height: max(4, 64 * value / peak))
+                        .frame(height: 64, alignment: .bottom)
+                        .shadow(color: lit && colorScheme == .dark ? NightTheme.window.opacity(0.45) : .clear, radius: 8)
+                    Text(calendar.veryShortWeekdaySymbols[weekday - 1])
+                        .font(.caption2.weight(lit ? .semibold : .regular))
+                        .foregroundStyle(lit ? Color.primary : NightTheme.secondaryLabel)
+                        .lineLimit(1)
+                }
+                .frame(maxWidth: .infinity)
+            }
+        }
+        .accessibilityHidden(true)
+    }
+
+    /// Story-style progress: past segments full, the current one fills over the 5 s rotation.
+    private func storySegments(count: Int, index: Int, rotates: Bool) -> some View {
+        HStack(spacing: 4) {
+            ForEach(0..<count, id: \.self) { segment in
+                Capsule()
+                    .fill(NightTheme.track)
+                    .overlay(alignment: .leading) {
+                        Capsule()
+                            .fill(NightTheme.accent)
+                            .scaleEffect(x: segment < index ? 1 : segment == index ? (rotates ? insightProgress : 1) : 0,
+                                         anchor: .leading)
+                    }
+                    .frame(height: 3)
+            }
+        }
+        .accessibilityHidden(true)
     }
 
     private func weeklyHighlightsSection(_ insights: [DashboardOverview.WeeklyInsight]) -> some View {
@@ -1029,7 +1094,9 @@ struct DashboardView: View {
         return VStack(alignment: .leading, spacing: 6) {
             NightSectionHeader(title: "dash_week_title".localized)
 
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 0) {
+                storySegments(count: count, index: index, rotates: rotates)
+
                 // Every insight laid out hidden keeps the card at the tallest one's height,
                 // so rotating never moves the page.
                 ZStack(alignment: .topLeading) {
@@ -1040,31 +1107,17 @@ struct DashboardView: View {
                         .id(current.id)
                         .transition(transition)
                 }
+                .padding(.top, 16)
 
-                HStack(alignment: .center, spacing: 8) {
-                    HStack(spacing: 0) {
-                        ForEach(0..<count, id: \.self) { dot in
-                            Capsule()
-                                .fill(dot == index ? NightTheme.accent : NightTheme.secondaryLabel.opacity(0.35))
-                                .frame(width: dot == index ? 16 : 6, height: 6)
-                                .padding(.horizontal, 3)
-                                .frame(height: 44)
-                                .contentShape(Rectangle())
-                                .onTapGesture { showInsight(dot, count: count, manual: true) }
-                        }
-                    }
-                    .padding(.leading, -3)
-                    // 44 pt tall hit area without making the row taller
-                    .padding(.vertical, -19)
-                    .transaction { if reduceMotion { $0.animation = nil } }
+                weekBars(current)
+                    .padding(.top, 18)
+                    .animation(reduceMotion ? nil : .easeOut(duration: 0.45), value: current.id)
 
-                    Spacer(minLength: 8)
-
-                    Text("dash_week_footnote".localized)
-                        .font(.caption2)
-                        .foregroundStyle(NightTheme.secondaryLabel)
-                        .lineLimit(1)
-                }
+                Text("dash_week_footnote".localized)
+                    .font(.caption2)
+                    .foregroundStyle(NightTheme.secondaryLabel)
+                    .lineLimit(1)
+                    .padding(.top, 12)
             }
             .padding(16)
             .nightGroup()
@@ -1078,7 +1131,7 @@ struct DashboardView: View {
                 }
             )
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(leadString(current.headlineKey, current.headlineArgs) + ". " + current.caption)
+            .accessibilityLabel(current.kickerKey.localized + ". " + leadString(current.headlineKey, current.headlineArgs) + ". " + current.caption)
             .accessibilityHint("dash_week_hint".localized)
             .accessibilityAdjustableAction { direction in
                 let step: Int
@@ -1091,7 +1144,7 @@ struct DashboardView: View {
                 showInsight(next, count: count, manual: true)
                 let insight = insights[next]
                 AccessibilityNotification.Announcement(
-                    leadString(insight.headlineKey, insight.headlineArgs) + ". " + insight.caption
+                    insight.kickerKey.localized + ". " + leadString(insight.headlineKey, insight.headlineArgs) + ". " + insight.caption
                 ).post()
             }
             .onScrollVisibilityChange(threshold: 0.4) { visible in
@@ -1099,9 +1152,17 @@ struct DashboardView: View {
             }
             .task(id: rotates ? insightTimerToken : -1) {
                 guard rotates else { return }
+                var still = Transaction()
+                still.disablesAnimations = true
                 while !Task.isCancelled {
-                    try? await Task.sleep(for: .seconds(5))
+                    withTransaction(still) { insightProgress = 0 }
+                    // One frame at zero first, so the linear fill starts from empty.
+                    try? await Task.sleep(for: .milliseconds(40))
                     guard !Task.isCancelled else { break }
+                    withAnimation(.linear(duration: 4.96)) { insightProgress = 1 }
+                    try? await Task.sleep(for: .seconds(4.96))
+                    guard !Task.isCancelled else { break }
+                    withTransaction(still) { insightProgress = 0 }
                     showInsight(insightIndex + 1, count: count, manual: false)
                 }
             }
@@ -1665,6 +1726,12 @@ struct DashboardOverview {
         let headlineKey: String
         let headlineArgs: [String]
         let caption: String
+        /// Short label above the headline (localization key).
+        let kickerKey: String
+        /// Weekdays (1 = Sunday … 7 = Saturday) the insight talks about; lit in the bar strip.
+        let highlight: Set<Int>
+        /// Per-weekday values for the bar strip, index 0 = Sunday.
+        let dayValues: [Double]
         var id: Kind { kind }
     }
 
@@ -1679,6 +1746,7 @@ struct DashboardOverview {
         var insights: [WeeklyInsight] = []
         let averages = Dictionary(uniqueKeysWithValues: weekdayAverages.map { ($0.weekday, $0.average) })
         func average(_ weekday: Int) -> Double { averages[weekday] ?? 0 }
+        let allDays = (1...7).map(average)
         func percent(_ share: Double) -> String { share.formatted(.percent.precision(.fractionLength(0))) }
         func topCategory(_ totals: [UUID: Double]) -> (id: UUID, amount: Double)? {
             totals
@@ -1699,7 +1767,10 @@ struct DashboardOverview {
                     icon: "flame.fill",
                     headlineKey: "dash_week_peak_format",
                     headlineArgs: [weekdayName(peak.weekday)],
-                    caption: String(format: "dash_week_peak_caption_format".localized, money(peak.average), money(above))
+                    caption: String(format: "dash_week_peak_caption_format".localized, money(peak.average), money(above)),
+                    kickerKey: "dash_week_kicker_peak",
+                    highlight: [peak.weekday],
+                    dayValues: allDays
                 ))
             }
         }
@@ -1713,7 +1784,10 @@ struct DashboardOverview {
                 icon: "arrow-trending-down",
                 headlineKey: "dash_week_light_format",
                 headlineArgs: [weekdayName(light.weekday)],
-                caption: String(format: "dash_week_light_caption_format".localized, money(light.average))
+                caption: String(format: "dash_week_light_caption_format".localized, money(light.average)),
+                kickerKey: "dash_week_kicker_light",
+                highlight: [light.weekday],
+                dayValues: allDays
             ))
         }
 
@@ -1730,7 +1804,10 @@ struct DashboardOverview {
                     icon: "calendar",
                     headlineKey: more ? "dash_week_weekend_more_format" : "dash_week_weekend_less_format",
                     headlineArgs: [String(format: "dash_week_times_format".localized, times)],
-                    caption: String(format: "dash_week_weekend_caption_format".localized, money(weekend), money(workdays))
+                    caption: String(format: "dash_week_weekend_caption_format".localized, money(weekend), money(workdays)),
+                    kickerKey: "dash_week_kicker_weekend",
+                    highlight: [1, 7],
+                    dayValues: allDays
                 ))
             }
         }
@@ -1748,7 +1825,10 @@ struct DashboardOverview {
                     icon: info.icon,
                     headlineKey: "dash_week_day_category_format",
                     headlineArgs: [weekdayName(peak.weekday), info.name],
-                    caption: String(format: "dash_week_day_category_caption_format".localized, percent(share))
+                    caption: String(format: "dash_week_day_category_caption_format".localized, percent(share)),
+                    kickerKey: "dash_week_kicker_peak_category",
+                    highlight: [peak.weekday],
+                    dayValues: allDays
                 ))
             }
         }
@@ -1775,7 +1855,11 @@ struct DashboardOverview {
                 icon: info.icon,
                 headlineKey: "dash_week_category_day_format",
                 headlineArgs: [info.name, weekdayName(best.weekday)],
-                caption: String(format: "dash_week_category_day_caption_format".localized, percent(best.share))
+                caption: String(format: "dash_week_category_day_caption_format".localized, percent(best.share)),
+                kickerKey: "dash_week_kicker_category_day",
+                highlight: [best.weekday],
+                // This one is about one category, so the bars show that category's days.
+                dayValues: (1...7).map { weekdayCategoryTotals[$0]?[best.category] ?? 0 }
             ))
         }
 

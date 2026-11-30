@@ -15,6 +15,8 @@ final class InlineVoiceExpenseController: ObservableObject {
     @Published private(set) var audioLevel: Float = 0
     @Published private(set) var needsAIConsent = false
     @Published private(set) var canRetry = false
+    /// A short line that needs no answer (no expense found). Shown as a pill that hides itself.
+    @Published private(set) var notice: String?
     /// Every draft of one voice input (one or more) is reviewed on one full-screen page.
     @Published var batch: VoiceExpenseBatch?
     private let speech = ExpenseSpeechRecorder()
@@ -32,6 +34,16 @@ final class InlineVoiceExpenseController: ObservableObject {
         guard isVisible, batch == nil, !isRecording, !isProcessing else { return false }
         return message != nil || needsAIConsent || canRetry
     }
+
+    /// True while the short notice pill is on screen.
+    var showsNotice: Bool {
+        notice != nil && batch == nil && !isRecording && !isProcessing && !showsStatusCard
+    }
+
+    /// The header steps aside for either the status card or the notice pill.
+    var coversHeader: Bool { showsStatusCard || showsNotice }
+
+    func dismissNotice() { notice = nil }
 
     init(defaults: UserDefaults = .standard, prepare: @escaping Prepare = { text, categories, currency, reference, id in
         try await VoiceAPI.drafts(text: text, categories: categories, currency: currency, reference: reference, requestID: id)
@@ -58,6 +70,7 @@ final class InlineVoiceExpenseController: ObservableObject {
         batch = nil
         transcript = ""
         message = nil
+        notice = nil
         needsAIConsent = false
         canRetry = false
         isVisible = true
@@ -144,7 +157,10 @@ final class InlineVoiceExpenseController: ObservableObject {
                 let drafts = try VoiceAIReviewBatch.prefills(response: response, categories: categories, currency: currency.rawValue, reference: self.reference)
                 self.message = response.unresolvedFields.isEmpty ? nil : response.unresolvedFields.joined(separator: "\n")
                 if drafts.isEmpty {
-                    self.message = voiceText("No supported expense found. Nothing was saved.", "Поддерживаемый расход не найден. Ничего не сохранено.")
+                    // Nothing to answer here, so a short pill replaces the big card.
+                    self.message = nil
+                    self.isVisible = false
+                    self.notice = voiceText("No expense found. Try again.", "Расход не найден. Попробуйте снова.")
                 } else {
                     self.isVisible = false
                     self.batch = VoiceExpenseBatch(items: drafts)
@@ -169,6 +185,7 @@ final class InlineVoiceExpenseController: ObservableObject {
         audioLevel = isRecording ? 0.55 : 0
         needsAIConsent = state == "consent"
         canRetry = state == "error"
+        notice = state == "notice" ? voiceText("No expense found. Try again.", "Расход не найден. Попробуйте снова.") : nil
         message = canRetry ? "We couldn't prepare your expense. Please try again." : nil
         isVisible = true
     }
@@ -188,6 +205,7 @@ final class InlineVoiceExpenseController: ObservableObject {
         isRecording = false
         isProcessing = false
         isVisible = false
+        notice = nil
         audioLevel = 0
         needsAIConsent = false
         canRetry = false
@@ -353,9 +371,36 @@ struct InlineVoiceExpenseStatus: View {
     }
 }
 
+/// One line, no buttons: sits where the header is and hides itself after a few seconds.
+struct InlineVoiceNoticePill: View {
+    let text: String
+    let onDismiss: () -> Void
+
+    var body: some View {
+        Text(text)
+            .font(.footnote.weight(.medium))
+            .foregroundStyle(.primary)
+            .lineLimit(1)
+            .minimumScaleFactor(0.85)
+            .padding(.horizontal, 18)
+            .frame(minHeight: 40)
+            .liquidGlassSurface(Capsule())
+            .overlay(Capsule().stroke(NightTheme.hair, lineWidth: 0.5))
+            .frame(maxWidth: 340)
+            .contentShape(Capsule())
+            .onTapGesture(perform: onDismiss)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(text)
+            .accessibilityAddTraits(.isStaticText)
+            .accessibilityAction(named: voiceText("Dismiss", "Скрыть"), onDismiss)
+            .accessibilityIdentifier("voice.notice")
+    }
+}
+
 private struct VoiceExpenseOverlayModifier: ViewModifier {
     @ObservedObject var controller: InlineVoiceExpenseController
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverEnabled
 
     // Recording and processing already show on the entry bar; the card only appears when it needs an answer.
     func body(content: Content) -> some View {
@@ -364,9 +409,22 @@ private struct VoiceExpenseOverlayModifier: ViewModifier {
                 InlineVoiceExpenseStatus(controller: controller)
                     .padding(.horizontal, 16).padding(.top, 8)
                     .transition(reduceMotion ? .opacity : .move(edge: .top).combined(with: .opacity))
+            } else if controller.showsNotice, let notice = controller.notice {
+                InlineVoiceNoticePill(text: notice) { controller.dismissNotice() }
+                    .padding(.horizontal, 16).padding(.top, 10)
+                    .transition(reduceMotion ? .opacity : .opacity.combined(with: .offset(y: -6)))
             }
         }
         .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: controller.showsStatusCard)
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.25), value: controller.showsNotice)
+        .task(id: controller.notice) {
+            guard let notice = controller.notice else { return }
+            if voiceOverEnabled { AccessibilityNotification.Announcement(notice).post() }
+            // VoiceOver users get longer to hear it before it goes.
+            try? await Task.sleep(for: .seconds(voiceOverEnabled ? 6 : 3))
+            guard !Task.isCancelled, controller.notice == notice else { return }
+            controller.dismissNotice()
+        }
     }
 }
 
