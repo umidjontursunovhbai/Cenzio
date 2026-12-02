@@ -9,47 +9,58 @@ struct RateAppView: View {
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
+    @Environment(\.colorScheme) private var colorScheme
     @State private var stars = 0
 
     var body: some View {
-        VStack(spacing: 18) {
-            Image(systemName: "star.bubble.fill")
-                .font(.system(size: 44))
-                .foregroundStyle(.yellow)
-            Text("rate_popup_title".localized)
-                .font(.title3.weight(.semibold))
-            Text("rate_popup_message".localized)
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-            HStack(spacing: 10) {
+        VStack(spacing: 20) {
+            VStack(spacing: 8) {
+                Text("rate_popup_title".localized)
+                    .font(NightTheme.display(28, weight: .heavy, relativeTo: .title2))
+                    .foregroundStyle(NightTheme.accent)
+                Text("rate_popup_message".localized)
+                    .font(.subheadline)
+                    .foregroundStyle(NightTheme.secondaryLabel)
+                    .multilineTextAlignment(.center)
+            }
+            HStack(spacing: 12) {
                 ForEach(1...5, id: \.self) { i in
                     Button {
                         stars = i
                     } label: {
                         Image(systemName: i <= stars ? "star.fill" : "star")
-                            .font(.system(size: 34))
-                            .foregroundStyle(.yellow)
+                            .font(.system(size: 30, weight: .medium))
+                            .foregroundStyle(i <= stars ? NightTheme.accent : NightTheme.secondaryLabel.opacity(0.6))
+                            .frame(width: 48, height: 48)
+                            .background(NightTheme.iconFill, in: Circle())
                     }
                     .buttonStyle(.plain)
+                    .sensoryFeedback(.selection, trigger: stars)
                     .accessibilityLabel("\(i)")
                 }
             }
+            .animation(.snappy(duration: 0.2), value: stars)
             Button(action: submit) {
                 Text("rate_popup_submit".localized)
                     .font(.headline)
+                    .foregroundStyle(colorScheme == .dark ? NightTheme.ink : .white)
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, 12)
+                    .padding(.vertical, 14)
+                    .background(NightTheme.accent, in: Capsule())
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(.plain)
+            .opacity(stars == 0 ? 0.35 : 1)
             .disabled(stars == 0)
             Button("rate_popup_not_now".localized) { dismiss() }
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .font(.subheadline.weight(.medium))
+                .foregroundStyle(NightTheme.secondaryLabel)
         }
-        .padding(24)
-        .presentationDetents([.height(380)])
+        .padding(.horizontal, 24)
+        .padding(.top, 28)
+        .padding(.bottom, 16)
+        .presentationDetents([.height(360)])
         .presentationDragIndicator(.visible)
+        .presentationBackground { NightGround() }
     }
 
     private func submit() {
