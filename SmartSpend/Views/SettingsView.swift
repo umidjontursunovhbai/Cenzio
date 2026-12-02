@@ -10,7 +10,7 @@ struct SettingsView: View {
 
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.dynamicTypeSize) private var typeSize
-    @Environment(\.requestReview) private var requestReview
+    @State private var showingRate = false
 
     @State private var showingMonthlySalary = false
     @State private var showingCurrencySelection = false
@@ -298,7 +298,7 @@ struct SettingsView: View {
             } label: {
                 SettingsRow(symbol: "envelope", title: "email_us".localized, showsChevron: false)
             }
-            Button { requestReview() } label: {
+            Button { showingRate = true } label: {
                 SettingsRow(symbol: "star", title: "settings_rate".localized, showsChevron: false)
             }
             Button { showingPrivacyPolicy = true } label: {
@@ -307,6 +307,7 @@ struct SettingsView: View {
         } header: {
             StreetSectionHeader(title: "settings_help".localized)
         }
+        .sheet(isPresented: $showingRate) { RateAppView() }
     }
 
     // MARK: - Footer
