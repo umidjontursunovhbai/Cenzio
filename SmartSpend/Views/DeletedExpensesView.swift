@@ -114,10 +114,7 @@ struct DeletedExpenseRowView: View {
         let category = dataManager.resolveCategory(id: deletedExpense.categoryId)
         let days = dataManager.getDaysRemainingForExpense(deletedExpense)
         HStack(spacing: iOSDesignSystem.Spacing.medium) {
-            HeroIcon(systemName: category.iconSystemName, size: 18)
-                .foregroundStyle(NightTheme.accent)
-                .frame(width: 34, height: 34)
-                .background(NightTheme.iconFill, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+            IconChip(heroIcon: category.iconSystemName, tint: NightTheme.accent)
                 .opacity(0.7)
 
             VStack(alignment: .leading, spacing: 2) {
