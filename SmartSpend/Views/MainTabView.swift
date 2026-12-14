@@ -127,7 +127,8 @@ private struct CompactTabBar: View {
                             if isSelected {
                                 // One capsule that slides between items.
                                 Capsule().fill(Color(.systemGray5))
-                                    .matchedGeometryEffect(id: "selection", in: capsule)
+                                    // Reduce Motion: no shared id, so the capsule cross-fades instead of sliding.
+                                    .matchedGeometryEffect(id: reduceMotion ? "selection-\(item.id)" : "selection", in: capsule)
                             }
                         }
                         .contentShape(Capsule())

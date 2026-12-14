@@ -810,20 +810,22 @@ class DataManager: ObservableObject {
     }
     
     func getSmartSuggestions(for title: String) -> [LearnedPattern] {
-        // Filter patterns by similarity score
+        // Only patterns that share a whole word count; spelling closeness alone ("tea", "steak") does not.
+        let words = Self.titleWords(title)
         let similarPatterns = learnedPatterns
+            .filter { !words.isDisjoint(with: Self.titleWords($0.title)) }
             .map { pattern in
                 (pattern: pattern, similarity: pattern.similarityScore(with: title))
             }
-            .filter { $0.similarity > 0.1 } // Lower threshold for more sensitive matching
+            .filter { $0.similarity > 0.1 }
             .sorted { $0.similarity > $1.similarity }
             .prefix(5)
             .map { $0.pattern }
         
-        // If no similar patterns found, fall back to old method
+        // If no similar patterns found, fall back to any whole-word match, most used first.
         if similarPatterns.isEmpty {
             return learnedPatterns
-                .filter { $0.title.lowercased().contains(title.lowercased()) || title.lowercased().contains($0.title.lowercased()) }
+                .filter { !words.isDisjoint(with: Self.titleWords($0.title)) }
                 .sorted { $0.totalFrequency > $1.totalFrequency }
                 .prefix(3)
                 .map { $0 }
@@ -832,6 +834,34 @@ class DataManager: ObservableObject {
         return Array(similarPatterns)
     }
     
+    /// Short and common words never link two titles ("в", "the", "va").
+    private static let matchStopWords: Set<String> = [
+        "the", "and", "for", "with", "from",
+        "для", "или", "при", "под", "над", "без", "что", "это",
+        "bilan", "uchun", "yoki", "va"
+    ]
+
+    /// Whole words of a title, 3+ letters, stopwords out. Uzbek apostrophes (o‘, g‘, ʼ) stay
+    /// inside the word.
+    static func titleWords(_ title: String) -> Set<String> {
+        let apostrophes: Set<Character> = ["'", "‘", "’", "ʼ", "`"]
+        return Set(title.lowercased()
+            .split { !$0.isLetter && !$0.isNumber && !apostrophes.contains($0) }
+            .map(String.init)
+            .filter { $0.count >= 3 && !matchStopWords.contains($0) })
+    }
+
+    /// The most used price of a pattern with exactly this title (case and spaces ignored).
+    /// Merged patterns can carry 0-priced combinations; never offer a 0 amount.
+    func suggestedPrice(forExactTitle title: String) -> Double? {
+        let key = title.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        guard !key.isEmpty,
+              let pattern = learnedPatterns.first(where: {
+                  $0.title.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == key
+              }) else { return nil }
+        return pattern.mostUsedPrice > 0 ? pattern.mostUsedPrice : nil
+    }
+
     // New method: Get category prediction for a title
     func getCategoryPrediction(for title: String) -> (category: UserCategory, confidence: Double)? {
         let suggestions = getSmartSuggestions(for: title)
@@ -890,6 +920,8 @@ class DataManager: ObservableObject {
         
         // Sort by score and return top categories
         let totalScore = categoryScores.values.reduce(0, +)
+        // A share of 1.0 from one weak match is not confidence: cap it by the best absolute match.
+        let strength = suggestions.map { $0.similarityScore(with: title) * $0.categoryConfidence }.max() ?? 0
         
         // Patterns can still reference a deleted category; resolveCategory would hand back a fresh
         // "Other" with a new id that the Add Expense form could select and save as an orphan.
@@ -897,7 +929,7 @@ class DataManager: ObservableObject {
             .compactMap { (id, score) -> (category: UserCategory, confidence: Double)? in
                 guard let category = getCategory(id: id) else { return nil }
                 let confidence = totalScore > 0 ? score / totalScore : 0.0
-                return (category: category, confidence: min(confidence, 1.0))
+                return (category: category, confidence: min(confidence, strength, 1.0))
             }
             .sorted { $0.confidence > $1.confidence }
             .prefix(limit)

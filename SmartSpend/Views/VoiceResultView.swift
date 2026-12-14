@@ -181,6 +181,7 @@ struct VoiceResultView: View {
                 .padding(.bottom, 10)
         }
         .background(NightGround())
+        .saveBarFade()
     }
 
     /// Days of this month with expenses, plus today once the batch is saved.
@@ -247,8 +248,7 @@ private struct VoiceResultCard: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
                 Text(String(format: "voice_result_item_format".localized, number))
-                    .font(.caption)
-                    .textCase(.uppercase)
+                    .font(.footnote.weight(.semibold))
                     .foregroundStyle(NightTheme.secondaryLabel)
                 Spacer()
                 Button(action: onRemove) {
@@ -274,13 +274,8 @@ private struct VoiceResultCard: View {
 
             divider
 
-            HStack {
-                Text(dataManager.user.currency.symbol)
-                    .foregroundStyle(.secondary)
+            AmountFieldRow(currency: dataManager.user.currency) {
                 TextField("0", text: $row.amount)
-                    .keyboardType(.decimalPad)
-                    .textFieldStyle(.plain)
-                    .monospacedDigit()
                     .focused(focusedField, equals: .amount(row.id))
                     .onChange(of: row.amount) { oldValue, newValue in
                         let formatted = AmountInputFormatter.formatEditingText(newValue, previous: oldValue,
@@ -288,7 +283,6 @@ private struct VoiceResultCard: View {
                         if formatted != newValue { row.amount = formatted }
                     }
             }
-            .frame(minHeight: 44)
 
             divider
 
@@ -305,13 +299,13 @@ private struct VoiceResultCard: View {
             if row.needsDateConfirmation, let phrase = row.dateExpression {
                 Text(String(format: "voice_check_date_format".localized, phrase))
                     .font(.footnote)
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(NightTheme.statusOrange)
                     .padding(.bottom, 6)
             }
             if let problem {
                 Text(problem)
                     .font(.footnote)
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(NightTheme.statusOrange)
                     .padding(.bottom, 6)
             }
         }
@@ -321,7 +315,7 @@ private struct VoiceResultCard: View {
         .overlay {
             if problem != nil {
                 RoundedRectangle(cornerRadius: 22, style: .continuous)
-                    .stroke(Color.orange.opacity(0.55), lineWidth: 1)
+                    .stroke(NightTheme.statusOrange.opacity(0.55), lineWidth: 1)
             }
         }
     }

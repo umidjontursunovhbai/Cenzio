@@ -5,6 +5,7 @@ struct ExpenseListView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.floatingTabBarClearance) private var tabBarClearance
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @StateObject private var voice = InlineVoiceExpenseController()
 
@@ -202,13 +203,16 @@ struct ExpenseListView: View {
     private var header: some View {
         HStack(alignment: .bottom, spacing: 12) {
             VStack(alignment: .leading, spacing: 8) {
-                Text("expenses".localized)
-                    .font(NightTheme.display(46))
-                    .foregroundStyle(.primary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-                    .capFigure(isSelecting ? nil : .shopper, fontSize: 46, relativeTo: .largeTitle)
-                    .accessibilityAddTraits(.isHeader)
+                // The shopper's 40 pt lane is reserved in layout; when it does not fit before the
+                // toolbar buttons (long localized titles, large text) the title shows without it.
+                ViewThatFits(in: .horizontal) {
+                    titleText
+                        .capFigure(isSelecting ? nil : .shopper, fontSize: 46, relativeTo: .largeTitle,
+                                   gap: 20 + 40, paces: true, paceDistance: 40)
+                        .padding(.trailing, isSelecting ? 0 : Self.shopperLane)
+                    titleText
+                }
+                .accessibilityAddTraits(.isHeader)
                 headerSubtitle
             }
             .accessibilityElement(children: .combine)
@@ -329,12 +333,14 @@ struct ExpenseListView: View {
     // MARK: - Filter chips
 
     private var filterChips: some View {
+        ScrollViewReader { proxy in
         ScrollView(.horizontal) {
             HStack(spacing: iOSDesignSystem.Spacing.small) {
                 ForEach(ExpensePeriod.quickPeriods, id: \.self) { period in
                     chip(period.localizedName, isOn: query.period == period) {
                         query.period = period
                     }
+                    .id(ChipID.period(period.rawValue))
                 }
 
                 chip(query.period == .custom ? ExpenseRangeText.text(from: query.customStart, through: query.customEnd) : "exp_custom_range".localized,
@@ -342,21 +348,53 @@ struct ExpenseListView: View {
                      isOn: query.period == .custom) {
                     showingRangePicker = true
                 }
+                .id(ChipID.custom)
 
                 if !query.categoryIds.isEmpty {
                     chip(categoryChipTitle, systemImage: "xmark", isOn: true) {
                         withAnimation(motion) { query.categoryIds.removeAll() }
                     }
                     .accessibilityHint("exp_remove_category_filter".localized)
+                    .id(ChipID.category)
+                    .transition(.opacity.combined(with: .scale(scale: 0.8, anchor: .leading)))
                 }
             }
             .padding(.horizontal, 20)
         }
         .scrollIndicators(.hidden)
+        // Both edges fade, so a cut chip reads as "scroll for more".
+        .mask(
+            LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.04),
+                                   .init(color: .black, location: 0.9), .init(color: .clear, location: 1)],
+                           startPoint: .leading, endPoint: .trailing)
+        )
+        .onChange(of: query.period) { _, period in
+            let id: ChipID = period == .custom ? .custom : .period(period.rawValue)
+            withAnimation(motion) { proxy.scrollTo(id, anchor: .center) }
+        }
+        .onChange(of: query.categoryIds.isEmpty) { _, isEmpty in
+            guard !isEmpty else { return }
+            withAnimation(motion) { proxy.scrollTo(ChipID.category, anchor: .trailing) }
+        }
+        }
         .padding(.bottom, iOSDesignSystem.Spacing.small)
         .disabled(isSelecting)
         .opacity(isSelecting ? 0.5 : 1)
     }
+
+    private var titleText: some View {
+        Text("expenses".localized)
+            .font(NightTheme.display(46))
+            .foregroundStyle(.primary)
+            .lineLimit(1)
+    }
+
+    /// Room the pacing shopper needs right of the title: its width plus the 20 + 40 pt gap.
+    private static var shopperLane: CGFloat {
+        StreetFigure.shopper.box.width * 22 / StreetFigure.shopper.box.height + 60
+    }
+
+    private enum ChipID: Hashable { case period(String), custom, category }
 
     private var categoryChipTitle: String {
         let names = sortedCategories.filter { query.categoryIds.contains($0.id) }.map(\.name)
@@ -407,53 +445,29 @@ struct ExpenseListView: View {
     private var emptyState: some View {
         VStack(spacing: 0) {
             EmptyStreetView()
-            Text("exp_empty_title".localized)
-                .font(NightTheme.display(34))
-                .foregroundStyle(.primary)
-                .multilineTextAlignment(.center)
-                .padding(.top, 22)
-            Text("exp_empty_body".localized)
-                .font(.subheadline)
-                .foregroundStyle(NightTheme.secondaryLabel)
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: 290)
-                .padding(.top, 10)
+            NightEmptyState(title: "exp_empty_title".localized, message: "exp_empty_body".localized)
+                .frame(maxWidth: 354)
+                .padding(.top, 6)
         }
-        .padding(.horizontal, 32)
         .padding(.top, 64)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .accessibilityElement(children: .combine)
     }
 
-    @ViewBuilder
+    /// One empty pattern: display title, sentence case, one body line, one compact button.
     private var noResults: some View {
-        if query.isSearching && !query.hasFilters {
-            ContentUnavailableView.search(text: query.trimmedSearch)
-        } else {
-            VStack(spacing: 10) {
-                Text("no_expenses_found".localized)
-                    .font(NightTheme.display(30))
-                    .foregroundStyle(.primary)
-                    .multilineTextAlignment(.center)
-                Text(query.isSearching
-                     ? String(format: "exp_no_matches_in_period_format".localized, query.trimmedSearch, periodTitle)
-                     : String(format: "exp_nothing_in_period_format".localized, periodTitle))
-                    .font(.subheadline)
-                    .foregroundStyle(NightTheme.secondaryLabel)
-                    .multilineTextAlignment(.center)
-                Button("exp_clear_filters".localized, action: clearFilters)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.primary)
-                    .padding(.horizontal, 18)
-                    .frame(minHeight: iOSDesignSystem.Size.minimumTapTarget)
-                    .background(NightTheme.glassFill, in: Capsule())
-                    .overlay(Capsule().stroke(NightTheme.glassLine, lineWidth: 1))
-                    .contentShape(Capsule())
-                    .buttonStyle(.plain)
-                    .padding(.top, 8)
-            }
-            .padding(.horizontal, 32)
-        }
+        let searchOnly = query.isSearching && !query.hasFilters
+        return NightEmptyState(
+            title: query.isSearching
+                ? String(format: "exp_no_results_title_format".localized, query.trimmedSearch)
+                : "no_expenses_found".localized,
+            message: searchOnly ? "exp_no_results_search_body".localized
+                : query.isSearching
+                    ? String(format: "exp_no_matches_in_period_format".localized, query.trimmedSearch, periodTitle)
+                    : String(format: "exp_nothing_in_period_format".localized, periodTitle),
+            actionTitle: searchOnly ? nil : "exp_clear_filters".localized,
+            action: searchOnly ? nil : clearFilters
+        )
     }
 
     private var expenseList: some View {
@@ -480,7 +494,8 @@ struct ExpenseListView: View {
             .scrollContentBackground(.hidden)
             .scrollDismissesKeyboard(.immediately)
             // Keeps the last rows scrollable above the entry bar and floating tab bar.
-            .contentMargins(.bottom, 76 + tabBarClearance, for: .scrollContent)
+            .contentMargins(.bottom, 76 + 20 + tabBarClearance, for: .scrollContent)
+            .scrollEdgeFade(.bottom)
             .animation(reduceMotion ? .easeInOut(duration: 0.2) : .snappy(duration: 0.25), value: isSelecting)
             .onChange(of: scrollToTopRequest) { _, _ in
                 guard let first = groups.first?.id else { return }
@@ -491,17 +506,13 @@ struct ExpenseListView: View {
         }
     }
 
-    /// Big Shoulders day title with the day total; the snacker paces on "Today", never closer
-    /// than 20 pt to the title (the gap is measured from the text's trailing edge, so it holds at any text size).
+    /// Big Shoulders day title with the day total.
     private func dayHeader(_ group: ExpenseDayGroup) -> some View {
-        let isToday = Calendar.current.isDateInToday(group.day)
-        return HStack(alignment: .lastTextBaseline, spacing: 8) {
+        HStack(alignment: .lastTextBaseline, spacing: 8) {
             Text(ExpenseDayGroup.title(for: group.day))
                 .font(NightTheme.display(21, weight: .semibold, relativeTo: .title3))
                 .foregroundStyle(.primary)
                 .lineLimit(1)
-                .capFigure(isToday ? .snacker : nil, fontSize: 21, relativeTo: .title3, weight: .semibold, height: 22,
-                            gap: 20 + StreetFigureView.pace, paces: true)
             Spacer(minLength: 8)
             Text(CurrencyFormatter.format(group.total, currency: currency))
                 .font(.subheadline.weight(.semibold))
@@ -651,6 +662,7 @@ struct ExpenseListView: View {
         .padding(.trailing, iOSDesignSystem.Spacing.small)
         .padding(.vertical, iOSDesignSystem.Spacing.small)
         .liquidGlassSurface(Capsule())
+        .elevatedBackdrop(Capsule())
     }
 
     private func undoToast(_ batch: UndoBatch) -> some View {
@@ -669,6 +681,7 @@ struct ExpenseListView: View {
         }
         .padding(.horizontal, iOSDesignSystem.Spacing.large)
         .liquidGlassSurface(Capsule())
+        .elevatedBackdrop(Capsule())
     }
 
     // MARK: - Actions
@@ -1366,8 +1379,9 @@ struct EmptyStreetView: View {
 
     var body: some View {
         let dark = colorScheme == .dark
-        let building = dark ? Color(red: 22 / 255, green: 28 / 255, blue: 44 / 255) : Color(.systemGray5)
-        let window = dark ? Color(red: 35 / 255, green: 43 / 255, blue: 64 / 255) : Color(.systemGray4)
+        // Light: soft ink building with white unlit windows, so it reads on the grouped page.
+        let building = dark ? Color(red: 22 / 255, green: 28 / 255, blue: 44 / 255) : Color.primary.opacity(0.09)
+        let window = dark ? Color(red: 35 / 255, green: 43 / 255, blue: 64 / 255) : Color.white
         let figureColor = NightTheme.figure(colorScheme)
         ZStack(alignment: .topLeading) {
             Canvas { ctx, _ in
