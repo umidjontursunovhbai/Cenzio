@@ -394,11 +394,6 @@ struct ExpenseListView: View {
         StreetFigure.shopper.box.width * 22 / StreetFigure.shopper.box.height + 60
     }
 
-    private static let snackerPace: CGFloat = 72
-    private static var snackerWidth: CGFloat {
-        StreetFigure.snacker.box.width * 22 / StreetFigure.snacker.box.height
-    }
-
     private enum ChipID: Hashable { case period(String), custom, category }
 
     private var categoryChipTitle: String {
@@ -511,25 +506,14 @@ struct ExpenseListView: View {
         }
     }
 
-    /// Big Shoulders day title with the day total; the snacker paces on "Today", never closer
-    /// than 20 pt to the title (the gap is measured from the text's trailing edge, so it holds at any text size).
+    /// Big Shoulders day title with the day total.
     private func dayHeader(_ group: ExpenseDayGroup) -> some View {
-        let isToday = Calendar.current.isDateInToday(group.day)
-        return HStack(alignment: .lastTextBaseline, spacing: 8) {
+        HStack(alignment: .lastTextBaseline, spacing: 8) {
             Text(ExpenseDayGroup.title(for: group.day))
                 .font(NightTheme.display(21, weight: .semibold, relativeTo: .title3))
                 .foregroundStyle(.primary)
                 .lineLimit(1)
-                .overlay(alignment: .trailing) {
-                    // The snacker paces 72 pt beside "Today", never closer than 20 pt to the text;
-                    // StreetFigureView stands still under Reduce Motion.
-                    if isToday && !typeSize.isAccessibilitySize {
-                        StreetFigureView(figure: .snacker, height: 22, paces: true, paceDistance: Self.snackerPace)
-                            .offset(x: Self.snackerWidth + 20 + Self.snackerPace)
-                    }
-                }
-            // Keeps the pacing lane clear, so the day total never moves.
-            Spacer(minLength: isToday && !typeSize.isAccessibilitySize ? Self.snackerWidth + 20 + Self.snackerPace + 8 : 8)
+            Spacer(minLength: 8)
             Text(CurrencyFormatter.format(group.total, currency: currency))
                 .font(.subheadline.weight(.semibold))
                 .monospacedDigit()
