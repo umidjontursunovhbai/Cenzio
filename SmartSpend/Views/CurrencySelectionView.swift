@@ -54,9 +54,13 @@ struct CurrencySelectionView: View {
         Group { // pushed from Settings: its stack gives the back button
             List {
                 if searchText.isEmpty {
-                    ForEach(CurrencyRegion.allCases, id: \.self) { region in
+                    // The checked currency first, so it is always visible.
+                    Section("currency_selected_section".localized) {
+                        CurrencyRowView(currency: selectedCurrency, isSelected: true, onTap: { select(selectedCurrency) })
+                    }
+                    ForEach(CurrencyRegion.allCases.filter { region in region.currencies.contains { $0 != selectedCurrency } }, id: \.self) { region in
                         Section(region.rawValue) {
-                            ForEach(region.currencies, id: \.self) { currency in
+                            ForEach(region.currencies.filter { $0 != selectedCurrency }, id: \.self) { currency in
                                 CurrencyRowView(
                                     currency: currency,
                                     isSelected: selectedCurrency == currency,

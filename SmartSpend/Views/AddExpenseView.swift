@@ -3,7 +3,15 @@ import SwiftUI
 /// Pure rules of the Add Expense form, kept outside the view so they can be unit tested.
 enum AddExpenseDraft {
     /// A learned suggestion must be at least this confident to replace the default category.
-    static let autoCategoryConfidence = 0.6
+    /// A category is picked for the user only when the match is strong, and never over their pick.
+    static let autoCategoryConfidence = 0.8
+    /// Weaker matches only show as chips.
+    static let chipConfidence = 0.6
+
+    static func chipSuggestions(_ suggestions: [(category: UserCategory, confidence: Double)])
+        -> [(category: UserCategory, confidence: Double)] {
+        suggestions.filter { $0.confidence >= chipConfidence }
+    }
     /// Same precision as every other amount field and as `CurrencyFormatter` displays.
     static let maxFractionDigits = 2
 
@@ -131,7 +139,7 @@ struct AddExpenseView: View {
 
                         let chipCategories = suggestionCategoryUsed ? [] : categorySuggestions
                         let chipPrice = suggestionPriceUsed ? nil : suggestedPrice
-                        if !categorySuggestions.isEmpty, !chipCategories.isEmpty || chipPrice != nil {
+                        if !chipCategories.isEmpty || chipPrice != nil {
                             SmartSuggestionChips(
                                 categories: chipCategories,
                                 suggestedPrice: chipPrice,
@@ -150,15 +158,9 @@ struct AddExpenseView: View {
                         }
                     }
 
-                    // Amount Field
-                    HStack {
-                        Text(dataManager.user.currency.symbol)
-                            .foregroundStyle(.secondary)
-                            .font(.body)
+                    AmountFieldRow(currency: dataManager.user.currency) {
                         TextField("0", text: $amount)
                             .accessibilityIdentifier("expense.amount")
-                            .keyboardType(.decimalPad)
-                            .textFieldStyle(.plain)
                             .focused($focusedField, equals: .amount)
                             .onChange(of: amount) { oldValue, newValue in
                                 formatAmountInput(old: oldValue, new: newValue)
@@ -185,7 +187,7 @@ struct AddExpenseView: View {
                     if needsDateConfirmation {
                         if let phrase = prefill?.dateExpression {
                             Text(voiceText("Check the date for: \(phrase)", "Проверьте дату: \(phrase)"))
-                                .font(.footnote).foregroundStyle(.orange)
+                                .font(.footnote).foregroundStyle(NightTheme.statusOrange)
                         }
                     }
                 } header: {
@@ -268,6 +270,7 @@ struct AddExpenseView: View {
                 .padding(.bottom, 10)
         }
         .background(NightGround())
+        .saveBarFade()
     }
 
     private let calendar = Calendar.current
@@ -305,10 +308,9 @@ struct AddExpenseView: View {
             return
         }
 
-        categorySuggestions = dataManager.getTopCategorySuggestions(for: query, limit: 3)
-        // Merged patterns can carry 0-priced combinations; never offer a 0 amount.
-        suggestedPrice = categorySuggestions.isEmpty ? nil
-            : dataManager.getCategoryFocusedSuggestions(for: query).first.map(\.mostUsedPrice).flatMap { $0 > 0 ? $0 : nil }
+        categorySuggestions = AddExpenseDraft.chipSuggestions(dataManager.getTopCategorySuggestions(for: query, limit: 3))
+        // A price is only offered for the exact same title; a similar title can cost anything.
+        suggestedPrice = dataManager.suggestedPrice(forExactTitle: query)
 
         // Voice review deliberately keeps the model's category (or none); only manual entry auto-fills.
         if prefill == nil {
@@ -370,6 +372,51 @@ struct AddExpenseView: View {
 
 /// Category row that opens a native pop-up menu, built like the Appearance menu in Settings,
 /// with a "Create New Category" action under the list. Shared by Add expense, Edit expense and the recurring form.
+extension View {
+    /// A short fade above a form's save bar, where the form scrolls under it.
+    func saveBarFade() -> some View {
+        overlay(alignment: .top) { SaveBarFade() }
+    }
+}
+
+private struct SaveBarFade: View {
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        let ground = colorScheme == .dark ? NightTheme.ink : Color(.systemGroupedBackground)
+        LinearGradient(colors: [ground.opacity(0), ground], startPoint: .top, endPoint: .bottom)
+            .frame(height: 16)
+            .offset(y: -16)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+}
+
+/// The one amount row of every expense form: currency label leading, a 30 pt display value
+/// trailing. VoiceOver reads the label and the value as one field.
+struct AmountFieldRow<Field: View>: View {
+    let currency: Currency
+    @ViewBuilder var field: Field
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Text(currency.symbol)
+                .foregroundStyle(NightTheme.secondaryLabel)
+                .accessibilityHidden(true)
+            field
+                .font(NightTheme.display(30, weight: .bold, relativeTo: .title))
+                .keyboardType(.decimalPad)
+                .textFieldStyle(.plain)
+                .multilineTextAlignment(.trailing)
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+                .accessibilityLabel("\("amount".localized), \(currency.symbol)")
+        }
+        .frame(minHeight: 48)
+    }
+}
+
 struct CategoryMenuRow: View {
     let categories: [UserCategory]
     @Binding var selectedID: UUID?
@@ -408,7 +455,7 @@ struct CategoryMenuRow: View {
                 Spacer()
                 if let category = selected {
                     HeroIcon(systemName: category.iconSystemName)
-                        .foregroundStyle(category.color)
+                        .foregroundStyle(.primary)
                     Text(category.name)
                         .foregroundStyle(.secondary)
                 } else {
@@ -456,7 +503,7 @@ struct SmartSuggestionChips: View {
                     } content: {
                         HStack(spacing: 4) {
                             HeroIcon(systemName: item.category.iconSystemName)
-                                .foregroundStyle(item.category.color)
+                                .foregroundStyle(.primary)
                             Text(item.category.name)
                         }
                     }
