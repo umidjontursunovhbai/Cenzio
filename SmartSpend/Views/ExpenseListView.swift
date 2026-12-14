@@ -5,6 +5,7 @@ struct ExpenseListView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.floatingTabBarClearance) private var tabBarClearance
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @StateObject private var voice = InlineVoiceExpenseController()
 
@@ -378,6 +379,11 @@ struct ExpenseListView: View {
         .opacity(isSelecting ? 0.5 : 1)
     }
 
+    private static let snackerPace: CGFloat = 72
+    private static var snackerWidth: CGFloat {
+        StreetFigure.snacker.box.width * 22 / StreetFigure.snacker.box.height
+    }
+
     private enum ChipID: Hashable { case period(String), custom, category }
 
     private var categoryChipTitle: String {
@@ -499,9 +505,16 @@ struct ExpenseListView: View {
                 .font(NightTheme.display(21, weight: .semibold, relativeTo: .title3))
                 .foregroundStyle(.primary)
                 .lineLimit(1)
-                .capFigure(isToday ? .snacker : nil, fontSize: 21, relativeTo: .title3, weight: .semibold, height: 22,
-                            gap: 20 + StreetFigureView.pace, paces: true)
-            Spacer(minLength: 8)
+                .overlay(alignment: .trailing) {
+                    // The snacker paces 72 pt beside "Today", never closer than 20 pt to the text;
+                    // StreetFigureView stands still under Reduce Motion.
+                    if isToday && !typeSize.isAccessibilitySize {
+                        StreetFigureView(figure: .snacker, height: 22, paces: true, paceDistance: Self.snackerPace)
+                            .offset(x: Self.snackerWidth + 20 + Self.snackerPace)
+                    }
+                }
+            // Keeps the pacing lane clear, so the day total never moves.
+            Spacer(minLength: isToday ? Self.snackerWidth + 20 + Self.snackerPace + 8 : 8)
             Text(CurrencyFormatter.format(group.total, currency: currency))
                 .font(.subheadline.weight(.semibold))
                 .monospacedDigit()
