@@ -150,6 +150,8 @@ final class AppleAccountStore: ObservableObject {
         state = Self.resolve(outcome, stored: current)
         if case .signedOut = state, current != nil {
             keychain.delete()
+            // revoked while the app was closed: same as signOut(), stay in the app signed out
+            setSkippedSignIn(true)
         }
     }
 

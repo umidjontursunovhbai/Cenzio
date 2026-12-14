@@ -29,7 +29,8 @@ struct SignInGateView: View {
             let fullHeight = proxy.size.height + proxy.safeAreaInsets.top + proxy.safeAreaInsets.bottom
             // the city keeps the mockup's 390 x 500 shape, but never takes more than 60% of the screen:
             // on short phones the top of the sky is cropped instead of squashing the city
-            let cityHeight = min(width * 500 / 390, fullHeight * 0.6)
+            // short phones (SE) cap it at 50% so the sign-in buttons stay on screen
+            let cityHeight = min(width * 500 / 390, fullHeight * (fullHeight < 740 ? 0.5 : 0.6))
 
             VStack(spacing: 0) {
                 city
@@ -199,6 +200,25 @@ private struct PageCopy: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
+            // copy scrolls only if it does not fit; the sign-in buttons stay pinned below it
+            ViewThatFits(in: .vertical) {
+                copy
+                ScrollView(.vertical) { copy }
+                    .scrollIndicators(.hidden)
+            }
+            .frame(maxHeight: .infinity, alignment: .top)
+
+            if step == .privacy {
+                signIn
+                    .padding(.top, 12)
+            }
+        }
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+        .padding(.horizontal, 28)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+
+    private var copy: some View {
             VStack(alignment: .leading, spacing: step == .welcome ? 10 : 14) {
                 Text(step == .welcome ? keys.0 : keys.0.localized)
                     .font(OnboardingPalette.display(step == .welcome ? 76 : 42))
@@ -216,16 +236,7 @@ private struct PageCopy: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             .accessibilityElement(children: .combine)
-
-            Spacer(minLength: 12)
-
-            if step == .privacy {
-                signIn
-            }
-        }
-        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-        .padding(.horizontal, 28)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var signIn: some View {
