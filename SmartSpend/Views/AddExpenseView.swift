@@ -3,7 +3,15 @@ import SwiftUI
 /// Pure rules of the Add Expense form, kept outside the view so they can be unit tested.
 enum AddExpenseDraft {
     /// A learned suggestion must be at least this confident to replace the default category.
-    static let autoCategoryConfidence = 0.6
+    /// A category is picked for the user only when the match is strong, and never over their pick.
+    static let autoCategoryConfidence = 0.8
+    /// Weaker matches only show as chips.
+    static let chipConfidence = 0.6
+
+    static func chipSuggestions(_ suggestions: [(category: UserCategory, confidence: Double)])
+        -> [(category: UserCategory, confidence: Double)] {
+        suggestions.filter { $0.confidence >= chipConfidence }
+    }
     /// Same precision as every other amount field and as `CurrencyFormatter` displays.
     static let maxFractionDigits = 2
 
@@ -300,10 +308,9 @@ struct AddExpenseView: View {
             return
         }
 
-        categorySuggestions = dataManager.getTopCategorySuggestions(for: query, limit: 3)
-        // Merged patterns can carry 0-priced combinations; never offer a 0 amount.
-        suggestedPrice = categorySuggestions.isEmpty ? nil
-            : dataManager.getCategoryFocusedSuggestions(for: query).first.map(\.mostUsedPrice).flatMap { $0 > 0 ? $0 : nil }
+        categorySuggestions = AddExpenseDraft.chipSuggestions(dataManager.getTopCategorySuggestions(for: query, limit: 3))
+        // A price is only offered for the exact same title; a similar title can cost anything.
+        suggestedPrice = dataManager.suggestedPrice(forExactTitle: query)
 
         // Voice review deliberately keeps the model's category (or none); only manual entry auto-fills.
         if prefill == nil {

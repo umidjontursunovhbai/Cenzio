@@ -114,10 +114,38 @@ struct AddExpenseTests {
         #expect(AddExpenseDraft.autoSelectedCategoryID(current: current, userChose: false, suggestions: [(food, 0.9)]) == food.id)
         #expect(AddExpenseDraft.autoSelectedCategoryID(current: current, userChose: true, suggestions: [(food, 0.9)]) == current)
         #expect(AddExpenseDraft.autoSelectedCategoryID(current: current, userChose: false, suggestions: [(food, 0.4)]) == current)
+        #expect(AddExpenseDraft.autoSelectedCategoryID(current: current, userChose: false, suggestions: [(food, 0.7)]) == current)
+        #expect(AddExpenseDraft.autoSelectedCategoryID(current: current, userChose: false, suggestions: [(food, 0.8)]) == food.id)
         #expect(AddExpenseDraft.autoSelectedCategoryID(current: nil, userChose: false, suggestions: []) == nil)
     }
 
     // MARK: DataManager
+
+    @Test("Chips need 0.6 confidence")
+    func chipThreshold() {
+        let food = UserCategory(name: "Food"), fun = UserCategory(name: "Fun")
+        let chips = AddExpenseDraft.chipSuggestions([(food, 0.65), (fun, 0.35)])
+        #expect(chips.map(\.category.id) == [food.id])
+    }
+
+    @Test("A price is offered only for the exact title")
+    @MainActor
+    func priceOnlyFromExactTitle() throws {
+        try withManager { manager, _ in
+            manager.learnedPatterns = [LearnedPattern(title: "Coffee beans", price: 90_000, categoryId: UUID())]
+            #expect(manager.suggestedPrice(forExactTitle: " coffee BEANS ") == 90_000)
+            #expect(manager.suggestedPrice(forExactTitle: "Coffee") == nil)
+        }
+    }
+
+    @Test("Fallback matching uses whole words, not parts of words")
+    @MainActor
+    func wholeWordFallback() throws {
+        try withManager { manager, _ in
+            manager.learnedPatterns = [LearnedPattern(title: "Steak", price: 10, categoryId: UUID())]
+            #expect(manager.getSmartSuggestions(for: "tea").isEmpty)
+        }
+    }
 
     @Test("Category suggestions never offer a deleted category")
     @MainActor
