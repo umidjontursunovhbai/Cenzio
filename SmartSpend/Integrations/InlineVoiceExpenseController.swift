@@ -238,16 +238,14 @@ struct InlineVoiceExpenseStatus: View {
     @ObservedObject var controller: InlineVoiceExpenseController
     @Environment(\.verticalSizeClass) private var verticalSizeClass
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// The last five mic levels, sampled every 100 ms, one per bar.
+    @State private var levels: [CGFloat] = Array(repeating: 0, count: 5)
+    private let tick = Timer.publish(every: 0.1, on: .main, in: .common).autoconnect()
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 8) {
-                if controller.isProcessing {
-                    ProgressView()
-                        .frame(width: 34, height: 34)
-                } else {
-                    waveform
-                }
+                waveform
 
                 Text(statusTitle)
                     .font(.subheadline.weight(.semibold))
@@ -255,20 +253,6 @@ struct InlineVoiceExpenseStatus: View {
                     .accessibilityIdentifier("voice.status")
                 Spacer(minLength: 0)
 
-                if controller.isRecording {
-                    Button { controller.stop() } label: {
-                        Image(systemName: "stop.fill")
-                            .font(.system(size: 13, weight: .bold))
-                            .foregroundStyle(.white)
-                            .frame(width: 30, height: 30)
-                            .background(.red, in: Circle())
-                            .frame(width: 44, height: 44)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(voiceText("Stop recording", "Остановить запись"))
-                    .accessibilityIdentifier("voice.overlay-stop")
-                }
                 Button { controller.cancel() } label: {
                     Image(systemName: "xmark").font(.system(size: 13, weight: .semibold))
                         .foregroundStyle(.secondary).frame(width: 44, height: 44)
@@ -298,6 +282,7 @@ struct InlineVoiceExpenseStatus: View {
         .padding(.horizontal, 10).padding(.vertical, 6)
         .frame(maxWidth: 340, alignment: .leading)
         .liquidGlassSurface(RoundedRectangle(cornerRadius: 28, style: .continuous))
+        .elevatedBackdrop(RoundedRectangle(cornerRadius: 28, style: .continuous))
         .contentShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("voice.overlay")
@@ -320,7 +305,11 @@ struct InlineVoiceExpenseStatus: View {
             }
         }
         .frame(width: 34, height: 34)
-        .animation(reduceMotion ? nil : .easeOut(duration: 0.12), value: controller.audioLevel)
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.1), value: levels)
+        .onReceive(tick) { _ in
+            let level = controller.isRecording ? CGFloat(min(max(controller.audioLevel, 0), 1)) : 0
+            levels = reduceMotion ? Array(repeating: level, count: 5) : Array(levels.dropFirst()) + [level]
+        }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(voiceText("Microphone activity", "Уровень микрофона"))
         .accessibilityIdentifier("voice.waveform")
@@ -328,8 +317,9 @@ struct InlineVoiceExpenseStatus: View {
 
     private func barHeight(_ index: Int) -> CGFloat {
         let weights: [CGFloat] = [0.45, 0.75, 1, 0.75, 0.45]
-        let level = controller.isRecording ? CGFloat(min(max(controller.audioLevel, 0), 1)) : 0
-        return 5 + weights[index] * (5 + level * 17)
+        // Each bar shows a different recent level, so the wave moves with the voice.
+        let order = [1, 3, 4, 2, 0]
+        return 5 + weights[index] * (5 + levels[order[index]] * 17)
     }
 
     private var hasDetails: Bool {

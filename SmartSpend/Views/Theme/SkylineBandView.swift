@@ -135,7 +135,8 @@ enum SkylineBand {
         ctx.scaleBy(x: s, y: s)
         let k = min(1, (streetY / s - 10) / 256)
         let dawn = day ? 1.0 : 0
-        let towerCol = rgb([7 + 23 * dawn, 10 + 27 * dawn, 20 + 32 * dawn])
+        // Day: soft ink towers (9% ink over the grouped page) with white unlit windows.
+        let towerCol = day ? rgb([220, 220, 225]) : rgb([7, 10, 20])
 
         // ground below the street, fading into the page
         ctx.fill(Path(CGRect(x: 0, y: 0, width: City.W, height: SkylineBandView.street / s)), with: .linearGradient(
@@ -154,7 +155,7 @@ enum SkylineBand {
         func rect(_ w: Window) -> CGRect { CGRect(x: w.x, y: w.y * ry, width: 4, height: 5 * ry) }
         var dark = Path()
         for w in all { dark.addRect(rect(w)) }
-        ctx.fill(dark, with: .color(rgb([30, 42, 74], 0.55 * (1 - dawn * 0.6))))
+        ctx.fill(dark, with: .color(day ? .white : rgb([30, 42, 74], 0.55)))
 
         let amber = [242.0, 169, 59]
         var on = Path()

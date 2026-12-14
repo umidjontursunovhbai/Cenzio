@@ -38,7 +38,7 @@ struct SettingsView: View {
                 helpSection
                 }
                 .listRowBackground(Rectangle().fill(.ultraThinMaterial))
-                .listRowSeparator(.hidden)
+                .listRowSeparatorTint(NightTheme.hair)
                 versionFooter
             }
             .listStyle(.insetGrouped)
@@ -76,13 +76,19 @@ struct SettingsView: View {
         }
     }
 
+    /// Light mode: a faint blurred skyline band behind the large title that fades out
+    /// before the first group, so groups sit on the plain grouped background.
     private var lightCityBackground: some View {
-        ZStack(alignment: .bottom) {
-            Color(.systemBackground)
-            NightCityView(page: colorScheme == .dark ? .smart : .privacy, reduceMotion: true, showsOverlay: false)
+        ZStack(alignment: .top) {
+            Color(.systemGroupedBackground)
+            NightCityView(page: .privacy, reduceMotion: true, showsOverlay: false)
                 .aspectRatio(City.W / City.H, contentMode: .fill)
+                .frame(height: 170, alignment: .bottom)
+                .clipped()
                 .blur(radius: 14)
-                .opacity(colorScheme == .dark ? 0.8 : 0.55)
+                .opacity(0.35)
+                .mask(LinearGradient(colors: [.black, .black.opacity(0)], startPoint: .center, endPoint: .bottom))
+                .drawingGroup()
         }
         .ignoresSafeArea()
         .accessibilityHidden(true)
@@ -113,8 +119,12 @@ struct SettingsView: View {
     }
 
     private func avatar(for name: String?) -> some View {
-        ZStack {
-            Circle().fill(.white)
+        let dark = colorScheme == .dark
+        let signedOut = appleAccount.account == nil
+        let fill: Color = signedOut ? Color(.systemGray4) : (dark ? .white : OnboardingPalette.ink)
+        let glyph: Color = signedOut ? .white : (dark ? OnboardingPalette.ink : .white)
+        return ZStack {
+            Circle().fill(fill)
             if let photo = ProfilePhoto.image(from: dataManager.user.photo) {
                 Image(uiImage: photo)
                     .resizable()
@@ -123,11 +133,11 @@ struct SettingsView: View {
             } else if let initial = name?.trimmingCharacters(in: .whitespaces).first {
                 Text(String(initial).uppercased())
                     .font(OnboardingPalette.display(26))
-                    .foregroundStyle(OnboardingPalette.ink)
+                    .foregroundStyle(glyph)
             } else {
                 Image(systemName: "person.fill")
                     .font(.system(size: 22, weight: .medium))
-                    .foregroundStyle(OnboardingPalette.ink)
+                    .foregroundStyle(glyph)
             }
         }
         .frame(width: 52, height: 52)
@@ -144,7 +154,7 @@ struct SettingsView: View {
                 SettingsRow(symbol: "wallet.bifold", title: "monthly_salary".localized) {
                     Text(salary > 0 ? CurrencyFormatter.formatFull(salary, currency: currency) : "not_set".localized)
                         .monospacedDigit()
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(NightTheme.secondaryLabel)
                 }
             }
             .accessibilityIdentifier("settings.salary")
@@ -184,34 +194,33 @@ struct SettingsView: View {
     private var moneySummary: some View {
         let spent = dataManager.getCurrentMonthExpensesTotal()
         let left = salary - spent
+        let over = salary > 0 && left < 0
+        let label = salary == 0 ? "settings_spent_this_month" : (over ? "settings_over_income" : "settings_left_this_month")
         return Button { showingMonthlySalary = true } label: {
             VStack(alignment: .leading, spacing: 6) {
-                Text((salary > 0 ? "settings_left_this_month" : "settings_spent_this_month").localized)
+                Text(label.localized)
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
-                Text(CurrencyFormatter.formatFull(salary > 0 ? left : spent, currency: currency))
-                    .font(NightTheme.display(34))
-                    .monospacedDigit()
-                    .foregroundStyle(left < 0 && salary > 0 ? Color(.systemRed) : .primary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
+                    .foregroundStyle(over ? NightTheme.statusRed : NightTheme.secondaryLabel)
+                // Over income: the amount over, without a minus, in red.
+                DisplayAmount(amount: salary > 0 ? abs(left) : spent, currency: currency, size: 30,
+                              color: over ? NightTheme.statusRed : .primary)
                 if salary > 0 {
                     ProgressView(value: min(1, max(0, spent / salary)))
-                        .tint(.primary)
+                        .tint(over ? NightTheme.statusRed : NightTheme.accent)
                     HStack {
                         Text(String(format: "settings_spent_amount".localized, CurrencyFormatter.formatFull(spent, currency: currency)))
                         Spacer(minLength: 8)
                         Text(String(format: "settings_income_amount".localized, CurrencyFormatter.formatFull(salary, currency: currency)))
                     }
-                    .font(.caption)
+                    .font(.footnote)
                     .monospacedDigit()
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(NightTheme.secondaryLabel)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                 } else {
                     Text("settings_set_income_hint".localized)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .font(.footnote)
+                        .foregroundStyle(NightTheme.secondaryLabel)
                 }
             }
             .padding(.vertical, 6)
@@ -332,8 +341,8 @@ struct SettingsView: View {
 
 // MARK: - Row
 
-/// One native row: a plain SF Symbol (no tile), the title, an optional trailing
-/// value, and a chevron for rows that open something.
+/// One native row: an icon tile, the title, an optional trailing value, and a chevron
+/// for rows that open something. The separator starts under the title.
 private struct SettingsRow<Trailing: View>: View {
     let symbol: String
     let title: String
@@ -350,14 +359,11 @@ private struct SettingsRow<Trailing: View>: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Image(systemName: symbol)
-                .font(.system(size: 19, weight: .regular))
-                .foregroundStyle(.primary)
-                .frame(width: 28, height: 28)
-                .accessibilityHidden(true)
+            IconChip(systemName: symbol, tint: .primary)
             Text(title)
                 .foregroundStyle(.primary)
                 .lineLimit(1)
+                .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
             Spacer(minLength: 8)
             trailing()
                 .lineLimit(1)

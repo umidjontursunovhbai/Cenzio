@@ -97,8 +97,8 @@ struct RecurringExpenseFormView: View {
                 } header: {
                     StreetSectionHeader(title: "upcoming_occurrences".localized)
                 } footer: {
-                    if let note = backfillNote {
-                        Text(note)
+                    if let footer = upcomingFooter {
+                        Text(footer)
                     }
                 }
                 .listRowBackground(NightTheme.glassFill)
@@ -182,6 +182,7 @@ struct RecurringExpenseFormView: View {
                 .padding(.bottom, 10)
         }
         .background(NightGround())
+        .saveBarFade()
     }
 
     /// Days of this month with expenses: the lit windows of the mini city.
@@ -202,20 +203,10 @@ struct RecurringExpenseFormView: View {
                 .onSubmit { focusedField = .amount }
                 .accessibilityIdentifier("recurringTitleField")
 
-            HStack(alignment: .firstTextBaseline) {
-                Text("amount".localized)
-                    .foregroundStyle(NightTheme.secondaryLabel)
-                Spacer()
+            AmountFieldRow(currency: dataManager.user.currency) {
                 TextField("0", text: $amount)
-                    .font(NightTheme.display(28, relativeTo: .title))
-                    .keyboardType(.decimalPad)
-                    .multilineTextAlignment(.trailing)
-                    .monospacedDigit()
                     .focused($focusedField, equals: .amount)
                     .accessibilityIdentifier("recurringAmountField")
-                Text(dataManager.user.currency.symbol)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(NightTheme.secondaryLabel)
             }
 
             CategoryMenuRow(
@@ -306,7 +297,17 @@ struct RecurringExpenseFormView: View {
         .listRowBackground(NightTheme.glassFill)
     }
 
+    /// "Then every month." when the schedule goes on past the three dates shown, then the backfill note.
+    private var upcomingFooter: String? {
+        let dates = RecurrencePreviewView.upcomingDates(recurrenceType: recurrence, startDate: startDate,
+                                                        endDate: hasEndDate ? endDate : nil, limit: 3)
+        let thenEvery = dates.count == 3 ? "recurring_then_every_\(recurrence.thenEveryKey)".localized : nil
+        let parts = [thenEvery, backfillNote].compactMap { $0 }
+        return parts.isEmpty ? nil : parts.joined(separator: " ")
+    }
+
     /// Past occurrences that saving will record immediately (a new bill starting last month).
+    /// An edited bill backfills only if it never ran yet (no processed date), so only then the note shows.
     private var backfillNote: String? {
         guard isActive else { return nil }
         if let existing, existing.lastProcessedDate != nil || !existing.isActive { return nil }
@@ -374,6 +375,20 @@ struct RecurringExpenseFormView: View {
 
 // MARK: - Recurrence Preview
 
+private extension RecurrenceType {
+    /// Suffix of the "recurring_then_every_*" strings.
+    var thenEveryKey: String {
+        switch self {
+        case .daily: return "daily"
+        case .weekly: return "weekly"
+        case .biweekly: return "biweekly"
+        case .monthly: return "monthly"
+        case .quarterly: return "quarterly"
+        case .yearly: return "yearly"
+        }
+    }
+}
+
 /// The next few charges from today (or from the start day, if it is later).
 struct RecurrencePreviewView: View {
     let recurrenceType: RecurrenceType
@@ -382,10 +397,10 @@ struct RecurrencePreviewView: View {
     var amount: Double? = nil
     var currency: Currency? = nil
 
-    private static let limit = 2
+    private static let limit = 3
 
     private var upcomingDates: [Date] {
-        RecurrencePreviewView.upcomingDates(recurrenceType: recurrenceType, startDate: startDate, endDate: endDate, limit: Self.limit + 1)
+        RecurrencePreviewView.upcomingDates(recurrenceType: recurrenceType, startDate: startDate, endDate: endDate, limit: Self.limit)
     }
 
     static func upcomingDates(
@@ -415,7 +430,7 @@ struct RecurrencePreviewView: View {
         let startDay = Calendar.current.startOfDay(for: startDate)
 
         VStack(alignment: .leading, spacing: 0) {
-            ForEach(Array(dates.prefix(Self.limit).enumerated()), id: \.offset) { index, date in
+            ForEach(Array(dates.enumerated()), id: \.offset) { index, date in
                 if index > 0 {
                     Rectangle().fill(NightTheme.hair).frame(height: 1)
                 }
@@ -442,14 +457,6 @@ struct RecurrencePreviewView: View {
                 }
                 .font(.subheadline.monospacedDigit())
                 .padding(.vertical, 9)
-            }
-
-            if dates.count > Self.limit {
-                Text("…")
-                    .font(.subheadline)
-                    .foregroundStyle(NightTheme.secondaryLabel)
-                    .padding(.leading, 28)
-                    .padding(.bottom, 4)
             }
         }
         .accessibilityElement(children: .combine)
