@@ -35,14 +35,14 @@ final class AppleAccountStore: ObservableObject {
         ProcessInfo.processInfo.environment["SMARTSPEND_SHOW_ONBOARDING"] == "1"
     #endif
 
-    /// The welcome screen shows until the owner signs in.
+    /// The welcome screen shows until the owner signs in or continues without an account.
     var showsWelcome: Bool {
         #if DEBUG
         // Debug builds can force the onboarding on launch (see debugShowsOnboarding).
         if debugShowsOnboarding, state != .checking { return true }
         #endif
-        // signing in is required: a signed-out owner always sees the welcome and sign-in
-        if case .signedOut = state { return true }
+        // signing in is optional (PRODUCT.md, App Review 5.1.1): skipping once is remembered
+        if case .signedOut = state { return !hasSkippedSignIn }
         return false
     }
 
@@ -104,7 +104,14 @@ final class AppleAccountStore: ObservableObject {
         }
     }
 
-    /// Signing in is required, so signing out returns to the sign-in screen.
+    /// "Continue without account" on the welcome screen: opens the app signed out.
+    /// The owner can still sign in later from Settings.
+    func continueWithoutAccount() {
+        errorMessage = nil
+        setSkippedSignIn(true)
+    }
+
+    /// Signing out keeps the owner in the app, signed out.
     func signOut() {
         keychain.delete()
         errorMessage = nil

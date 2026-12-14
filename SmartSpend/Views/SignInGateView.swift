@@ -5,7 +5,7 @@ import SwiftUI
 /// every page, and every expense is a lit window. The same city stays on screen; its sky,
 /// weather and street scene change on each swipe. The copy sits under the waterline. The user
 /// swipes left and right between pages; dots show where they are. The last page offers the
-/// optional Sign in with Apple. The app works fully without signing in.
+/// optional Sign in with Apple and "Continue without account". The app works fully without signing in.
 struct SignInGateView: View {
     @ObservedObject var store: AppleAccountStore = .shared
     @ObservedObject private var flags = FeatureFlags.shared
@@ -36,6 +36,16 @@ struct SignInGateView: View {
                     .frame(width: width, height: width * 500 / 390)
                     .frame(width: width, height: cityHeight, alignment: .bottom)
                     .clipped()
+                    .overlay(alignment: .top) {
+                        // day-sky page: a soft dark scrim keeps the white status bar readable
+                        LinearGradient(colors: [OnboardingPalette.ink.opacity(0.35), .clear],
+                                       startPoint: .top, endPoint: .bottom)
+                            .frame(height: proxy.safeAreaInsets.top + 16)
+                            .opacity(current == .privacy ? 1 : 0)
+                            .animation(.easeInOut(duration: 0.55), value: current)
+                            .allowsHitTesting(false)
+                            .accessibilityHidden(true)
+                    }
 
                 copyTrack(width: width)
                     .padding(.top, 20)
@@ -194,7 +204,7 @@ private struct PageCopy: View {
                     .font(OnboardingPalette.display(step == .welcome ? 76 : 42))
                     .tracking(step == .welcome ? 0.8 : 0)
                     .foregroundStyle(OnboardingPalette.fg)
-                    .lineLimit(2)
+                    .lineLimit(3)
                     .minimumScaleFactor(0.7)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
@@ -238,6 +248,16 @@ private struct PageCopy: View {
             .frame(height: 52)
             .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
             .accessibilityIdentifier("signin.apple")
+
+            // as available as Sign in with Apple: same width, signs in nothing
+            Button("onboarding_no_account".localized) {
+                store.continueWithoutAccount()
+            }
+            .font(.body.weight(.semibold))
+            .foregroundStyle(OnboardingPalette.silver)
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .contentShape(Rectangle())
+            .accessibilityIdentifier("signin.skip")
         }
     }
 }
