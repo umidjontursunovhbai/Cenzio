@@ -80,25 +80,23 @@ struct CurrencyFormatter {
     static func formatChartCompact(_ amount: Double, currency: Currency) -> String {
         let absolute = abs(amount)
         let sign = amount < 0 ? "-" : ""
-        let suffix: String
-        let value: Double
-
-        switch absolute {
-        case 1_000_000_000...:
-            value = absolute / 1_000_000_000
-            suffix = "B"
-        case 1_000_000...:
-            value = absolute / 1_000_000
-            suffix = "M"
-        case 1_000...:
-            value = absolute / 1_000
-            suffix = "K"
-        default:
-            value = absolute
-            suffix = ""
+        // One decimal under 100 ("15.5M"), whole numbers above ("250K"); no trailing ".0".
+        // A value that rounds up to 1000 moves to the next unit (999,960 -> "1M", not "1000K").
+        let units: [(divisor: Double, suffix: String)] = [(1_000_000_000, "B"), (1_000_000, "M"), (1_000, "K"), (1, "")]
+        func rounded(_ index: Int) -> (value: Double, decimals: Int) {
+            let raw = absolute / units[index].divisor
+            let decimals = raw < 100 ? 1 : 0
+            let factor = decimals == 1 ? 10.0 : 1.0
+            let value = (raw * factor).rounded() / factor
+            return (value, value.rounded() == value ? 0 : decimals)
         }
-
-        let decimals = value >= 10 || value.rounded() == value ? 0 : 1
+        var index = units.firstIndex { absolute >= $0.divisor } ?? units.count - 1
+        var (value, decimals) = rounded(index)
+        if value >= 1000, index > 0 {
+            index -= 1
+            (value, decimals) = rounded(index)
+        }
+        let suffix = units[index].suffix
         let number = String(format: "%.\(decimals)f", value)
 
         switch currency {

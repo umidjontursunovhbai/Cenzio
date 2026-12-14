@@ -104,7 +104,8 @@ struct DashboardView: View {
                             spotlightSection
                         }
 
-                        if !overview.previousMonthsWithExpenses.isEmpty {
+                        // hidden when the last six months hold no earlier spending
+                        if overview.monthlyHistory.dropLast().contains(where: { $0.amount > 0 }) {
                             monthlyHistorySection
                         }
                     }
@@ -116,7 +117,9 @@ struct DashboardView: View {
 
             }
             .background(NightGround())
-            .overlay(alignment: .top) { topScrollEdgeFade }
+            // content fades under the status bar, the Add pill and the tab bar
+            .scrollEdgeFade(.top)
+            .scrollEdgeFade(.bottom)
             .expenseEntryBar(ExpenseEntryBar(accessibilityPrefix: "dashboard", compact: true, isRecording: voice.isRecording, isProcessing: voice.isProcessing, onAdd: {
                 showingAddExpense = true
             }, onVoice: {
@@ -173,19 +176,6 @@ struct DashboardView: View {
                 if phase == .active { refreshOverview() }
             }
         }
-    }
-
-    /// Fades scrolled content out under the status bar: page ground at the top, clear 12 pt below it.
-    private var topScrollEdgeFade: some View {
-        GeometryReader { proxy in
-            let ground = colorScheme == .dark ? NightTheme.ink : Color(.systemGroupedBackground)
-            LinearGradient(colors: [ground, ground.opacity(0)], startPoint: .top, endPoint: .bottom)
-                .frame(height: proxy.safeAreaInsets.top + 12)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-                .ignoresSafeArea(edges: .top)
-        }
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
     }
 
     private var currency: Currency { dataManager.user.currency }
@@ -298,9 +288,6 @@ struct DashboardView: View {
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(NightTheme.secondaryLabel)
                 Spacer(minLength: 8)
-                if hasMonthSpending && overview.previousMonthToDateTotal > 0 {
-                    monthComparisonChip
-                }
             }
 
             heroAmount(amount, isOver: isOver)
@@ -316,6 +303,10 @@ struct DashboardView: View {
                 budgetMeter(income: income, snapshot: snapshot)
                     .padding(.top, 16)
             } else {
+                // without income there is no meter, so the comparison sits under the hero
+                monthComparisonLine
+                    .padding(.top, 6)
+                    .accessibilityElement(children: .combine)
                 setIncomeButton
                     .padding(.top, 16)
             }
@@ -367,7 +358,7 @@ struct DashboardView: View {
         let showsScene = !typeSize.isAccessibilitySize
 
         // The scene keeps the trailing edge of the row; a long amount scales down before it can reach it.
-        return HStack(alignment: .lastTextBaseline, spacing: 8) {
+        return HStack(alignment: .lastTextBaseline, spacing: 0) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(number)
                     .font(NightTheme.display(60))
@@ -378,17 +369,17 @@ struct DashboardView: View {
                 if currency == .uzs {
                     Text("so'm")
                         .font(NightTheme.display(22, weight: .semibold, relativeTo: .title2))
-                        .foregroundStyle(isOver ? Color(.systemRed) : NightTheme.secondaryLabel)
+                        .foregroundStyle(isOver ? NightTheme.statusRed : NightTheme.secondaryLabel)
                         .lineLimit(1)
                         .minimumScaleFactor(0.45)
                 }
             }
-            .foregroundStyle(isOver ? Color(.systemRed) : .primary)
+            .foregroundStyle(isOver ? NightTheme.statusRed : .primary)
             .lineLimit(1)
             .minimumScaleFactor(0.45)
             .layoutPriority(1)
 
-            Spacer(minLength: 8)
+            Spacer(minLength: 16)
 
             if showsScene {
                 PayScene()
@@ -401,22 +392,26 @@ struct DashboardView: View {
         .accessibilityLabel(full)
     }
 
-    /// Change against the same days of last month, as a quiet glass chip.
-    private var monthComparisonChip: some View {
+    /// "Spending +27% vs Nov" against the same days of last month: red when up, green when
+    /// down, "over 5×" when more than 5 times last month. Nil without last month's data.
+    private var monthComparison: (text: String, tint: Color, up: Bool?)? {
         let previous = overview.previousMonthToDateTotal
+        guard hasMonthSpending, previous > 0 else { return nil }
         let change = (overview.monthTotal - previous) / previous
         let percent = Int((abs(change) * 100).rounded())
-        let signed = (change > 0 ? "+" : change < 0 ? "\u{2212}" : "") + "\(percent)%"
-
-        return Text(String(format: "dash_vs_last_month_format".localized, signed))
-            .font(.caption.weight(.semibold))
-            .monospacedDigit()
-            .foregroundStyle(.primary)
-            .lineLimit(1)
-            .padding(.horizontal, 9)
-            .padding(.vertical, 4)
-            .background(Capsule().fill(NightTheme.glassFill))
-            .overlay(Capsule().stroke(NightTheme.glassLine, lineWidth: 1))
+        let lastMonth = calendar.date(byAdding: .month, value: -1, to: Date()) ?? Date()
+        let name = lastMonth.formatted(.dateTime.month(.abbreviated))
+        let text: String
+        // more than 5 times last month
+        if change > 4 {
+            text = String(format: "dash_spending_over_x_format".localized, "5", name)
+        } else {
+            let signed = (change > 0 && percent > 0 ? "+" : change < 0 && percent > 0 ? "\u{2212}" : "") + "\(percent)%"
+            text = String(format: "dash_spending_vs_format".localized, signed, name)
+        }
+        let up: Bool? = percent == 0 ? nil : change > 0
+        let tint: Color = up == nil ? NightTheme.secondaryLabel : (up! ? NightTheme.statusRed : NightTheme.statusGreen)
+        return (text, tint, up)
     }
 
     /// Income split into spent (solid), reserved for scheduled bills (dashed) and free (track).
@@ -432,7 +427,7 @@ struct DashboardView: View {
                 HStack(spacing: 2) {
                     if spent > 0 {
                         Rectangle()
-                            .fill(overspent ? Color(.systemRed) : NightTheme.accent)
+                            .fill(overspent ? NightTheme.statusRed : NightTheme.accent)
                             .frame(width: max(width * spent / income, 4))
                     }
                     if bills > 0 {
@@ -447,21 +442,47 @@ struct DashboardView: View {
             .clipShape(Capsule())
 
             HStack(spacing: 14) {
-                legendItem("dash_legend_spent".localized, value: compactMoney(overview.monthTotal))
-                if snapshot.upcomingRecurring > 0 {
-                    legendItem("dash_legend_bills".localized, value: compactMoney(snapshot.upcomingRecurring))
+                legendItem("dash_legend_spent".localized, value: compactMoney(overview.monthTotal)) {
+                    Capsule().fill(overspent ? NightTheme.statusRed : NightTheme.accent)
                 }
-                legendItem("dash_legend_free".localized, value: compactMoney(free))
+                if snapshot.upcomingRecurring > 0 {
+                    legendItem("dash_legend_bills".localized, value: compactMoney(snapshot.upcomingRecurring)) {
+                        DashedFill(color: NightTheme.secondaryLabel).clipShape(Capsule())
+                    }
+                }
+                legendItem("dash_legend_free".localized, value: compactMoney(free)) {
+                    Capsule().fill(NightTheme.track)
+                }
                 Spacer(minLength: 0)
             }
+            monthComparisonLine
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(String(format: "dash_meter_a11y_format".localized,
-                                   fullMoney(overview.monthTotal), fullMoney(snapshot.upcomingRecurring), fullMoney(free)))
+        .accessibilityLabel([String(format: "dash_meter_a11y_format".localized,
+                                    fullMoney(overview.monthTotal), fullMoney(snapshot.upcomingRecurring), fullMoney(free)),
+                             monthComparison?.text].compactMap { $0 }.joined(separator: ". "))
     }
 
-    private func legendItem(_ title: String, value: String) -> some View {
+    @ViewBuilder
+    private var monthComparisonLine: some View {
+        if let comparison = monthComparison {
+            HStack(spacing: 4) {
+                if let up = comparison.up {
+                    Image(systemName: up ? "arrow.up.right" : "arrow.down.right")
+                        .font(.caption2.weight(.bold))
+                }
+                Text(comparison.text).monospacedDigit()
+            }
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(comparison.tint)
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+        }
+    }
+
+    private func legendItem<Swatch: View>(_ title: String, value: String, @ViewBuilder swatch: () -> Swatch) -> some View {
         HStack(spacing: 4) {
+            swatch().frame(width: 10, height: 6)
             Text(title).foregroundStyle(NightTheme.secondaryLabel)
             Text(value).foregroundStyle(.primary).monospacedDigit()
         }
@@ -499,53 +520,112 @@ struct DashboardView: View {
 
     // MARK: - Metric trio
 
-    private var metricTrio: some View {
+    private struct TrioEntry {
+        let title: String
+        let amount: Double?
+        let color: Color
+    }
+
+    private var trioEntries: [TrioEntry] {
         let income = monthlySalary
         let snapshot = spendableSnapshot
         let forecastOverIncome = income > 0 && overview.projectedMonthTotal > income
+        var entries: [TrioEntry] = []
+        if income > 0 {
+            entries.append(TrioEntry(title: "dash_safe_per_day".localized, amount: snapshot.spendableToday,
+                                     color: snapshot.availableAfterBills <= 0 ? NightTheme.statusRed : .primary))
+        }
+        entries.append(TrioEntry(title: "dash_daily_average".localized,
+                                 amount: hasMonthSpending ? overview.dailyAverage : nil, color: .primary))
+        entries.append(TrioEntry(title: "dash_forecast".localized,
+                                 amount: hasMonthSpending ? overview.projectedMonthTotal : nil,
+                                 color: forecastOverIncome ? NightTheme.statusRed : .primary))
+        return entries
+    }
 
-        return HStack(spacing: 0) {
-            if income > 0 {
-                trioItem("dash_safe_per_day".localized, value: money(snapshot.spendableToday),
-                         color: snapshot.availableAfterBills <= 0 ? Color(.systemRed) : .primary, first: true)
-                trioDivider
+    /// One fit check for the whole row: all values shrink together (1, 0.86, 0.72), then all
+    /// switch to compact. Accessibility sizes stack the items vertically.
+    private var metricTrio: some View {
+        let entries = trioEntries
+        return Group {
+            if typeSize.isAccessibilitySize {
+                VStack(spacing: 0) {
+                    ForEach(Array(entries.enumerated()), id: \.offset) { index, entry in
+                        if index > 0 { Rectangle().fill(NightTheme.hair).frame(height: 1) }
+                        VStack(alignment: .leading, spacing: 3) {
+                            trioLabel(entry.title)
+                            trioValue(entry, compact: false, scale: 1)
+                                .minimumScaleFactor(0.5)
+                        }
+                        .padding(.vertical, 10)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .accessibilityElement(children: .combine)
+                    }
+                }
+            } else {
+                ViewThatFits(in: .horizontal) {
+                    trioRow(entries, compact: false, scale: 1)
+                    trioRow(entries, compact: false, scale: 0.86)
+                    trioRow(entries, compact: false, scale: 0.72)
+                    trioRow(entries, compact: true, scale: 1)
+                }
             }
-            trioItem("dash_daily_average".localized, value: hasMonthSpending ? money(overview.dailyAverage) : "—",
-                     first: income <= 0)
-            trioDivider
-            trioItem("dash_forecast".localized, value: hasMonthSpending ? money(overview.projectedMonthTotal) : "—",
-                     color: forecastOverIncome ? Color(.systemRed) : .primary)
         }
         .overlay(alignment: .top) { Rectangle().fill(NightTheme.hair).frame(height: 1) }
         .overlay(alignment: .bottom) { Rectangle().fill(NightTheme.hair).frame(height: 1) }
     }
 
-    private var trioDivider: some View {
-        Rectangle().fill(NightTheme.hair).frame(width: 1)
+    private func trioRow(_ entries: [TrioEntry], compact: Bool, scale: CGFloat) -> some View {
+        HStack(spacing: 0) {
+            ForEach(Array(entries.enumerated()), id: \.offset) { index, entry in
+                if index > 0 { Rectangle().fill(NightTheme.hair).frame(width: 1) }
+                VStack(alignment: .leading, spacing: 3) {
+                    trioLabel(entry.title)
+                    trioValue(entry, compact: compact, scale: scale)
+                        // the full rows must fit as they are; the compact row may still shrink
+                        .fixedSize(horizontal: !compact, vertical: false)
+                        .minimumScaleFactor(compact ? 0.6 : 1)
+                }
+                .padding(.vertical, 12)
+                .padding(.leading, index == 0 ? 0 : 12)
+                .padding(.trailing, 4)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityElement(children: .combine)
+            }
+        }
     }
 
-    private func trioItem(_ title: String, value: String, color: Color = .primary, first: Bool = false) -> some View {
-        VStack(alignment: .leading, spacing: 3) {
-            Text(title)
-                .font(.caption.weight(.medium))
-                .foregroundStyle(NightTheme.secondaryLabel)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
-            Text(value)
-                .font(NightTheme.display(22, weight: .bold, relativeTo: .title2))
+    private func trioLabel(_ title: String) -> some View {
+        Text(title)
+            .font(.caption.weight(.medium))
+            .foregroundStyle(NightTheme.secondaryLabel)
+            .lineLimit(1)
+            .minimumScaleFactor(0.86)
+    }
+
+    /// Display-font number with a smaller unit that keeps its size; rolls when the value changes.
+    private func trioValue(_ entry: TrioEntry, compact: Bool, scale: CGFloat) -> some View {
+        let text = entry.amount.map {
+            compact ? CurrencyFormatter.formatChartCompact($0, currency: currency) : fullMoney($0)
+        } ?? "—"
+        let parts = DisplayAmount.split(text)
+        return HStack(alignment: .firstTextBaseline, spacing: 22 * 0.12) {
+            Text(parts.number)
+                .font(NightTheme.display(22 * scale, weight: .heavy, relativeTo: .title2))
+                .foregroundStyle(entry.color)
                 .monospacedDigit()
-                .foregroundStyle(color)
-                .lineLimit(1)
-                .minimumScaleFactor(0.55)
-                .contentTransition(.numericText())
+                .contentTransition(.numericText(value: entry.amount ?? 0))
                 // overview is set without animation; animate only this value so it rolls.
-                .animation(reduceMotion ? nil : .snappy, value: value)
+                .animation(reduceMotion ? nil : .snappy, value: entry.amount)
+            if let unit = parts.unit {
+                Text(unit)
+                    .font(NightTheme.display(22 * 0.68, weight: .semibold, relativeTo: .title2))
+                    .foregroundStyle(NightTheme.secondaryLabel)
+            }
         }
-        .padding(.vertical, 12)
-        .padding(.leading, first ? 0 : 12)
-        .padding(.trailing, 4)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .combine)
+        .lineLimit(1)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(entry.amount.map { fullMoney($0) } ?? "—")
     }
 
     // MARK: - Spending pace
@@ -554,7 +634,7 @@ struct DashboardView: View {
         let days = max(overview.daysInMonth, 1)
         let current = overview.monthCumulative
         let previous = overview.previousMonthCumulative.filter { $0.day <= days }
-        let maxY = max(current.last?.amount ?? 0, previous.map(\.amount).max() ?? 0, 1) * 1.1
+        let maxY = max(current.last?.amount ?? 0, previous.map(\.amount).max() ?? 0, 1) * 1.15
         let dailyMax = max(overview.calendarDays.map(\.amount).max() ?? 0, 1)
         let barScale = maxY * 0.38 / dailyMax
         let selected = selectedPaceDay.map { min(max(Int($0.rounded()), 1), days) }
@@ -566,35 +646,38 @@ struct DashboardView: View {
             NightSectionHeader(title: "dash_spending_pace".localized)
 
             VStack(alignment: .leading, spacing: 0) {
-                HStack(alignment: .lastTextBaseline, spacing: 18) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(selected.map { String(format: "dash_day_format".localized, $0) } ?? "dash_so_far".localized)
-                            .font(.caption.weight(.medium))
-                            .foregroundStyle(NightTheme.secondaryLabel)
-                        Text(compactMoney(soFar))
-                            .font(NightTheme.display(30))
-                            .monospacedDigit()
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.6)
-                    }
-                    .accessibilityElement(children: .combine)
-                    if hasPrevious {
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text("dashboard_last_month".localized)
-                                .font(.caption.weight(.medium))
-                                .foregroundStyle(NightTheme.secondaryLabel)
-                            Text(compactMoney(lastAtDay))
-                                .font(NightTheme.display(17, weight: .semibold, relativeTo: .headline))
-                                .foregroundStyle(NightTheme.secondaryLabel)
-                                .monospacedDigit()
-                                .lineLimit(1)
+                // One grid: labels on one line, values on one baseline, delta chip on the right.
+                HStack(alignment: .center, spacing: 0) {
+                    Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 18, verticalSpacing: 4) {
+                        GridRow {
+                            Text(selected.map { String(format: "dash_day_format".localized, $0) } ?? "dash_so_far".localized)
+                            if hasPrevious { Text("dashboard_last_month".localized) }
                         }
-                        .accessibilityElement(children: .combine)
+                        .font(.footnote)
+                        .foregroundStyle(NightTheme.secondaryLabel)
+                        .lineLimit(1)
+                        .fixedSize()
+                        GridRow(alignment: .lastTextBaseline) {
+                            Text(compactMoney(soFar))
+                                .font(NightTheme.display(22, weight: .heavy, relativeTo: .title2))
+                            if hasPrevious {
+                                Text(compactMoney(lastAtDay))
+                                    .font(NightTheme.display(17, weight: .semibold, relativeTo: .headline))
+                                    .foregroundStyle(NightTheme.secondaryLabel)
+                            }
+                        }
+                        .monospacedDigit()
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
                     }
-                    Spacer(minLength: 0)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel([
+                        (selected.map { String(format: "dash_day_format".localized, $0) } ?? "dash_so_far".localized) + " " + compactMoney(soFar),
+                        hasPrevious ? "dashboard_last_month".localized + " " + compactMoney(lastAtDay) : nil
+                    ].compactMap { $0 }.joined(separator: ", "))
+                    Spacer(minLength: 8)
                     if hasPrevious, selected == nil {
                         paceDeltaChip(current: soFar, previous: lastAtDay)
-                            .alignmentGuide(.lastTextBaseline) { $0[.bottom] - 2 }
                     }
                 }
                 .padding(.horizontal, 16)
@@ -615,12 +698,12 @@ struct DashboardView: View {
                     if hasPrevious {
                         paceKey("dashboard_last_month".localized) {
                             Capsule()
-                                .stroke(NightTheme.secondaryLabel, style: StrokeStyle(lineWidth: 2, dash: [3, 3]))
+                                .stroke(NightTheme.secondaryLabel, style: StrokeStyle(lineWidth: 1.6, dash: [3, 3]))
                                 .frame(width: 14, height: 1)
                         }
                     }
                     paceKey("dash_key_daily".localized) {
-                        RoundedRectangle(cornerRadius: 1.5).fill(paceBarColor(today: false)).frame(width: 6, height: 9)
+                        RoundedRectangle(cornerRadius: 1.5).fill(paceBarColor(today: true)).frame(width: 6, height: 9)
                     }
                 }
                 .padding(.horizontal, 16)
@@ -635,7 +718,7 @@ struct DashboardView: View {
     private func paceDeltaChip(current: Double, previous: Double) -> some View {
         let diff = current - previous
         let less = diff <= 0
-        let tint = less ? Color(.systemGreen) : Color(.systemRed)
+        let tint = less ? NightTheme.statusGreen : NightTheme.statusRed
         return Text(String(format: (less ? "dash_delta_less_format" : "dash_delta_more_format").localized, compactMoney(abs(diff))))
             .font(.caption.weight(.semibold))
             .monospacedDigit()
@@ -649,9 +732,9 @@ struct DashboardView: View {
 
     private func paceBarColor(today: Bool) -> Color {
         if colorScheme == .dark {
-            return today ? Color(red: 58 / 255, green: 69 / 255, blue: 102 / 255) : Color(red: 34 / 255, green: 43 / 255, blue: 68 / 255)
+            return NightTheme.fg.opacity(today ? 0.26 : 0.13)
         }
-        return NightTheme.ink.opacity(today ? 0.24 : 0.12)
+        return NightTheme.ink.opacity(today ? 0.34 : 0.17)
     }
 
     private func paceKey<Mark: View>(_ title: String, @ViewBuilder mark: () -> Mark) -> some View {
@@ -674,6 +757,8 @@ struct DashboardView: View {
 
         return GeometryReader { proxy in
             let barWidth = max(proxy.size.width / Double(days) * 0.62, 2)
+            // today keeps 10 pt so its lit window sits inside the building (plot is ~122 pt tall)
+            let todayMin = maxY * 10 / max(proxy.size.height - 18, 1)
             Chart {
                 ForEach(overview.calendarDays) { day in
                     if day.isFuture {
@@ -683,7 +768,8 @@ struct DashboardView: View {
                             .cornerRadius(1)
                     } else if day.amount > 0 {
                         BarMark(x: .value("Day", Double(day.day)), yStart: .value("Amount", 0.0),
-                                yEnd: .value("Amount", day.amount * barScale), width: .fixed(barWidth))
+                                yEnd: .value("Amount", day.day == todayPoint?.day ? max(day.amount * barScale, todayMin) : day.amount * barScale),
+                                width: .fixed(barWidth))
                             .foregroundStyle(paceBarColor(today: day.day == todayPoint?.day))
                             .cornerRadius(1.2)
                             .annotation(position: .overlay, alignment: .top) {
@@ -704,15 +790,15 @@ struct DashboardView: View {
                 ForEach(previous) { point in
                     LineMark(x: .value("Day", Double(point.day)), y: .value("Amount", point.amount),
                              series: .value("Month", "previous"))
-                        .foregroundStyle(NightTheme.secondaryLabel.opacity(0.6))
-                        .lineStyle(StrokeStyle(lineWidth: 1.4, dash: [3, 4]))
+                        .foregroundStyle(NightTheme.secondaryLabel.opacity(colorScheme == .dark ? 0.65 : 1))
+                        .lineStyle(StrokeStyle(lineWidth: 1.6, dash: [3, 4]))
                         .interpolationMethod(.monotone)
                 }
                 ForEach(current) { point in
                     LineMark(x: .value("Day", Double(point.day)), y: .value("Amount", point.amount),
                              series: .value("Month", "current"))
                         .foregroundStyle(NightTheme.accent)
-                        .lineStyle(StrokeStyle(lineWidth: 2.4, lineCap: .round, lineJoin: .round))
+                        .lineStyle(StrokeStyle(lineWidth: 2.6, lineCap: .round, lineJoin: .round))
                         .interpolationMethod(.monotone)
                 }
 
@@ -733,7 +819,10 @@ struct DashboardView: View {
                                     .overlay(Circle().stroke(colorScheme == .dark ? NightTheme.ink : .white, lineWidth: 1.5))
                             }
                         }
-                        .annotation(position: .top, spacing: 4) {
+                        // near the top the label sits beside the dot (right early in the month, left later),
+                        // so it never reaches the header or the card edge
+                        .annotation(position: todayPoint.amount / maxY <= 0.75 ? .top
+                                     : (Double(todayPoint.day) <= Double(days) / 3 ? .trailing : .leading), spacing: 6) {
                             Text("dash_today_short".localized)
                                 .font(.caption2)
                                 .foregroundStyle(.primary)
@@ -746,7 +835,8 @@ struct DashboardView: View {
             .chartYAxis(.hidden)
             .chartXAxis {
                 AxisMarks(values: [1.0, 15.0, Double(days)]) { value in
-                    AxisValueLabel {
+                    let edge = value.as(Double.self) ?? 15
+                    AxisValueLabel(anchor: edge == 1 ? .topLeading : edge == Double(days) ? .topTrailing : .top) {
                         if let day = value.as(Double.self) {
                             Text(day == 1 ? firstLabel : String(Int(day)))
                                 .font(.caption2)
@@ -782,7 +872,7 @@ struct DashboardView: View {
                     HStack {
                         Text("other_categories".localized)
                         Spacer()
-                        Text(money(overview.sortedCategories.dropFirst(rows.count).reduce(0) { $0 + $1.amount }))
+                        Text(fullMoney(overview.sortedCategories.dropFirst(rows.count).reduce(0) { $0 + $1.amount }))
                             .monospacedDigit()
                     }
                     .font(.footnote)
@@ -802,15 +892,15 @@ struct DashboardView: View {
         let isOver = (limit.map { item.amount > $0 }) ?? false
         let caption: String? = limit.map { limit in
             isOver
-                ? String(format: "dash_budget_over_format".localized, compactMoney(item.amount - limit))
-                : String(format: "dash_budget_of_format".localized, compactMoney(limit))
+                ? String(format: "dash_budget_over_format".localized, fullMoney(item.amount - limit))
+                : String(format: "dash_budget_of_format".localized, fullMoney(limit))
         }
 
         return Button {
             selectedBudgetCategory = category
         } label: {
             HStack(spacing: 12) {
-                rowIcon(HeroIcon(systemName: category.iconSystemName, size: 17))
+                IconChip(heroIcon: category.iconSystemName, tint: .primary)
 
                 VStack(alignment: .leading, spacing: 7) {
                     Text(category.name)
@@ -821,7 +911,7 @@ struct DashboardView: View {
                         ZStack(alignment: .leading) {
                             Capsule().fill(NightTheme.track)
                             Capsule()
-                                .fill(isOver ? Color(.systemRed) : NightTheme.accent)
+                                .fill(isOver ? NightTheme.statusRed : NightTheme.accent)
                                 .frame(width: max(proxy.size.width * min(progress, 1), 4))
                         }
                     }
@@ -829,16 +919,16 @@ struct DashboardView: View {
                 }
 
                 VStack(alignment: .trailing, spacing: 2) {
-                    Text(compactMoney(item.amount))
+                    Text(fullMoney(item.amount))
                         .font(.subheadline.weight(.semibold))
                         .monospacedDigit()
-                        .foregroundStyle(isOver ? Color(.systemRed) : .primary)
+                        .foregroundStyle(isOver ? NightTheme.statusRed : .primary)
                         .lineLimit(1)
                     if let caption {
                         Text(caption)
                             .font(.caption2.weight(.medium))
                             .monospacedDigit()
-                            .foregroundStyle(isOver ? Color(.systemRed) : NightTheme.secondaryLabel)
+                            .foregroundStyle(isOver ? NightTheme.statusRed : NightTheme.secondaryLabel)
                             .lineLimit(1)
                     }
                 }
@@ -910,7 +1000,7 @@ struct DashboardView: View {
 
     private func rankedRow(rank: Int, icon: String, title: String, subtitle: String, amount: Double) -> some View {
         HStack(spacing: 12) {
-            rowIcon(HeroIcon(systemName: icon, size: 17))
+            IconChip(heroIcon: icon, tint: .primary)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                     .font(.subheadline.weight(.medium))
@@ -921,7 +1011,7 @@ struct DashboardView: View {
                     .lineLimit(1)
             }
             Spacer(minLength: 8)
-            Text(compactMoney(amount))
+            Text(fullMoney(amount))
                 .font(.subheadline.weight(.semibold))
                 .monospacedDigit()
                 .lineLimit(1)
@@ -1007,19 +1097,8 @@ struct DashboardView: View {
         if manual { insightTimerToken += 1 }
     }
 
-    /// Lit-window amber; a deeper amber by day so the kicker text stays readable on white.
-    private var weekAmber: Color {
-        colorScheme == .dark ? NightTheme.window : Color(red: 0.62, green: 0.38, blue: 0.05)
-    }
-
     private func insightContent(_ insight: DashboardOverview.WeeklyInsight) -> some View {
         VStack(alignment: .leading, spacing: 3) {
-            Text(insight.kickerKey.localized)
-                .font(.caption2.weight(.semibold))
-                .tracking(1)
-                .textCase(.uppercase)
-                .foregroundStyle(weekAmber)
-                .lineLimit(1)
             leadText(insight.headlineKey, insight.headlineArgs, strongFont: .subheadline.weight(.semibold))
                 .font(.subheadline)
                 .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
@@ -1036,7 +1115,7 @@ struct DashboardView: View {
     /// Kicker, headline and caption as one spoken line for VoiceOver.
     private func insightSpeech(_ insight: DashboardOverview.WeeklyInsight) -> String {
         let headline: String = leadString(insight.headlineKey, insight.headlineArgs)
-        return [insight.kickerKey.localized, headline, insight.caption].joined(separator: ". ")
+        return [headline, insight.caption].joined(separator: ". ")
     }
 
     private func weeklyHighlightsSection(_ insights: [DashboardOverview.WeeklyInsight]) -> some View {
@@ -1066,8 +1145,21 @@ struct DashboardView: View {
             }
             // Sliding text stops at the card's edges instead of drawing over them.
             .mask { Rectangle().padding(.horizontal, -16).padding(.vertical, -6) }
+            .overlay(alignment: .bottom) {
+                HStack(spacing: 6) {
+                    ForEach(0..<count, id: \.self) { dot in
+                        Circle()
+                            .fill(dot == index ? AnyShapeStyle(.primary) : AnyShapeStyle(NightTheme.secondaryLabel.opacity(0.45)))
+                            .frame(width: 6, height: 6)
+                    }
+                }
+                .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: index)
+                .alignmentGuide(.bottom) { $0[.top] - 10 }
+                .accessibilityHidden(true)
+            }
             .padding(.horizontal, 16)
-            .padding(.vertical, 12)
+            .padding(.top, 12)
+            .padding(.bottom, 28)
             .nightGroup()
             .contentShape(Rectangle())
             .onTapGesture { showInsight(index + 1, count: count, manual: true) }
@@ -1109,7 +1201,8 @@ struct DashboardView: View {
     // MARK: - Monthly history
 
     private var monthlyHistorySection: some View {
-        let history = overview.monthlyHistory
+        // starts at the first month with data
+        let history = Array(overview.monthlyHistory.drop { $0.amount <= 0 })
         let previousNonZero = history.dropLast().map(\.amount).filter { $0 > 0 }
         let average = previousNonZero.isEmpty ? 0 : previousNonZero.reduce(0, +) / Double(previousNonZero.count)
         let forecast = max(overview.projectedMonthTotal, history.last?.amount ?? 0)
@@ -1203,7 +1296,7 @@ struct DashboardView: View {
                             let trackWidth = max(proxy.size.width - trackX - columnSpacing - amountWidth, 0)
                             let x = trackX + trackWidth * average / scale
                             StraightLine(vertical: true)
-                                .stroke(NightTheme.window.opacity(0.75), style: StrokeStyle(lineWidth: 1.5, dash: [3, 3]))
+                                .stroke(NightTheme.secondaryLabel, style: StrokeStyle(lineWidth: 1.5, dash: [3, 3]))
                                 .frame(width: 2, height: proxy.size.height + 2)
                                 .position(x: x, y: proxy.size.height / 2 - 1)
                         }
@@ -1223,7 +1316,7 @@ struct DashboardView: View {
                     if average > 0 {
                         paceKey(String(format: "dash_key_average_format".localized, compactMoney(average))) {
                             Rectangle()
-                                .stroke(NightTheme.window.opacity(0.85), style: StrokeStyle(lineWidth: 1.5, dash: [2, 2]))
+                                .stroke(NightTheme.secondaryLabel, style: StrokeStyle(lineWidth: 1.5, dash: [2, 2]))
                                 .frame(width: 0.1, height: 10)
                         }
                     }
@@ -1263,7 +1356,7 @@ struct DashboardView: View {
                     if index > 0 { rowDivider }
                     let category = dataManager.resolveCategory(id: bill.categoryId)
                     HStack(spacing: 12) {
-                        rowIcon(HeroIcon(systemName: category.iconSystemName, size: 17))
+                        IconChip(heroIcon: category.iconSystemName, tint: .primary)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(bill.title)
                                 .font(.subheadline.weight(.medium))
@@ -1273,7 +1366,7 @@ struct DashboardView: View {
                                 .foregroundStyle(NightTheme.secondaryLabel)
                         }
                         Spacer(minLength: 8)
-                        Text(money(bill.amount))
+                        Text(fullMoney(bill.amount))
                             .font(.subheadline.weight(.semibold))
                             .monospacedDigit()
                             .lineLimit(1)
@@ -1463,7 +1556,7 @@ struct PayScene: View {
         if b < 1 {
             let slide = b < 0.75 ? 17 * (b / 0.75) : 17 + (b - 0.75) / 0.25
             let shift = -34 * (1 - we)
-            let alpha = (b < 0.75 ? 1 : 1 - (b - 0.75) / 0.25) * (fadesIn ? we : 1)
+            let alpha = (b < 0.75 ? 1 : 1 - (b - 0.75) / 0.25) * (fadesIn ? min(w / 0.25, 1) : 1)
             // turns with the buyer while in the hand, then slides toward the seller
             let rel = 49 + 3 - buyerMid
             let mid = buyerMid + shift + flip * rel + slide
@@ -1485,7 +1578,8 @@ struct PayScene: View {
         let walkBob = 0.7 * abs(cos(phase)) * stride
         let up = buyerBob + walkBob
         var buyer = ctx
-        buyer.opacity = fadesIn ? we : 1
+        // fades in over the first quarter of the walk only, then full strength
+        buyer.opacity = fadesIn ? min(w / 0.25, 1) : 1
         buyer.translateBy(x: -34 * (1 - we) + buyerMid, y: 0)
         buyer.scaleBy(x: flip, y: 1)
         buyer.translateBy(x: -buyerMid, y: 0)
