@@ -4216,7 +4216,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No Recurring Expenses"
+            "value": "No recurring expenses"
           }
         },
         "ru": {
@@ -11720,19 +11720,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Swipe right to restore. Expenses are removed for good 30 days after deletion."
+            "value": "Swipe left to restore. Expenses are removed for good 30 days after deletion."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Смахните вправо, чтобы восстановить. Расходы удаляются навсегда через 30 дней после удаления."
+            "value": "Смахните влево, чтобы восстановить. Расходы удаляются навсегда через 30 дней после удаления."
           }
         },
         "uz": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tiklash uchun o‘ngga suring. Xarajatlar o‘chirilgandan 30 kun keyin butunlay o‘chadi."
+            "value": "Tiklash uchun chapga suring. Xarajatlar o‘chirilgandan 30 kun keyin butunlay o‘chadi."
           }
         }
       }
@@ -15465,6 +15465,144 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sanani tekshiring: %@"
+          }
+        }
+      }
+    },
+    "recurring_then_every_daily": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Then every day."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Далее каждый день."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keyin har kuni."
+          }
+        }
+      }
+    },
+    "recurring_then_every_weekly": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Then every week."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Далее каждую неделю."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keyin har hafta."
+          }
+        }
+      }
+    },
+    "recurring_then_every_biweekly": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Then every 2 weeks."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Далее каждые 2 недели."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keyin har 2 haftada."
+          }
+        }
+      }
+    },
+    "recurring_then_every_monthly": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Then every month."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Далее каждый месяц."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keyin har oy."
+          }
+        }
+      }
+    },
+    "recurring_then_every_quarterly": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Then every 3 months."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Далее каждые 3 месяца."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keyin har 3 oyda."
+          }
+        }
+      }
+    },
+    "recurring_then_every_yearly": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Then every year."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Далее каждый год."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keyin har yili."
           }
         }
       }

@@ -329,12 +329,14 @@ struct ExpenseListView: View {
     // MARK: - Filter chips
 
     private var filterChips: some View {
+        ScrollViewReader { proxy in
         ScrollView(.horizontal) {
             HStack(spacing: iOSDesignSystem.Spacing.small) {
                 ForEach(ExpensePeriod.quickPeriods, id: \.self) { period in
                     chip(period.localizedName, isOn: query.period == period) {
                         query.period = period
                     }
+                    .id(ChipID.period(period.rawValue))
                 }
 
                 chip(query.period == .custom ? ExpenseRangeText.text(from: query.customStart, through: query.customEnd) : "exp_custom_range".localized,
@@ -342,21 +344,41 @@ struct ExpenseListView: View {
                      isOn: query.period == .custom) {
                     showingRangePicker = true
                 }
+                .id(ChipID.custom)
 
                 if !query.categoryIds.isEmpty {
                     chip(categoryChipTitle, systemImage: "xmark", isOn: true) {
                         withAnimation(motion) { query.categoryIds.removeAll() }
                     }
                     .accessibilityHint("exp_remove_category_filter".localized)
+                    .id(ChipID.category)
+                    .transition(.opacity.combined(with: .scale(scale: 0.8, anchor: .leading)))
                 }
             }
             .padding(.horizontal, 20)
         }
         .scrollIndicators(.hidden)
+        // Both edges fade, so a cut chip reads as "scroll for more".
+        .mask(
+            LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.04),
+                                   .init(color: .black, location: 0.9), .init(color: .clear, location: 1)],
+                           startPoint: .leading, endPoint: .trailing)
+        )
+        .onChange(of: query.period) { _, period in
+            let id: ChipID = period == .custom ? .custom : .period(period.rawValue)
+            withAnimation(motion) { proxy.scrollTo(id, anchor: .center) }
+        }
+        .onChange(of: query.categoryIds.isEmpty) { _, isEmpty in
+            guard !isEmpty else { return }
+            withAnimation(motion) { proxy.scrollTo(ChipID.category, anchor: .trailing) }
+        }
+        }
         .padding(.bottom, iOSDesignSystem.Spacing.small)
         .disabled(isSelecting)
         .opacity(isSelecting ? 0.5 : 1)
     }
+
+    private enum ChipID: Hashable { case period(String), custom, category }
 
     private var categoryChipTitle: String {
         let names = sortedCategories.filter { query.categoryIds.contains($0.id) }.map(\.name)
@@ -480,7 +502,7 @@ struct ExpenseListView: View {
             .scrollContentBackground(.hidden)
             .scrollDismissesKeyboard(.immediately)
             // Keeps the last rows scrollable above the entry bar and floating tab bar.
-            .contentMargins(.bottom, 76 + tabBarClearance, for: .scrollContent)
+            .contentMargins(.bottom, 76 + 20 + tabBarClearance, for: .scrollContent)
             .animation(reduceMotion ? .easeInOut(duration: 0.2) : .snappy(duration: 0.25), value: isSelecting)
             .onChange(of: scrollToTopRequest) { _, _ in
                 guard let first = groups.first?.id else { return }
@@ -1366,8 +1388,9 @@ struct EmptyStreetView: View {
 
     var body: some View {
         let dark = colorScheme == .dark
-        let building = dark ? Color(red: 22 / 255, green: 28 / 255, blue: 44 / 255) : Color(.systemGray5)
-        let window = dark ? Color(red: 35 / 255, green: 43 / 255, blue: 64 / 255) : Color(.systemGray4)
+        // Light: soft ink building with white unlit windows, so it reads on the grouped page.
+        let building = dark ? Color(red: 22 / 255, green: 28 / 255, blue: 44 / 255) : Color.primary.opacity(0.09)
+        let window = dark ? Color(red: 35 / 255, green: 43 / 255, blue: 64 / 255) : Color.white
         let figureColor = NightTheme.figure(colorScheme)
         ZStack(alignment: .topLeading) {
             Canvas { ctx, _ in
