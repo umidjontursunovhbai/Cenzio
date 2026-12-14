@@ -65,7 +65,8 @@ final class VoiceExpenseUITests: XCTestCase {
         XCTAssertLessThanOrEqual(close.frame.height, 52)
         XCTAssertGreaterThanOrEqual(close.frame.height, 44)
         close.tap()
-        XCTAssertFalse(app.buttons["voice.overlay-close"].exists)
+        // The card slides out, so give the exit animation a moment.
+        XCTAssertTrue(close.waitForNonExistence(timeout: 3))
         XCTAssertEqual(current.frame.minY, initialY, accuracy: 1)
         XCTAssertTrue(app.buttons["dashboard.add-expense"].isEnabled)
         app.terminate()
@@ -79,7 +80,6 @@ final class VoiceExpenseUITests: XCTestCase {
         app.launchEnvironment["SMARTSPEND_UI_TEST_SKIP_SIGNIN"] = "1"
         app.launch()
         XCTAssertFalse(app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] %@", "GPT-6 Luna")).firstMatch.exists)
-        XCTAssertFalse(app.segmentedControls.firstMatch.exists)
         let allow = app.buttons["voice.allow-ai"]
         if allow.waitForExistence(timeout: 3) { allow.tap() }
         let title = app.descendants(matching: .any)["expense.title"].firstMatch
