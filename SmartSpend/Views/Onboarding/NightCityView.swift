@@ -667,13 +667,14 @@ private struct CityOverlay: View {
 
     /// A tag pinned next to a window: on its right, or on its left when the window is past the middle.
     @ViewBuilder
-    private func anchored(_ win: Win, _ title: String, _ sub: String, at: Double) -> some View {
+    /// `lift` moves only the box up (positive) or down (negative); the tick stays on the window.
+    private func anchored(_ win: Win, _ title: String, _ sub: String, at: Double, lift: CGFloat = 0) -> some View {
         let tower = frame.s.towers[win.t]
         let p = City.winXY(tower, win.c, win.r)
         let left = p.x > 200
         let tick = Rectangle().fill(OnboardingPalette.silver.opacity(0.7)).frame(width: 16, height: 1)
         let row = HStack(spacing: 8) {
-            if left { tagBox(title, sub); tick } else { tick; tagBox(title, sub) }
+            if left { tagBox(title, sub).offset(y: -lift); tick } else { tick; tagBox(title, sub).offset(y: -lift) }
         }
         .fixedSize()
         .opacity(fade(at))
@@ -730,10 +731,11 @@ private struct CityOverlay: View {
     private var voice: some View {
         let script = VoiceScript.current
         let shown = script.typed(at: t)
-        let words = [("onboarding_tag_coffee", City.coffee), ("onboarding_tag_taxi", City.taxi), ("onboarding_tag_lunch", City.lunch)]
+        // Coffee and Lunch windows are 20 pt apart, so their tags overlapped: Coffee sits low, Lunch high
+        let words: [(String, Win, CGFloat)] = [("onboarding_tag_coffee", City.coffee, -13), ("onboarding_tag_taxi", City.taxi, 0), ("onboarding_tag_lunch", City.lunch, 13)]
         return ZStack(alignment: .topLeading) {
             ForEach(0..<3, id: \.self) { i in
-                anchored(words[i].1, words[i].0, "onboarding_tag_expense", at: script.lightTimes[i])
+                anchored(words[i].1, words[i].0, "onboarding_tag_expense", at: script.lightTimes[i], lift: words[i].2)
             }
             HStack(spacing: 10) {
                 Image(systemName: "mic")

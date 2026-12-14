@@ -48,6 +48,14 @@ Rules:
 - Primary button: capsule, 52 pt tall, `fg` fill with `ink` text (dark), `ink` fill with white text (light).
 - Secondary button: glass capsule with white text.
 - Dashboard header: a sharp (not blurred) skyline band, 150 pt. Lit windows = days of this month with at least one expense.
+- Mockup port (owner, 2026-12-14):
+  - Secondary text in light mode is rgb(60,60,67) at 0.8, so it passes AA on white and the grouped background.
+  - Status green/orange/red are the system colors, high-contrast variants in light mode. No hex literals.
+  - Row icons sit in a 32 pt `IconChip` (radius 9, 18 pt glyph); list separators start at 60 pt.
+  - Disabled primary capsule: fill + hairline + dim label, not 0.4 opacity.
+  - Sheets: dark background #121620; corner radius 34 below iOS 26 (26 rounds them itself). Add/Edit forms are full-screen covers.
+  - Tab bar: the selected capsule slides between items.
+  - Scrolling lists fade softly at the top and bottom edges.
 
 ## 4b. Dashboard (mockup v8, owner, 2026-11-26)
 
@@ -55,6 +63,8 @@ Rules:
 - No skyline and no sky glow on the dashboard: the page is one flat dark ground from top to bottom (no towers, windows, stars, lamps, taxi).
 - The money left stands on the street with no card: label + glass chip (vs last month), amount at 60 pt,
   meter (spent solid, bills dashed, free track), legend. Then a trio between hairlines: safe per day, daily average, forecast.
+- Money amounts use `DisplayAmount`: the number shrinks to 0.72 then goes compact; "so'm" never shrinks.
+  The trio shrinks together, then switches to compact numbers.
 - Sections are Big Shoulders 600 headings (21 pt) over white glass groups (`nightGroup()`, 22 pt corners).
 - Pace chart: daily spend as small buildings (today has a lit window), running total line with soft fill, last month dashed.
 - Removed by the owner: taxi, avatar, today/this-week cards, the week section, the walker on Add.
@@ -87,8 +97,9 @@ Motion:
 - One action when the screen appears: walk in about 40 pt over 1.2 s, then stop in a rest pose.
 - Save button: on tap, the shopper turns and one window lights in the mini city (the onboarding promise).
 - Option B only: the taxi drives across the dashboard band once per visit.
-- No looping idle motion. Nothing moves on scroll.
-- Reduce Motion: no entrance, figures drawn at rest; the window lights without a fade.
+- Slow pacing loops are allowed (owner, 2026-12-14): a figure may walk or pace slowly back and forth,
+  like the onboarding street figures. No fast or attention-grabbing loops. Nothing moves on scroll.
+- Reduce Motion: no entrance and no loops, figures drawn at rest; the window lights without a fade.
 - Accessibility text sizes (AX1 and up): figures hidden, so they never collide with big text.
 
 ## 6. Options for the owner

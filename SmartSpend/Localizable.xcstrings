@@ -6769,19 +6769,19 @@
         "uz": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bir soniyada qo‘shing"
+            "value": "Bir soniyada\nqo‘shing"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Add it in a second"
+            "value": "Add it\nin a second"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Добавляйте за секунду"
+            "value": "Добавляйте\nза секунду"
           }
         }
       }
@@ -6861,19 +6861,19 @@
         "uz": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pul qayerga ketishini ko‘ring"
+            "value": "Pul qayerga\nketishini ko‘ring"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "See where it goes"
+            "value": "See where\nit goes"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Узнайте, куда уходят деньги"
+            "value": "Узнайте, куда\nуходят деньги"
           }
         }
       }
@@ -7114,19 +7114,19 @@
         "uz": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sizni o‘rganadigan kategoriyalar"
+            "value": "Sizni o‘rganadigan\nkategoriyalar"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Categories that learn you"
+            "value": "Categories\nthat learn you"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Категории, которые учатся у вас"
+            "value": "Категории,\nкоторые учатся у вас"
           }
         }
       }
@@ -7413,19 +7413,19 @@
         "uz": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bir nechtasini birdan ayting"
+            "value": "Bir nechtasini\nbirdan ayting"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Say several at once"
+            "value": "Say several\nat once"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Называйте несколько сразу"
+            "value": "Называйте\nнесколько сразу"
           }
         }
       }
@@ -16017,6 +16017,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Imloni tekshiring yoki boshqa so‘z bilan qidiring."
+          }
+        }
+      }
+    },
+    "onboarding_no_account": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue without account"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Продолжить без аккаунта"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Akkauntsiz davom etish"
           }
         }
       }
