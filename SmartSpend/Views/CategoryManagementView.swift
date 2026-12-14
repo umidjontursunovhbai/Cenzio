@@ -15,10 +15,9 @@ struct CategoryManagementView: View {
             } else {
                 ForEach(dataManager.userCategories) { category in
                     HStack(spacing: 12) {
-                        HeroIcon(systemName: category.iconSystemName, size: 22)
-                            .foregroundStyle(category.color)
-                            .frame(width: iOSDesignSystem.Size.compactIcon)
+                        IconChip(heroIcon: category.iconSystemName, tint: category.color)
                         Text(category.name)
+                            .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
                         Spacer()
                         HeroIcon(systemName: "chevron.right")
                             .font(.caption)
