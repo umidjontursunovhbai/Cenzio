@@ -7,19 +7,38 @@ import SwiftUI
 /// A 32 pt rounded tile with an 18 pt glyph, at the start of a list row. Rows that use it
 /// start their separator at `IconChip.separatorInset`.
 struct IconChip: View {
-    let systemName: String
+    private enum Glyph { case symbol(String), hero(String) }
+    private let glyph: Glyph
     var tint: Color = NightTheme.accent
 
     static let size: CGFloat = 32
     static let separatorInset: CGFloat = 60
 
+    /// An SF Symbol glyph.
+    init(systemName: String, tint: Color = NightTheme.accent) {
+        glyph = .symbol(systemName)
+        self.tint = tint
+    }
+
+    /// A HeroIcon asset glyph (category icons); takes the stored icon name.
+    init(heroIcon: String, tint: Color = NightTheme.accent) {
+        glyph = .hero(heroIcon)
+        self.tint = tint
+    }
+
     var body: some View {
-        Image(systemName: systemName)
-            .font(.system(size: 18, weight: .medium))
+        glyphView
             .foregroundStyle(tint)
             .frame(width: Self.size, height: Self.size)
             .background(NightTheme.iconFill, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
             .accessibilityHidden(true)
+    }
+
+    @ViewBuilder private var glyphView: some View {
+        switch glyph {
+        case .symbol(let name): Image(systemName: name).font(.system(size: 18, weight: .medium))
+        case .hero(let name): HeroIcon(systemName: name, size: 18)
+        }
     }
 }
 
@@ -196,7 +215,7 @@ extension View {
             HStack(spacing: 12) {
                 IconChip(systemName: "cart")
                 IconChip(systemName: "car", tint: NightTheme.statusOrange)
-                IconChip(systemName: "heart", tint: NightTheme.statusRed)
+                IconChip(heroIcon: "heart", tint: NightTheme.statusRed)
             }
             DisplayAmount(amount: 7_534_000, currency: .uzs, size: 52, relativeTo: .largeTitle)
             DisplayAmount(amount: 987_654_321, currency: .uzs, size: 52, relativeTo: .largeTitle)
