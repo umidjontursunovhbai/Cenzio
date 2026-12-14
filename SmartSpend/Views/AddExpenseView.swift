@@ -198,7 +198,8 @@ struct AddExpenseView: View {
             // dashboard look: flat dark ground with clear glass rows in dark mode
             .scrollContentBackground(.hidden)
             .background(NightGround())
-            .safeAreaInset(edge: .bottom, spacing: 0) { saveBar }
+            .streetSaveArea(keyboardUp: focusedField != nil, enabled: canSave, saved: saved,
+                            amount: amountPreview, identifier: "expense.save", action: saveExpense)
             .scrollDismissesKeyboard(.interactively)
             .scrollIndicators(.hidden)
             .navigationTitle("add_expense".localized)
@@ -242,7 +243,7 @@ struct AddExpenseView: View {
                 if prefill == nil && title.isEmpty {
                     // The cover needs a beat before a field can become first responder.
                     // Only if the user has not already picked a field in the meantime.
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
                         if focusedField == nil { focusedField = .title }
                     }
                 }
@@ -250,39 +251,10 @@ struct AddExpenseView: View {
         }
     }
 
-    /// The mini city stays on screen while typing (shorter, so the form still fits above the
-    /// keyboard); only accessibility text sizes hide it. The Save capsule sits under it.
-    private var saveBar: some View {
-        VStack(spacing: 0) {
-            if !typeSize.isAccessibilitySize {
-                SkylineBandView(litDays: savedLitDays, today: calendar.component(.day, from: Date()),
-                                parkedTaxi: true, glow: saved ? 1 : 0)
-                    .frame(height: focusedField == nil ? 100 : 64)
-                    .animation(reduceMotion ? nil : .snappy(duration: 0.25), value: focusedField == nil)
-            }
-            Button("save".localized, action: saveExpense)
-                .buttonStyle(PrimaryCapsuleButtonStyle())
-                // stays bright during the save moment; saveExpense ignores repeat taps
-                .disabled(!canSave && !saved)
-                .accessibilityIdentifier("expense.save")
-                .padding(.horizontal, 28)
-                .padding(.top, typeSize.isAccessibilitySize ? 12 : 0)
-                .padding(.bottom, 10)
-        }
-        .background(NightGround())
-        .saveBarFade()
-    }
-
     private let calendar = Calendar.current
 
-    /// Days of this month with expenses, plus today once this expense is saved.
-    private var savedLitDays: Set<Int> {
-        let now = Date()
-        var days = Set(dataManager.expenses
-            .filter { calendar.isDate($0.date, equalTo: now, toGranularity: .month) }
-            .map { calendar.component(.day, from: $0.date) })
-        if saved { days.insert(calendar.component(.day, from: now)) }
-        return days
+    private var amountPreview: String {
+        CurrencyFormatter.formatFull(AddExpenseDraft.validAmount(amount) ?? 0, currency: dataManager.user.currency)
     }
 
     private func handleTitleNewlines(_ newValue: String) {
