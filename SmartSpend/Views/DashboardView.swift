@@ -116,7 +116,9 @@ struct DashboardView: View {
 
             }
             .background(NightGround())
-            .overlay(alignment: .top) { topScrollEdgeFade }
+            // content fades under the status bar, the Add pill and the tab bar
+            .scrollEdgeFade(.top)
+            .scrollEdgeFade(.bottom)
             .expenseEntryBar(ExpenseEntryBar(accessibilityPrefix: "dashboard", compact: true, isRecording: voice.isRecording, isProcessing: voice.isProcessing, onAdd: {
                 showingAddExpense = true
             }, onVoice: {
@@ -173,19 +175,6 @@ struct DashboardView: View {
                 if phase == .active { refreshOverview() }
             }
         }
-    }
-
-    /// Fades scrolled content out under the status bar: page ground at the top, clear 12 pt below it.
-    private var topScrollEdgeFade: some View {
-        GeometryReader { proxy in
-            let ground = colorScheme == .dark ? NightTheme.ink : Color(.systemGroupedBackground)
-            LinearGradient(colors: [ground, ground.opacity(0)], startPoint: .top, endPoint: .bottom)
-                .frame(height: proxy.safeAreaInsets.top + 12)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-                .ignoresSafeArea(edges: .top)
-        }
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
     }
 
     private var currency: Currency { dataManager.user.currency }
@@ -415,7 +404,7 @@ struct DashboardView: View {
             text = String(format: "dash_spending_vs_format".localized, signed, name)
         }
         let up: Bool? = percent == 0 ? nil : change > 0
-        let tint: Color = up == nil ? NightTheme.secondaryLabel : (up! ? Color(.systemRed) : Color(.systemGreen))
+        let tint: Color = up == nil ? NightTheme.secondaryLabel : (up! ? NightTheme.statusRed : NightTheme.statusGreen)
         return (text, tint, up)
     }
 
@@ -527,15 +516,15 @@ struct DashboardView: View {
 
         return HStack(spacing: 0) {
             if income > 0 {
-                trioItem("dash_safe_per_day".localized, value: money(snapshot.spendableToday),
-                         color: snapshot.availableAfterBills <= 0 ? Color(.systemRed) : .primary, first: true)
+                trioItem("dash_safe_per_day".localized, amount: snapshot.spendableToday,
+                         color: snapshot.availableAfterBills <= 0 ? NightTheme.statusRed : .primary, first: true)
                 trioDivider
             }
-            trioItem("dash_daily_average".localized, value: hasMonthSpending ? money(overview.dailyAverage) : "—",
+            trioItem("dash_daily_average".localized, amount: hasMonthSpending ? overview.dailyAverage : nil,
                      first: income <= 0)
             trioDivider
-            trioItem("dash_forecast".localized, value: hasMonthSpending ? money(overview.projectedMonthTotal) : "—",
-                     color: forecastOverIncome ? Color(.systemRed) : .primary)
+            trioItem("dash_forecast".localized, amount: hasMonthSpending ? overview.projectedMonthTotal : nil,
+                     color: forecastOverIncome ? NightTheme.statusRed : .primary)
         }
         .overlay(alignment: .top) { Rectangle().fill(NightTheme.hair).frame(height: 1) }
         .overlay(alignment: .bottom) { Rectangle().fill(NightTheme.hair).frame(height: 1) }
@@ -545,22 +534,22 @@ struct DashboardView: View {
         Rectangle().fill(NightTheme.hair).frame(width: 1)
     }
 
-    private func trioItem(_ title: String, value: String, color: Color = .primary, first: Bool = false) -> some View {
+    /// Values shrink together, then switch to compact (DisplayAmount); labels shrink to 0.86.
+    private func trioItem(_ title: String, amount: Double?, color: Color = .primary, first: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             Text(title)
                 .font(.caption.weight(.medium))
                 .foregroundStyle(NightTheme.secondaryLabel)
                 .lineLimit(1)
-                .minimumScaleFactor(0.8)
-            Text(value)
-                .font(NightTheme.display(22, weight: .bold, relativeTo: .title2))
-                .monospacedDigit()
-                .foregroundStyle(color)
-                .lineLimit(1)
-                .minimumScaleFactor(0.55)
-                .contentTransition(.numericText())
-                // overview is set without animation; animate only this value so it rolls.
-                .animation(reduceMotion ? nil : .snappy, value: value)
+                .minimumScaleFactor(0.86)
+            Group {
+                if let amount {
+                    DisplayAmount(amount: amount, currency: currency, size: 22, relativeTo: .title2, color: color)
+                } else {
+                    Text("—").font(NightTheme.display(22, weight: .heavy, relativeTo: .title2))
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(.vertical, 12)
         .padding(.leading, first ? 0 : 12)
@@ -655,7 +644,7 @@ struct DashboardView: View {
     private func paceDeltaChip(current: Double, previous: Double) -> some View {
         let diff = current - previous
         let less = diff <= 0
-        let tint = less ? Color(.systemGreen) : Color(.systemRed)
+        let tint = less ? NightTheme.statusGreen : NightTheme.statusRed
         return Text(String(format: (less ? "dash_delta_less_format" : "dash_delta_more_format").localized, compactMoney(abs(diff))))
             .font(.caption.weight(.semibold))
             .monospacedDigit()
