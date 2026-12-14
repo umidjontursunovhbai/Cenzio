@@ -24,6 +24,7 @@ struct ExpenseRowView: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(displayTitle)
+                    .alignmentGuide(.listRowSeparatorLeading) { d in d[.leading] }
                     .font(.body.weight(.medium))
                     .foregroundStyle(.primary)
                     .lineLimit(1)

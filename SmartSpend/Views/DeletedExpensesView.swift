@@ -119,6 +119,7 @@ struct DeletedExpenseRowView: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(deletedExpense.title.isEmpty ? "exp_untitled".localized : deletedExpense.title)
+                    .alignmentGuide(.listRowSeparatorLeading) { d in d[.leading] }
                     .font(.body.weight(.medium))
                     .lineLimit(1)
                 Text(category.name + " · " + deletedExpense.date.formatted(date: .abbreviated, time: .omitted))

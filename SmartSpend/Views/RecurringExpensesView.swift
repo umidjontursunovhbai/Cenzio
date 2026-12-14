@@ -646,6 +646,7 @@ private struct RecurringRowView: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(recurringExpense.title.isEmpty ? category.name : recurringExpense.title)
+                    .alignmentGuide(.listRowSeparatorLeading) { d in d[.leading] }
                     .font(.body.weight(.medium))
                     .foregroundStyle(isRunning ? Color.primary : NightTheme.secondaryLabel)
                     .lineLimit(1)
