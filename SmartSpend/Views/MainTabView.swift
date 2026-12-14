@@ -98,6 +98,8 @@ private struct CompactTabBar: View {
 
     @Binding var selection: Int
     let bottomInset: CGFloat
+    @Namespace private var capsule
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private let items: [(image: String, key: String, id: String)] = [
         ("hero-home", "dashboard", "tab.dashboard"),
@@ -123,7 +125,9 @@ private struct CompactTabBar: View {
                         .frame(width: 76, height: 44)
                         .background {
                             if isSelected {
+                                // One capsule that slides between items.
                                 Capsule().fill(Color(.systemGray5))
+                                    .matchedGeometryEffect(id: "selection", in: capsule)
                             }
                         }
                         .contentShape(Capsule())
@@ -137,7 +141,7 @@ private struct CompactTabBar: View {
         .padding(6)
         .liquidGlassSurface(Capsule())
         .padding(.bottom, Self.bottomOffset(bottomInset: bottomInset))
-        .animation(.snappy(duration: 0.2), value: selection)
+        .animation(reduceMotion ? .easeInOut(duration: 0.2) : .snappy(duration: 0.3), value: selection)
     }
 }
 

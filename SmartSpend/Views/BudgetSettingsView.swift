@@ -136,7 +136,7 @@ struct BudgetSettingsView: View {
                 AddSpendingGoalView(onCompleted: { title in pendingCompletedGoal = title })
                     .presentationDetents([.medium, .large])
                     .presentationDragIndicator(.visible)
-                    .presentationBackground { NightGround() }
+                    .nightSheet()
             }
             .navigationDestination(item: $detailCategory) { category in
                 CategoryBudgetDetailView(categoryID: category.id)

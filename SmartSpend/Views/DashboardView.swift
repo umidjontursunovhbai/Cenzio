@@ -134,6 +134,7 @@ struct DashboardView: View {
             }
             .sheet(isPresented: $showingMonthlySalary) {
                 MonthlySalaryView()
+                    .nightSheet()
             }
             // Full pages in the Dashboard stack: the system back button returns here.
             .navigationDestination(item: $selectedBudgetCategory) { category in
@@ -884,7 +885,7 @@ struct DashboardView: View {
                             rank: index + 1,
                             icon: dataManager.resolveCategory(id: item.categoryID).iconSystemName,
                             title: item.title,
-                            subtitle: String(format: "dash_times_format".localized, item.count),
+                            subtitle: "dash_times_format".localized(count: item.count),
                             amount: item.amount
                         )
                     }
@@ -1989,6 +1990,7 @@ struct BudgetDetailsView: View {
             .sheet(isPresented: $showingCustomMonthPicker) {
                 CustomMonthPickerView()
                     .presentationDetents([.fraction(0.85)])
+                    .nightSheet()
             }
         }
     }

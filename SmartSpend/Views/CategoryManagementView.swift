@@ -66,6 +66,7 @@ struct CategoryManagementView: View {
         .sheet(item: $editorRoute) { route in
             CategoryEditorView(category: route.category)
                 .presentationDetents([.large])
+                .nightSheet()
         }
         .confirmationDialog(
             pendingDeletion?.name ?? "",

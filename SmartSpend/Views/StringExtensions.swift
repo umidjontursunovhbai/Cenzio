@@ -240,7 +240,7 @@ extension String {
             "exp_deleted_footer": "Expenses are removed for good 30 days after deletion.",
             "exp_delete_forever_title": "Delete permanently?",
             "exp_delete_forever_message": "This expense will be removed for good. This can't be undone.",
-            "exp_days_left_format": "%dd left",
+            "exp_days_left_format": "%d days left",
             
             // Add/Edit Expense
             "add_expense": "Add Expense",
@@ -646,5 +646,11 @@ extension String {
     /// - Returns: The formatted localized string.
     func localized(with arguments: CVarArg...) -> String {
         return String(format: self.localized, arguments: arguments)
+    }
+
+    /// A count string with plural forms from the catalog ("1 expense", "2 расхода",
+    /// "5 расходов"), resolved in the app's language rather than the iPhone's.
+    func localized(count: Int) -> String {
+        String(format: self.localized, locale: Locale(identifier: AppLanguage.current.rawValue), count)
     }
 }
