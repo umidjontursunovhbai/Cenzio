@@ -56,11 +56,25 @@ enum BudgetGoalStatus: Equatable {
     var color: Color {
         switch self {
         case .noLimit: return Color(.systemGray)
-        case .onTrack: return Color(.systemGreen)
-        case .aheadOfPace: return Color(.systemOrange)
-        case .nearLimit: return Color(.systemOrange)
-        case .overBudget: return Color(.systemRed)
+        case .onTrack: return NightTheme.statusGreen
+        case .aheadOfPace: return NightTheme.statusOrange
+        case .nearLimit: return NightTheme.statusOrange
+        case .overBudget: return NightTheme.statusRed
         }
+    }
+}
+
+/// Neutral category tile on budget screens, sized like `IconChip`. Categories use HeroIcon
+/// assets, which `IconChip` (SF Symbols) cannot draw.
+struct BudgetCategoryChip: View {
+    let iconName: String
+
+    var body: some View {
+        HeroIcon(systemName: iconName, size: 18)
+            .foregroundStyle(NightTheme.accent)
+            .frame(width: IconChip.size, height: IconChip.size)
+            .background(NightTheme.iconFill, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+            .accessibilityHidden(true)
     }
 }
 

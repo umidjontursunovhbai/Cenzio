@@ -55,10 +55,9 @@ struct InfoPopupSection<Content: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(title.uppercased())
-                .font(.caption.weight(.bold))
-                .tracking(0.4)
-                .foregroundStyle(.secondary)
+            Text(title)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(NightTheme.secondaryLabel)
                 .accessibilityAddTraits(.isHeader)
             content()
         }
@@ -253,13 +252,9 @@ private struct InfoPopupContainer<PopupContent: View>: View {
 
             Button(action: close) {
                 Text("got_it".localized)
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(.white)
-                    .frame(maxWidth: .infinity, minHeight: 50)
-                    .background(tint, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                    .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .frame(maxWidth: .infinity)
             }
-            .buttonStyle(InfoPopupPressStyle())
+            .buttonStyle(PrimaryCapsuleButtonStyle())
             .padding(16)
             .accessibilityIdentifier("\(accessibilityPrefix).gotIt")
         }
@@ -268,7 +263,7 @@ private struct InfoPopupContainer<PopupContent: View>: View {
                     in: RoundedRectangle(cornerRadius: 28, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: 28, style: .continuous)
-                .stroke(Color.primary.opacity(colorScheme == .dark ? 0.12 : 0.06), lineWidth: 1)
+                .stroke(NightTheme.hair, lineWidth: 1)
         )
         .shadow(color: .black.opacity(colorScheme == .dark ? 0.5 : 0.2), radius: 32, x: 0, y: 16)
         .scaleEffect(isVisible || reduceMotion ? 1 : 0.85)
@@ -289,23 +284,7 @@ private struct InfoPopupContainer<PopupContent: View>: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityFocused($titleFocused)
-
-            iconTile
         }
-    }
-
-    private var iconTile: some View {
-        HeroIcon(icon, size: 24)
-            .foregroundStyle(tint)
-            .frame(width: 48, height: 48)
-            .background(
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .fill(tint.opacity(colorScheme == .dark ? 0.22 : 0.12))
-            )
-            .scaleEffect(iconPopped || reduceMotion ? 1 : 0.3)
-            .rotationEffect(.degrees(iconPopped || reduceMotion ? 0 : -28))
-            .opacity(iconPopped ? 1 : 0)
-            .accessibilityHidden(true)
     }
 
     private var bodyContent: some View {
@@ -315,15 +294,5 @@ private struct InfoPopupContainer<PopupContent: View>: View {
         .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
         .environment(\.infoPopupIsVisible, isVisible)
-    }
-}
-
-/// Slight shrink + dim while the "Got it" button is pressed.
-private struct InfoPopupPressStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .scaleEffect(configuration.isPressed ? 0.97 : 1)
-            .opacity(configuration.isPressed ? 0.88 : 1)
-            .animation(.spring(response: 0.25, dampingFraction: 0.7), value: configuration.isPressed)
     }
 }

@@ -3894,7 +3894,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Monthly Salary"
+            "value": "Monthly income"
           }
         },
         "ru": {
@@ -10635,19 +10635,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "3-month avg: %@"
+            "value": "Avg (3 mo): %@"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Среднее за 3 мес.: %@"
+            "value": "Среднее (3 мес.): %@"
           }
         },
         "uz": {
           "stringUnit": {
             "state": "translated",
-            "value": "3 oy o'rtachasi: %@"
+            "value": "O'rtacha (3 oy): %@"
           }
         }
       }
@@ -10727,19 +10727,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "avg %@"
+            "value": "6-mo avg %@"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "в среднем %@"
+            "value": "Среднее за 6 мес. %@"
           }
         },
         "uz": {
           "stringUnit": {
             "state": "translated",
-            "value": "o'rtacha %@"
+            "value": "6 oy o'rtacha %@"
           }
         }
       }

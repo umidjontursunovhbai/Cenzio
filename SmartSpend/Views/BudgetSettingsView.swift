@@ -194,14 +194,8 @@ struct BudgetSettingsView: View {
 
             if hasBudgets {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text((remaining < 0 ? "budget_row_over" : "budget_row_left")
-                        .localized(with: CurrencyFormatter.format(abs(remaining), currency: currency)))
-                        .font(.title.weight(.bold))
-                        .fontDesign(.rounded)
-                        .monospacedDigit()
-                        .foregroundStyle(remaining < 0 ? Color(.systemRed) : .primary)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
+                    DisplayAmount(amount: abs(remaining), currency: currency, size: 40,
+                                  color: remaining < 0 ? NightTheme.statusRed : .primary)
                     Text("budget_total_used_percent".localized(with: Int((progress * 100).rounded()))
                          + " · " + "budget_month_days_left".localized(with: Date().formatted(.dateTime.month(.wide)), pace.daysLeft))
                         .font(.subheadline.weight(.semibold))
@@ -247,7 +241,6 @@ struct BudgetSettingsView: View {
 
             if dataManager.userCategories.isEmpty {
                 BudgetEmptyState(
-                    icon: "tag",
                     title: "budget_no_categories_title".localized,
                     message: "budget_no_categories_message".localized
                 )
@@ -289,7 +282,7 @@ struct BudgetSettingsView: View {
         VStack(spacing: 0) {
             ForEach(Array(categories.enumerated()), id: \.element.id) { index, category in
                 if index > 0 {
-                    Rectangle().fill(NightTheme.hair).frame(height: 1).padding(.leading, 70)
+                    Rectangle().fill(NightTheme.hair).frame(height: 1).padding(.leading, IconChip.separatorInset)
                 }
                 Button {
                     detailCategory = category
@@ -347,7 +340,6 @@ struct BudgetSettingsView: View {
 
             if dataManager.spendingGoals.isEmpty {
                 BudgetEmptyState(
-                    icon: "flag",
                     title: "budget_no_goals_title".localized,
                     message: "budget_no_goals_message".localized,
                     actionTitle: "budget_add_goal".localized,
@@ -357,7 +349,7 @@ struct BudgetSettingsView: View {
                 VStack(spacing: 0) {
                     ForEach(Array(dataManager.spendingGoals.enumerated()), id: \.element.id) { index, goal in
                         if index > 0 {
-                            Rectangle().fill(NightTheme.hair).frame(height: 1).padding(.leading, 60)
+                            Rectangle().fill(NightTheme.hair).frame(height: 1).padding(.leading, IconChip.separatorInset)
                         }
                         SpendingGoalRow(goal: goal) {
                             dataManager.spendingGoals.removeAll { $0.id == goal.id }
@@ -458,11 +450,7 @@ struct CategoryBudgetLine: View {
 
     var body: some View {
         HStack(alignment: .center, spacing: 14) {
-            HeroIcon(systemName: category.iconSystemName, size: 21)
-                .foregroundStyle(category.color)
-                .frame(width: 40, height: 40)
-                .background(category.color.opacity(0.12), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                .accessibilityHidden(true)
+            BudgetCategoryChip(iconName: category.iconSystemName)
 
             if limit > 0 {
                 limitedContent
@@ -506,7 +494,7 @@ struct CategoryBudgetLine: View {
                     Text((isOver ? "budget_row_over_label" : "budget_row_left_label").localized)
                         .font(.footnote.weight(.medium))
                 }
-                .foregroundStyle(isOver ? Color(.systemRed) : .primary)
+                .foregroundStyle(isOver ? NightTheme.statusRed : .primary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)
                 .layoutPriority(1)
@@ -574,11 +562,7 @@ struct SpendingGoalRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            HeroIcon(systemName: category.iconSystemName, size: 19)
-                .foregroundStyle(category.color)
-                .frame(width: 36, height: 36)
-                .background(category.color.opacity(0.12), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                .accessibilityHidden(true)
+            BudgetCategoryChip(iconName: category.iconSystemName)
 
             VStack(alignment: .leading, spacing: 6) {
                 Text(goal.title)
@@ -661,8 +645,14 @@ struct AddSpendingGoalView: View {
 
                 ScrollView {
                     VStack(spacing: 22) {
-                        goalIntro
-                        goalDetails
+                        VStack(alignment: .leading, spacing: 8) {
+                            goalDetails
+                            Text("Progress updates from your expenses in this category until the deadline.")
+                                .font(.footnote)
+                                .foregroundStyle(NightTheme.secondaryLabel)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .padding(.horizontal, 16)
+                        }
 
                         Button(action: saveGoal) {
                             HStack(spacing: 8) {
@@ -670,12 +660,9 @@ struct AddSpendingGoalView: View {
                                 Text("Add goal")
                                     .fontWeight(.semibold)
                             }
-                            .foregroundStyle(.white)
-                            .frame(maxWidth: .infinity, minHeight: 50)
-                            .background(Color.accentColor, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                            .opacity(canSave ? 1 : 0.4)
+                            .frame(maxWidth: .infinity)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(PrimaryCapsuleButtonStyle())
                         .disabled(!canSave)
                     }
                     .padding(.horizontal, iOSDesignSystem.Spacing.screenMargin)
@@ -702,29 +689,6 @@ struct AddSpendingGoalView: View {
         }
     }
 
-    private var goalIntro: some View {
-        HStack(spacing: 14) {
-            HeroIcon("flag", size: 25)
-                .foregroundStyle(NightTheme.accent)
-                .frame(width: 52, height: 52)
-                .liquidGlassSurface(RoundedRectangle(cornerRadius: 16, style: .continuous))
-
-            VStack(alignment: .leading, spacing: 4) {
-                Text("Set a clear target")
-                    .font(.headline)
-                Text("Choose a category, amount, and deadline. Progress updates from your expenses.")
-                    .font(.caption)
-                    .foregroundStyle(NightTheme.secondaryLabel)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-
-            Spacer(minLength: 0)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(16)
-        .budgetScrollCard(cornerRadius: 18)
-    }
-
     private var goalDetails: some View {
         VStack(spacing: 0) {
             goalField(label: "Goal name") {
@@ -742,8 +706,7 @@ struct AddSpendingGoalView: View {
                         .multilineTextAlignment(.trailing)
                         .fontDesign(.rounded)
                         .onChange(of: targetAmount) { old, _ in formatTargetAmountInput(previous: old) }
-                    Text(dataManager.user.currency.rawValue)
-                        .font(.caption.weight(.bold))
+                    Text(dataManager.user.currency == .uzs ? "so'm" : dataManager.user.currency.rawValue)
                         .foregroundStyle(NightTheme.secondaryLabel)
                 }
                 .frame(maxWidth: 180)
@@ -837,43 +800,14 @@ struct AddSpendingGoalView: View {
 }
 
 private struct BudgetEmptyState: View {
-    let icon: String
     let title: String
     let message: String
     var actionTitle: String?
     var action: (() -> Void)?
 
     var body: some View {
-        VStack(spacing: 12) {
-            HeroIcon(icon, size: 26)
-                .foregroundStyle(NightTheme.accent)
-                .frame(width: 52, height: 52)
-                .background(NightTheme.accent.opacity(0.09), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-
-            VStack(spacing: 4) {
-                Text(title)
-                    .font(.headline)
-                Text(message)
-                    .font(.subheadline)
-                    .foregroundStyle(NightTheme.secondaryLabel)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-
-            if let actionTitle, let action {
-                Button(actionTitle, action: action)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(NightTheme.accent)
-                    .padding(.horizontal, 18)
-                    .frame(minHeight: iOSDesignSystem.Size.minimumTapTarget)
-                    .liquidGlassSurface(Capsule())
-                    .buttonStyle(.plain)
-            }
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.horizontal, 24)
-        .padding(.vertical, 26)
-        .budgetScrollCard(cornerRadius: 18)
+        NightEmptyState(title: title, message: message, actionTitle: actionTitle, action: action)
+            .budgetScrollCard(cornerRadius: 18)
     }
 }
 

@@ -91,11 +91,7 @@ struct BudgetSpentLimitSplit: View {
             Text(label)
                 .font(.caption)
                 .foregroundStyle(NightTheme.secondaryLabel)
-            Text(CurrencyFormatter.format(amount, currency: currency))
-                .font(.body.weight(.semibold))
-                .monospacedDigit()
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
+            DisplayAmount(amount: amount, currency: currency, size: 20, relativeTo: .body)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
@@ -177,16 +173,12 @@ struct CategoryBudgetDetailView: View {
         let pace = BudgetMonthPace()
         let status = BudgetGoalStatus.evaluate(spent: spent, limit: limit, isEnabled: limit > 0, monthProgress: BudgetGoalStatus.monthProgress())
         let remaining = limit - spent
-        let tint = status == .onTrack ? category.color : status.color
+        let tint = status == .overBudget ? status.color : NightTheme.accent
 
         return VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 12) {
-                HeroIcon(systemName: category.iconSystemName, size: 21)
-                    .foregroundStyle(category.color)
-                    .frame(width: 40, height: 40)
-                    .background(category.color.opacity(0.12), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                    .accessibilityHidden(true)
-                Text("budget_this_month".localized)
+                BudgetCategoryChip(iconName: category.iconSystemName)
+                Text(Date().formatted(.dateTime.month(.wide)))
                     .font(.body.weight(.semibold))
                 Spacer(minLength: 8)
                 if status != .noLimit {
@@ -195,14 +187,13 @@ struct CategoryBudgetDetailView: View {
             }
 
             if limit > 0 {
-                Text((remaining < 0 ? "budget_row_over" : "budget_row_left")
-                    .localized(with: CurrencyFormatter.format(abs(remaining), currency: currency)))
-                    .font(.title.weight(.bold))
-                    .fontDesign(.rounded)
-                    .monospacedDigit()
-                    .foregroundStyle(remaining < 0 ? Color(.systemRed) : .primary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text((remaining < 0 ? "budget_row_over_label" : "budget_row_left_label").localized)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(NightTheme.secondaryLabel)
+                    DisplayAmount(amount: abs(remaining), currency: currency, size: 40,
+                                  color: remaining < 0 ? NightTheme.statusRed : .primary)
+                }
 
                 BudgetPaceBar(progress: spent / limit, tint: tint, todayFraction: pace.elapsedFraction)
 
@@ -217,12 +208,7 @@ struct CategoryBudgetDetailView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             } else {
-                Text(CurrencyFormatter.format(spent, currency: currency))
-                    .font(.title.weight(.bold))
-                    .fontDesign(.rounded)
-                    .monospacedDigit()
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
+                DisplayAmount(amount: spent, currency: currency, size: 40)
                 Text("budget_detail_no_limit".localized)
                     .font(.footnote)
                     .foregroundStyle(NightTheme.secondaryLabel)
@@ -244,11 +230,12 @@ struct CategoryBudgetDetailView: View {
                     Text("budget_monthly_limit".localized)
                         .font(.footnote)
                         .foregroundStyle(NightTheme.secondaryLabel)
-                    Text(limit > 0 ? CurrencyFormatter.format(limit, currency: currency) : "budget_no_limit_value".localized)
-                        .font(.body.weight(.semibold))
-                        .monospacedDigit()
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
+                    if limit > 0 {
+                        DisplayAmount(amount: limit, currency: currency, size: 24, relativeTo: .title3)
+                    } else {
+                        Text("budget_no_limit_value".localized)
+                            .font(.body.weight(.semibold))
+                    }
                 }
                 Spacer(minLength: 8)
                 if !isEditing {
@@ -338,7 +325,7 @@ struct CategoryBudgetDetailView: View {
             if limit > 0 {
                 Button("budget_remove_limit".localized, role: .destructive, action: removeLimit)
                     .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(Color(.systemRed))
+                    .foregroundStyle(NightTheme.statusRed)
                     .frame(maxWidth: .infinity, minHeight: iOSDesignSystem.Size.minimumTapTarget)
                     .buttonStyle(.plain)
             }
@@ -416,7 +403,7 @@ struct CategoryBudgetDetailView: View {
                         y: .value("Amount", item.total),
                         width: .ratio(0.6)
                     )
-                    .foregroundStyle(isOver ? Color(.systemRed) : category.color.opacity(isCurrent ? 1 : 0.55))
+                    .foregroundStyle(isOver ? NightTheme.statusRed : (isCurrent ? NightTheme.accent : Color(.tertiaryLabel)))
                     .cornerRadius(5)
                 }
                 if limit > 0 {
@@ -425,8 +412,12 @@ struct CategoryBudgetDetailView: View {
                         .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [4, 4]))
                         .annotation(position: .top, alignment: .trailing) {
                             Text("budget_limit_short".localized(with: CurrencyFormatter.format(limit, currency: currency)))
-                                .font(.caption2)
+                                .font(.caption2.weight(.semibold))
+                                .monospacedDigit()
                                 .foregroundStyle(NightTheme.secondaryLabel)
+                                .padding(.horizontal, 6)
+                                .padding(.vertical, 2)
+                                .background(NightTheme.iconFill, in: Capsule())
                         }
                 }
             }
@@ -496,7 +487,7 @@ struct CategoryBudgetDetailView: View {
     private func sectionHeading(_ title: String, detail: String?) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Text(title)
-                .font(.title3.weight(.bold))
+                .font(NightTheme.display(21, weight: .semibold, relativeTo: .title3))
                 .accessibilityAddTraits(.isHeader)
             Spacer()
             if let detail {
