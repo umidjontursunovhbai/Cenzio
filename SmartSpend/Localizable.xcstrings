@@ -16050,19 +16050,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spending over %1$@× %2$@"
+            "value": "Spending over %1$@× vs %2$@"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Расходы больше чем в %1$@× к %2$@"
+            "value": "Расходы больше чем в %1$@ раз к %2$@"
           }
         },
         "uz": {
           "stringUnit": {
             "state": "translated",
-            "value": "Xarajat %2$@ dan %1$@× ko'p"
+            "value": "Xarajat %2$@ ga nisbatan %1$@ barobardan ko'p"
           }
         }
       }

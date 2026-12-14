@@ -87,6 +87,17 @@ struct SmartSpendTests {
         #expect(CurrencyFormatter.formatFull(15_800.5, currency: .usd) == "$15,800.50")
     }
 
+    @Test("Compact amounts keep one decimal under 100 and roll up at 1000")
+    func compactAmountRounding() async throws {
+        #expect(CurrencyFormatter.formatChartCompact(15_500_000, currency: .uzs) == "15.5M so'm")
+        #expect(CurrencyFormatter.formatChartCompact(5_000_000, currency: .uzs) == "5M so'm")
+        #expect(CurrencyFormatter.formatChartCompact(250_000, currency: .uzs) == "250K so'm")
+        #expect(CurrencyFormatter.formatChartCompact(999_999, currency: .uzs) == "1M so'm")
+        #expect(CurrencyFormatter.formatChartCompact(999_960, currency: .uzs) == "1M so'm")
+        #expect(CurrencyFormatter.formatChartCompact(999_400, currency: .uzs) == "999K so'm")
+        #expect(CurrencyFormatter.formatChartCompact(1_250_000_000, currency: .uzs) == "1.3B so'm")
+    }
+
     @Test("Monthly budget excludes expenses from earlier months")
     func monthlyBudgetUsesCurrentMonthOnly() async throws {
         let calendar = testCalendar

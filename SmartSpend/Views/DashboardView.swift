@@ -104,7 +104,8 @@ struct DashboardView: View {
                             spotlightSection
                         }
 
-                        if !overview.previousMonthsWithExpenses.isEmpty {
+                        // hidden when the last six months hold no earlier spending
+                        if overview.monthlyHistory.dropLast().contains(where: { $0.amount > 0 }) {
                             monthlyHistorySection
                         }
                     }
@@ -302,6 +303,10 @@ struct DashboardView: View {
                 budgetMeter(income: income, snapshot: snapshot)
                     .padding(.top, 16)
             } else {
+                // without income there is no meter, so the comparison sits under the hero
+                monthComparisonLine
+                    .padding(.top, 6)
+                    .accessibilityElement(children: .combine)
                 setIncomeButton
                     .padding(.top, 16)
             }
@@ -353,7 +358,7 @@ struct DashboardView: View {
         let showsScene = !typeSize.isAccessibilitySize
 
         // The scene keeps the trailing edge of the row; a long amount scales down before it can reach it.
-        return HStack(alignment: .lastTextBaseline, spacing: 16) {
+        return HStack(alignment: .lastTextBaseline, spacing: 0) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(number)
                     .font(NightTheme.display(60))
@@ -364,17 +369,17 @@ struct DashboardView: View {
                 if currency == .uzs {
                     Text("so'm")
                         .font(NightTheme.display(22, weight: .semibold, relativeTo: .title2))
-                        .foregroundStyle(isOver ? Color(.systemRed) : NightTheme.secondaryLabel)
+                        .foregroundStyle(isOver ? NightTheme.statusRed : NightTheme.secondaryLabel)
                         .lineLimit(1)
                         .minimumScaleFactor(0.45)
                 }
             }
-            .foregroundStyle(isOver ? Color(.systemRed) : .primary)
+            .foregroundStyle(isOver ? NightTheme.statusRed : .primary)
             .lineLimit(1)
             .minimumScaleFactor(0.45)
             .layoutPriority(1)
 
-            Spacer(minLength: 0)
+            Spacer(minLength: 16)
 
             if showsScene {
                 PayScene()
@@ -388,7 +393,7 @@ struct DashboardView: View {
     }
 
     /// "Spending +27% vs Nov" against the same days of last month: red when up, green when
-    /// down, "over 5×" above +500%. Nil without last month's data.
+    /// down, "over 5×" when more than 5 times last month. Nil without last month's data.
     private var monthComparison: (text: String, tint: Color, up: Bool?)? {
         let previous = overview.previousMonthToDateTotal
         guard hasMonthSpending, previous > 0 else { return nil }
@@ -397,7 +402,8 @@ struct DashboardView: View {
         let lastMonth = calendar.date(byAdding: .month, value: -1, to: Date()) ?? Date()
         let name = lastMonth.formatted(.dateTime.month(.abbreviated))
         let text: String
-        if change > 5 {
+        // more than 5 times last month
+        if change > 4 {
             text = String(format: "dash_spending_over_x_format".localized, "5", name)
         } else {
             let signed = (change > 0 && percent > 0 ? "+" : change < 0 && percent > 0 ? "\u{2212}" : "") + "\(percent)%"
@@ -421,7 +427,7 @@ struct DashboardView: View {
                 HStack(spacing: 2) {
                     if spent > 0 {
                         Rectangle()
-                            .fill(overspent ? Color(.systemRed) : NightTheme.accent)
+                            .fill(overspent ? NightTheme.statusRed : NightTheme.accent)
                             .frame(width: max(width * spent / income, 4))
                     }
                     if bills > 0 {
@@ -437,7 +443,7 @@ struct DashboardView: View {
 
             HStack(spacing: 14) {
                 legendItem("dash_legend_spent".localized, value: compactMoney(overview.monthTotal)) {
-                    Capsule().fill(overspent ? Color(.systemRed) : NightTheme.accent)
+                    Capsule().fill(overspent ? NightTheme.statusRed : NightTheme.accent)
                 }
                 if snapshot.upcomingRecurring > 0 {
                     legendItem("dash_legend_bills".localized, value: compactMoney(snapshot.upcomingRecurring)) {
@@ -449,24 +455,29 @@ struct DashboardView: View {
                 }
                 Spacer(minLength: 0)
             }
-            if let comparison = monthComparison {
-                HStack(spacing: 4) {
-                    if let up = comparison.up {
-                        Image(systemName: up ? "arrow.up.right" : "arrow.down.right")
-                            .font(.caption2.weight(.bold))
-                    }
-                    Text(comparison.text).monospacedDigit()
-                }
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(comparison.tint)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
-            }
+            monthComparisonLine
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel([String(format: "dash_meter_a11y_format".localized,
                                     fullMoney(overview.monthTotal), fullMoney(snapshot.upcomingRecurring), fullMoney(free)),
                              monthComparison?.text].compactMap { $0 }.joined(separator: ". "))
+    }
+
+    @ViewBuilder
+    private var monthComparisonLine: some View {
+        if let comparison = monthComparison {
+            HStack(spacing: 4) {
+                if let up = comparison.up {
+                    Image(systemName: up ? "arrow.up.right" : "arrow.down.right")
+                        .font(.caption2.weight(.bold))
+                }
+                Text(comparison.text).monospacedDigit()
+            }
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(comparison.tint)
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+        }
     }
 
     private func legendItem<Swatch: View>(_ title: String, value: String, @ViewBuilder swatch: () -> Swatch) -> some View {
@@ -509,53 +520,112 @@ struct DashboardView: View {
 
     // MARK: - Metric trio
 
-    private var metricTrio: some View {
+    private struct TrioEntry {
+        let title: String
+        let amount: Double?
+        let color: Color
+    }
+
+    private var trioEntries: [TrioEntry] {
         let income = monthlySalary
         let snapshot = spendableSnapshot
         let forecastOverIncome = income > 0 && overview.projectedMonthTotal > income
+        var entries: [TrioEntry] = []
+        if income > 0 {
+            entries.append(TrioEntry(title: "dash_safe_per_day".localized, amount: snapshot.spendableToday,
+                                     color: snapshot.availableAfterBills <= 0 ? NightTheme.statusRed : .primary))
+        }
+        entries.append(TrioEntry(title: "dash_daily_average".localized,
+                                 amount: hasMonthSpending ? overview.dailyAverage : nil, color: .primary))
+        entries.append(TrioEntry(title: "dash_forecast".localized,
+                                 amount: hasMonthSpending ? overview.projectedMonthTotal : nil,
+                                 color: forecastOverIncome ? NightTheme.statusRed : .primary))
+        return entries
+    }
 
-        return HStack(spacing: 0) {
-            if income > 0 {
-                trioItem("dash_safe_per_day".localized, amount: snapshot.spendableToday,
-                         color: snapshot.availableAfterBills <= 0 ? NightTheme.statusRed : .primary, first: true)
-                trioDivider
+    /// One fit check for the whole row: all values shrink together (1, 0.86, 0.72), then all
+    /// switch to compact. Accessibility sizes stack the items vertically.
+    private var metricTrio: some View {
+        let entries = trioEntries
+        return Group {
+            if typeSize.isAccessibilitySize {
+                VStack(spacing: 0) {
+                    ForEach(Array(entries.enumerated()), id: \.offset) { index, entry in
+                        if index > 0 { Rectangle().fill(NightTheme.hair).frame(height: 1) }
+                        VStack(alignment: .leading, spacing: 3) {
+                            trioLabel(entry.title)
+                            trioValue(entry, compact: false, scale: 1)
+                                .minimumScaleFactor(0.5)
+                        }
+                        .padding(.vertical, 10)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .accessibilityElement(children: .combine)
+                    }
+                }
+            } else {
+                ViewThatFits(in: .horizontal) {
+                    trioRow(entries, compact: false, scale: 1)
+                    trioRow(entries, compact: false, scale: 0.86)
+                    trioRow(entries, compact: false, scale: 0.72)
+                    trioRow(entries, compact: true, scale: 1)
+                }
             }
-            trioItem("dash_daily_average".localized, amount: hasMonthSpending ? overview.dailyAverage : nil,
-                     first: income <= 0)
-            trioDivider
-            trioItem("dash_forecast".localized, amount: hasMonthSpending ? overview.projectedMonthTotal : nil,
-                     color: forecastOverIncome ? NightTheme.statusRed : .primary)
         }
         .overlay(alignment: .top) { Rectangle().fill(NightTheme.hair).frame(height: 1) }
         .overlay(alignment: .bottom) { Rectangle().fill(NightTheme.hair).frame(height: 1) }
     }
 
-    private var trioDivider: some View {
-        Rectangle().fill(NightTheme.hair).frame(width: 1)
+    private func trioRow(_ entries: [TrioEntry], compact: Bool, scale: CGFloat) -> some View {
+        HStack(spacing: 0) {
+            ForEach(Array(entries.enumerated()), id: \.offset) { index, entry in
+                if index > 0 { Rectangle().fill(NightTheme.hair).frame(width: 1) }
+                VStack(alignment: .leading, spacing: 3) {
+                    trioLabel(entry.title)
+                    trioValue(entry, compact: compact, scale: scale)
+                        // the full rows must fit as they are; the compact row may still shrink
+                        .fixedSize(horizontal: !compact, vertical: false)
+                        .minimumScaleFactor(compact ? 0.6 : 1)
+                }
+                .padding(.vertical, 12)
+                .padding(.leading, index == 0 ? 0 : 12)
+                .padding(.trailing, 4)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityElement(children: .combine)
+            }
+        }
     }
 
-    /// Values shrink together, then switch to compact (DisplayAmount); labels shrink to 0.86.
-    private func trioItem(_ title: String, amount: Double?, color: Color = .primary, first: Bool = false) -> some View {
-        VStack(alignment: .leading, spacing: 3) {
-            Text(title)
-                .font(.caption.weight(.medium))
-                .foregroundStyle(NightTheme.secondaryLabel)
-                .lineLimit(1)
-                .minimumScaleFactor(0.86)
-            Group {
-                if let amount {
-                    DisplayAmount(amount: amount, currency: currency, size: 22, relativeTo: .title2, color: color)
-                } else {
-                    Text("—").font(NightTheme.display(22, weight: .heavy, relativeTo: .title2))
-                }
+    private func trioLabel(_ title: String) -> some View {
+        Text(title)
+            .font(.caption.weight(.medium))
+            .foregroundStyle(NightTheme.secondaryLabel)
+            .lineLimit(1)
+            .minimumScaleFactor(0.86)
+    }
+
+    /// Display-font number with a smaller unit that keeps its size; rolls when the value changes.
+    private func trioValue(_ entry: TrioEntry, compact: Bool, scale: CGFloat) -> some View {
+        let text = entry.amount.map {
+            compact ? CurrencyFormatter.formatChartCompact($0, currency: currency) : fullMoney($0)
+        } ?? "—"
+        let parts = DisplayAmount.split(text)
+        return HStack(alignment: .firstTextBaseline, spacing: 22 * 0.12) {
+            Text(parts.number)
+                .font(NightTheme.display(22 * scale, weight: .heavy, relativeTo: .title2))
+                .foregroundStyle(entry.color)
+                .monospacedDigit()
+                .contentTransition(.numericText(value: entry.amount ?? 0))
+                // overview is set without animation; animate only this value so it rolls.
+                .animation(reduceMotion ? nil : .snappy, value: entry.amount)
+            if let unit = parts.unit {
+                Text(unit)
+                    .font(NightTheme.display(22 * 0.68, weight: .semibold, relativeTo: .title2))
+                    .foregroundStyle(NightTheme.secondaryLabel)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(.vertical, 12)
-        .padding(.leading, first ? 0 : 12)
-        .padding(.trailing, 4)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .combine)
+        .lineLimit(1)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(entry.amount.map { fullMoney($0) } ?? "—")
     }
 
     // MARK: - Spending pace
@@ -600,7 +670,11 @@ struct DashboardView: View {
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                     }
-                    .accessibilityElement(children: .combine)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel([
+                        (selected.map { String(format: "dash_day_format".localized, $0) } ?? "dash_so_far".localized) + " " + compactMoney(soFar),
+                        hasPrevious ? "dashboard_last_month".localized + " " + compactMoney(lastAtDay) : nil
+                    ].compactMap { $0 }.joined(separator: ", "))
                     Spacer(minLength: 8)
                     if hasPrevious, selected == nil {
                         paceDeltaChip(current: soFar, previous: lastAtDay)
@@ -745,8 +819,10 @@ struct DashboardView: View {
                                     .overlay(Circle().stroke(colorScheme == .dark ? NightTheme.ink : .white, lineWidth: 1.5))
                             }
                         }
-                        // near the top the label sits left of the dot, so it never reaches the header
-                        .annotation(position: todayPoint.amount / maxY > 0.75 ? .leading : .top, spacing: 6) {
+                        // near the top the label sits beside the dot (right early in the month, left later),
+                        // so it never reaches the header or the card edge
+                        .annotation(position: todayPoint.amount / maxY <= 0.75 ? .top
+                                     : (Double(todayPoint.day) <= Double(days) / 3 ? .trailing : .leading), spacing: 6) {
                             Text("dash_today_short".localized)
                                 .font(.caption2)
                                 .foregroundStyle(.primary)
@@ -796,7 +872,7 @@ struct DashboardView: View {
                     HStack {
                         Text("other_categories".localized)
                         Spacer()
-                        Text(money(overview.sortedCategories.dropFirst(rows.count).reduce(0) { $0 + $1.amount }))
+                        Text(fullMoney(overview.sortedCategories.dropFirst(rows.count).reduce(0) { $0 + $1.amount }))
                             .monospacedDigit()
                     }
                     .font(.footnote)
@@ -816,8 +892,8 @@ struct DashboardView: View {
         let isOver = (limit.map { item.amount > $0 }) ?? false
         let caption: String? = limit.map { limit in
             isOver
-                ? String(format: "dash_budget_over_format".localized, money(item.amount - limit))
-                : String(format: "dash_budget_of_format".localized, money(limit))
+                ? String(format: "dash_budget_over_format".localized, fullMoney(item.amount - limit))
+                : String(format: "dash_budget_of_format".localized, fullMoney(limit))
         }
 
         return Button {
@@ -835,7 +911,7 @@ struct DashboardView: View {
                         ZStack(alignment: .leading) {
                             Capsule().fill(NightTheme.track)
                             Capsule()
-                                .fill(isOver ? Color(.systemRed) : NightTheme.accent)
+                                .fill(isOver ? NightTheme.statusRed : NightTheme.accent)
                                 .frame(width: max(proxy.size.width * min(progress, 1), 4))
                         }
                     }
@@ -843,16 +919,16 @@ struct DashboardView: View {
                 }
 
                 VStack(alignment: .trailing, spacing: 2) {
-                    Text(money(item.amount))
+                    Text(fullMoney(item.amount))
                         .font(.subheadline.weight(.semibold))
                         .monospacedDigit()
-                        .foregroundStyle(isOver ? Color(.systemRed) : .primary)
+                        .foregroundStyle(isOver ? NightTheme.statusRed : .primary)
                         .lineLimit(1)
                     if let caption {
                         Text(caption)
                             .font(.caption2.weight(.medium))
                             .monospacedDigit()
-                            .foregroundStyle(isOver ? Color(.systemRed) : NightTheme.secondaryLabel)
+                            .foregroundStyle(isOver ? NightTheme.statusRed : NightTheme.secondaryLabel)
                             .lineLimit(1)
                     }
                 }
@@ -935,7 +1011,7 @@ struct DashboardView: View {
                     .lineLimit(1)
             }
             Spacer(minLength: 8)
-            Text(money(amount))
+            Text(fullMoney(amount))
                 .font(.subheadline.weight(.semibold))
                 .monospacedDigit()
                 .lineLimit(1)
@@ -1290,7 +1366,7 @@ struct DashboardView: View {
                                 .foregroundStyle(NightTheme.secondaryLabel)
                         }
                         Spacer(minLength: 8)
-                        Text(money(bill.amount))
+                        Text(fullMoney(bill.amount))
                             .font(.subheadline.weight(.semibold))
                             .monospacedDigit()
                             .lineLimit(1)
