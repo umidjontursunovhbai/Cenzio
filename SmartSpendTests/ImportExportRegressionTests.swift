@@ -25,7 +25,7 @@ struct ImportExportRegressionTests {
         let date = Calendar.current.date(from: DateComponents(year: 2026, month: 10, day: 10))!
         let title = "Coffee, \"large\"\nSecond line \\ receipt"
         source.expenses = [Expense(title: title, amount: 15_800, categoryId: category.id, date: date)]
-        let url = try #require(DataExporter.shared.exportData(dataTypes: [.expenses], format: .csv, dataManager: source))
+        let url = try #require(DataExporter.shared.exportData(dataTypes: [.expenses], format: .csv, data: DataExporter.Snapshot(source)))
         defer { try? FileManager.default.removeItem(at: url) }
         let preview = try #require(DataImporter.shared.previewCSVImport(fileURL: url))
         #expect(preview.totalRows == 1)
@@ -132,7 +132,7 @@ struct ImportExportRegressionTests {
         manager.categoryBudgets = [CategoryBudget(categoryId: category.id, amount: 700, isEnabled: true)]
         manager.spendingGoals = [SpendingGoal(title: "Camera savings", targetAmount: 900, deadline: date, categoryId: category.id)]
         manager.monthlySalaries = [MonthlySalary(year: 2026, month: 10, amount: 7_654_321, currency: .usd)]
-        let url = try #require(DataExporter.shared.exportData(dataTypes: [.all], format: .pdf, dataManager: manager))
+        let url = try #require(DataExporter.shared.exportData(dataTypes: [.all], format: .pdf, data: DataExporter.Snapshot(manager)))
         defer { try? FileManager.default.removeItem(at: url) }
         #expect(url.pathExtension == "pdf")
         let document = try #require(PDFDocument(url: url))
