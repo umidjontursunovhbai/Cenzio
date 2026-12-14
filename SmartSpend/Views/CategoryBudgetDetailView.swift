@@ -11,8 +11,9 @@ struct BudgetMonthPace {
         let totalDays = calendar.range(of: .day, in: .month, for: date)?.count ?? 30
         let today = calendar.component(.day, from: date)
         daysLeft = max(1, totalDays - today + 1)
-        let elapsed = date.timeIntervalSince(month.start)
-        elapsedFraction = month.duration > 0 ? min(max(elapsed / month.duration, 0), 1) : 0
+        _ = month
+        // Same value the status uses, so the today tick and "Ahead of pace" agree.
+        elapsedFraction = BudgetGoalStatus.monthProgress(for: date, calendar: calendar)
     }
 
     /// What can still be spent per day, or nil when nothing is left.
@@ -177,8 +178,8 @@ struct CategoryBudgetDetailView: View {
 
         return VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 12) {
-                IconChip(heroIcon: category.iconSystemName)
-                Text(Date().formatted(.dateTime.month(.wide)))
+                IconChip(heroIcon: category.iconSystemName, tint: .primary)
+                Text(Date().formatted(.dateTime.month(.wide)).capitalizedFirst)
                     .font(.body.weight(.semibold))
                 Spacer(minLength: 8)
                 if status != .noLimit {

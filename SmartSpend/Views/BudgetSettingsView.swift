@@ -181,7 +181,7 @@ struct BudgetSettingsView: View {
             HStack(spacing: 8) {
                 Text(hasBudgets
                      ? (remaining < 0 ? "budget_over_in_budgets" : "budget_left_in_budgets").localized
-                     : Date().formatted(.dateTime.month(.wide).year()))
+                     : Date().formatted(.dateTime.month(.wide).year()).capitalizedFirst)
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(NightTheme.secondaryLabel)
                     .lineLimit(1)
@@ -197,7 +197,7 @@ struct BudgetSettingsView: View {
                     DisplayAmount(amount: abs(remaining), currency: currency, size: 40,
                                   color: remaining < 0 ? NightTheme.statusRed : .primary)
                     Text("budget_total_used_percent".localized(with: Int((progress * 100).rounded()))
-                         + " · " + "budget_month_days_left".localized(with: Date().formatted(.dateTime.month(.wide)), pace.daysLeft))
+                         + " · " + "exp_days_left_format".localized(count: pace.daysLeft))
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(NightTheme.secondaryLabel)
                 }
@@ -450,7 +450,7 @@ struct CategoryBudgetLine: View {
 
     var body: some View {
         HStack(alignment: .center, spacing: 14) {
-            IconChip(heroIcon: category.iconSystemName)
+            IconChip(heroIcon: category.iconSystemName, tint: .primary)
 
             if limit > 0 {
                 limitedContent
@@ -488,11 +488,10 @@ struct CategoryBudgetLine: View {
                     .lineLimit(1)
                 Spacer(minLength: 8)
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
-                    Text(CurrencyFormatter.format(abs(remaining), currency: currency))
+                    Text((isOver ? "budget_row_over" : "budget_row_left")
+                        .localized(with: CurrencyFormatter.formatFull(abs(remaining), currency: currency)))
                         .font(.body.weight(.semibold))
                         .monospacedDigit()
-                    Text((isOver ? "budget_row_over_label" : "budget_row_left_label").localized)
-                        .font(.footnote.weight(.medium))
                 }
                 .foregroundStyle(isOver ? NightTheme.statusRed : .primary)
                 .lineLimit(1)
@@ -504,8 +503,8 @@ struct CategoryBudgetLine: View {
 
             HStack(alignment: .firstTextBaseline, spacing: 10) {
                 Text("budget_row_spent_of".localized(with:
-                    CurrencyFormatter.format(currentMonthSpent, currency: currency),
-                    CurrencyFormatter.format(limit, currency: currency)
+                    CurrencyFormatter.formatFull(currentMonthSpent, currency: currency).replacingOccurrences(of: " so'm", with: ""),
+                    CurrencyFormatter.formatFull(limit, currency: currency)
                 ))
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)
@@ -562,7 +561,7 @@ struct SpendingGoalRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            IconChip(heroIcon: category.iconSystemName)
+            IconChip(heroIcon: category.iconSystemName, tint: .primary)
 
             VStack(alignment: .leading, spacing: 6) {
                 Text(goal.title)
@@ -577,14 +576,15 @@ struct SpendingGoalRow: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
                     Spacer(minLength: 8)
-                    Text(goal.progress.formatted(.percent.precision(.fractionLength(0))))
+                    Text((goal.targetAmount > 0 ? goal.currentAmount / goal.targetAmount : 0)
+                        .formatted(.percent.precision(.fractionLength(0))))
                 }
                 .font(.caption.weight(.semibold))
                 .monospacedDigit()
                 .foregroundStyle(NightTheme.secondaryLabel)
                 BudgetProgressBar(
                     progress: goal.progress,
-                    tint: goal.currentAmount > goal.targetAmount ? BudgetGoalStatus.overBudget.color : NightTheme.accent,
+                    tint: goal.currentAmount >= goal.targetAmount ? NightTheme.statusGreen : NightTheme.accent,
                     height: 4,
                     showsThreshold: false
                 )
@@ -647,7 +647,7 @@ struct AddSpendingGoalView: View {
                     VStack(spacing: 22) {
                         VStack(alignment: .leading, spacing: 8) {
                             goalDetails
-                            Text("Progress updates from your expenses in this category until the deadline.")
+                            Text("goal_form_footer".localized)
                                 .font(.footnote)
                                 .foregroundStyle(NightTheme.secondaryLabel)
                                 .fixedSize(horizontal: false, vertical: true)

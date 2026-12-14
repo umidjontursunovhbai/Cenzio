@@ -64,6 +64,11 @@ enum BudgetGoalStatus: Equatable {
     }
 }
 
+extension String {
+    /// "декабрь" -> "Декабрь"; month names are lowercase in ru/uz.
+    var capitalizedFirst: String { prefix(1).uppercased() + dropFirst() }
+}
+
 /// Thin progress bar with a tick at the 80% warning threshold.
 struct BudgetProgressBar: View {
     let progress: Double
