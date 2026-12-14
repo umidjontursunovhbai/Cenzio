@@ -119,13 +119,17 @@ extension UserCategory {
         return colors[unicodeTotal % colors.count]
     }
 
-    var color: Color {
-        switch colorName {
+    var color: Color { Self.color(named: colorName) }
+
+    /// Display color for a stored color name. Yellow and mint use the darker
+    /// high-contrast variant in light mode so glyphs stay readable on white.
+    static func color(named name: String) -> Color {
+        switch name {
         case "systemRed": return Color(.systemRed)
         case "systemOrange": return Color(.systemOrange)
-        case "systemYellow": return Color(.systemYellow)
+        case "systemYellow": return lightHighContrast(.systemYellow)
         case "systemGreen": return Color(.systemGreen)
-        case "systemMint": return Color(.systemMint)
+        case "systemMint": return lightHighContrast(.systemMint)
         case "systemTeal": return Color(.systemTeal)
         case "systemCyan": return Color(.systemCyan)
         case "systemBlue": return Color(.systemBlue)
@@ -137,7 +141,20 @@ extension UserCategory {
         default: return Color(.systemBlue)
         }
     }
-    
+
+    private static func lightHighContrast(_ base: UIColor) -> Color {
+        Color(UIColor { traits in
+            guard traits.userInterfaceStyle != .dark else { return base.resolvedColor(with: traits) }
+            return base.resolvedColor(with: UITraitCollection(traitsFrom: [traits, UITraitCollection(accessibilityContrast: .high)]))
+        })
+    }
+
+    /// Spoken name of a stored color name, for VoiceOver.
+    static func colorAccessibilityName(_ name: String) -> String {
+        "color_" + name.replacingOccurrences(of: "system", with: "").lowercased()
+            .localized
+    }
+
     static let presetColors: [String] = [
         "systemRed", "systemOrange", "systemYellow", "systemGreen", "systemMint",
         "systemTeal", "systemCyan", "systemBlue", "systemIndigo", "systemPurple",
@@ -149,7 +166,6 @@ extension UserCategory {
         "home", "truck", "building-storefront", "briefcase", "academic-cap",
         "book-open", "pencil", "musical-note", "ticket", "sparkles", "heart",
         "beaker", "bolt", "fire", "gift", "cake", "wrench", "paint-brush",
-        "scissors", "phone", "envelope", "wifi", "flag", "star", "calendar",
-        "document-text"
+        "scissors", "phone", "envelope", "wifi", "flag", "star", "calendar"
     ]
 }

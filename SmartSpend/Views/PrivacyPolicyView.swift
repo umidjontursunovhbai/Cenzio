@@ -6,7 +6,7 @@ struct PrivacyPolicyView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var expanded: Set<String> = []
 
-    private let effectiveDate = "27 October 2026"
+    private let effectiveDate = "Oct 27, 2026"
 
     var body: some View {
         Group { // pushed from Settings: the Settings stack gives the back button
@@ -32,13 +32,8 @@ struct PrivacyPolicyView: View {
                 .padding(.bottom, 40)
             }
             .background(NightGround())
-            .navigationTitle("privacy_policy".localized)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                // The big Big Shoulders title in the page is the visible title.
-                ToolbarItem(placement: .principal) { Color.clear.frame(width: 1, height: 1) }
-
-            }
+            .navigationTitle("privacy_title".localized)
+            .navigationBarTitleDisplayMode(.large)
         }
     }
 
@@ -46,11 +41,6 @@ struct PrivacyPolicyView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Privacy")
-                .font(NightTheme.display(46, weight: .heavy, relativeTo: .largeTitle))
-                .foregroundStyle(.primary)
-                .accessibilityAddTraits(.isHeader)
-
             Text("Your spending stays on your iPhone and in your own iCloud. Here is exactly what leaves, and when.")
                 .font(.body)
                 .foregroundStyle(NightTheme.secondaryLabel)
