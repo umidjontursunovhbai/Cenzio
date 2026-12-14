@@ -182,6 +182,7 @@ struct RecurringExpenseFormView: View {
                 .padding(.bottom, 10)
         }
         .background(NightGround())
+        .saveBarFade()
     }
 
     /// Days of this month with expenses: the lit windows of the mini city.
@@ -202,20 +203,10 @@ struct RecurringExpenseFormView: View {
                 .onSubmit { focusedField = .amount }
                 .accessibilityIdentifier("recurringTitleField")
 
-            HStack(alignment: .firstTextBaseline) {
-                Text("amount".localized)
-                    .foregroundStyle(NightTheme.secondaryLabel)
-                Spacer()
+            AmountFieldRow(currency: dataManager.user.currency) {
                 TextField("0", text: $amount)
-                    .font(NightTheme.display(28, relativeTo: .title))
-                    .keyboardType(.decimalPad)
-                    .multilineTextAlignment(.trailing)
-                    .monospacedDigit()
                     .focused($focusedField, equals: .amount)
                     .accessibilityIdentifier("recurringAmountField")
-                Text(dataManager.user.currency.symbol)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(NightTheme.secondaryLabel)
             }
 
             CategoryMenuRow(
