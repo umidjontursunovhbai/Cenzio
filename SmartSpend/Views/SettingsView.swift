@@ -38,7 +38,7 @@ struct SettingsView: View {
                 helpSection
                 }
                 .listRowBackground(Rectangle().fill(.ultraThinMaterial))
-                .listRowSeparator(.hidden)
+                .listRowSeparatorTint(NightTheme.hair)
                 versionFooter
             }
             .listStyle(.insetGrouped)
@@ -154,7 +154,7 @@ struct SettingsView: View {
                 SettingsRow(symbol: "wallet.bifold", title: "monthly_salary".localized) {
                     Text(salary > 0 ? CurrencyFormatter.formatFull(salary, currency: currency) : "not_set".localized)
                         .monospacedDigit()
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(NightTheme.secondaryLabel)
                 }
             }
             .accessibilityIdentifier("settings.salary")
@@ -194,34 +194,33 @@ struct SettingsView: View {
     private var moneySummary: some View {
         let spent = dataManager.getCurrentMonthExpensesTotal()
         let left = salary - spent
+        let over = salary > 0 && left < 0
+        let label = salary == 0 ? "settings_spent_this_month" : (over ? "settings_over_income" : "settings_left_this_month")
         return Button { showingMonthlySalary = true } label: {
             VStack(alignment: .leading, spacing: 6) {
-                Text((salary > 0 ? "settings_left_this_month" : "settings_spent_this_month").localized)
+                Text(label.localized)
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
-                Text(CurrencyFormatter.formatFull(salary > 0 ? left : spent, currency: currency))
-                    .font(NightTheme.display(34))
-                    .monospacedDigit()
-                    .foregroundStyle(left < 0 && salary > 0 ? Color(.systemRed) : .primary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
+                    .foregroundStyle(over ? NightTheme.statusRed : NightTheme.secondaryLabel)
+                // Over income: the amount over, without a minus, in red.
+                DisplayAmount(amount: salary > 0 ? abs(left) : spent, currency: currency, size: 30,
+                              color: over ? NightTheme.statusRed : .primary)
                 if salary > 0 {
                     ProgressView(value: min(1, max(0, spent / salary)))
-                        .tint(.primary)
+                        .tint(over ? NightTheme.statusRed : NightTheme.accent)
                     HStack {
                         Text(String(format: "settings_spent_amount".localized, CurrencyFormatter.formatFull(spent, currency: currency)))
                         Spacer(minLength: 8)
                         Text(String(format: "settings_income_amount".localized, CurrencyFormatter.formatFull(salary, currency: currency)))
                     }
-                    .font(.caption)
+                    .font(.footnote)
                     .monospacedDigit()
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(NightTheme.secondaryLabel)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                 } else {
                     Text("settings_set_income_hint".localized)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .font(.footnote)
+                        .foregroundStyle(NightTheme.secondaryLabel)
                 }
             }
             .padding(.vertical, 6)
@@ -342,8 +341,8 @@ struct SettingsView: View {
 
 // MARK: - Row
 
-/// One native row: a plain SF Symbol (no tile), the title, an optional trailing
-/// value, and a chevron for rows that open something.
+/// One native row: an icon tile, the title, an optional trailing value, and a chevron
+/// for rows that open something. The separator starts under the title.
 private struct SettingsRow<Trailing: View>: View {
     let symbol: String
     let title: String
@@ -360,14 +359,11 @@ private struct SettingsRow<Trailing: View>: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Image(systemName: symbol)
-                .font(.system(size: 19, weight: .regular))
-                .foregroundStyle(.primary)
-                .frame(width: 28, height: 28)
-                .accessibilityHidden(true)
+            IconChip(systemName: symbol, tint: .primary)
             Text(title)
                 .foregroundStyle(.primary)
                 .lineLimit(1)
+                .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
             Spacer(minLength: 8)
             trailing()
                 .lineLimit(1)

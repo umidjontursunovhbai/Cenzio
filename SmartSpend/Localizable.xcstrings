@@ -15514,6 +15514,29 @@
           }
         }
       }
+    },
+    "settings_over_income": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Over your income"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сверх вашего дохода"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daromadingizdan oshdi"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
