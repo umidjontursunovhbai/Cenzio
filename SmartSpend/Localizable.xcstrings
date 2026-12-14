@@ -329,19 +329,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Signing in is optional. Cenzio works the same without an account."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kirish ixtiyoriy. Cenzio akkauntsiz ham xuddi shunday ishlaydi."
+            "value": "Cenzio works fully without an account. Signing in only turns on iCloud sync between your devices."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Вход необязателен. Cenzio работает так же и без аккаунта."
+            "value": "Cenzio полностью работает без аккаунта. Вход нужен только для синхронизации через iCloud между вашими устройствами."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cenzio akkauntsiz ham to‘liq ishlaydi. Kirish faqat qurilmalaringiz o‘rtasida iCloud sinxronlashni yoqadi."
           }
         }
       }
@@ -13426,19 +13426,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Signing in is optional. Your expenses stay on your devices and sync only through your own iCloud."
+            "value": "You can use Cenzio without signing in. Signing in only syncs your expenses through your own iCloud; they stay on your devices."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Вход необязателен. Ваши расходы остаются на ваших устройствах и синхронизируются только через ваш iCloud."
+            "value": "Cenzio можно пользоваться без входа. Вход только синхронизирует ваши расходы через ваш собственный iCloud; они остаются на ваших устройствах."
           }
         },
         "uz": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kirish ixtiyoriy. Xarajatlaringiz qurilmalaringizda qoladi va faqat o‘zingizning iCloudʼingiz orqali sinxronlanadi."
+            "value": "Cenzio’dan kirmasdan ham foydalanish mumkin. Kirish faqat xarajatlaringizni o‘zingizning iCloudʼingiz orqali sinxronlaydi; ular qurilmalaringizda qoladi."
           }
         }
       }
@@ -15465,6 +15465,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sanani tekshiring: %@"
+          }
+        }
+      }
+    },
+    "currency_selected_section": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selected"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выбрано"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tanlangan"
+          }
+        }
+      }
+    },
+    "privacy_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacy"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Конфиденциальность"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maxfiylik"
           }
         }
       }

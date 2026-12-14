@@ -138,8 +138,16 @@ struct CategoryEditorView: View {
             Form {
                 // Name
                 Section {
-                    TextField("Category name", text: $name)
-                        .textInputAutocapitalization(.words)
+                    HStack(spacing: 12) {
+                        // Live preview of the chosen icon and color.
+                        HeroIcon(iconSystemName, size: 20)
+                            .foregroundStyle(selectedColor)
+                            .frame(width: 36, height: 36)
+                            .background(selectedColor.opacity(0.15), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                            .accessibilityHidden(true)
+                        TextField("Category name", text: $name)
+                            .textInputAutocapitalization(.words)
+                    }
                 }
 
                 // Icon
@@ -179,7 +187,8 @@ struct CategoryEditorView: View {
     // MARK: - Grids
 
     private var iconGrid: some View {
-        let columns = [GridItem(.adaptive(minimum: iOSDesignSystem.Size.minimumTapTarget), spacing: iOSDesignSystem.Spacing.small)]
+        // 6 columns: the 30 icons fill 5 full rows.
+        let columns = Array(repeating: GridItem(.flexible(), spacing: iOSDesignSystem.Spacing.small), count: 6)
         return LazyVGrid(columns: columns, spacing: iOSDesignSystem.Spacing.small) {
             ForEach(UserCategory.presetIcons, id: \.self) { iconName in
                 let isSelected = iconSystemName == iconName
@@ -203,47 +212,32 @@ struct CategoryEditorView: View {
     }
 
     private var colorGrid: some View {
-        let columns = [GridItem(.adaptive(minimum: iOSDesignSystem.Size.minimumTapTarget), spacing: iOSDesignSystem.Spacing.medium)]
+        // 7 columns; the selected color gets a ring.
+        let columns = Array(repeating: GridItem(.flexible(), spacing: 4), count: 7)
         return LazyVGrid(columns: columns, spacing: iOSDesignSystem.Spacing.medium) {
             ForEach(UserCategory.presetColors, id: \.self) { colorName in
                 let isSelected = selectedColorName == colorName
-                Circle()
-                    .fill(color(for: colorName))
-                    .frame(width: 34, height: 34)
-                    .overlay {
-                        if isSelected {
-                            HeroIcon(systemName: "checkmark")
-                                .font(.caption.bold())
-                                .foregroundStyle(.white)
+                Button { selectedColorName = colorName } label: {
+                    Circle()
+                        .fill(color(for: colorName))
+                        .frame(width: 30, height: 30)
+                        .padding(4)
+                        .overlay {
+                            Circle().strokeBorder(isSelected ? color(for: colorName) : .clear, lineWidth: 2)
                         }
-                    }
-                    .frame(width: iOSDesignSystem.Size.minimumTapTarget, height: iOSDesignSystem.Size.minimumTapTarget)
-                    .contentShape(Circle())
-                    .onTapGesture { selectedColorName = colorName }
+                        .frame(width: iOSDesignSystem.Size.minimumTapTarget, height: iOSDesignSystem.Size.minimumTapTarget)
+                        .contentShape(Circle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(UserCategory.colorAccessibilityName(colorName))
+                .accessibilityAddTraits(isSelected ? .isSelected : [])
             }
         }
     }
 
     // MARK: - Helpers
 
-    private func color(for name: String) -> Color {
-        switch name {
-        case "systemRed":    return Color(.systemRed)
-        case "systemOrange": return Color(.systemOrange)
-        case "systemYellow": return Color(.systemYellow)
-        case "systemGreen":  return Color(.systemGreen)
-        case "systemMint":   return Color(.systemMint)
-        case "systemTeal":   return Color(.systemTeal)
-        case "systemCyan":   return Color(.systemCyan)
-        case "systemBlue":   return Color(.systemBlue)
-        case "systemIndigo": return Color(.systemIndigo)
-        case "systemPurple": return Color(.systemPurple)
-        case "systemPink":   return Color(.systemPink)
-        case "systemBrown":  return Color(.systemBrown)
-        case "systemGray":   return Color(.systemGray)
-        default:             return Color(.systemBlue)
-        }
-    }
+    private func color(for name: String) -> Color { UserCategory.color(named: name) }
 
     private func saveCategory() {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)

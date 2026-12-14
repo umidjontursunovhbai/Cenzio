@@ -76,13 +76,19 @@ struct SettingsView: View {
         }
     }
 
+    /// Light mode: a faint blurred skyline band behind the large title that fades out
+    /// before the first group, so groups sit on the plain grouped background.
     private var lightCityBackground: some View {
-        ZStack(alignment: .bottom) {
-            Color(.systemBackground)
-            NightCityView(page: colorScheme == .dark ? .smart : .privacy, reduceMotion: true, showsOverlay: false)
+        ZStack(alignment: .top) {
+            Color(.systemGroupedBackground)
+            NightCityView(page: .privacy, reduceMotion: true, showsOverlay: false)
                 .aspectRatio(City.W / City.H, contentMode: .fill)
+                .frame(height: 170, alignment: .bottom)
+                .clipped()
                 .blur(radius: 14)
-                .opacity(colorScheme == .dark ? 0.8 : 0.55)
+                .opacity(0.35)
+                .mask(LinearGradient(colors: [.black, .black.opacity(0)], startPoint: .center, endPoint: .bottom))
+                .drawingGroup()
         }
         .ignoresSafeArea()
         .accessibilityHidden(true)
@@ -113,8 +119,12 @@ struct SettingsView: View {
     }
 
     private func avatar(for name: String?) -> some View {
-        ZStack {
-            Circle().fill(.white)
+        let dark = colorScheme == .dark
+        let signedOut = appleAccount.account == nil
+        let fill: Color = signedOut ? Color(.systemGray4) : (dark ? .white : OnboardingPalette.ink)
+        let glyph: Color = signedOut ? .white : (dark ? OnboardingPalette.ink : .white)
+        return ZStack {
+            Circle().fill(fill)
             if let photo = ProfilePhoto.image(from: dataManager.user.photo) {
                 Image(uiImage: photo)
                     .resizable()
@@ -123,11 +133,11 @@ struct SettingsView: View {
             } else if let initial = name?.trimmingCharacters(in: .whitespaces).first {
                 Text(String(initial).uppercased())
                     .font(OnboardingPalette.display(26))
-                    .foregroundStyle(OnboardingPalette.ink)
+                    .foregroundStyle(glyph)
             } else {
                 Image(systemName: "person.fill")
                     .font(.system(size: 22, weight: .medium))
-                    .foregroundStyle(OnboardingPalette.ink)
+                    .foregroundStyle(glyph)
             }
         }
         .frame(width: 52, height: 52)
