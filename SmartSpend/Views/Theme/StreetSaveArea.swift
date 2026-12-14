@@ -227,12 +227,24 @@ private struct StreetScene: View {
     @State private var visible = false
     @State private var savedAt: Date?
     @State private var headlight: Double = 0
+    @ObservedObject private var dataManager = DataManager.shared
+
+    /// Lit windows = days of this month with an expense (plus today once saved).
+    private var litCount: Int {
+        let cal = Calendar.current, now = Date()
+        var days = Set(dataManager.expenses
+            .filter { cal.isDate($0.date, equalTo: now, toGranularity: .month) }
+            .map { cal.component(.day, from: $0.date) })
+        if saved { days.insert(cal.component(.day, from: now)) }
+        return days.count
+    }
 
     var body: some View {
         let dark = colorScheme == .dark
         let palette = StreetPalette(dark: dark)
         ZStack {
-            Canvas { ctx, size in StreetDrawing.city(ctx, size, palette) }
+            let lit = litCount
+            Canvas { ctx, size in StreetDrawing.city(ctx, size, palette, lit: lit) }
             TimelineView(.animation(minimumInterval: 1 / 30, paused: reduceMotion || !visible || scenePhase != .active)) { tl in
                 Canvas { ctx, size in
                     let t = reduceMotion ? 0 : tl.date.timeIntervalSinceReferenceDate
@@ -286,7 +298,8 @@ private enum StreetDrawing {
 
     static func lampXs(_ w: CGFloat) -> [CGFloat] { [w * 0.14, w * 0.5, w * 0.86] }
 
-    static func city(_ ctx: GraphicsContext, _ size: CGSize, _ p: StreetPalette) {
+    static func city(_ ctx: GraphicsContext, _ size: CGSize, _ p: StreetPalette, lit: Int) {
+        var slots: [CGRect] = []
         let w = size.width, h = size.height
         let street = h - road
         // sky
@@ -353,17 +366,21 @@ private enum StreetDrawing {
             while wy < r.maxY - 8 {
                 var wx = r.minX + 6
                 while wx < r.maxX - 8 {
-                    let roll = rng.next()
-                    if roll < 0.28 {
-                        let c = p.windows[Int(roll * 100) % 3]
-                        ctx.fill(Path(CGRect(x: wx, y: wy, width: 4, height: 5)), with: .color(c.opacity(p.dark ? 0.9 : 0.7)))
-                    }
+                    slots.append(CGRect(x: wx, y: wy, width: 4, height: 5))
                     wx += 8
                 }
                 wy += 10
             }
             x += bw + CGFloat(rng.range(2, 8))
             i += 1
+        }
+        // light `lit` windows, picked in a fixed shuffled order so a new day adds one window
+        var order = Array(slots.indices)
+        var pick = Seeded(state: 11)
+        for k in order.indices.reversed() { order.swapAt(k, Int(pick.next() * Double(k + 1))) }
+        for (n, idx) in order.prefix(lit).enumerated() {
+            let c = p.windows[n % 3]
+            ctx.fill(Path(slots[idx]), with: .color(c.opacity(p.dark ? 0.9 : 0.7)))
         }
         // trees along the pavement
         var tx: CGFloat = 20
