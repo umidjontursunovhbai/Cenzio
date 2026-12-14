@@ -103,6 +103,7 @@ struct ExpenseListView: View {
                 )
                 .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
+                .nightSheet()
                 .tint(NightTheme.accent)
             }
             .sheet(isPresented: $showingRangePicker) {
@@ -113,7 +114,7 @@ struct ExpenseListView: View {
                 )
                 .presentationDetents([.fraction(0.85)])
                 .presentationDragIndicator(.visible)
-                .presentationCornerRadius(32)
+                .nightSheet()
                 .tint(NightTheme.accent)
             }
             .navigationDestination(isPresented: $showingDeleted) {
@@ -251,7 +252,7 @@ struct ExpenseListView: View {
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(NightTheme.secondaryLabel)
         } else if !dataManager.expenses.isEmpty {
-            let prefix = "\(periodTitle) · \(String(format: "exp_items_count_format".localized, results.count)) · "
+            let prefix = "\(periodTitle) · \("exp_items_count_format".localized(count: results.count)) · "
             let total = Text(CurrencyFormatter.format(resultsTotal, currency: currency)).foregroundStyle(.primary)
             Text("\(prefix)\(total)")
                 .font(.subheadline.weight(.semibold))
@@ -312,7 +313,7 @@ struct ExpenseListView: View {
             } label: {
                 Label("deleted_expenses".localized, systemImage: "trash")
                 if !dataManager.deletedExpenses.isEmpty {
-                    Text(String(format: "exp_items_count_format".localized, dataManager.deletedExpenses.count))
+                    Text("exp_items_count_format".localized(count: dataManager.deletedExpenses.count))
                 }
             }
         } label: {

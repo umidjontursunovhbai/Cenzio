@@ -51,10 +51,12 @@ struct PrimaryCapsuleButtonStyle: ButtonStyle {
         let dark = colorScheme == .dark
         configuration.label
             .font(.system(size: 17, weight: .semibold))
-            .foregroundStyle(dark ? NightTheme.ink : .white)
+            .foregroundStyle(isEnabled ? (dark ? NightTheme.ink : .white) : NightTheme.secondaryLabel)
             .frame(maxWidth: .infinity, minHeight: 52)
-            .background(dark ? NightTheme.fg : NightTheme.ink, in: Capsule())
-            .opacity(isEnabled ? (configuration.isPressed ? 0.8 : 1) : 0.4)
+            .background(isEnabled ? (dark ? NightTheme.fg : NightTheme.ink) : NightTheme.iconFill, in: Capsule())
+            // Disabled: a quiet fill with a hairline and a dim label, not a faded button.
+            .overlay { if !isEnabled { Capsule().strokeBorder(NightTheme.hair, lineWidth: 1) } }
+            .opacity(configuration.isPressed ? 0.8 : 1)
             .contentShape(Capsule())
     }
 }
@@ -133,8 +135,26 @@ extension NightTheme {
         Color(UIColor { $0.userInterfaceStyle == .dark ? dark : light })
     }
 
-    /// Secondary text: silver at night, the system secondary label by day.
-    static let secondaryLabel = dynamic(dark: UIColor(silver), light: .secondaryLabel)
+    /// Secondary text: silver at night; by day rgb(60,60,67) at 0.8, which passes AA on white
+    /// and on the grouped background (the system 0.6 does not).
+    static let secondaryLabel = dynamic(dark: UIColor(silver), light: UIColor(red: 60 / 255, green: 60 / 255, blue: 67 / 255, alpha: 0.8))
+    /// Status text and pills: system green/orange/red at night, their high-contrast variants
+    /// by day (#248A3D / #C93400 / #D70015), which pass AA on white.
+    static let statusGreen = status(.systemGreen)
+    static let statusOrange = status(.systemOrange)
+    static let statusRed = status(.systemRed)
+    /// Sheet background: #121620 at night, the grouped background by day.
+    static let sheetBackground = dynamic(dark: UIColor(red: 18 / 255, green: 22 / 255, blue: 32 / 255, alpha: 1), light: .systemGroupedBackground)
+
+    private static func status(_ base: UIColor) -> Color {
+        let highContrast = UITraitCollection(traitsFrom: [
+            UITraitCollection(userInterfaceStyle: .light),
+            UITraitCollection(accessibilityContrast: .high),
+        ])
+        return Color(UIColor { traits in
+            traits.userInterfaceStyle == .dark ? base.resolvedColor(with: traits) : base.resolvedColor(with: highContrast)
+        })
+    }
     /// UI accent: white at night, ink by day.
     static let accent = dynamic(dark: UIColor(fg), light: UIColor(ink))
     /// White glass group fill and its edge.

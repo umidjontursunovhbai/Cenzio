@@ -455,7 +455,7 @@ struct CategoryBudgetDetailView: View {
 
         return VStack(alignment: .leading, spacing: 10) {
             sectionHeading("budget_this_month".localized,
-                           detail: expenses.isEmpty ? nil : "budget_expense_count".localized(with: expenses.count))
+                           detail: expenses.isEmpty ? nil : "budget_expense_count".localized(count: expenses.count))
 
             if expenses.isEmpty {
                 Text("budget_row_nothing_spent".localized)

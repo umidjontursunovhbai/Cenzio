@@ -12,17 +12,16 @@ struct AccountSignInTests {
         #expect(AppleAccountDisplay.title(for: nil) == "account_apple_id".localized)
     }
 
-    @Test("Subtitle shows the email only when the title doesn't already")
-    func subtitle() {
-        #expect(AppleAccountDisplay.subtitle(for: AppleAccount(userID: "u", fullName: "Ada", email: "ada@example.com")) == "ada@example.com")
-        #expect(AppleAccountDisplay.subtitle(for: AppleAccount(userID: "u", fullName: nil, email: "ada@example.com")) == "account_signed_in_with_apple".localized)
-        #expect(AppleAccountDisplay.subtitle(for: AppleAccount(userID: "u", fullName: nil, email: nil)) == "account_signed_in_with_apple".localized)
-        #expect(AppleAccountDisplay.subtitle(for: nil) == "account_not_signed_in".localized)
+    @Test("Detail shows the email only when the title doesn't already")
+    func detail() {
+        #expect(AppleAccountDisplay.detail(for: AppleAccount(userID: "u", fullName: "Ada", email: "ada@example.com")) == "ada@example.com")
+        #expect(AppleAccountDisplay.detail(for: AppleAccount(userID: "u", fullName: nil, email: "ada@example.com")) == nil)
+        #expect(AppleAccountDisplay.detail(for: AppleAccount(userID: "u", fullName: nil, email: nil)) == nil)
+        #expect(AppleAccountDisplay.detail(for: nil) == nil)
     }
 
     @Test("Display strings are localized, not raw keys")
     func localized() {
         #expect("account_apple_id".localized == "Apple ID")
-        #expect("account_signed_in_with_apple".localized == "Signed in with Apple")
     }
 }

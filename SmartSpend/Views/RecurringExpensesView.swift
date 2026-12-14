@@ -349,7 +349,7 @@ struct RecurringExpensesView: View {
                 .lineLimit(1)
             Spacer(minLength: 8)
             Text(group == .paused
-                 ? String(format: "recurring_count_format".localized, items.count)
+                 ? "recurring_count_format".localized(count: items.count)
                  : CurrencyFormatter.format(items.reduce(0) { $0 + $1.amount }, currency: currency))
                 .font(.subheadline.weight(.semibold))
                 .monospacedDigit()

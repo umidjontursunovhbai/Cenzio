@@ -52,6 +52,7 @@ struct SettingsView: View {
                 MonthlySalaryView()
                     .presentationDetents([.fraction(0.65), .large])
                     .presentationDragIndicator(.visible)
+                    .nightSheet()
             }
             .navigationDestination(isPresented: $showingCurrencySelection) { CurrencySelectionView() }
             .navigationDestination(isPresented: $showingDeletedExpenses) { DeletedExpensesView() }
