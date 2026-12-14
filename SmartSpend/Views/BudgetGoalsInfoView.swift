@@ -5,23 +5,49 @@ import SwiftUI
 enum BudgetGoalStatus: Equatable {
     case noLimit
     case onTrack
+    case aheadOfPace
     case nearLimit
     case overBudget
 
     /// Share of the monthly limit at which a category is flagged as close to its limit.
     static let warningThreshold: Double = 0.8
+    /// How far the used share may run ahead of the elapsed share of the month before
+    /// a category is flagged as ahead of pace.
+    static let paceMargin: Double = 0.1
 
-    static func evaluate(spent: Double, limit: Double, isEnabled: Bool) -> BudgetGoalStatus {
+    /// Order: over > near limit > ahead of pace > on track. `monthProgress` is the elapsed
+    /// share of the month (0...1); pass nil to skip the pace check.
+    static func evaluate(spent: Double, limit: Double, isEnabled: Bool, monthProgress: Double? = nil) -> BudgetGoalStatus {
         guard isEnabled, limit > 0 else { return .noLimit }
         if spent > limit { return .overBudget }
         if spent >= limit * warningThreshold { return .nearLimit }
+        if let monthProgress, spent / limit > monthProgress + paceMargin + 1e-9 { return .aheadOfPace }
         return .onTrack
+    }
+
+    /// Elapsed share of the month for `date`, counting today as a full day.
+    static func monthProgress(for date: Date = Date(), calendar: Calendar = .current) -> Double {
+        guard let days = calendar.range(of: .day, in: .month, for: date)?.count, days > 0 else { return 0 }
+        let day = calendar.component(.day, from: date)
+        return min(Double(day) / Double(days), 1)
+    }
+
+    /// Lower ranks sort first: rows that need attention come on top.
+    var sortRank: Int {
+        switch self {
+        case .overBudget: return 0
+        case .nearLimit: return 1
+        case .aheadOfPace: return 2
+        case .onTrack: return 3
+        case .noLimit: return 4
+        }
     }
 
     var title: String {
         switch self {
         case .noLimit: return "budget_status_no_limit".localized
         case .onTrack: return "budget_status_on_track".localized
+        case .aheadOfPace: return "budget_status_ahead_of_pace".localized
         case .nearLimit: return "near_limit".localized
         case .overBudget: return "over_budget".localized
         }
@@ -30,11 +56,17 @@ enum BudgetGoalStatus: Equatable {
     var color: Color {
         switch self {
         case .noLimit: return Color(.systemGray)
-        case .onTrack: return Color(.systemGreen)
-        case .nearLimit: return Color(.systemOrange)
-        case .overBudget: return Color(.systemRed)
+        case .onTrack: return NightTheme.statusGreen
+        case .aheadOfPace: return NightTheme.statusOrange
+        case .nearLimit: return NightTheme.statusOrange
+        case .overBudget: return NightTheme.statusRed
         }
     }
+}
+
+extension String {
+    /// "декабрь" -> "Декабрь"; month names are lowercase in ru/uz.
+    var capitalizedFirst: String { prefix(1).uppercased() + dropFirst() }
 }
 
 /// Thin progress bar with a tick at the 80% warning threshold.
@@ -87,6 +119,8 @@ struct BudgetGoalsInfoPage: View {
                     Divider().overlay(NightTheme.hair)
                     statusRow(.onTrack, rule: "budget_info_state_on_track".localized)
                     Divider().overlay(NightTheme.hair).padding(.leading, 36)
+                    statusRow(.aheadOfPace, rule: "budget_info_state_ahead".localized)
+                    Divider().overlay(NightTheme.hair).padding(.leading, 36)
                     statusRow(.nearLimit, rule: "budget_info_state_near".localized)
                     Divider().overlay(NightTheme.hair).padding(.leading, 36)
                     statusRow(.overBudget, rule: "budget_info_state_over".localized)
@@ -133,9 +167,9 @@ struct BudgetGoalsInfoPage: View {
                 let width = proxy.size.width
                 ZStack(alignment: .leading) {
                     HStack(spacing: 0) {
-                        BudgetGoalStatus.onTrack.color
+                        NightTheme.accent
                             .frame(width: width * BudgetGoalStatus.warningThreshold / meterSpan)
-                        BudgetGoalStatus.nearLimit.color
+                        NightTheme.accent.opacity(0.45)
                             .frame(width: width * (1 - BudgetGoalStatus.warningThreshold) / meterSpan)
                         BudgetGoalStatus.overBudget.color
                     }
@@ -143,7 +177,7 @@ struct BudgetGoalsInfoPage: View {
                     .clipShape(Capsule())
                     ForEach([BudgetGoalStatus.warningThreshold, 1.0], id: \.self) { mark in
                         Capsule()
-                            .fill(NightTheme.accent)
+                            .fill(NightTheme.secondaryLabel)
                             .frame(width: 2, height: 22)
                             .offset(x: width * mark / meterSpan - 1)
                     }
@@ -210,7 +244,7 @@ struct BudgetGoalsInfoPage: View {
             }
             BudgetProgressBar(
                 progress: BudgetGoalStatus.warningThreshold,
-                tint: BudgetGoalStatus.nearLimit.color,
+                tint: NightTheme.accent,
                 height: 8
             )
             Text("budget_info_example".localized(with: example.name, limitText, warningText))
