@@ -307,9 +307,10 @@ struct RecurringExpenseFormView: View {
     }
 
     /// Past occurrences that saving will record immediately (a new bill starting last month).
-    /// Editing never backfills, so there is no note then.
+    /// An edited bill backfills only if it never ran yet (no processed date), so only then the note shows.
     private var backfillNote: String? {
-        guard isActive, !isEditing else { return nil }
+        guard isActive else { return nil }
+        if let existing, existing.lastProcessedDate != nil || !existing.isActive { return nil }
         let calendar = Calendar.current
         let today = calendar.startOfDay(for: Date())
         let lastDay = hasEndDate ? min(calendar.startOfDay(for: endDate), today) : today

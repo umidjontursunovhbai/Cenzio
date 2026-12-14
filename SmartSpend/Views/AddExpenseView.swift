@@ -139,7 +139,7 @@ struct AddExpenseView: View {
 
                         let chipCategories = suggestionCategoryUsed ? [] : categorySuggestions
                         let chipPrice = suggestionPriceUsed ? nil : suggestedPrice
-                        if !categorySuggestions.isEmpty, !chipCategories.isEmpty || chipPrice != nil {
+                        if !chipCategories.isEmpty || chipPrice != nil {
                             SmartSuggestionChips(
                                 categories: chipCategories,
                                 suggestedPrice: chipPrice,

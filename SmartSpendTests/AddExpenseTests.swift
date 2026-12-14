@@ -138,6 +138,20 @@ struct AddExpenseTests {
         }
     }
 
+    @Test("A shared short word does not suggest a category")
+    @MainActor
+    func sharedStopWordNoSuggestion() throws {
+        try withManager { manager, _ in
+            let food = UserCategory(name: "Food")
+            manager.userCategories.append(food)
+            manager.learnedPatterns = [LearnedPattern(title: "Обед в кафе", price: 50_000, categoryId: food.id)]
+            let suggestions = manager.getTopCategorySuggestions(for: "Такси в аэропорт")
+            #expect(AddExpenseDraft.chipSuggestions(suggestions).isEmpty)
+            #expect(AddExpenseDraft.autoSelectedCategoryID(current: nil, userChose: false, suggestions: suggestions) == nil)
+            #expect(DataManager.titleWords("o‘yinchoq") == ["o‘yinchoq"])
+        }
+    }
+
     @Test("Fallback matching uses whole words, not parts of words")
     @MainActor
     func wholeWordFallback() throws {

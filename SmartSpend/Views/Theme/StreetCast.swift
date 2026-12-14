@@ -208,7 +208,7 @@ struct StreetFigureView: View {
         let box = figure.box
         let scale = height / box.height
         let ink = color ?? NightTheme.figure(colorScheme)
-        let w = Double(paceDistance) / Self.paceSpeed
+        let w = max(Self.walkTime, Double(paceDistance) / Self.paceSpeed)
         let rr = Self.paceRestRight, rl = Self.paceRestLeft
         let period = 2 * w + rr + rl
         return TimelineView(.animation(minimumInterval: 1 / 30, paused: start == nil)) { tl in

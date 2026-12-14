@@ -203,14 +203,16 @@ struct ExpenseListView: View {
     private var header: some View {
         HStack(alignment: .bottom, spacing: 12) {
             VStack(alignment: .leading, spacing: 8) {
-                Text("expenses".localized)
-                    .font(NightTheme.display(46))
-                    .foregroundStyle(.primary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-                    .capFigure(isSelecting ? nil : .shopper, fontSize: 46, relativeTo: .largeTitle,
-                                gap: 20 + 40, paces: true, paceDistance: 40)
-                    .accessibilityAddTraits(.isHeader)
+                // The shopper's 40 pt lane is reserved in layout; when it does not fit before the
+                // toolbar buttons (long localized titles, large text) the title shows without it.
+                ViewThatFits(in: .horizontal) {
+                    titleText
+                        .capFigure(isSelecting ? nil : .shopper, fontSize: 46, relativeTo: .largeTitle,
+                                   gap: 20 + 40, paces: true, paceDistance: 40)
+                        .padding(.trailing, isSelecting ? 0 : Self.shopperLane)
+                    titleText
+                }
+                .accessibilityAddTraits(.isHeader)
                 headerSubtitle
             }
             .accessibilityElement(children: .combine)
@@ -380,6 +382,18 @@ struct ExpenseListView: View {
         .opacity(isSelecting ? 0.5 : 1)
     }
 
+    private var titleText: some View {
+        Text("expenses".localized)
+            .font(NightTheme.display(46))
+            .foregroundStyle(.primary)
+            .lineLimit(1)
+    }
+
+    /// Room the pacing shopper needs right of the title: its width plus the 20 + 40 pt gap.
+    private static var shopperLane: CGFloat {
+        StreetFigure.shopper.box.width * 22 / StreetFigure.shopper.box.height + 60
+    }
+
     private static let snackerPace: CGFloat = 72
     private static var snackerWidth: CGFloat {
         StreetFigure.snacker.box.width * 22 / StreetFigure.snacker.box.height
@@ -515,7 +529,7 @@ struct ExpenseListView: View {
                     }
                 }
             // Keeps the pacing lane clear, so the day total never moves.
-            Spacer(minLength: isToday ? Self.snackerWidth + 20 + Self.snackerPace + 8 : 8)
+            Spacer(minLength: isToday && !typeSize.isAccessibilitySize ? Self.snackerWidth + 20 + Self.snackerPace + 8 : 8)
             Text(CurrencyFormatter.format(group.total, currency: currency))
                 .font(.subheadline.weight(.semibold))
                 .monospacedDigit()
