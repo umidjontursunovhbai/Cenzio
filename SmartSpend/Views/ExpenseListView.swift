@@ -208,7 +208,8 @@ struct ExpenseListView: View {
                     .foregroundStyle(.primary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
-                    .capFigure(isSelecting ? nil : .shopper, fontSize: 46, relativeTo: .largeTitle)
+                    .capFigure(isSelecting ? nil : .shopper, fontSize: 46, relativeTo: .largeTitle,
+                                gap: 20 + 40, paces: true, paceDistance: 40)
                     .accessibilityAddTraits(.isHeader)
                 headerSubtitle
             }
