@@ -120,7 +120,11 @@ struct VoiceResultView: View {
                 .padding(.bottom, 16)
             }
             .background(NightGround())
-            .safeAreaInset(edge: .bottom, spacing: 0) { saveBar }
+            .streetSaveArea(keyboardUp: focusedField != nil, enabled: canSaveAll, saved: saved,
+                            amount: CurrencyFormatter.formatFull(total, currency: dataManager.user.currency),
+                            caption: "voice_result_total".localized,
+                            title: String(format: "voice_result_save_all_format".localized, rows.count),
+                            identifier: "voice.batch.save", action: saveAll)
             .scrollDismissesKeyboard(.interactively)
             .scrollIndicators(.hidden)
             .navigationTitle(pageTitle)
@@ -148,50 +152,6 @@ struct VoiceResultView: View {
                 Button("ok".localized) { saveError = nil }
             } message: { Text(saveError ?? "") }
         }
-    }
-
-    /// Same bottom bar as Add Expense: total, mini city, then the Save capsule.
-    private var saveBar: some View {
-        VStack(spacing: 0) {
-            HStack {
-                Text("voice_result_total".localized)
-                    .foregroundStyle(NightTheme.secondaryLabel)
-                Spacer()
-                Text(CurrencyFormatter.formatFull(total, currency: dataManager.user.currency))
-                    .fontWeight(.semibold)
-                    .monospacedDigit()
-            }
-            .font(.subheadline)
-            .padding(.horizontal, 28)
-            .padding(.top, 10)
-            .accessibilityElement(children: .combine)
-
-            if !typeSize.isAccessibilitySize {
-                SkylineBandView(litDays: litDays, today: calendar.component(.day, from: Date()),
-                                parkedTaxi: true, glow: saved ? 1 : 0)
-                    .frame(height: focusedField == nil ? 100 : 64)
-                    .animation(reduceMotion ? nil : .snappy(duration: 0.25), value: focusedField == nil)
-            }
-            Button(String(format: "voice_result_save_all_format".localized, rows.count), action: saveAll)
-                .buttonStyle(PrimaryCapsuleButtonStyle())
-                .disabled(!canSaveAll && !saved)
-                .accessibilityIdentifier("voice.batch.save")
-                .padding(.horizontal, 28)
-                .padding(.top, typeSize.isAccessibilitySize ? 12 : 0)
-                .padding(.bottom, 10)
-        }
-        .background(NightGround())
-        .saveBarFade()
-    }
-
-    /// Days of this month with expenses, plus today once the batch is saved.
-    private var litDays: Set<Int> {
-        let now = Date()
-        var days = Set(dataManager.expenses
-            .filter { calendar.isDate($0.date, equalTo: now, toGranularity: .month) }
-            .map { calendar.component(.day, from: $0.date) })
-        if saved { days.insert(calendar.component(.day, from: now)) }
-        return days
     }
 
     private func remove(_ id: UUID) {

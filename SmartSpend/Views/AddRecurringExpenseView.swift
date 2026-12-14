@@ -119,7 +119,8 @@ struct RecurringExpenseFormView: View {
             .scrollContentBackground(.hidden)
             .background(NightGround())
             .tint(NightTheme.accent)
-            .safeAreaInset(edge: .bottom, spacing: 0) { saveBar }
+            .streetSaveArea(keyboardUp: focusedField != nil, enabled: canSave, saved: false,
+                            amount: amountPreview, identifier: "recurringSaveButton", action: save)
             .scrollDismissesKeyboard(.interactively)
             .scrollIndicators(.hidden)
             .navigationTitle((isEditing ? "edit_recurring_expense" : "add_recurring_expense").localized)
@@ -162,36 +163,6 @@ struct RecurringExpenseFormView: View {
                 if formatted != newValue { amount = formatted }
             }
         }
-    }
-
-    /// Same bottom as Add expense: the mini city stays while typing (shorter), then Save.
-    private var saveBar: some View {
-        VStack(spacing: 0) {
-            if !typeSize.isAccessibilitySize {
-                SkylineBandView(litDays: litDays, today: Calendar.current.component(.day, from: Date()),
-                                parkedTaxi: true, glow: 0)
-                    .frame(height: focusedField == nil ? 100 : 64)
-                    .animation(reduceMotion ? nil : .snappy(duration: 0.25), value: focusedField == nil)
-            }
-            Button("save".localized, action: save)
-                .buttonStyle(PrimaryCapsuleButtonStyle())
-                .disabled(!canSave)
-                .accessibilityIdentifier("recurringSaveButton")
-                .padding(.horizontal, 28)
-                .padding(.top, typeSize.isAccessibilitySize ? 12 : 0)
-                .padding(.bottom, 10)
-        }
-        .background(NightGround())
-        .saveBarFade()
-    }
-
-    /// Days of this month with expenses: the lit windows of the mini city.
-    private var litDays: Set<Int> {
-        let calendar = Calendar.current
-        let now = Date()
-        return Set(dataManager.expenses
-            .filter { calendar.isDate($0.date, equalTo: now, toGranularity: .month) }
-            .map { calendar.component(.day, from: $0.date) })
     }
 
     private var detailsSection: some View {
@@ -328,6 +299,10 @@ struct RecurringExpenseFormView: View {
         case 1: return String(format: "recurring_backfill_one_format".localized, since)
         default: return String(format: "recurring_backfill_format".localized, count, since)
         }
+    }
+
+    private var amountPreview: String {
+        CurrencyFormatter.formatFull(AmountInputFormatter.parse(amount) ?? 0, currency: dataManager.user.currency)
     }
 
     private var canSave: Bool {

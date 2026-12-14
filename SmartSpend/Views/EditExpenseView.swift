@@ -99,7 +99,9 @@ struct EditExpenseView: View {
             .listRowSeparatorTint(NightTheme.hair)
             .scrollContentBackground(.hidden)
             .background(NightGround())
-            .safeAreaInset(edge: .bottom, spacing: 0) { saveBar }
+            .streetSaveArea(keyboardUp: focusedField != nil, enabled: canSave, saved: false,
+                            amount: CurrencyFormatter.formatFull(validAmount ?? 0, currency: dataManager.user.currency),
+                            identifier: "edit-expense.save", action: updateExpense)
             .scrollDismissesKeyboard(.interactively)
             .scrollIndicators(.hidden)
             .navigationTitle("exp_edit_title".localized)
@@ -128,36 +130,7 @@ struct EditExpenseView: View {
         }
     }
 
-    /// Same bottom as Add expense: the mini city stays while typing (shorter), then Save.
-    private var saveBar: some View {
-        VStack(spacing: 0) {
-            if !typeSize.isAccessibilitySize {
-                SkylineBandView(litDays: litDays, today: calendar.component(.day, from: Date()),
-                                parkedTaxi: true, glow: 0)
-                    .frame(height: focusedField == nil ? 100 : 64)
-                    .animation(reduceMotion ? nil : .snappy(duration: 0.25), value: focusedField == nil)
-            }
-            Button("save".localized, action: updateExpense)
-                .buttonStyle(PrimaryCapsuleButtonStyle())
-                .disabled(!canSave)
-                .accessibilityIdentifier("edit-expense.save")
-                .padding(.horizontal, 28)
-                .padding(.top, typeSize.isAccessibilitySize ? 12 : 0)
-                .padding(.bottom, 10)
-        }
-        .background(NightGround())
-        .saveBarFade()
-    }
-
     private let calendar = Calendar.current
-
-    /// Days of this month with expenses: the lit windows of the mini city.
-    private var litDays: Set<Int> {
-        let now = Date()
-        return Set(dataManager.expenses
-            .filter { calendar.isDate($0.date, equalTo: now, toGranularity: .month) }
-            .map { calendar.component(.day, from: $0.date) })
-    }
 
     private func updateExpense() {
         guard let amountValue = validAmount, let titleValue = validTitle else { return }
