@@ -151,7 +151,8 @@ extension UserCategory {
 
     /// Spoken name of a stored color name, for VoiceOver.
     static func colorAccessibilityName(_ name: String) -> String {
-        name.replacingOccurrences(of: "system", with: "")
+        "color_" + name.replacingOccurrences(of: "system", with: "").lowercased()
+            .localized
     }
 
     static let presetColors: [String] = [

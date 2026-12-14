@@ -58,7 +58,7 @@ struct CurrencySelectionView: View {
                     Section("currency_selected_section".localized) {
                         CurrencyRowView(currency: selectedCurrency, isSelected: true, onTap: { select(selectedCurrency) })
                     }
-                    ForEach(CurrencyRegion.allCases, id: \.self) { region in
+                    ForEach(CurrencyRegion.allCases.filter { region in region.currencies.contains { $0 != selectedCurrency } }, id: \.self) { region in
                         Section(region.rawValue) {
                             ForEach(region.currencies.filter { $0 != selectedCurrency }, id: \.self) { currency in
                                 CurrencyRowView(
