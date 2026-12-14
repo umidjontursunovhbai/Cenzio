@@ -72,24 +72,27 @@ struct MonthlySalaryView: View {
                 Divider()
 
                 // Amount display
-                VStack(spacing: 4) {
-                    Text(dataManager.user.currency.rawValue)
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Text(displayAmount)
-                        .font(.system(size: 48, weight: .light, design: .rounded))
-                        .foregroundStyle(salaryAmount.isEmpty ? .secondary : .primary)
+                        .font(NightTheme.display(64, weight: .heavy, relativeTo: .largeTitle))
+                        .monospacedDigit()
+                        .foregroundStyle(salaryAmount.isEmpty ? NightTheme.secondaryLabel : .primary)
                         .lineLimit(1)
-                        .minimumScaleFactor(0.5)
-                        .padding(.horizontal)
+                        .minimumScaleFactor(0.4)
+                    Text(dataManager.user.currency == .uzs ? "so'm" : dataManager.user.currency.rawValue)
+                        .font(NightTheme.display(28, weight: .semibold, relativeTo: .title2))
+                        .foregroundStyle(NightTheme.secondaryLabel)
+                        .fixedSize()
                 }
+                .padding(.horizontal)
+                .accessibilityElement(children: .combine)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 20)
 
                 Divider()
 
                 // Built-in number pad — no system keyboard, sheet never expands
-                SalaryNumberPad(amount: $salaryAmount)
+                SalaryNumberPad(amount: $salaryAmount, allowsDecimal: dataManager.user.currency != .uzs)
                     .padding(.horizontal, 12)
                     .padding(.vertical, 12)
             }
@@ -144,6 +147,8 @@ struct MonthlySalaryView: View {
 
 private struct SalaryNumberPad: View {
     @Binding var amount: String
+    /// UZS has no minor unit, so its "." key stays blank.
+    var allowsDecimal = true
 
     private let rows: [[String]] = [
         ["1", "2", "3"],
@@ -157,23 +162,27 @@ private struct SalaryNumberPad: View {
             ForEach(rows, id: \.self) { row in
                 HStack(spacing: 8) {
                     ForEach(row, id: \.self) { key in
+                        if key == "." && !allowsDecimal {
+                            Color.clear.frame(maxWidth: .infinity).frame(height: 58)
+                                .accessibilityHidden(true)
+                        } else {
                         Button { tap(key) } label: {
                             Group {
                                 if key == "⌫" {
-                                    HeroIcon(systemName: "delete.left")
-                                        .font(.title3)
+                                    HeroIcon(systemName: "delete.left", size: 26)
                                 } else {
                                     Text(key)
-                                        .font(.title2)
-                                        .fontWeight(.regular)
+                                        .font(.system(size: 28, weight: .regular))
                                 }
                             }
                             .frame(maxWidth: .infinity)
-                            .frame(height: 50)
-                            .background(Color(.systemGray5), in: RoundedRectangle(cornerRadius: 10))
+                            .frame(height: 58)
+                            .background(NightTheme.glassFill, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                             .foregroundStyle(.primary)
                         }
                         .buttonStyle(.plain)
+                        .accessibilityLabel(key == "⌫" ? "delete".localized : key)
+                        }
                     }
                 }
             }
