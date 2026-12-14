@@ -15468,6 +15468,29 @@
           }
         }
       }
+    },
+    "budget_status_ahead_of_pace": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ahead of pace"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Быстрее плана"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rejadan tez"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

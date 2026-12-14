@@ -171,7 +171,7 @@ struct BudgetSettingsView: View {
     private func monthlyOverview(currentMonthSpent: Double) -> some View {
         let currency = dataManager.user.currency
         let hasBudgets = totalBudget > 0
-        let status = BudgetGoalStatus.evaluate(spent: currentMonthSpent, limit: totalBudget, isEnabled: hasBudgets)
+        let status = BudgetGoalStatus.evaluate(spent: currentMonthSpent, limit: totalBudget, isEnabled: hasBudgets, monthProgress: BudgetGoalStatus.monthProgress())
         let progress = hasBudgets ? currentMonthSpent / totalBudget : 0
         let remaining = totalBudget - currentMonthSpent
         let tint = status == .onTrack ? NightTheme.accent : status.color
@@ -439,7 +439,7 @@ struct CategoryBudgetLine: View {
     var isFocused = false
 
     private var status: BudgetGoalStatus {
-        BudgetGoalStatus.evaluate(spent: currentMonthSpent, limit: limit, isEnabled: limit > 0)
+        BudgetGoalStatus.evaluate(spent: currentMonthSpent, limit: limit, isEnabled: limit > 0, monthProgress: BudgetGoalStatus.monthProgress())
     }
 
     private var progress: Double { limit > 0 ? currentMonthSpent / limit : 0 }

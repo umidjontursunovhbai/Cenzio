@@ -175,7 +175,7 @@ struct CategoryBudgetDetailView: View {
 
     private func heroCard(spent: Double) -> some View {
         let pace = BudgetMonthPace()
-        let status = BudgetGoalStatus.evaluate(spent: spent, limit: limit, isEnabled: limit > 0)
+        let status = BudgetGoalStatus.evaluate(spent: spent, limit: limit, isEnabled: limit > 0, monthProgress: BudgetGoalStatus.monthProgress())
         let remaining = limit - spent
         let tint = status == .onTrack ? category.color : status.color
 
