@@ -202,8 +202,8 @@ extension View {
     /// line. Hidden at accessibility text sizes.
     func capFigure(_ figure: StreetFigure?, fontSize: CGFloat, relativeTo style: Font.TextStyle,
                    weight: UIFont.Weight = .heavy, height: CGFloat = 22, gap: CGFloat = 8,
-                   paces: Bool = false) -> some View {
-        modifier(CapFigureModifier(figure: figure, fontSize: fontSize, style: style, weight: weight, height: height, gap: gap, paces: paces))
+                   paces: Bool = false, paceDistance: CGFloat = StreetFigureView.pace) -> some View {
+        modifier(CapFigureModifier(figure: figure, fontSize: fontSize, style: style, weight: weight, height: height, gap: gap, paces: paces, paceDistance: paceDistance))
     }
 }
 
@@ -213,12 +213,14 @@ private struct CapFigureModifier: ViewModifier {
     let height: CGFloat
     let gap: CGFloat
     let paces: Bool
+    let paceDistance: CGFloat
     @ScaledMetric private var size: CGFloat
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    init(figure: StreetFigure?, fontSize: CGFloat, style: Font.TextStyle, weight: UIFont.Weight, height: CGFloat, gap: CGFloat, paces: Bool) {
+    init(figure: StreetFigure?, fontSize: CGFloat, style: Font.TextStyle, weight: UIFont.Weight, height: CGFloat, gap: CGFloat, paces: Bool, paceDistance: CGFloat) {
         self.figure = figure
         self.paces = paces
+        self.paceDistance = paceDistance
         self.weight = weight
         self.height = height
         self.gap = gap
@@ -231,7 +233,7 @@ private struct CapFigureModifier: ViewModifier {
             // guides: SwiftUI ignores explicit guides on a view inside an `if` in the overlay.
             if let figure, !typeSize.isAccessibilitySize {
                 let width = figure.box.width * height / figure.box.height
-                StreetFigureView(figure: figure, height: height, paces: paces)
+                StreetFigureView(figure: figure, height: height, paces: paces, paceDistance: paceDistance)
                     .offset(x: width + gap)
             }
         }

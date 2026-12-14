@@ -20,7 +20,7 @@ struct ExpenseEntryBar: View {
     /// When set, the voice button turns into a cancel (xmark) button while the expense is prepared.
     var onCancel: (() -> Void)? = nil
 
-    private var canCancelProcessing: Bool { isProcessing && onCancel != nil }
+    private var isBusy: Bool { isRecording || isProcessing }
 
     var body: some View {
         if compact {
@@ -43,11 +43,13 @@ struct ExpenseEntryBar: View {
                         .font(.system(size: 15, weight: .semibold))
                         .lineLimit(1)
                 }
-                .foregroundStyle(colorScheme == .dark ? NightTheme.ink : .white)
+                .foregroundStyle(isBusy ? NightTheme.secondaryLabel : (colorScheme == .dark ? NightTheme.ink : .white))
                 .padding(.horizontal, 18)
                 .frame(height: 44)
-                .background(Capsule().fill(NightTheme.figure(colorScheme)))
-                .shadow(color: .black.opacity(0.25), radius: 10, x: 0, y: 5)
+                // Disabled during voice: the shared empty capsule with a hairline, no shadow.
+                .background(Capsule().fill(isBusy ? NightTheme.iconFill : NightTheme.figure(colorScheme)))
+                .overlay { if isBusy { Capsule().strokeBorder(NightTheme.hair, lineWidth: 1) } }
+                .shadow(color: .black.opacity(isBusy ? 0 : 0.25), radius: 10, x: 0, y: 5)
                 .contentShape(Capsule())
             }
             .buttonStyle(.plain)
@@ -74,11 +76,7 @@ struct ExpenseEntryBar: View {
             if isRecording { onStop() } else { onVoice() }
         } label: {
             ZStack {
-                if canCancelProcessing {
-                    Image(systemName: "xmark")
-                        .font(.system(size: iconSize, weight: .semibold))
-                        .foregroundStyle(tint)
-                } else if isProcessing {
+                if isProcessing {
                     ProgressView()
                 } else {
                     Image(systemName: isRecording ? "stop.fill" : "mic.fill")
@@ -91,13 +89,14 @@ struct ExpenseEntryBar: View {
                 if isRecording { Circle().fill(Color(.systemRed)) }
             }
             .liquidGlassSurface(Circle())
+            .elevatedBackdrop(Circle())
             .contentShape(Circle())
         }
         .buttonStyle(.plain)
-        .disabled(isProcessing && !canCancelProcessing)
+        // The mic is the one stop control; while the expense is prepared it shows a spinner.
+        .disabled(isProcessing)
         .accessibilityIdentifier("\(accessibilityPrefix).voice-expense")
-        .accessibilityValue(canCancelProcessing ? voiceText("Preparing expense", "Подготовка расхода") : "")
-        .accessibilityLabel(canCancelProcessing ? "cancel".localized : isRecording ? voiceText("Stop recording", "Остановить запись") : isProcessing ? voiceText("Preparing expense", "Подготовка расхода") : voiceText("Add expense by voice", "Добавить расход голосом"))
+        .accessibilityLabel(isRecording ? voiceText("Stop recording", "Остановить запись") : isProcessing ? voiceText("Preparing expense", "Подготовка расхода") : voiceText("Add expense by voice", "Добавить расход голосом"))
     }
 
     private var regularBar: some View {
@@ -130,12 +129,26 @@ struct ExpenseEntryBar: View {
     }
 }
 
+extension NightTheme {
+    /// Toasts, selection bar, voice card and mic: #121620 at night, white by day, 96%.
+    static let elevatedSolid = Color(UIColor { trait in
+        trait.userInterfaceStyle == .dark
+            ? UIColor(red: 18 / 255, green: 22 / 255, blue: 32 / 255, alpha: 0.96)
+            : UIColor(white: 1, alpha: 0.96)
+    })
+}
+
 extension EnvironmentValues {
     /// Height a floating tab bar covers at the bottom of a tab's content.
     @Entry var floatingTabBarClearance: CGFloat = 0
 }
 
 extension View {
+    /// Near-solid elevated ground under a floating control, so rows never show through it.
+    func elevatedBackdrop<S: Shape>(_ shape: S) -> some View {
+        background(shape.fill(NightTheme.elevatedSolid))
+    }
+
     /// Pins the entry bar to the bottom-trailing corner of a screen.
     func expenseEntryBar(_ bar: ExpenseEntryBar, hidden: Bool = false) -> some View {
         overlay(alignment: .bottomTrailing) {

@@ -114,14 +114,12 @@ struct DeletedExpenseRowView: View {
         let category = dataManager.resolveCategory(id: deletedExpense.categoryId)
         let days = dataManager.getDaysRemainingForExpense(deletedExpense)
         HStack(spacing: iOSDesignSystem.Spacing.medium) {
-            HeroIcon(systemName: category.iconSystemName, size: 18)
-                .foregroundStyle(NightTheme.accent)
-                .frame(width: 34, height: 34)
-                .background(NightTheme.iconFill, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+            IconChip(heroIcon: category.iconSystemName, tint: NightTheme.accent)
                 .opacity(0.7)
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(deletedExpense.title.isEmpty ? "exp_untitled".localized : deletedExpense.title)
+                    .alignmentGuide(.listRowSeparatorLeading) { d in d[.leading] }
                     .font(.body.weight(.medium))
                     .lineLimit(1)
                 Text(category.name + " · " + deletedExpense.date.formatted(date: .abbreviated, time: .omitted))
@@ -139,7 +137,7 @@ struct DeletedExpenseRowView: View {
                     .foregroundStyle(NightTheme.secondaryLabel)
                 Text(days > 0 ? "exp_days_left_format".localized(count: days) : "expired".localized)
                     .font(.caption2)
-                    .foregroundStyle(days <= 7 ? Color(.systemRed) : .secondary)
+                    .foregroundStyle(days <= 7 ? NightTheme.statusRed : NightTheme.secondaryLabel)
             }
         }
         .accessibilityElement(children: .combine)

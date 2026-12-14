@@ -187,8 +187,8 @@ struct StreetFigureView: View {
     static let walkTime = 1.2
     /// Default pacing distance.
     static let pace: CGFloat = 12
-    /// Long trips (the cyclist) take longer than `walkTime`, at about this speed.
-    private static let paceSpeed: Double = 40
+    /// Pacing speed in pt/s: every leg takes distance / speed (40 pt = 2 s, 72 pt = 3.6 s).
+    private static let paceSpeed: Double = 20
     private static let paceRestRight = 1.6
     private static let paceRestLeft = 1.0
 
@@ -229,7 +229,8 @@ struct StreetFigureView: View {
                 }
                 c.scaleBy(x: scale, y: scale)
                 c.translateBy(x: -box.minX, y: -box.minY)
-                draw(c, color: ink, walking: walking, ph: e * 9)
+                // leg swing at half the walk-in rate, matching the slower pace
+                draw(c, color: ink, walking: walking, ph: e * 4.5)
             }
             .offset(x: -paceDistance * (1 - eased))
         }

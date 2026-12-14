@@ -47,12 +47,8 @@ struct EditExpenseView: View {
                         .focused($focusedField, equals: .title)
                         .accessibilityIdentifier("edit-expense.title")
 
-                    HStack {
-                        Text(dataManager.user.currency.symbol)
-                            .foregroundStyle(.secondary)
+                    AmountFieldRow(currency: dataManager.user.currency) {
                         TextField("0", text: $amount)
-                            .keyboardType(.decimalPad)
-                            .textFieldStyle(.plain)
                             .focused($focusedField, equals: .amount)
                             .accessibilityIdentifier("edit-expense.amount")
                             .onChange(of: amount) { old, _ in
@@ -79,7 +75,7 @@ struct EditExpenseView: View {
                 } footer: {
                     if !amount.isEmpty && validAmount == nil {
                         Text("exp_amount_must_be_positive".localized)
-                            .foregroundStyle(Color(.systemRed))
+                            .foregroundStyle(NightTheme.statusRed)
                     }
                 }
                 .listRowBackground(NightTheme.glassFill)
@@ -150,6 +146,7 @@ struct EditExpenseView: View {
                 .padding(.bottom, 10)
         }
         .background(NightGround())
+        .saveBarFade()
     }
 
     private let calendar = Calendar.current

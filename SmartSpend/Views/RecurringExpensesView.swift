@@ -470,7 +470,7 @@ struct RecurringExpensesView: View {
                     .lineLimit(1)
                 Text(first.map { relativeDueText(for: $0.nextDueDate) } ?? "")
                     .font(.footnote)
-                    .foregroundStyle(tint)
+                    .foregroundStyle(hasOverdue ? RecurringStatusColor.overdueText : RecurringStatusColor.dueText(colorScheme))
                     .lineLimit(1)
             }
 
@@ -542,6 +542,7 @@ struct RecurringExpensesView: View {
         .padding(.trailing, iOSDesignSystem.Spacing.small)
         .padding(.vertical, iOSDesignSystem.Spacing.small)
         .liquidGlassSurface(Capsule())
+        .elevatedBackdrop(Capsule())
     }
 
     // MARK: - Actions
@@ -617,6 +618,13 @@ enum RecurringStatusColor {
     static func due(_ scheme: ColorScheme) -> Color {
         scheme == .dark ? NightTheme.window : Color(.systemOrange)
     }
+
+    /// Text in the status color: darker by day so it passes AA; icons keep the pure tint.
+    static let overdueText = NightTheme.statusRed
+
+    static func dueText(_ scheme: ColorScheme) -> Color {
+        scheme == .dark ? NightTheme.window : NightTheme.statusOrange
+    }
 }
 
 /// One recurring bill: white icon on a glass tile, title, "Monthly · due", amount.
@@ -634,13 +642,11 @@ private struct RecurringRowView: View {
 
     var body: some View {
         HStack(spacing: iOSDesignSystem.Spacing.medium) {
-            HeroIcon(systemName: category.iconSystemName, size: 18)
-                .foregroundStyle(isRunning ? NightTheme.accent : NightTheme.secondaryLabel)
-                .frame(width: 34, height: 34)
-                .background(NightTheme.iconFill, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+            IconChip(heroIcon: category.iconSystemName, tint: isRunning ? NightTheme.accent : NightTheme.secondaryLabel)
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(recurringExpense.title.isEmpty ? category.name : recurringExpense.title)
+                    .alignmentGuide(.listRowSeparatorLeading) { d in d[.leading] }
                     .font(.body.weight(.medium))
                     .foregroundStyle(isRunning ? Color.primary : NightTheme.secondaryLabel)
                     .lineLimit(1)
@@ -688,8 +694,8 @@ private struct RecurringRowView: View {
 
     private var statusTint: Color? {
         guard isRunning else { return nil }
-        if recurringExpense.isOverdue { return RecurringStatusColor.overdue }
-        if recurringExpense.isDue { return RecurringStatusColor.due(colorScheme) }
+        if recurringExpense.isOverdue { return RecurringStatusColor.overdueText }
+        if recurringExpense.isDue { return RecurringStatusColor.dueText(colorScheme) }
         return nil
     }
 
@@ -715,28 +721,14 @@ struct EmptyRecurringExpensesView: View {
     var body: some View {
         VStack(spacing: 0) {
             EmptyStreetView(figure: .cyclist)
-            Text("no_recurring_expenses".localized)
-                .font(NightTheme.display(34))
-                .foregroundStyle(.primary)
-                .multilineTextAlignment(.center)
-                .padding(.top, 22)
-            Text("set_up_recurring_expenses".localized)
-                .font(.subheadline)
-                .foregroundStyle(NightTheme.secondaryLabel)
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: 290)
-                .padding(.top, 10)
-
-            Button(action: addAction) {
-                Label("add_recurring_expense".localized, systemImage: "plus")
-                    .padding(.horizontal, 24)
-            }
-            .buttonStyle(PrimaryCapsuleButtonStyle())
-            .fixedSize()
-            .padding(.top, 26)
-            .accessibilityIdentifier("emptyAddRecurringButton")
+            NightEmptyState(title: "no_recurring_expenses".localized,
+                            message: "set_up_recurring_expenses".localized,
+                            actionTitle: "add_recurring_expense".localized,
+                            action: addAction)
+                .frame(maxWidth: 354)
+                .padding(.top, 6)
+                .accessibilityIdentifier("emptyAddRecurringButton")
         }
-        .padding(.horizontal, 32)
         .padding(.top, 64)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
