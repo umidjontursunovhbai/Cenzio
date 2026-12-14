@@ -450,7 +450,7 @@ struct CategoryBudgetLine: View {
 
     var body: some View {
         HStack(alignment: .center, spacing: 14) {
-            BudgetCategoryChip(iconName: category.iconSystemName)
+            IconChip(heroIcon: category.iconSystemName)
 
             if limit > 0 {
                 limitedContent
@@ -562,7 +562,7 @@ struct SpendingGoalRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            BudgetCategoryChip(iconName: category.iconSystemName)
+            IconChip(heroIcon: category.iconSystemName)
 
             VStack(alignment: .leading, spacing: 6) {
                 Text(goal.title)

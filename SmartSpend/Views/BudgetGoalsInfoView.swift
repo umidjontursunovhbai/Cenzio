@@ -64,20 +64,6 @@ enum BudgetGoalStatus: Equatable {
     }
 }
 
-/// Neutral category tile on budget screens, sized like `IconChip`. Categories use HeroIcon
-/// assets, which `IconChip` (SF Symbols) cannot draw.
-struct BudgetCategoryChip: View {
-    let iconName: String
-
-    var body: some View {
-        HeroIcon(systemName: iconName, size: 18)
-            .foregroundStyle(NightTheme.accent)
-            .frame(width: IconChip.size, height: IconChip.size)
-            .background(NightTheme.iconFill, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
-            .accessibilityHidden(true)
-    }
-}
-
 /// Thin progress bar with a tick at the 80% warning threshold.
 struct BudgetProgressBar: View {
     let progress: Double
