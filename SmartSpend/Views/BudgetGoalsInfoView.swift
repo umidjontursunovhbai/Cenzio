@@ -114,6 +114,8 @@ struct BudgetGoalsInfoPage: View {
                     Divider().overlay(NightTheme.hair)
                     statusRow(.onTrack, rule: "budget_info_state_on_track".localized)
                     Divider().overlay(NightTheme.hair).padding(.leading, 36)
+                    statusRow(.aheadOfPace, rule: "budget_info_state_ahead".localized)
+                    Divider().overlay(NightTheme.hair).padding(.leading, 36)
                     statusRow(.nearLimit, rule: "budget_info_state_near".localized)
                     Divider().overlay(NightTheme.hair).padding(.leading, 36)
                     statusRow(.overBudget, rule: "budget_info_state_over".localized)
@@ -160,9 +162,9 @@ struct BudgetGoalsInfoPage: View {
                 let width = proxy.size.width
                 ZStack(alignment: .leading) {
                     HStack(spacing: 0) {
-                        BudgetGoalStatus.onTrack.color
+                        NightTheme.accent
                             .frame(width: width * BudgetGoalStatus.warningThreshold / meterSpan)
-                        BudgetGoalStatus.nearLimit.color
+                        NightTheme.accent.opacity(0.45)
                             .frame(width: width * (1 - BudgetGoalStatus.warningThreshold) / meterSpan)
                         BudgetGoalStatus.overBudget.color
                     }
@@ -170,7 +172,7 @@ struct BudgetGoalsInfoPage: View {
                     .clipShape(Capsule())
                     ForEach([BudgetGoalStatus.warningThreshold, 1.0], id: \.self) { mark in
                         Capsule()
-                            .fill(NightTheme.accent)
+                            .fill(NightTheme.secondaryLabel)
                             .frame(width: 2, height: 22)
                             .offset(x: width * mark / meterSpan - 1)
                     }
@@ -237,7 +239,7 @@ struct BudgetGoalsInfoPage: View {
             }
             BudgetProgressBar(
                 progress: BudgetGoalStatus.warningThreshold,
-                tint: BudgetGoalStatus.nearLimit.color,
+                tint: NightTheme.accent,
                 height: 8
             )
             Text("budget_info_example".localized(with: example.name, limitText, warningText))

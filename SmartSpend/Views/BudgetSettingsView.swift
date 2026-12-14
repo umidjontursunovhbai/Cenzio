@@ -174,15 +174,15 @@ struct BudgetSettingsView: View {
         let status = BudgetGoalStatus.evaluate(spent: currentMonthSpent, limit: totalBudget, isEnabled: hasBudgets, monthProgress: BudgetGoalStatus.monthProgress())
         let progress = hasBudgets ? currentMonthSpent / totalBudget : 0
         let remaining = totalBudget - currentMonthSpent
-        let tint = status == .onTrack ? NightTheme.accent : status.color
+        let tint = status == .overBudget ? status.color : NightTheme.accent
         let pace = BudgetMonthPace()
 
         return VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 8) {
                 Text(hasBudgets
-                     ? "budget_month_days_left".localized(with: Date().formatted(.dateTime.month(.wide).year()), pace.daysLeft).uppercased()
-                     : Date().formatted(.dateTime.month(.wide).year()).uppercased())
-                    .font(.caption2.weight(.bold))
+                     ? (remaining < 0 ? "budget_over_in_budgets" : "budget_left_in_budgets").localized
+                     : Date().formatted(.dateTime.month(.wide).year()))
+                    .font(.subheadline.weight(.semibold))
                     .foregroundStyle(NightTheme.secondaryLabel)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
@@ -202,7 +202,8 @@ struct BudgetSettingsView: View {
                         .foregroundStyle(remaining < 0 ? Color(.systemRed) : .primary)
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
-                    Text("budget_total_used_percent".localized(with: Int((progress * 100).rounded())))
+                    Text("budget_total_used_percent".localized(with: Int((progress * 100).rounded()))
+                         + " · " + "budget_month_days_left".localized(with: Date().formatted(.dateTime.month(.wide)), pace.daysLeft))
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(NightTheme.secondaryLabel)
                 }
@@ -241,7 +242,7 @@ struct BudgetSettingsView: View {
                 title: "budget_category_section".localized,
                 detail: dataManager.userCategories.isEmpty
                     ? nil
-                    : "budget_active_count".localized(with: activeBudgets.count, dataManager.userCategories.count)
+                    : "budget_set_count".localized(with: activeBudgets.count, dataManager.userCategories.count)
             )
 
             if dataManager.userCategories.isEmpty {
@@ -251,7 +252,16 @@ struct BudgetSettingsView: View {
                     message: "budget_no_categories_message".localized
                 )
             } else {
-                let limited = dataManager.userCategories.filter { limit(for: $0.id) > 0 }
+                let progress = BudgetGoalStatus.monthProgress()
+                let limited = dataManager.userCategories
+                    .filter { limit(for: $0.id) > 0 }
+                    .enumerated()
+                    .sorted { lhs, rhs in
+                        let l = BudgetGoalStatus.evaluate(spent: spendingByCategory[lhs.element.id, default: 0], limit: limit(for: lhs.element.id), isEnabled: true, monthProgress: progress).sortRank
+                        let r = BudgetGoalStatus.evaluate(spent: spendingByCategory[rhs.element.id, default: 0], limit: limit(for: rhs.element.id), isEnabled: true, monthProgress: progress).sortRank
+                        return l == r ? lhs.offset < rhs.offset : l < r
+                    }
+                    .map(\.element)
                 let unlimited = dataManager.userCategories.filter { limit(for: $0.id) <= 0 }
 
                 if !limited.isEmpty {
@@ -319,6 +329,7 @@ struct BudgetSettingsView: View {
                     detail: dataManager.spendingGoals.isEmpty ? nil : "\(dataManager.spendingGoals.count)"
                 )
 
+                if !dataManager.spendingGoals.isEmpty {
                 Button {
                     showingAddGoal = true
                 } label: {
@@ -331,6 +342,7 @@ struct BudgetSettingsView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("budget_add_goal".localized)
+                }
             }
 
             if dataManager.spendingGoals.isEmpty {
@@ -361,7 +373,7 @@ struct BudgetSettingsView: View {
     private func sectionHeading(title: String, detail: String? = nil) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Text(title)
-                .font(.title3.weight(.bold))
+                .font(NightTheme.display(21, weight: .semibold, relativeTo: .title3))
                 .accessibilityAddTraits(.isHeader)
             Spacer()
             if let detail {
@@ -478,7 +490,7 @@ struct CategoryBudgetLine: View {
     private var limitedContent: some View {
         let remaining = limit - currentMonthSpent
         let isOver = remaining < 0
-        let tint = status == .onTrack ? category.color : status.color
+        let tint = isOver ? BudgetGoalStatus.overBudget.color : NightTheme.accent
 
         return VStack(alignment: .leading, spacing: 9) {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
@@ -513,6 +525,7 @@ struct CategoryBudgetLine: View {
                 Spacer(minLength: 8)
                 Text(progress.formatted(.percent.precision(.fractionLength(0))))
                     .foregroundStyle(status == .onTrack ? NightTheme.secondaryLabel : status.color)
+                    .accessibilityLabel(status.title)
             }
             .font(.footnote)
             .monospacedDigit()
@@ -568,23 +581,26 @@ struct SpendingGoalRow: View {
                 .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 6) {
+                Text(goal.title)
+                    .font(.subheadline.weight(.semibold))
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text(goal.title)
-                        .font(.subheadline.weight(.semibold))
-                        .lineLimit(1)
-                    Spacer(minLength: 8)
                     Text("budget_row_spent_of".localized(with:
                         CurrencyFormatter.format(goal.currentAmount, currency: dataManager.user.currency),
                         CurrencyFormatter.format(goal.targetAmount, currency: dataManager.user.currency)
                     ))
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(NightTheme.secondaryLabel)
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
+                    Spacer(minLength: 8)
+                    Text(goal.progress.formatted(.percent.precision(.fractionLength(0))))
                 }
+                .font(.caption.weight(.semibold))
+                .monospacedDigit()
+                .foregroundStyle(NightTheme.secondaryLabel)
                 BudgetProgressBar(
                     progress: goal.progress,
-                    tint: goal.isCompleted ? Color(.systemGreen) : category.color,
+                    tint: goal.currentAmount > goal.targetAmount ? BudgetGoalStatus.overBudget.color : NightTheme.accent,
                     height: 4,
                     showsThreshold: false
                 )

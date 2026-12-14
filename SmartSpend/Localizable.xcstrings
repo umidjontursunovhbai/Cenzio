@@ -881,7 +881,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Budget Goals"
+            "value": "Budget goals"
           }
         },
         "uz": {
@@ -9991,7 +9991,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spent less than 80% of the limit."
+            "value": "Spent less than 80% of the limit, in step with the month."
           }
         },
         "ru": {
@@ -10060,19 +10060,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "How budget goals work"
+            "value": "How it works"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Как работают цели бюджета"
+            "value": "Как это работает"
           }
         },
         "uz": {
           "stringUnit": {
             "state": "translated",
-            "value": "Byudjet maqsadlari qanday ishlaydi"
+            "value": "Qanday ishlaydi"
           }
         }
       }
@@ -15488,6 +15488,98 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rejadan tez"
+          }
+        }
+      }
+    },
+    "budget_left_in_budgets": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Left in budgets"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Осталось в бюджетах"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Byudjetlarda qoldi"
+          }
+        }
+      }
+    },
+    "budget_over_in_budgets": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Over budgets"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сверх бюджетов"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Byudjetdan oshdi"
+          }
+        }
+      }
+    },
+    "budget_set_count": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d of %d set"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Задано: %d из %d"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%2$d tadan %1$d tasi belgilangan"
+          }
+        }
+      }
+    },
+    "budget_info_state_ahead": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Under 80%, but more than 10 points ahead of the month. At this pace you may run out before month end."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Меньше 80%, но расходы опережают месяц больше чем на 10 пунктов. В таком темпе лимит может закончиться раньше конца месяца."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "80% dan kam, lekin xarajat oydan 10 punktdan ko'proq oldinda. Shu tezlikda limit oy oxirigacha tugashi mumkin."
           }
         }
       }
