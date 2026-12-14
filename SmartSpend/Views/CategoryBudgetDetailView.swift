@@ -202,8 +202,9 @@ struct CategoryBudgetDetailView: View {
                                       limitLabel: "budget_label_limit".localized, currency: currency)
 
                 if let daily = pace.dailyAllowance(remaining: remaining) {
-                    Text("budget_daily_allowance_days".localized(with:
-                        CurrencyFormatter.format(daily, currency: currency), pace.daysLeft))
+                    Text(String(format: "budget_daily_allowance_days_count".localized,
+                                locale: Locale(identifier: AppLanguage.current.rawValue),
+                                CurrencyFormatter.format(daily, currency: currency), pace.daysLeft))
                         .font(.footnote)
                         .foregroundStyle(NightTheme.secondaryLabel)
                         .fixedSize(horizontal: false, vertical: true)
