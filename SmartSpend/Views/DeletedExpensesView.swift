@@ -139,7 +139,7 @@ struct DeletedExpenseRowView: View {
                     .foregroundStyle(NightTheme.secondaryLabel)
                 Text(days > 0 ? "exp_days_left_format".localized(count: days) : "expired".localized)
                     .font(.caption2)
-                    .foregroundStyle(days <= 7 ? Color(.systemRed) : .secondary)
+                    .foregroundStyle(days <= 7 ? NightTheme.statusRed : NightTheme.secondaryLabel)
             }
         }
         .accessibilityElement(children: .combine)

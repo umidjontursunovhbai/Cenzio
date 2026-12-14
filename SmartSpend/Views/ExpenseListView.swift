@@ -429,53 +429,29 @@ struct ExpenseListView: View {
     private var emptyState: some View {
         VStack(spacing: 0) {
             EmptyStreetView()
-            Text("exp_empty_title".localized)
-                .font(NightTheme.display(34))
-                .foregroundStyle(.primary)
-                .multilineTextAlignment(.center)
-                .padding(.top, 22)
-            Text("exp_empty_body".localized)
-                .font(.subheadline)
-                .foregroundStyle(NightTheme.secondaryLabel)
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: 290)
-                .padding(.top, 10)
+            NightEmptyState(title: "exp_empty_title".localized, message: "exp_empty_body".localized)
+                .frame(maxWidth: 354)
+                .padding(.top, 6)
         }
-        .padding(.horizontal, 32)
         .padding(.top, 64)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .accessibilityElement(children: .combine)
     }
 
-    @ViewBuilder
+    /// One empty pattern: display title, sentence case, one body line, one compact button.
     private var noResults: some View {
-        if query.isSearching && !query.hasFilters {
-            ContentUnavailableView.search(text: query.trimmedSearch)
-        } else {
-            VStack(spacing: 10) {
-                Text("no_expenses_found".localized)
-                    .font(NightTheme.display(30))
-                    .foregroundStyle(.primary)
-                    .multilineTextAlignment(.center)
-                Text(query.isSearching
-                     ? String(format: "exp_no_matches_in_period_format".localized, query.trimmedSearch, periodTitle)
-                     : String(format: "exp_nothing_in_period_format".localized, periodTitle))
-                    .font(.subheadline)
-                    .foregroundStyle(NightTheme.secondaryLabel)
-                    .multilineTextAlignment(.center)
-                Button("exp_clear_filters".localized, action: clearFilters)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.primary)
-                    .padding(.horizontal, 18)
-                    .frame(minHeight: iOSDesignSystem.Size.minimumTapTarget)
-                    .background(NightTheme.glassFill, in: Capsule())
-                    .overlay(Capsule().stroke(NightTheme.glassLine, lineWidth: 1))
-                    .contentShape(Capsule())
-                    .buttonStyle(.plain)
-                    .padding(.top, 8)
-            }
-            .padding(.horizontal, 32)
-        }
+        let searchOnly = query.isSearching && !query.hasFilters
+        return NightEmptyState(
+            title: query.isSearching
+                ? String(format: "exp_no_results_title_format".localized, query.trimmedSearch)
+                : "no_expenses_found".localized,
+            message: searchOnly ? "exp_no_results_search_body".localized
+                : query.isSearching
+                    ? String(format: "exp_no_matches_in_period_format".localized, query.trimmedSearch, periodTitle)
+                    : String(format: "exp_nothing_in_period_format".localized, periodTitle),
+            actionTitle: searchOnly ? nil : "exp_clear_filters".localized,
+            action: searchOnly ? nil : clearFilters
+        )
     }
 
     private var expenseList: some View {
@@ -503,6 +479,7 @@ struct ExpenseListView: View {
             .scrollDismissesKeyboard(.immediately)
             // Keeps the last rows scrollable above the entry bar and floating tab bar.
             .contentMargins(.bottom, 76 + 20 + tabBarClearance, for: .scrollContent)
+            .scrollEdgeFade(.bottom)
             .animation(reduceMotion ? .easeInOut(duration: 0.2) : .snappy(duration: 0.25), value: isSelecting)
             .onChange(of: scrollToTopRequest) { _, _ in
                 guard let first = groups.first?.id else { return }
@@ -673,6 +650,7 @@ struct ExpenseListView: View {
         .padding(.trailing, iOSDesignSystem.Spacing.small)
         .padding(.vertical, iOSDesignSystem.Spacing.small)
         .liquidGlassSurface(Capsule())
+        .elevatedBackdrop(Capsule())
     }
 
     private func undoToast(_ batch: UndoBatch) -> some View {
@@ -691,6 +669,7 @@ struct ExpenseListView: View {
         }
         .padding(.horizontal, iOSDesignSystem.Spacing.large)
         .liquidGlassSurface(Capsule())
+        .elevatedBackdrop(Capsule())
     }
 
     // MARK: - Actions
