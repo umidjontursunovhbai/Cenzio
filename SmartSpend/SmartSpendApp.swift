@@ -5,7 +5,6 @@
 //  Created by Umidjon Tursunov on 23/08/2025.
 //
 
-import AppIntents
 import Siren
 import SwiftUI
 import UIKit
@@ -23,7 +22,6 @@ struct SmartSpendApp: App {
             AppRootView()
                 .onAppear {
                     debugLog("✅ App window appeared")
-                    SmartSpendAppShortcuts.updateAppShortcutParameters()
                 }
                 // No scroll bars anywhere; this environment value reaches every screen and sheet.
                 .scrollIndicators(.hidden)
