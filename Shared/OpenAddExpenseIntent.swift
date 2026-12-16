@@ -12,7 +12,7 @@ struct OpenAddExpenseIntent: AppIntent {
     static var supportedModes: IntentModes { .foreground(.immediate) }
 
     func perform() async throws -> some IntentResult {
-        let defaults = UserDefaults(suiteName: "group.com.tursunov.SmartSpend") ?? UserDefaults.standard
+        let defaults = UserDefaults(suiteName: "group.ai.humblebee.smartspend") ?? UserDefaults.standard
         defaults.set(true, forKey: "openAddExpense")
         defaults.synchronize()
         NotificationCenter.default.post(name: .smartSpendOpenAddExpense, object: nil)
@@ -133,7 +133,7 @@ private enum QuickAddExpenseError: LocalizedError {
 }
 
 private enum QuickAddExpenseStore {
-    private static let suiteName = "group.com.tursunov.SmartSpend"
+    private static let suiteName = "group.ai.humblebee.smartspend"
 
     static func categories() throws -> [ExpenseCategoryEntity] {
         guard let defaults = UserDefaults(suiteName: suiteName) else {
