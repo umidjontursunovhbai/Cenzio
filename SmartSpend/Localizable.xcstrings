@@ -16328,6 +16328,259 @@
           }
         }
       }
+    },
+    "intent_saved_format": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved %1$@, %2$@, to Cenzio."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сохранено в Cenzio: %1$@, %2$@."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cenzio’ga saqlandi: %1$@, %2$@."
+          }
+        }
+      }
+    },
+    "intent_error_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter a name for the expense."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Введите название расхода."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xarajat nomini kiriting."
+          }
+        }
+      }
+    },
+    "intent_error_amount": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cenzio could not read the amount. It must be greater than zero."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cenzio не удалось прочитать сумму. Она должна быть больше нуля."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cenzio summani o‘qiy olmadi. U noldan katta bo‘lishi kerak."
+          }
+        }
+      }
+    },
+    "intent_error_no_categories": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a category in Cenzio first."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сначала добавьте категорию в Cenzio."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avval Cenzio’da kategoriya qo‘shing."
+          }
+        }
+      }
+    },
+    "intent_error_category_missing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This category no longer exists in Cenzio. Pick another one."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Этой категории больше нет в Cenzio. Выберите другую."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu kategoriya Cenzio’da endi yo‘q. Boshqasini tanlang."
+          }
+        }
+      }
+    },
+    "intent_error_currency_format": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This purchase is not in %@, so it was not saved. Add it in Cenzio by hand."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Эта покупка не в %@, поэтому она не сохранена. Добавьте её в Cenzio вручную."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu xarid %@ valyutasida emas, shuning uchun saqlanmadi. Uni Cenzio’da qo‘lda qo‘shing."
+          }
+        }
+      }
+    },
+    "Log Apple Pay Purchase": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log Apple Pay Purchase"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Записать покупку Apple Pay"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Pay xaridini yozish"
+          }
+        }
+      }
+    },
+    "Save an Apple Pay purchase as an expense. Use it in a Transaction automation.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save an Apple Pay purchase as an expense. Use it in a Transaction automation."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сохраняет покупку Apple Pay как расход. Используйте в автоматизации «Транзакция»."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Pay xaridini xarajat qilib saqlaydi. Tranzaksiya avtomatizatsiyasida ishlating."
+          }
+        }
+      }
+    },
+    "Merchant": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Merchant"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Продавец"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sotuvchi"
+          }
+        }
+      }
+    },
+    "Which category?": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Which category?"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Какая категория?"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qaysi kategoriya?"
+          }
+        }
+      }
+    },
+    "Log ${amount} at ${merchant} in ${category}": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log ${amount} at ${merchant} in ${category}"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Записать ${amount}, ${merchant}, в ${category}"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "${merchant}: ${amount}, ${category} ga yozish"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
