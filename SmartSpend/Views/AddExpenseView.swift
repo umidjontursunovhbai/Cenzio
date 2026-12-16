@@ -213,10 +213,6 @@ struct AddExpenseView: View {
                     .accessibilityIdentifier("expense.cancel")
                 }
 
-                ToolbarItemGroup(placement: .keyboard) {
-                    Spacer()
-                    Button("done".localized) { focusedField = nil }
-                }
             }
             .sheet(isPresented: $showingCategoryManagement) {
                 NavigationStack {
