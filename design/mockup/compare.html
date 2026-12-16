@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cenzio mockup, light and dark</title>
+<style>
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: #1B1C20; color: #C9CBD2;
+    font: 14px/1.4 -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    display: flex; flex-direction: column; align-items: center;
+    overflow: auto;
+  }
+  header { display: flex; align-items: center; gap: 16px; padding: 18px 0 8px; }
+  header a { color: #E6E8EE; text-decoration: none; background: #2A2C32; padding: 7px 12px; border-radius: 9px; font-size: 13px; }
+  header a:hover { background: #33363D; }
+  header span { color: #9A9EA8; font-size: 12px; }
+  .row { display: flex; gap: 36px; padding: 8px 24px 24px; align-items: flex-start; }
+  figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  figcaption { color: #9A9EA8; font-size: 13px; }
+  .frame { overflow: hidden; }
+  iframe { border: 0; width: 437px; height: 916px; background: transparent; transform-origin: top left; display: block; }
+  /* narrow windows: one phone above the other, each as wide as the window allows */
+  @media (max-width: 899px) {
+    .row { flex-direction: column; align-items: center; gap: 20px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <a href="index.html">Back to the single phone</a>
+  <span>Both phones follow each other: tap in either one.</span>
+</header>
+<div class="row">
+  <figure><div class="frame"><iframe id="fLight" src="index.html?theme=light&embed=1" title="Cenzio light"></iframe></div><figcaption>Light</figcaption></figure>
+  <figure><div class="frame"><iframe id="fDark" src="index.html?theme=dark&embed=1" title="Cenzio dark"></iframe></div><figcaption>Dark</figcaption></figure>
+</div>
+<script>
+  // Fit: side by side by height on wide windows; stacked and fit by width below 900 px.
+  function fit() {
+    var w = document.documentElement.clientWidth;
+    var s = w < 900
+      ? Math.min(1, (w - 48) / 437)
+      : Math.min(1, (window.innerHeight - 130) / 916, (w - 100) / (2 * 437));
+    document.querySelectorAll('.frame').forEach(function (f) {
+      f.style.width = (437 * s) + 'px'; f.style.height = (916 * s) + 'px';
+      f.firstElementChild.style.transform = 'scale(' + s + ')';
+    });
+  }
+  window.addEventListener('resize', fit); fit();
+  // Mirror navigation: each phone posts its steps (core.js emitNav); replay them in the other phone.
+  var frames = [document.getElementById('fLight'), document.getElementById('fDark')];
+  window.addEventListener('message', function (e) {
+    if (!e.data || !e.data.cenzioNav) return;
+    frames.forEach(function (f) {
+      if (f.contentWindow !== e.source) f.contentWindow.postMessage(e.data, '*');
+    });
+  });
+</script>
+</body>
+</html>
