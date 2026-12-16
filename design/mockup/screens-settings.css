@@ -7,7 +7,6 @@
 .ss-info > p { margin-left: calc(var(--text-x) - var(--page-x)); margin-right: calc(var(--text-x) - var(--page-x)); }
 .ss-sec-h.ss-h { font: var(--d-heading); color: var(--fg); margin-top: var(--gap-section); }
 .ss-group { background: var(--card); border: 1px solid var(--glass-line); border-radius: var(--r-group); overflow: hidden; }
-.phone[data-theme="light"] .ss-group { border-color: transparent; }
 .ss-group + .ss-foot, .ss-foot { font: var(--t-foot); letter-spacing: -.08px; color: var(--fg-2); margin: 7px var(--row-pad-x) 0; }
 .ss-row { display: flex; align-items: center; gap: var(--row-gap); min-height: var(--row-1); padding: 0 var(--row-pad-x); position: relative; background: var(--card); color: var(--fg); font: var(--t-body); cursor: pointer; user-select: none; -webkit-user-select: none; transition: background .2s; }
 .ss-row:active { background: var(--card-2); transition-duration: 0ms; }
@@ -57,7 +56,7 @@
 /* Light mode: a faint day-city band behind the large title, fading out before the first group */
 .ss-city { display: none; }
 .phone[data-theme="light"] .ss-city { display: block; position: absolute; left: 0; right: 0; top: 0; height: 150px; overflow: hidden; pointer-events: none; -webkit-mask-image: linear-gradient(#000 35%, transparent); mask-image: linear-gradient(#000 35%, transparent); }
-.ss-city svg { position: absolute; left: -20px; top: -20px; width: calc(100% + 40px); height: calc(100% + 40px); filter: blur(14px); opacity: .22; }
+.ss-city svg { position: absolute; left: -20px; top: -20px; width: calc(100% + 40px); height: calc(100% + 40px); filter: blur(14px) saturate(.25) brightness(.8); opacity: .42; }
 
 /* Menu picker (iOS pull-down) */
 .ss-menu-scrim { position: absolute; inset: 0; z-index: 900; }
@@ -151,7 +150,6 @@
 .ss-drop b { font: var(--t-body-md); }
 .ss-drop small { font: var(--t-foot); color: var(--fg-2); }
 .ss-box { background: var(--card); border: 1px solid var(--glass-line); border-radius: var(--r-group); padding: var(--card-pad); margin-top: var(--page-x); color: var(--fg); }
-.phone[data-theme="light"] .ss-box { border-color: transparent; }
 .ss-box .ss-fname { font: var(--t-body-md); }
 .ss-box h4 { margin: 0 0 8px; font: var(--t-body-sb); }
 .ss-box p { margin: 0 0 4px; font: var(--t-foot); color: var(--fg-2); }
@@ -234,3 +232,46 @@
 
 /* Reduce Motion: tokens.css handles .phone.reduce-motion (keyframes end, transitions become short fades). */
 .phone.reduce-motion .ss-stars button.ss-bump svg { animation: none; }
+
+/* Appearance: the app's round glass button at the top right of Settings, the sun by day and the moon by night */
+.ss-skybtn { margin-right: 8px; }
+.ss-skybtn svg { grid-area: 1 / 1; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+.phone[data-theme="light"] .ss-skybtn .moon, .phone[data-theme="dark"] .ss-skybtn .sun { opacity: 0; } /* by the phone's theme, so the outside switch turns it too */
+.ss-skybtn.turn.is-moon .sun, .ss-skybtn.turn.is-sun .moon { animation: ss-sky-out .3s cubic-bezier(.4,0,1,1) both; }
+.ss-skybtn.turn.is-moon .moon, .ss-skybtn.turn.is-sun .sun { animation: ss-sky-in .55s .16s cubic-bezier(.16,1,.3,1) both; }
+@keyframes ss-sky-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: rotate(70deg) scale(.5); } }
+@keyframes ss-sky-in { from { opacity: 0; transform: rotate(-80deg) scale(.5); } to { opacity: 1; transform: none; } }
+.phone.reduce-motion .ss-skybtn * { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .ss-skybtn * { animation: none !important; } }
+.ss-skyfx { position: absolute; left: 0; top: 0; pointer-events: none; }
+.screen > .ss-skyfx { z-index: 900; }
+.ss-sky-change::view-transition-group(phone) { animation: none; }
+.ss-sky-change::view-transition-old(phone), .ss-sky-change::view-transition-new(phone), .ss-sky-change::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+.ss-sky-change::view-transition-old(root) { display: none; }
+
+/* ---------- Settings root, measured on the iPhone (2026-12-16) ---------- */
+.ss-root { --link: #0091FF; --row-pad-x: 20px; --sep-inset-icon: 64px; --ss-sep: #3E3F43; --ss-head: #4A4C53; --ss-off: #5D5E63; }
+.phone[data-theme="light"] .ss-root { --link: #0088FF; --ss-sep: #E8E8E8; --ss-head: #B3B3BA; --ss-off: #C5C5C7; }
+.ss-root .ss-group { border-color: transparent; border-radius: 26px; background: #212225; }
+.ss-root .ss-row { min-height: 62px; background: none; }
+.ss-root .ss-row:active { background: var(--card-2); }
+.ss-root .ss-row.ss-static:active { background: none; }
+.phone[data-theme="light"] .ss-root .ss-group { background: #FFF; }
+.ss-root .ss-row + .ss-row::before { right: var(--row-pad-x); height: 1px; background: var(--ss-sep); }
+.ss-root .ss-row.ss-acc { min-height: 93px; gap: 14px; }
+.ss-root .ss-row.ss-money { padding: 20px var(--row-pad-x) 21px; }
+.ss-root .ss-row.ss-center { min-height: 52px; }
+.ss-root .ss-sec-h { margin: 28px var(--row-pad-x) 12px; color: var(--ss-head); }
+.ss-root .ss-ic { color: #FFF; }
+.phone[data-theme="light"] .ss-root .ss-ic { color: #000; }
+.ss-root .ss-d { color: var(--fg-2); }
+.ss-root .ss-chev { color: color-mix(in srgb, var(--fg-2) 75%, transparent); margin-left: 0; }
+.ss-root .ss-tint .ss-t, .ss-root .ss-tint .ss-t2 > b, .ss-root .ss-pick { color: var(--link); }
+.ss-root .ss-pick { display: inline-flex; align-items: center; gap: 6px; }
+.ss-root .ss-updown { display: grid; }
+.ss-root .toggle { width: 63px; height: 28px; background: var(--ss-off); }
+.ss-root .toggle::after { width: 39px; height: 24px; box-shadow: none; }
+.ss-root .toggle:active::after { width: 41px; }
+.ss-root .toggle:checked { background: var(--accent); }
+.ss-root .toggle:checked::after, .ss-root .toggle:checked:active::after { transform: translateX(20px); }
+.phone[data-theme="dark"] .ss-root .toggle:checked::after { background: var(--accent-fg); }

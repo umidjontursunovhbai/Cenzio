@@ -1297,52 +1297,56 @@ var HERO = {"academic-cap":"<path d=\"M4.26 10.147a60.438 60.438 0 0 0-.491 6.34
     e.stopPropagation(); e.preventDefault();
   }, true);
   document.addEventListener('pointermove', function (e) { if (swallowTap && e.buttons) swallowTap = false; }, true);
+  // A left swipe makes room in the row instead of pushing it away: the title stays readable, the amount
+  // moves over, and round buttons grow in at the end. Pulling on stretches the last one into a capsule.
+  // opts: { actions: [{ label, icon, kind: 'delete' | 'quiet', onTap }], full: 'remove' | 'ask', enabled }
+  //   remove: a tap or a full pull takes the row away, then runs onTap.  ask: runs onTap, the row waits open.
+  UI.closeSwipe = function () { if (openSwipe) openSwipe.close(); };
   UI.swipeRow = function (rowEl, opts) {
-    opts = opts || {};
     var wrap = div('swipe-wrap');
     if (rowEl.parentNode) rowEl.parentNode.replaceChild(wrap, rowEl);
     var actions = div('swipe-actions');
-    var editBtn = null;
-    if (opts.onEdit) {
-      editBtn = document.createElement('button');
-      editBtn.type = 'button';
-      editBtn.className = 'swipe-btn edit';
-      editBtn.innerHTML = '<span>' + (opts.editLabel || 'Edit') + '</span>';
-      actions.appendChild(editBtn);
-    }
-    var delBtn = document.createElement('button');
-    delBtn.type = 'button';
-    delBtn.className = 'swipe-btn delete';
-    delBtn.innerHTML = '<span>' + (opts.deleteLabel || 'Delete') + '</span>';
-    actions.appendChild(delBtn);
-    wrap.appendChild(actions);
+    var BTN = 44, GAP = 8, EDGE = 12;
+    var btns = opts.actions.map(function (a) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'swipe-btn ' + a.kind;
+      b.setAttribute('aria-label', a.label);
+      b.innerHTML = a.icon + '<span>' + a.label + '</span>';
+      actions.appendChild(b);
+      return b;
+    });
     wrap.appendChild(rowEl);
-    if (rowEl.classList.contains('has-icon')) wrap.classList.add('has-icon');
+    wrap.appendChild(actions);
     rowEl.classList.add('swipe-content');
-    var BTN = 76;
-    var FULL = 0.6; // full swipe deletes past 60 % of the row width (allowsFullSwipe)
-    var openW = BTN * (opts.onEdit ? 2 : 1);
+    var last = btns[btns.length - 1];
+    var lastAction = opts.actions[btns.length - 1];
+    var FULL = 0.55; // past this share of the row, letting go runs the last action
+    var openW = EDGE + btns.length * BTN + (btns.length - 1) * GAP;
     var off = 0;
     var st = null;
 
     function layout(x, dur, ease) {
       off = x;
-      var tr = dur ? 'transform ' + dur + 'ms ' + (ease || EASE) : 'none';
-      rowEl.style.transition = tr;
-      rowEl.style.transform = x ? 'translateX(' + x + 'px)' : '';
-      var shown = Math.max(0, -x);
-      actions.style.transition = dur ? 'width ' + dur + 'ms ' + (ease || EASE) : 'none';
-      actions.style.width = shown + 'px';
-      var W = wrap.clientWidth;
-      var full = shown > W * FULL;
-      wrap.classList.toggle('full', full);
-      delBtn.style.transition = dur ? 'flex-basis ' + dur + 'ms ' + (ease || EASE) : 'flex-basis 180ms ' + EASE;
-      if (editBtn) {
-        editBtn.style.transition = delBtn.style.transition;
-        editBtn.style.flexBasis = full ? '0px' : (shown / 2) + 'px';
-        delBtn.style.flexBasis = full ? shown + 'px' : (shown / 2) + 'px';
-      } else delBtn.style.flexBasis = shown + 'px';
+      var t = dur ? dur + 'ms ' + (ease || EASE) : '0ms';
+      var shown = Math.max(0, -x), more = Math.max(0, shown - openW);
+      rowEl.style.transition = 'padding-right ' + t + ', transform ' + t + ', background .2s';
+      rowEl.style.paddingRight = shown ? 'calc(var(--row-pad-x) + ' + Math.min(shown, openW) + 'px)' : '';
+      rowEl.style.transform = more ? 'translateX(' + (-more) + 'px)' : x > 0 ? 'translateX(' + x + 'px)' : '';
+      btns.forEach(function (b, i) {
+        // the one at the edge comes first, the next follows it
+        var from = (btns.length - 1 - i) * (BTN + GAP);
+        var p = Math.max(0, Math.min(1, (shown - from - 6) / (BTN + EDGE - 6)));
+        b.style.transition = 'transform ' + t + ', opacity ' + t + ', width ' + t;
+        b.style.transform = 'scale(' + (0.3 + 0.7 * p) + ')';
+        b.style.opacity = Math.min(1, p * 1.6);
+      });
+      last.style.width = (BTN + (opts.full ? more : 0)) + 'px';
+      wrap.classList.toggle('wide', !!opts.full && more > 56);
+      wrap.classList.toggle('full', !!opts.full && shown > wrap.clientWidth * FULL);
+      wrap.classList.toggle('open', shown > 0);
     }
+    layout(0);
     function close(dur, ease) { layout(0, dur == null ? ms(380) : dur, ease); if (openSwipe === api) openSwipe = null; }
     function open(dur, ease) {
       layout(-openW, dur == null ? ms(380) : dur, ease);
@@ -1355,35 +1359,38 @@ var HERO = {"academic-cap":"<path d=\"M4.26 10.147a60.438 60.438 0 0 0-.491 6.34
         sc.addEventListener('scroll', function () { if (openSwipe && sc.contains(openSwipe.el)) openSwipe.close(); }, { passive: true });
       }
     }
-    function doDelete() {
-      var W = wrap.clientWidth;
-      wrap.classList.add('full');
-      // row slides off, then its height collapses and the rows below close the gap
-      layout(-W, ms(220));
+    // the capsule takes the whole row, then the rows below close the gap
+    function remove() {
+      layout(-(wrap.clientWidth - EDGE), ms(240));
       setTimeout(function () {
         wrap.style.height = wrap.offsetHeight + 'px';
         reflow(wrap);
         wrap.style.transition = 'height ' + ms(300) + 'ms ' + EASE + ', opacity ' + ms(200) + 'ms';
         wrap.style.height = '0px';
         wrap.style.opacity = '0';
-        setTimeout(function () { if (openSwipe === api) openSwipe = null; call(opts.onDelete, null, [rowEl]); }, ms(300));
-      }, ms(180));
+        setTimeout(function () { if (openSwipe === api) openSwipe = null; call(lastAction.onTap); }, ms(300));
+      }, ms(220));
+    }
+    function run(i) {
+      if (i === btns.length - 1 && opts.full === 'remove') { remove(); return; }
+      if (opts.full === 'ask' && i === btns.length - 1) open(); else close();
+      call(opts.actions[i].onTap);
     }
     var api = { close: close, open: open, el: wrap };
     wrap._swipe = api;
 
-    delBtn.addEventListener('click', function (e) { e.stopPropagation(); doDelete(); });
-    if (editBtn) editBtn.addEventListener('click', function (e) { e.stopPropagation(); close(); call(opts.onEdit, null, [rowEl]); });
+    btns.forEach(function (b, i) { b.addEventListener('click', function (e) { e.stopPropagation(); run(i); }); });
     // a tap on an open row closes it instead of opening the row
     rowEl.addEventListener('click', function (e) { if (off !== 0) { e.stopImmediatePropagation(); e.preventDefault(); close(); } }, true);
 
     wrap.addEventListener('pointerdown', function (e) {
       if (e.button !== 0) return;
+      if (opts.enabled && !opts.enabled()) return;
       if (openSwipe && openSwipe !== api) openSwipe.close();
       var p = local(e);
       // grab the row where it is right now, even while it is still sliding
-      var live = off;
-      try { live = new DOMMatrixReadOnly(getComputedStyle(rowEl).transform).m41; } catch (er) { /* keep target */ }
+      var cs = getComputedStyle(rowEl), live = off;
+      try { live = new DOMMatrixReadOnly(cs.transform).m41 - (parseFloat(cs.paddingRight) - parseFloat(cs.paddingLeft)); } catch (er) { /* keep target */ }
       if (Math.abs(live - off) > 0.5) layout(live);
       st = { id: e.pointerId, x0: p.x, y0: p.y, off0: live, tr: new Tracker(), on: false };
       st.tr.add(p.x, p.y);
@@ -1404,7 +1411,8 @@ var HERO = {"academic-cap":"<path d=\"M4.26 10.147a60.438 60.438 0 0 0-.491 6.34
       var x = st.off0 + dx;
       if (x > 0) x = rubber(x, 120) * 0.5;
       var W = wrap.clientWidth;
-      if (x < -W) x = -W;
+      if (!opts.full && x < -openW) x = -openW - rubber(-openW - x, 120) * 0.5;
+      if (x < -(W - EDGE)) x = -(W - EDGE);
       layout(x);
       e.preventDefault();
     }, true);
@@ -1414,7 +1422,7 @@ var HERO = {"academic-cap":"<path d=\"M4.26 10.147a60.438 60.438 0 0 0-.491 6.34
       if (!was.on) return;
       var v = was.tr.v();
       var W = wrap.clientWidth;
-      if (-off > W * FULL || (v.x < -1.4 && -off > openW * 0.6)) doDelete();
+      if (opts.full && -off > W * FULL) run(btns.length - 1);
       else if (-off > openW * 0.5 && v.x < 0.3 || v.x < -0.4) { var ro = releaseCurve(-openW - off, off > -openW ? -v.x : v.x, 220, 420); open(ro.dur, ro.ease); }
       else { var rc = releaseCurve(off, v.x, 220, 420); close(rc.dur, rc.ease); }
     };

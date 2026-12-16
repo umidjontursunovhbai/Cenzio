@@ -120,7 +120,8 @@ struct RecurringExpenseFormView: View {
             .background(NightGround())
             .tint(NightTheme.accent)
             .streetSaveArea(keyboardUp: focusedField != nil, enabled: canSave, saved: false,
-                            amount: amountPreview, identifier: "recurringSaveButton", action: save)
+                            amount: amountPreview, showsStreet: false,
+                            identifier: "recurringSaveButton", action: save)
             .scrollDismissesKeyboard(.interactively)
             .scrollIndicators(.hidden)
             .navigationTitle((isEditing ? "edit_recurring_expense" : "add_recurring_expense").localized)
@@ -139,15 +140,12 @@ struct RecurringExpenseFormView: View {
                     CategoryManagementView()
                 }
             }
-            .confirmationDialog(
+            .deleteSheet(
                 "recurring_delete_title".localized,
+                message: "recurring_delete_message".localized,
                 isPresented: $showingDeleteConfirmation,
-                titleVisibility: .visible
-            ) {
-                Button("delete".localized, role: .destructive, action: delete)
-            } message: {
-                Text("recurring_delete_message".localized)
-            }
+                action: delete
+            )
             .onAppear {
                 if selectedCategory == nil {
                     selectedCategory = dataManager.userCategories.first
@@ -234,7 +232,7 @@ struct RecurringExpenseFormView: View {
                         .minimumScaleFactor(0.75)
                         .foregroundStyle(isOn ? (colorScheme == .dark ? NightTheme.ink : Color.white) : Color.primary)
                         .frame(maxWidth: .infinity, minHeight: iOSDesignSystem.Size.minimumTapTarget)
-                        .background(isOn ? NightTheme.accent : NightTheme.iconFill,
+                        .background(isOn ? NightTheme.accent : NightTheme.choiceFill,
                                     in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                         .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                 }

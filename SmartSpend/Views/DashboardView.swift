@@ -14,7 +14,6 @@ struct DashboardView: View {
     @State private var showingMonthlySalary = false
     @State private var selectedBudgetCategory: UserCategory?
     @State private var showingBudgetSettings = false
-    @State private var selectedPaceDay: Double?
     @State private var spotlight: Spotlight = .places
     /// Added to the hero amount until the pay scene's bill lands, then animated to 0.
     @State private var heroTick: Double = 0
@@ -631,222 +630,21 @@ struct DashboardView: View {
     // MARK: - Spending pace
 
     private var spendingPaceSection: some View {
-        let days = max(overview.daysInMonth, 1)
-        let current = overview.monthCumulative
-        let previous = overview.previousMonthCumulative.filter { $0.day <= days }
-        let maxY = max(current.last?.amount ?? 0, previous.map(\.amount).max() ?? 0, 1) * 1.15
-        let dailyMax = max(overview.calendarDays.map(\.amount).max() ?? 0, 1)
-        let barScale = maxY * 0.38 / dailyMax
-        let selected = selectedPaceDay.map { min(max(Int($0.rounded()), 1), days) }
-        let soFar = selected.flatMap { day in current.first { $0.day == day }?.amount } ?? overview.monthTotal
-        let lastAtDay = selected.flatMap { day in previous.first { $0.day == day }?.amount } ?? overview.previousMonthToDateTotal
-        let hasPrevious = !previous.isEmpty
-
+        let monthStart = calendar.dateInterval(of: .month, for: Date())?.start ?? Date()
+        let previousStart = calendar.date(byAdding: .month, value: -1, to: monthStart) ?? monthStart
+        let sameDay = min(overview.daysElapsed, max(overview.previousMonthCumulative.count, 1))
+        let sameDate = calendar.date(byAdding: .day, value: sameDay - 1, to: previousStart) ?? previousStart
         return VStack(alignment: .leading, spacing: 6) {
             NightSectionHeader(title: "dash_spending_pace".localized)
-
-            VStack(alignment: .leading, spacing: 0) {
-                // One grid: labels on one line, values on one baseline, delta chip on the right.
-                HStack(alignment: .center, spacing: 0) {
-                    Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 18, verticalSpacing: 4) {
-                        GridRow {
-                            Text(selected.map { String(format: "dash_day_format".localized, $0) } ?? "dash_so_far".localized)
-                            if hasPrevious { Text("dashboard_last_month".localized) }
-                        }
-                        .font(.footnote)
-                        .foregroundStyle(NightTheme.secondaryLabel)
-                        .lineLimit(1)
-                        .fixedSize()
-                        GridRow(alignment: .lastTextBaseline) {
-                            Text(compactMoney(soFar))
-                                .font(NightTheme.display(22, weight: .heavy, relativeTo: .title2))
-                            if hasPrevious {
-                                Text(compactMoney(lastAtDay))
-                                    .font(NightTheme.display(17, weight: .semibold, relativeTo: .headline))
-                                    .foregroundStyle(NightTheme.secondaryLabel)
-                            }
-                        }
-                        .monospacedDigit()
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                    }
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel([
-                        (selected.map { String(format: "dash_day_format".localized, $0) } ?? "dash_so_far".localized) + " " + compactMoney(soFar),
-                        hasPrevious ? "dashboard_last_month".localized + " " + compactMoney(lastAtDay) : nil
-                    ].compactMap { $0 }.joined(separator: ", "))
-                    Spacer(minLength: 8)
-                    if hasPrevious, selected == nil {
-                        paceDeltaChip(current: soFar, previous: lastAtDay)
-                    }
-                }
-                .padding(.horizontal, 16)
-                .padding(.top, 16)
-
-                paceChart(days: days, current: current, previous: previous, maxY: maxY, barScale: barScale)
-                    .frame(height: 140)
-                    .padding(.horizontal, 10)
-                    .padding(.top, 10)
-                    .accessibilityLabel("dash_spending_pace".localized)
-                    .accessibilityValue(String(format: "dash_pace_a11y_format".localized,
-                                               fullMoney(overview.monthTotal), fullMoney(overview.previousMonthToDateTotal)))
-
-                HStack(spacing: 14) {
-                    paceKey("dash_key_month_total".localized) {
-                        Capsule().fill(NightTheme.accent).frame(width: 14, height: 2)
-                    }
-                    if hasPrevious {
-                        paceKey("dashboard_last_month".localized) {
-                            Capsule()
-                                .stroke(NightTheme.secondaryLabel, style: StrokeStyle(lineWidth: 1.6, dash: [3, 3]))
-                                .frame(width: 14, height: 1)
-                        }
-                    }
-                    paceKey("dash_key_daily".localized) {
-                        RoundedRectangle(cornerRadius: 1.5).fill(paceBarColor(today: true)).frame(width: 6, height: 9)
-                    }
-                }
-                .padding(.horizontal, 16)
-                .padding(.top, 6)
-                .padding(.bottom, 14)
-                .accessibilityHidden(true)
-            }
-            .nightGroup()
-        }
-    }
-
-    private func paceDeltaChip(current: Double, previous: Double) -> some View {
-        let diff = current - previous
-        let less = diff <= 0
-        let tint = less ? NightTheme.statusGreen : NightTheme.statusRed
-        return Text(String(format: (less ? "dash_delta_less_format" : "dash_delta_more_format").localized, compactMoney(abs(diff))))
-            .font(.caption.weight(.semibold))
-            .monospacedDigit()
-            .foregroundStyle(tint)
-            .lineLimit(1)
-            .minimumScaleFactor(0.8)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 5)
-            .background(Capsule().fill(tint.opacity(0.12)))
-    }
-
-    private func paceBarColor(today: Bool) -> Color {
-        if colorScheme == .dark {
-            return NightTheme.fg.opacity(today ? 0.26 : 0.13)
-        }
-        return NightTheme.ink.opacity(today ? 0.34 : 0.17)
-    }
-
-    private func paceKey<Mark: View>(_ title: String, @ViewBuilder mark: () -> Mark) -> some View {
-        HStack(spacing: 5) {
-            mark()
-            Text(title)
-                .font(.caption2.weight(.medium))
-                .foregroundStyle(NightTheme.secondaryLabel)
-                .lineLimit(1)
-        }
-    }
-
-    /// Daily spend as small buildings along the bottom (today has a lit window), the running
-    /// total as a line with a soft fill, and last month dashed on the same scale.
-    private func paceChart(days: Int, current: [DashboardOverview.DayPoint], previous: [DashboardOverview.DayPoint],
-                           maxY: Double, barScale: Double) -> some View {
-        let todayPoint = current.last
-        let monthStart = calendar.dateInterval(of: .month, for: Date())?.start ?? Date()
-        let firstLabel = "1 " + monthStart.formatted(.dateTime.month(.abbreviated))
-
-        return GeometryReader { proxy in
-            let barWidth = max(proxy.size.width / Double(days) * 0.62, 2)
-            // today keeps 10 pt so its lit window sits inside the building (plot is ~122 pt tall)
-            let todayMin = maxY * 10 / max(proxy.size.height - 18, 1)
-            Chart {
-                ForEach(overview.calendarDays) { day in
-                    if day.isFuture {
-                        BarMark(x: .value("Day", Double(day.day)), yStart: .value("Amount", 0.0),
-                                yEnd: .value("Amount", maxY * 0.015), width: .fixed(barWidth))
-                            .foregroundStyle(NightTheme.accent.opacity(0.10))
-                            .cornerRadius(1)
-                    } else if day.amount > 0 {
-                        BarMark(x: .value("Day", Double(day.day)), yStart: .value("Amount", 0.0),
-                                yEnd: .value("Amount", day.day == todayPoint?.day ? max(day.amount * barScale, todayMin) : day.amount * barScale),
-                                width: .fixed(barWidth))
-                            .foregroundStyle(paceBarColor(today: day.day == todayPoint?.day))
-                            .cornerRadius(1.2)
-                            .annotation(position: .overlay, alignment: .top) {
-                                if day.day == todayPoint?.day {
-                                    Rectangle().fill(NightTheme.window).frame(width: 3.2, height: 4).padding(.top, 3)
-                                }
-                            }
-                    }
-                }
-
-                ForEach(current) { point in
-                    AreaMark(x: .value("Day", Double(point.day)), y: .value("Amount", point.amount))
-                        .foregroundStyle(LinearGradient(
-                            colors: [NightTheme.accent.opacity(0.16), NightTheme.accent.opacity(0)],
-                            startPoint: .top, endPoint: .bottom))
-                        .interpolationMethod(.monotone)
-                }
-                ForEach(previous) { point in
-                    LineMark(x: .value("Day", Double(point.day)), y: .value("Amount", point.amount),
-                             series: .value("Month", "previous"))
-                        .foregroundStyle(NightTheme.secondaryLabel.opacity(colorScheme == .dark ? 0.65 : 1))
-                        .lineStyle(StrokeStyle(lineWidth: 1.6, dash: [3, 4]))
-                        .interpolationMethod(.monotone)
-                }
-                ForEach(current) { point in
-                    LineMark(x: .value("Day", Double(point.day)), y: .value("Amount", point.amount),
-                             series: .value("Month", "current"))
-                        .foregroundStyle(NightTheme.accent)
-                        .lineStyle(StrokeStyle(lineWidth: 2.6, lineCap: .round, lineJoin: .round))
-                        .interpolationMethod(.monotone)
-                }
-
-                RuleMark(y: .value("Amount", 0.0))
-                    .foregroundStyle(NightTheme.accent.opacity(0.18))
-                    .lineStyle(StrokeStyle(lineWidth: 1))
-
-                if let selectedPaceDay {
-                    RuleMark(x: .value("Day", selectedPaceDay.rounded()))
-                        .foregroundStyle(NightTheme.secondaryLabel.opacity(0.5))
-                        .lineStyle(StrokeStyle(lineWidth: 1))
-                } else if let todayPoint {
-                    PointMark(x: .value("Day", Double(todayPoint.day)), y: .value("Amount", todayPoint.amount))
-                        .symbol {
-                            ZStack {
-                                Circle().fill(NightTheme.accent.opacity(0.14)).frame(width: 16, height: 16)
-                                Circle().fill(NightTheme.accent).frame(width: 7.6, height: 7.6)
-                                    .overlay(Circle().stroke(colorScheme == .dark ? NightTheme.ink : .white, lineWidth: 1.5))
-                            }
-                        }
-                        // near the top the label sits beside the dot (right early in the month, left later),
-                        // so it never reaches the header or the card edge
-                        .annotation(position: todayPoint.amount / maxY <= 0.75 ? .top
-                                     : (Double(todayPoint.day) <= Double(days) / 3 ? .trailing : .leading), spacing: 6) {
-                            Text("dash_today_short".localized)
-                                .font(.caption2)
-                                .foregroundStyle(.primary)
-                        }
-                }
-            }
-            .chartXScale(domain: 0.5...(Double(days) + 0.5))
-            .chartYScale(domain: 0...maxY)
-            .chartXSelection(value: $selectedPaceDay)
-            .sensoryFeedback(.selection, trigger: selectedPaceDay.map { min(max(Int($0.rounded()), 1), days) }) { _, day in day != nil }
-            .chartYAxis(.hidden)
-            .chartXAxis {
-                AxisMarks(values: [1.0, 15.0, Double(days)]) { value in
-                    let edge = value.as(Double.self) ?? 15
-                    AxisValueLabel(anchor: edge == 1 ? .topLeading : edge == Double(days) ? .topTrailing : .top) {
-                        if let day = value.as(Double.self) {
-                            Text(day == 1 ? firstLabel : String(Int(day)))
-                                .font(.caption2)
-                                .foregroundStyle(NightTheme.secondaryLabel)
-                        }
-                    }
-                }
-            }
-            .chartLegend(.hidden)
+            PaceCard(
+                overview: overview,
+                monthName: monthName(monthStart),
+                previousMonthName: monthName(previousStart),
+                sameDay: sameDate.formatted(.dateTime.day().month(.wide)),
+                money: compactMoney,
+                number: compactNumber,
+                categoryName: { dataManager.resolveCategory(id: $0).name }
+            )
         }
     }
 
@@ -1026,11 +824,6 @@ struct DashboardView: View {
 
     // MARK: - Weekday pattern
 
-    /// Ease used by the bars that grow in when a section scrolls into view.
-    private func growIn(delay: Double) -> Animation {
-        .timingCurve(0.16, 1, 0.3, 1, duration: 0.9).delay(delay)
-    }
-
     /// A localized lead sentence: the `**%@**` parts read primary semibold, the rest secondary.
     private func leadText(_ key: String, _ args: [String], strongFont: Font = .subheadline.weight(.semibold)) -> Text {
         var result = AttributedString()
@@ -1113,6 +906,14 @@ struct DashboardView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
+    /// The seven days behind a highlight: one category's spending, or the usual day.
+    private func weekdayBars(_ insight: DashboardOverview.WeeklyInsight) -> [DashboardOverview.WeekdaySpend] {
+        guard let id = insight.categoryID else { return overview.weekdayAverages }
+        return overview.weekdayAverages.map {
+            .init(weekday: $0.weekday, average: overview.weekdayCategoryTotals[$0.weekday]?[id] ?? 0)
+        }
+    }
+
     /// Kicker, headline and caption as one spoken line for VoiceOver.
     private func insightSpeech(_ insight: DashboardOverview.WeeklyInsight) -> String {
         let headline: String = leadString(insight.headlineKey, insight.headlineArgs)
@@ -1135,17 +936,24 @@ struct DashboardView: View {
             NightSectionHeader(title: "dash_week_title".localized)
 
             // Every insight laid out hidden keeps the card at the tallest one's height,
-            // so rotating never moves the page. Text only (owner, 2026-11-30).
-            ZStack(alignment: .topLeading) {
-                ForEach(insights) { insight in
-                    insightContent(insight).hidden()
+            // so rotating never moves the page. The bars show the days the text is about.
+            HStack(alignment: .top, spacing: 12) {
+                ZStack(alignment: .topLeading) {
+                    ForEach(insights) { insight in
+                        insightContent(insight).hidden()
+                    }
+                    insightContent(current)
+                        .id(current.id)
+                        .transition(transition)
                 }
-                insightContent(current)
-                    .id(current.id)
-                    .transition(transition)
+                // Sliding text stops at the card's edge and at the bars instead of drawing over them.
+                .mask { Rectangle().padding(.leading, -16).padding(.vertical, -6) }
+                if !typeSize.isAccessibilitySize {
+                    WeekdayBars(bars: weekdayBars(current), lit: current.weekdays, symbols: calendar.veryShortWeekdaySymbols)
+                        // the bars may reach into the dots' row, so the card keeps its height
+                        .frame(height: 36, alignment: .top)
+                }
             }
-            // Sliding text stops at the card's edges instead of drawing over them.
-            .mask { Rectangle().padding(.horizontal, -16).padding(.vertical, -6) }
             .overlay(alignment: .bottom) {
                 HStack(spacing: 6) {
                     ForEach(0..<count, id: \.self) { dot in
@@ -1206,128 +1014,46 @@ struct DashboardView: View {
         let history = Array(overview.monthlyHistory.drop { $0.amount <= 0 })
         let previousNonZero = history.dropLast().map(\.amount).filter { $0 > 0 }
         let average = previousNonZero.isEmpty ? 0 : previousNonZero.reduce(0, +) / Double(previousNonZero.count)
-        let forecast = max(overview.projectedMonthTotal, history.last?.amount ?? 0)
-        let scale = max(history.map(\.amount).max() ?? 0, forecast, average, 1)
-        let currentName = monthName(history.last?.month ?? Date())
-        let leadKey = forecast - average <= 0 ? "dash_month_less_lead_format" : "dash_month_more_lead_format"
-        let leadArgs = [currentName, compactMoney(abs(forecast - average))]
-        // an empty month would read as "less than average", so no lead until something is spent
-        let hasLead = average > 0 && hasMonthSpending
-        let on = monthsShown || reduceMotion
-        // fixed columns around the track, so the average line can be placed over all rows at once
-        let nameWidth: CGFloat = 66
-        let amountWidth: CGFloat = 70
-        let columnSpacing: CGFloat = 10
+        let spent = history.last?.amount ?? 0
+        let projected = max(overview.projectedMonthTotal, spent)
+        let forecast = hasMonthSpending && compactNumber(projected) != compactNumber(spent) ? projected : nil
+        // as it reads inside a sentence: "December", "dekabr"
+        let month = (history.last?.month ?? Date()).formatted(.dateTime.month(.wide))
+        let tail = String(format: (forecast == nil ? "dash_month_in_format" : "dash_month_by_end_format").localized, month)
+        let usual = average > 0 ? String(format: "dash_month_usual_format".localized, compactMoney(average)) : ""
+        let note = forecast == nil ? usual : "dash_month_pace_note".localized
 
         return VStack(alignment: .leading, spacing: 6) {
             NightSectionHeader(title: "dash_last_six_months".localized)
 
             VStack(alignment: .leading, spacing: 0) {
-                if hasLead {
-                    leadText(leadKey, leadArgs)
-                        .font(.subheadline)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.horizontal, 16)
-                        .padding(.top, 14)
-                }
-
-                VStack(spacing: 9) {
-                    ForEach(Array(history.enumerated()), id: \.element.month) { index, item in
-                        let isNow = index == history.count - 1
-                        HStack(alignment: .center, spacing: columnSpacing) {
-                            Text(monthName(item.month, short: true))
-                                .font(.footnote.weight(.medium))
-                                .foregroundStyle(isNow ? AnyShapeStyle(.primary) : AnyShapeStyle(NightTheme.secondaryLabel))
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.7)
-                                .frame(width: nameWidth, alignment: .leading)
-                                .alignmentGuide(VerticalAlignment.center) { $0[.firstTextBaseline] - 4 }
-                            GeometryReader { proxy in
-                                let width = proxy.size.width
-                                ZStack(alignment: .leading) {
-                                    Capsule().fill(NightTheme.track)
-                                    ZStack(alignment: .leading) {
-                                        if isNow {
-                                            DashedFill(color: NightTheme.accent.opacity(0.45))
-                                                .frame(width: width * forecast / scale)
-                                                .clipShape(Capsule())
-                                        }
-                                        Capsule()
-                                            .fill(isNow ? NightTheme.accent : paceBarColor(today: true))
-                                            .frame(width: max(width * item.amount / scale, item.amount > 0 ? 3 : 0))
-                                    }
-                                    .scaleEffect(x: on ? 1 : 0.001, y: 1, anchor: .leading)
-                                    .animation(reduceMotion ? nil : growIn(delay: 0.1 + Double(index) * 0.06), value: on)
-                                }
-                            }
-                            .frame(height: 10)
-                            VStack(alignment: .trailing, spacing: 1) {
-                                Text(compactNumber(item.amount))
-                                    .font(.footnote.weight(.semibold))
-                                    .monospacedDigit()
-                                    .foregroundStyle(isNow ? AnyShapeStyle(.primary) : AnyShapeStyle(NightTheme.secondaryLabel))
-                                    .lineLimit(1)
-                                    .minimumScaleFactor(0.7)
-                                if isNow, forecast > 0, compactNumber(forecast) != compactNumber(item.amount) {
-                                    Text("\u{2192} " + compactNumber(forecast))
-                                        .font(.caption2)
-                                        .monospacedDigit()
-                                        .foregroundStyle(NightTheme.secondaryLabel)
-                                        .lineLimit(1)
-                                        .minimumScaleFactor(0.7)
-                                }
-                            }
-                            .frame(width: amountWidth, alignment: .trailing)
-                            .alignmentGuide(VerticalAlignment.center) { $0[.firstTextBaseline] - 4 }
-                        }
-                        .background {
-                            if isNow {
-                                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                    .fill(NightTheme.iconFill)
-                                    .padding(.horizontal, -8)
-                                    .padding(.vertical, -6)
-                            }
-                        }
-                    }
-                }
-                .overlay {
-                    if average > 0 {
-                        GeometryReader { proxy in
-                            let trackX = nameWidth + columnSpacing
-                            let trackWidth = max(proxy.size.width - trackX - columnSpacing - amountWidth, 0)
-                            let x = trackX + trackWidth * average / scale
-                            StraightLine(vertical: true)
-                                .stroke(NightTheme.secondaryLabel, style: StrokeStyle(lineWidth: 1.5, dash: [3, 3]))
-                                .frame(width: 2, height: proxy.size.height + 2)
-                                .position(x: x, y: proxy.size.height / 2 - 1)
-                        }
+                VStack(alignment: .leading, spacing: 2) {
+                    CardAnswer(amount: compactMoney(forecast ?? spent), tail: tail)
+                    if !note.isEmpty {
+                        Text(note)
+                            .font(.footnote)
+                            .foregroundStyle(NightTheme.secondaryLabel)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 .padding(.horizontal, 16)
-                .padding(.top, 14)
-                .padding(.bottom, 12)
+                .padding(.top, 16)
 
-                HStack(spacing: 12) {
-                    paceKey("dash_legend_spent".localized) {
-                        RoundedRectangle(cornerRadius: 2).fill(NightTheme.accent).frame(width: 12, height: 8)
-                    }
-                    paceKey("dash_key_forecast".localized) {
-                        DashedFill(color: NightTheme.accent.opacity(0.6)).frame(width: 12, height: 8)
-                    }
-                    if average > 0 {
-                        paceKey(String(format: "dash_key_average_format".localized, compactMoney(average))) {
-                            Rectangle()
-                                .stroke(NightTheme.secondaryLabel, style: StrokeStyle(lineWidth: 1.5, dash: [2, 2]))
-                                .frame(width: 0.1, height: 10)
-                        }
-                    }
-                }
-                .padding(.horizontal, 16)
+                MonthStreet(
+                    months: history.map { .init(id: $0.month, name: monthName($0.month, short: true), amount: $0.amount) },
+                    forecast: forecast,
+                    average: average,
+                    number: compactNumber,
+                    on: monthsShown || reduceMotion
+                )
+                .padding(.top, 12)
                 .padding(.bottom, 14)
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
             .nightGroup()
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(([hasLead ? leadString(leadKey, leadArgs) : ""] + history.map { "\(monthName($0.month)): \(fullMoney($0.amount))" })
+            .accessibilityLabel(([compactMoney(forecast ?? spent) + " " + tail, note, forecast == nil ? "" : usual]
+                                 + history.map { "\(monthName($0.month)): \(fullMoney($0.amount))" })
                 .filter { !$0.isEmpty }.joined(separator: ". "))
             .onScrollVisibilityChange(threshold: 0.4) { visible in
                 historyOnScreen = visible
@@ -1606,23 +1332,6 @@ struct PayScene: View {
     }
 }
 
-/// A straight line through the middle of its frame, for dashed guide lines.
-private struct StraightLine: Shape {
-    var vertical = false
-
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        if vertical {
-            path.move(to: CGPoint(x: rect.midX, y: rect.minY))
-            path.addLine(to: CGPoint(x: rect.midX, y: rect.maxY))
-        } else {
-            path.move(to: CGPoint(x: rect.minX, y: rect.midY))
-            path.addLine(to: CGPoint(x: rect.maxX, y: rect.midY))
-        }
-        return path
-    }
-}
-
 /// The bills share of the budget meter: short silver dashes.
 private struct DashedFill: View {
     let color: Color
@@ -1708,6 +1417,8 @@ struct DashboardOverview {
     let previousMonthCumulative: [DayPoint]
     /// Last month's spending through the same day-of-month as today.
     let previousMonthToDateTotal: Double
+    /// Last month's spending by category over the same days.
+    let previousToDateCategoryTotals: [UUID: Double]
     /// Oldest first, ending today.
     let lastSevenDays: [DaySpend]
     /// Every day of the current month, including future days (always zero).
@@ -1760,6 +1471,9 @@ struct DashboardOverview {
         let caption: String
         /// Short label above the headline (localization key).
         let kickerKey: String
+        /// The days the sentence is about (1 = Sunday), and its category when it is about one.
+        let weekdays: Set<Int>
+        var categoryID: UUID?
         var id: Kind { kind }
     }
 
@@ -1794,8 +1508,9 @@ struct DashboardOverview {
                     icon: "flame.fill",
                     headlineKey: "dash_week_peak_format",
                     headlineArgs: [weekdayName(peak.weekday)],
-                    caption: String(format: "dash_week_peak_caption_format".localized, money(peak.average), money(above)),
-                    kickerKey: "dash_week_kicker_peak"
+                    caption: String(format: "dash_week_light_caption_format".localized, money(peak.average)),
+                    kickerKey: "dash_week_kicker_peak",
+                    weekdays: [peak.weekday]
                 ))
             }
         }
@@ -1810,7 +1525,8 @@ struct DashboardOverview {
                 headlineKey: "dash_week_light_format",
                 headlineArgs: [weekdayName(light.weekday)],
                 caption: String(format: "dash_week_light_caption_format".localized, money(light.average)),
-                kickerKey: "dash_week_kicker_light"
+                kickerKey: "dash_week_kicker_light",
+                weekdays: [light.weekday]
             ))
         }
 
@@ -1828,7 +1544,8 @@ struct DashboardOverview {
                     headlineKey: more ? "dash_week_weekend_more_format" : "dash_week_weekend_less_format",
                     headlineArgs: [String(format: "dash_week_times_format".localized, times)],
                     caption: String(format: "dash_week_weekend_caption_format".localized, money(weekend), money(workdays)),
-                    kickerKey: "dash_week_kicker_weekend"
+                    kickerKey: "dash_week_kicker_weekend",
+                    weekdays: [7, 1]
                 ))
             }
         }
@@ -1847,7 +1564,9 @@ struct DashboardOverview {
                     headlineKey: "dash_week_day_category_format",
                     headlineArgs: [weekdayName(peak.weekday), info.name],
                     caption: String(format: "dash_week_day_category_caption_format".localized, percent(share)),
-                    kickerKey: "dash_week_kicker_peak_category"
+                    kickerKey: "dash_week_kicker_peak_category",
+                    weekdays: [peak.weekday],
+                    categoryID: top.id
                 ))
             }
         }
@@ -1875,7 +1594,9 @@ struct DashboardOverview {
                 headlineKey: "dash_week_category_day_format",
                 headlineArgs: [info.name, weekdayName(best.weekday)],
                 caption: String(format: "dash_week_category_day_caption_format".localized, percent(best.share)),
-                kickerKey: "dash_week_kicker_category_day"
+                kickerKey: "dash_week_kicker_category_day",
+                weekdays: [best.weekday],
+                categoryID: best.category
             ))
         }
 
@@ -1921,6 +1642,11 @@ struct DashboardOverview {
         let previous = runningTotals(from: previousStart, days: previousDays)
         previousMonthCumulative = (previous.last?.amount ?? 0) > 0 ? previous : []
         previousMonthToDateTotal = previousMonthCumulative.prefix(daysElapsed).last?.amount ?? 0
+        let sameDaysEnd = min(calendar.date(byAdding: .day, value: daysElapsed, to: previousStart) ?? month.start, month.start)
+        previousToDateCategoryTotals = past.reduce(into: [:]) { totals, expense in
+            guard expense.date >= previousStart, expense.date < sameDaysEnd else { return }
+            totals[expense.categoryId, default: 0] += expense.amount
+        }
         lastSevenDays = (0..<7).reversed().compactMap { offset in
             calendar.date(byAdding: .day, value: -offset, to: today).map {
                 DaySpend(day: $0, amount: dailyTotals[$0, default: 0])
@@ -2071,7 +1797,7 @@ struct BudgetDetailsView: View {
                 .padding(.horizontal)
                 .padding(.vertical, 16)
             }
-            .background(Color(.systemGroupedBackground))
+            .background(NightTheme.day)
             .navigationTitle("budget_details".localized)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -2646,7 +2372,7 @@ struct CustomMonthPickerView: View {
                 }
                 .padding(.top, 16)
                 .padding(.bottom, 24)
-                .background(Color(.systemGroupedBackground))
+                .background(NightTheme.day)
                 
                 // Calendar View
                 VStack(spacing: 20) {

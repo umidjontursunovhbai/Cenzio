@@ -49,6 +49,8 @@ struct CategoryManagementView: View {
             }
         }
         .listStyle(.insetGrouped)
+        .scrollContentBackground(.hidden)
+        .background(NightGround())
         .navigationTitle("categories".localized)
         .navigationBarTitleDisplayMode(.large)
         .toolbar {
@@ -67,22 +69,16 @@ struct CategoryManagementView: View {
                 .presentationDetents([.large])
                 .nightSheet()
         }
-        .confirmationDialog(
+        .deleteSheet(
             pendingDeletion?.name ?? "",
             isPresented: Binding(
                 get: { pendingDeletion != nil },
                 set: { if !$0 { pendingDeletion = nil } }
-            ),
-            titleVisibility: .visible,
-            presenting: pendingDeletion
-        ) { category in
-            Button("delete".localized, role: .destructive) {
-                withAnimation {
-                    dataManager.deleteUserCategory(category)
-                }
-                Haptics.deleted()
-            }
-            Button("cancel".localized, role: .cancel) { }
+            )
+        ) {
+            guard let category = pendingDeletion else { return }
+            withAnimation { dataManager.deleteUserCategory(category) }
+            Haptics.deleted()
         }
     }
 }
@@ -162,6 +158,8 @@ struct CategoryEditorView: View {
                         .listRowInsets(EdgeInsets(top: iOSDesignSystem.Spacing.medium, leading: iOSDesignSystem.Spacing.screenMargin, bottom: iOSDesignSystem.Spacing.medium, trailing: iOSDesignSystem.Spacing.screenMargin))
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(NightGround())
             .navigationTitle(isEditing ? "Edit Category" : "New Category")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

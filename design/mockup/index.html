@@ -108,7 +108,7 @@
     App.start();
     var seg = document.getElementById('themeSeg');
     function syncSeg() {
-      var t = document.documentElement.getAttribute('data-device-theme');
+      var t = document.getElementById('phone').getAttribute('data-theme'); // what the phone shows now
       [].forEach.call(seg.children, function (b) { b.classList.toggle('on', b.dataset.theme === t); });
     }
     seg.addEventListener('click', function (e) {
@@ -116,6 +116,7 @@
       App.setTheme(b.dataset.theme); syncSeg();
     });
     syncSeg();
+    new MutationObserver(syncSeg).observe(document.getElementById('phone'), { attributes: true, attributeFilter: ['data-theme'] });
     document.getElementById('showOnboarding').addEventListener('click', function () { App.showOnboarding(); });
     document.getElementById('resetData').addEventListener('click', function () {
       Store.reset();

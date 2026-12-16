@@ -221,7 +221,6 @@
   const catIcon = (c) => (c && c.icon) || 'tag';
   // ---------- reference tables ----------
   const LANGS = [['en', 'English'], ['ru', 'Русский'], ['uz', 'O‘zbekcha']];
-  const APPEAR = [['system', 'System'], ['light', 'Light'], ['dark', 'Dark']];
   const REGIONS = [
     ['Major', 'USD EUR GBP JPY CNY AUD CAD CHF INR BRL'],
     ['Asian', 'UZS KRW SGD HKD TWD THB MYR IDR PHP VND'],
@@ -341,11 +340,33 @@
   }
   const accountTitle = () => { const u = S().user || {}; return (u.signedIn && ((u.name || '').trim() || (u.email || '').trim())) || 'Apple ID'; };
 
+  // The icons the iPhone shows on this page (SF Symbols, not the outline set used elsewhere), redrawn as lines.
+  const SF = {
+    wallet: '<path d="M4.7 9.2H18a2 2 0 0 1 2 2v7.3a2 2 0 0 1-2 2H4.8a2 2 0 0 1-2-2v-8.9c0-1 .6-1.8 1.6-2.1L15 4.3c1-.3 1.8.3 1.8 1.3v3.6M22 13.2h-4.2a1.7 1.7 0 0 0 0 3.4H22z"/><circle cx="18.2" cy="14.9" r=".5"/>',
+    pie: '<circle cx="12" cy="12" r="9"/><path d="M12 3v9l6.5 6.3M12 12l8-4.2"/>',
+    tag: '<path d="M13.6 3.4h4.7a2.3 2.3 0 0 1 2.3 2.3v4.7c0 .6-.2 1.2-.7 1.600l-8 8a2 2 0 0 1-2.8 0l-5.1-5.100a2 2 0 0 1 0-2.800l8-8c.4-.5 1-.7 1.6-.7Z"/><circle cx="16.4" cy="7.6" r=".7" fill="currentColor"/>',
+    coin: '<circle cx="12" cy="12" r="9"/><path stroke-width="1.5" d="M12 6.800v10.400M14.6 9.600c-.2-1-1.2-1.6-2.6-1.600s-2.5.7-2.5 1.900c0 2.7 5.3 1.3 5.3 4.1 0 1.2-1.2 2-2.8 2s-2.7-.7-2.9-1.8"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4.2" ry="9"/><path d="M12 3v18M3 12h18M4.8 7.200h14.400M4.8 16.800h14.4" stroke-width="1.6"/>',
+    night: '<path d="M9.6 6.200a8 8 0 1 0 10 10.200A8.3 8.3 0 0 1 9.6 6.200Z"/><path fill="currentColor" stroke="none" d="M19 6.600c.3 2.4.9 3 3.3 3.3-2.4.3-3 .9-3.3 3.3-.3-2.4-.9-3-3.3-3.3 2.4-.3 3-.9 3.3-3.300ZM14.8 1.800c.2 1.7.7 2.2 2.4 2.4-1.7.2-2.2.7-2.4 2.4-.2-1.7-.7-2.2-2.4-2.4 1.7-.2 2.2-.7 2.4-2.400Z"/>',
+    up: '<path d="M9 8.800H7a2.2 2.2 0 0 0-2.2 2.200v8.200A2.2 2.2 0 0 0 7 21.400h10a2.2 2.2 0 0 0 2.2-2.200V11A2.2 2.2 0 0 0 17 8.800h-2M12 15V2.600M8.6 5.8 12 2.400l3.4 3.4"/>',
+    down: '<path d="M9 8.800H7a2.2 2.2 0 0 0-2.2 2.200v8.200A2.2 2.2 0 0 0 7 21.400h10a2.2 2.2 0 0 0 2.2-2.200V11A2.2 2.2 0 0 0 17 8.800h-2M12 2.600V16M8.6 12.800l3.4 3.4 3.4-3.4"/>',
+    box: '<path d="M3.4 4.400h17.200v4H3.400zM5 8.400v9.800a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.400M9.4 12.200h5.2"/>',
+    mail: '<rect x="2" y="4.8" width="20" height="14.6" rx="2.4"/><path d="m2.8 6 7.6 7a2.4 2.4 0 0 0 3.2 0l7.6-7M2.9 18.400l6.2-6.200M21.1 18.400l-6.2-6.2" stroke-width="1.6"/>',
+    star: '<path d="m12 2.8 2.6 6.3 6.8.5-5.2 4.4 1.6 6.6-5.8-3.6-5.8 3.6 1.6-6.6-5.2-4.4 6.8-.5z"/>',
+    hand: '<path d="M6 12.600V6.400a1.4 1.4 0 0 1 2.8 0v4.4-6.600a1.4 1.4 0 0 1 2.8 0v6.2-7a1.4 1.4 0 0 1 2.8 0v7.4-5a1.4 1.4 0 0 1 2.8 0v8.400l1.5-2.500c1-1.5 2.9-.6 2.3 1l-2 5c-1 2.5-2.8 4.1-6 4.1-4.4 0-7-2.6-7-7z"/>',
+  };
+  const sfTile = (name) => `<span class="ss-ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SF[name]}</svg></span>`;
+  const sfChev = `<span class="ss-chev"><svg width="8" height="13" viewBox="0 0 8 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m1.3 1.3 5.2 5.2-5.2 5.2"/></svg></span>`;
+  const sfUpDown = `<span class="ss-updown"><svg width="11" height="16" viewBox="0 0 11 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m1.5 5.5 4-4 4 4M1.5 10.500l4 4 4-4"/></svg></span>`;
+  // `link`: a button row, which iOS tints blue (title, value and chevron).
+  const rootRow = (o) => `<div class="ss-row pressable${o.link ? ' ss-tint' : ''}" data-act="${o.act}" role="button" tabindex="0">${sfTile(o.icon)}<span class="ss-t">${esc(o.title)}</span>${o.detail ? `<span class="ss-d">${esc(o.detail)}</span>` : ''}${o.right || ''}${o.chevron ? sfChev : ''}</div>`;
+
   App.register('settings', {
     title: 'Settings',
     largeTitle: true,
     tab: 3,
     live: true,
+    navRight: () => skyButton(),
     render(params, ctx) {
       const st = set();
       const salary = currentSalary();
@@ -353,8 +374,6 @@
       const left = salary - spent;
       const activeBudgets = cats().filter((c) => limitOf(c) > 0).length;
       const lang = (LANGS.find((l) => l[0] === st.language) || LANGS[0])[1];
-      const appear = (APPEAR.find((a) => a[0] === (st.appearance || 'system')) || APPEAR[0])[1];
-      const updown = `<span class="ss-chev">${ic('chevron-up-down', 13)}</span>`;
       const delCount = (S().deleted || []).length;
       const over = salary > 0 && left < 0;
       const money = `<div class="ss-row ss-money pressable ss-noicon${over ? ' ss-over' : ''}" data-act="salary" role="button">
@@ -367,29 +386,29 @@
         </div>`;
       const html = `<div class="ss-page ss-root">
         <div class="ss-group" style="margin-top:4px">
-          <div class="ss-row ss-acc pressable" data-act="account" role="button">${avatarHtml(52, 26)}<span class="ss-t2"><b>${esc(accountTitle())}</b></span><span class="ss-chev">${ic('chevron-right', 14)}</span></div>
+          <div class="ss-row ss-acc ss-tint pressable" data-act="account" role="button">${avatarHtml(52, 26)}<span class="ss-t2"><b>${esc(accountTitle())}</b></span>${sfChev}</div>
         </div>
 
         <div class="ss-sec-h ss-street"><span>Money</span><span class="ss-lane" data-fig="cyclist" data-reach=".55" data-lamp="1"></span></div>
         <div class="ss-group">
           ${money}
-          ${row({ icon: 'wallet', title: 'Monthly Salary', detail: salary > 0 ? fmt(salary) : 'Not Set', chevron: true, act: 'salary' })}
-          ${row({ icon: 'chart-pie', title: 'Budgets', detail: activeBudgets > 0 ? fmtF('%d active', activeBudgets) : '', chevron: true, act: 'budgets' })}
-          ${row({ icon: 'tag', title: 'Categories', detail: cats().length ? String(cats().length) : '', chevron: true, act: 'categories' })}
-          ${row({ icon: 'currency-dollar', title: 'Currency', detail: st.currency || 'UZS', chevron: true, act: 'currency' })}
+          ${rootRow({ link: true, icon: 'wallet', title: 'Monthly Salary', detail: salary > 0 ? fmt(salary) : 'Not Set', chevron: true, act: 'salary' })}
+          ${rootRow({ link: true, icon: 'pie', title: 'Budgets', detail: activeBudgets > 0 ? fmtF('%d active', activeBudgets) : '', chevron: true, act: 'budgets' })}
+          ${rootRow({ icon: 'tag', title: 'Categories', detail: cats().length ? String(cats().length) : '', chevron: true, act: 'categories' })}
+          ${rootRow({ link: true, icon: 'coin', title: 'Currency', detail: st.currency || 'UZS', chevron: true, act: 'currency' })}
         </div>
 
         <div class="ss-sec-h">App</div>
         <div class="ss-group">
-          ${row({ icon: 'globe-alt', title: 'Language', detail: lang, right: updown, act: 'language' })}
-          ${row({ icon: 'moon', title: 'Appearance', detail: appear, right: updown, act: 'appearance' })}
+          ${rootRow({ icon: 'globe', title: 'Language', right: `<span class="ss-pick">${esc(lang)}${sfUpDown}</span>`, act: 'language' })}
+          <div class="ss-row ss-static">${sfTile('night')}<span class="ss-t">Use iPhone appearance</span><input type="checkbox" class="toggle" data-auto ${(st.appearance || 'system') === 'system' ? 'checked' : ''} aria-label="Use iPhone appearance"></div>
         </div>
 
         <div class="ss-sec-h ss-street"><span>Your data</span><span class="ss-lane" data-fig="snacker" data-reach=".45"></span></div>
         <div class="ss-group">
-          ${row({ icon: 'arrow-up-tray', title: 'Export', chevron: true, act: 'export' })}
-          ${row({ icon: 'arrow-down-tray', title: 'Import', chevron: true, act: 'import' })}
-          ${row({ icon: 'archive-box', title: 'Recently deleted', detail: delCount ? String(delCount) : '', chevron: true, act: 'deleted' })}
+          ${rootRow({ link: true, icon: 'up', title: 'Export', chevron: true, act: 'export' })}
+          ${rootRow({ link: true, icon: 'down', title: 'Import', chevron: true, act: 'import' })}
+          ${rootRow({ link: true, icon: 'box', title: 'Recently deleted', detail: delCount ? String(delCount) : '', chevron: true, act: 'deleted' })}
         </div>
 
         <div class="ss-group" style="margin-top:34px">
@@ -398,20 +417,19 @@
 
         <div class="ss-sec-h">Help</div>
         <div class="ss-group">
-          ${row({ icon: 'envelope', title: 'Email Support', act: 'email' })}
-          ${row({ icon: 'star', title: 'Rate Cenzio', act: 'rate' })}
-          ${row({ icon: 'hand-raised', title: 'Privacy Policy', chevron: true, act: 'privacy' })}
+          ${rootRow({ link: true, icon: 'mail', title: 'Email Support', act: 'email' })}
+          ${rootRow({ link: true, icon: 'star', title: 'Rate Cenzio', act: 'rate' })}
+          ${rootRow({ link: true, icon: 'hand', title: 'Privacy Policy', chevron: true, act: 'privacy' })}
         </div>
         <div class="ss-foot" style="text-align:center;margin-top:22px">Cenzio 2.0</div>
       </div>`;
-      return cityGround(lanesIn(fitText(mount(html, {
+      const root = cityGround(lanesIn(fitText(mount(html, {
         account: () => App.push('settings-account'),
         salary: () => App.present('monthly-salary', {}, { style: 'sheet', detents: ['large'] }),
         budgets: () => App.push('budget-settings'),
         categories: () => App.push('settings-categories'),
         currency: () => { curQuery = ''; App.push('settings-currency'); },
         language: (t) => menu(t, LANGS.map(([code, name]) => ({ label: name, checked: (st.language || 'en') === code, onTap: () => Store.setSetting('language', code) }))),
-        appearance: (t) => menu(t, APPEAR.map(([mode, name]) => ({ label: name, checked: (st.appearance || 'system') === mode, onTap: () => setAppearance(mode) }))),
         export: () => { exportState = null; App.push('settings-export'); },
         import: () => { importState = null; App.push('settings-import'); },
         deleted: () => App.push('deleted-expenses'),
@@ -420,13 +438,84 @@
         rate: () => App.present('settings-rate', {}, { style: 'sheet', detents: ['medium'] }),
         privacy: () => App.push('settings-privacy'),
       }))));
+      const auto = root.querySelector('[data-auto]');
+      auto.addEventListener('change', () => { const on = auto.checked; setTimeout(() => setAppearance(on ? 'system' : App.theme()), 220); });
+      return root;
     },
   });
 
   function setAppearance(mode) {
-    Store.setSetting('appearance', mode);
     const dark = mode === 'dark' || (mode === 'system' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
-    App.setTheme(dark ? 'dark' : 'light');
+    App.setTheme(dark ? 'dark' : 'light'); // resets the in-app choice, so the choice is stored after it
+    Store.setSetting('appearance', mode);
+  }
+
+  // ---------- Appearance: one button at the top right, the sun by day and the moon by night ----------
+  // The app's own outline icons in its round glass button. A tap turns one into the other and the new theme opens
+  // in a circle from the button; then the sun lights the page, or stars fly behind the cards.
+  const ease = (v) => 1 - Math.pow(1 - Math.min(Math.max(v, 0), 1), 3);
+  const clock = () => performance.now() / 1000;
+  let turnedAt = -9; // when the icon last turned, in seconds
+  function flyingStar(g, x, y, len, alpha, width) { // heads down and to the left, the tail behind it
+    const dx = len * .86, dy = -len * .5, grad = g.createLinearGradient(x, y, x + dx, y + dy);
+    grad.addColorStop(0, `rgba(255,255,255,${alpha})`); grad.addColorStop(1, 'rgba(255,255,255,0)');
+    g.strokeStyle = grad; g.lineWidth = width || 1.6; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(x, y); g.lineTo(x + dx, y + dy); g.stroke();
+    g.fillStyle = `rgba(255,255,255,${alpha})`; g.beginPath(); g.arc(x, y, (width || 1.6) * .9, 0, 7); g.fill();
+  }
+  // Heroicons sun, with its eight rays as separate lines so they can shine, and Heroicons moon.
+  const SKY_SUN = `<svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.75"/><g>${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => `<g transform="rotate(${i * 45} 12 12)"><path d="M12 5.25V3"/></g>`).join('')}</g></svg>`;
+  const SKY_MOON = '<svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.752 15.002A9.72 9.72 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 0 0 9.002-5.998Z"/></svg>';
+  function skyButton() {
+    const dark = App.theme() === 'dark';
+    const btn = UI.navButton({ icon: 'moon', round: true, title: dark ? 'Dark. Switch to light' : 'Light. Switch to dark', onTap: () => turnSky(btn) });
+    btn.classList.add('ss-skybtn', dark ? 'is-moon' : 'is-sun');
+    if (clock() - turnedAt < .3) btn.classList.add('turn');
+    btn.innerHTML = SKY_SUN + SKY_MOON;
+    return btn;
+  }
+  function turnSky(btn) {
+    const mode = App.theme() === 'dark' ? 'light' : 'dark';
+    const page = btn.closest('.page'), screen = btn.closest('.screen'), sr = screen.getBoundingClientRect(), k = sr.width / screen.offsetWidth, br = btn.getBoundingClientRect();
+    const at = { x: (br.left + br.width / 2 - sr.left) / k, y: (br.top + br.height / 2 - sr.top) / k };
+    const apply = () => { turnedAt = clock(); setAppearance(mode); };
+    if (reduceMotion()) { apply(); return; }
+    const after = () => { if (mode === 'dark') starsFly(screen, page); };
+    if (!document.startViewTransition) { apply(); after(); return; }
+    screen.style.viewTransitionName = 'phone';
+    document.documentElement.classList.add('ss-sky-change');
+    const vt = document.startViewTransition(async () => { apply(); await Promise.resolve(); await Promise.resolve(); });
+    vt.ready.then(() => {
+      const far = Math.hypot(Math.max(at.x, screen.offsetWidth - at.x), Math.max(at.y, screen.offsetHeight - at.y)) * k;
+      document.documentElement.animate({ clipPath: [`circle(${22 * k}px at ${at.x * k}px ${at.y * k}px)`, `circle(${far}px at ${at.x * k}px ${at.y * k}px)`] },
+        { duration: 700, easing: 'cubic-bezier(.5,0,.15,1)', fill: 'both', pseudoElement: '::view-transition-new(phone)' });
+    }).catch(() => {});
+    vt.finished.finally(() => { screen.style.viewTransitionName = ''; document.documentElement.classList.remove('ss-sky-change'); after(); });
+  }
+  function skyLayer(host, before, w, h, seconds, draw) {
+    document.querySelectorAll('.ss-skyfx').forEach((e) => e.remove());
+    const cv = document.createElement('canvas'), dpr = window.devicePixelRatio || 1, t0 = clock();
+    cv.className = 'ss-skyfx'; cv.width = w * dpr; cv.height = h * dpr; cv.style.width = w + 'px'; cv.style.height = h + 'px';
+    host.insertBefore(cv, before);
+    const frame = () => {
+      const t = clock() - t0; if (t > seconds || !cv.isConnected) { cv.remove(); return; }
+      const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h); draw(g, t); requestAnimationFrame(frame);
+    };
+    frame();
+  }
+  // Stars fly across the page behind the cards, so the text stays readable.
+  function starsFly(phone, page) {
+    if (!page) return;
+    const w = phone.offsetWidth, h = phone.offsetHeight, rnd = (i, n) => { const v = Math.sin(i * 127.1 + n * 311.7) * 43758.5453; return v - Math.floor(v); };
+    skyLayer(page, page.firstChild, w, h, 3.4, (g, t) => {
+      const fade = Math.min(t / .4, 1) * Math.min((3.4 - t) / .9, 1);
+      for (let i = 0; i < 46; i++) { g.fillStyle = `rgba(238,241,246,${(fade * (.35 + .35 * Math.sin(t * 4 + i * 1.7))).toFixed(3)})`; g.beginPath(); g.arc(rnd(i, 1) * w, rnd(i, 2) * h, .6 + rnd(i, 3) * .8, 0, 7); g.fill(); }
+      for (let i = 0; i < 9; i++) {
+        const p = (t - i * .24) / (.75 + rnd(i, 4) * .35); if (p <= 0 || p >= 1) continue;
+        const x0 = w * (.35 + .85 * rnd(i, 5)), y0 = h * (-.05 + .62 * rnd(i, 6)), go = 330 * ease(p) * .9;
+        flyingStar(g, x0 - go * .86, y0 + go * .5, 50 + 45 * Math.sin(p * Math.PI), Math.sin(p * Math.PI) * .95);
+      }
+    });
   }
 
   // ======================================================================

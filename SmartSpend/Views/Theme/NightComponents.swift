@@ -164,7 +164,7 @@ private struct ScrollEdgeFadeModifier: ViewModifier {
     /// iOS 18: the page ground fading out over the content, under the safe area.
     private var fade: some View {
         GeometryReader { proxy in
-            let ground = colorScheme == .dark ? NightTheme.ink : Color(.systemGroupedBackground)
+            let ground = colorScheme == .dark ? NightTheme.ink : NightTheme.day
             let inset = edge == .top ? proxy.safeAreaInsets.top : proxy.safeAreaInsets.bottom
             LinearGradient(colors: [ground, ground.opacity(0)],
                            startPoint: edge == .top ? .top : .bottom,

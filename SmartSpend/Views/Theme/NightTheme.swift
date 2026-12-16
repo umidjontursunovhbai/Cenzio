@@ -143,8 +143,10 @@ extension NightTheme {
     static let statusGreen = status(.systemGreen)
     static let statusOrange = status(.systemOrange)
     static let statusRed = status(.systemRed)
-    /// Sheet background: #121620 at night, the grouped background by day.
-    static let sheetBackground = dynamic(dark: UIColor(red: 18 / 255, green: 22 / 255, blue: 32 / 255, alpha: 1), light: .systemGroupedBackground)
+    /// The page by day: darker than the system grouped background, so white groups stand out on it.
+    static let day = Color(red: 230 / 255, green: 231 / 255, blue: 238 / 255)
+    /// Sheet background: #121620 at night, the day page by day.
+    static let sheetBackground = dynamic(dark: UIColor(red: 18 / 255, green: 22 / 255, blue: 32 / 255, alpha: 1), light: UIColor(day))
 
     private static func status(_ base: UIColor) -> Color {
         let highContrast = UITraitCollection(traitsFrom: [
@@ -157,13 +159,23 @@ extension NightTheme {
     }
     /// UI accent: white at night, ink by day.
     static let accent = dynamic(dark: UIColor(fg), light: UIColor(ink))
+    /// The question before a delete (`deleteSheet`): its group over blur, its hairline, and Cancel.
+    static let askFill = dynamic(dark: UIColor(red: 36 / 255, green: 38 / 255, blue: 44 / 255, alpha: 0.86), light: UIColor(red: 242 / 255, green: 242 / 255, blue: 247 / 255, alpha: 0.86))
+    static let askLine = dynamic(dark: UIColor(white: 1, alpha: 0.12), light: UIColor(red: 60 / 255, green: 60 / 255, blue: 67 / 255, alpha: 0.22))
+    static let askCancel = dynamic(dark: UIColor(red: 28 / 255, green: 30 / 255, blue: 36 / 255, alpha: 1), light: .white)
     /// White glass group fill and its edge.
     static let glassFill = dynamic(dark: UIColor(white: 1, alpha: 0.07), light: .secondarySystemGroupedBackground)
-    static let glassLine = dynamic(dark: UIColor(white: 1, alpha: 0.10), light: UIColor(white: 0, alpha: 0.06))
+    static let glassLine = dynamic(dark: UIColor(white: 1, alpha: 0.10), light: UIColor(white: 0, alpha: 0.09))
     /// Hairline between rows and around the metric trio.
     static let hair = dynamic(dark: UIColor(fg).withAlphaComponent(0.14), light: .separator)
     /// Tile behind a row icon and empty meter tracks.
     static let iconFill = dynamic(dark: UIColor(white: 1, alpha: 0.09), light: UIColor(white: 0, alpha: 0.05))
+    /// A choice button that is not picked; by day dark enough to stand out on a white card.
+    static let choiceFill = dynamic(dark: UIColor(white: 1, alpha: 0.09), light: UIColor(red: 223 / 255, green: 225 / 255, blue: 234 / 255, alpha: 1))
+    /// "Now" and "the answer" in the Dashboard cards, the same color as text, and the bars beside it.
+    static let lit = dynamic(dark: UIColor(window), light: UIColor(red: 224 / 255, green: 146 / 255, blue: 15 / 255, alpha: 1))
+    static let litText = dynamic(dark: UIColor(window), light: UIColor(red: 143 / 255, green: 86 / 255, blue: 0, alpha: 1))
+    static let quietBar = dynamic(dark: UIColor(silver).withAlphaComponent(0.26), light: UIColor(red: 60 / 255, green: 60 / 255, blue: 67 / 255, alpha: 0.2))
     static let track = dynamic(dark: UIColor(white: 1, alpha: 0.08), light: UIColor(white: 0, alpha: 0.07))
 
     /// Distance from the top of a Big Shoulders text line to its cap line, so a figure can
@@ -178,13 +190,26 @@ extension NightTheme {
     }
 }
 
+/// Behind a row of Settings and Account: thin glass at night, white by day.
+struct SettingsRowGround: View {
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        if colorScheme == .dark {
+            Rectangle().fill(.ultraThinMaterial)
+        } else {
+            NightTheme.glassFill
+        }
+    }
+}
+
 /// Page ground: one flat ink color at night (no lighter area at the top, owner 2026-11-26),
-/// the grouped system background by day.
+/// `NightTheme.day` by day.
 struct NightGround: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
-        (colorScheme == .dark ? NightTheme.ink : Color(.systemGroupedBackground))
+        (colorScheme == .dark ? NightTheme.ink : NightTheme.day)
             .ignoresSafeArea()
     }
 }

@@ -26,13 +26,13 @@
     dash_budget_over_format: '%@ over', dash_budget_of_format: 'of %@',
     dash_spotlight: 'Top spending', dash_top_places: 'Top places', dash_largest: 'Largest', dash_times_format: '%d times', dash_time_one: '%d time',
     dash_week_title: 'Your week', dash_week_days_format: '%@s',
-    dash_week_peak_format: '**%@** cost you the most', dash_week_peak_caption_format: '%@ on average, %@ above a usual day',
+    dash_week_peak_format: '**%@** cost you the most', dash_week_peak_caption_format: '%@ on average',
     dash_week_light_format: '**%@** are your lightest day', dash_week_light_caption_format: '%@ on average',
-    dash_week_weekend_more_format: 'Weekends cost **%@** more than weekdays',
-    dash_week_weekend_less_format: 'Weekends cost **%@** less than weekdays',
-    dash_week_weekend_caption_format: '%@ a day at weekends, %@ on weekdays', dash_week_times_format: '%@×',
+    dash_week_weekend_more_format: 'Weekend days cost **%@** more',
+    dash_week_weekend_less_format: 'Weekend days cost **%@** less',
+    dash_week_weekend_caption_format: '%@ a day, %@ on weekdays', dash_week_times_format: '%@×',
     dash_week_day_category_format: 'On **%@**, most goes to **%@**', dash_week_day_category_caption_format: "%@ of that day's spending",
-    dash_week_category_day_format: '**%@** spending peaks on **%@**', dash_week_category_day_caption_format: '%@ of it happens that day',
+    dash_week_category_day_format: '**%@** peaks on **%@**', dash_week_category_day_caption_format: '%@ of it happens that day',
     dash_week_kicker_peak: 'Peak day', dash_week_kicker_light: 'Light day', dash_week_kicker_weekend: 'Weekends',
     dash_week_kicker_peak_category: 'Where it goes', dash_week_kicker_category_day: 'Category rhythm',
     dash_last_six_months: 'Last 6 months', dash_month_less_lead_format: '%@ is heading for **%@** less than average.',
@@ -441,11 +441,11 @@
     if (peak) {
       const others = [1, 2, 3, 4, 5, 6, 7].filter(function (d) { return d !== peak.weekday; }).map(A);
       const above = peak.average - others.reduce(function (a, b) { return a + b; }, 0) / others.length;
-      if (above > 0) out.push({ kicker: 'dash_week_kicker_peak', key: 'dash_week_peak_format', args: [name(peak.weekday)], caption: t('dash_week_peak_caption_format', compact(peak.average), compact(above)) });
+      if (above > 0) out.push({ kicker: 'dash_week_kicker_peak', key: 'dash_week_peak_format', args: [name(peak.weekday)], caption: t('dash_week_peak_caption_format', compact(peak.average)), days: [peak.weekday] });
       const lights = ov.weekdayAverages.filter(function (w) { return w.average > 0 && w.weekday !== peak.weekday && w.average < peak.average; });
       if (lights.length) {
         const light = lights.reduce(function (a, b) { return b.average < a.average ? b : a; });
-        out.push({ kicker: 'dash_week_kicker_light', key: 'dash_week_light_format', args: [name(light.weekday)], caption: t('dash_week_light_caption_format', compact(light.average)) });
+        out.push({ kicker: 'dash_week_kicker_light', key: 'dash_week_light_format', args: [name(light.weekday)], caption: t('dash_week_light_caption_format', compact(light.average)), days: [light.weekday] });
       }
     }
     const weekend = (A(7) + A(1)) / 2, work = [2, 3, 4, 5, 6].map(A).reduce(function (a, b) { return a + b; }, 0) / 5;
@@ -453,7 +453,7 @@
       const r = weekend / work;
       if (r < 0.9 || r > 1.1) {
         const more = r > 1, times = (more ? r : work / weekend).toFixed(1);
-        out.push({ kicker: 'dash_week_kicker_weekend', key: more ? 'dash_week_weekend_more_format' : 'dash_week_weekend_less_format', args: [t('dash_week_times_format', times)], caption: t('dash_week_weekend_caption_format', compact(weekend), compact(work)) });
+        out.push({ kicker: 'dash_week_kicker_weekend', key: more ? 'dash_week_weekend_more_format' : 'dash_week_weekend_less_format', args: [t('dash_week_times_format', times)], caption: t('dash_week_weekend_caption_format', compact(weekend), compact(work)), days: [7, 1] });
       }
     }
     let peakPair = null;
@@ -466,7 +466,7 @@
         const share = dayTotal > 0 ? totals[top] / dayTotal : 0;
         if (share >= 0.25) {
           peakPair = { c: top, w: peak.weekday };
-          out.push({ kicker: 'dash_week_kicker_peak_category', key: 'dash_week_day_category_format', args: [name(peak.weekday), cat(top).name], caption: t('dash_week_day_category_caption_format', pct(share)) });
+          out.push({ kicker: 'dash_week_kicker_peak_category', key: 'dash_week_day_category_format', args: [name(peak.weekday), cat(top).name], caption: t('dash_week_day_category_caption_format', pct(share)), days: [peak.weekday], cat: top });
         }
       }
     }
@@ -481,7 +481,7 @@
       if (!best || share > best.share) best = { c: cid, w: top[0], share: share };
     });
     if (best && best.share >= 0.3 && !(peakPair && peakPair.c === best.c && peakPair.w === best.w)) {
-      out.push({ kicker: 'dash_week_kicker_category_day', key: 'dash_week_category_day_format', args: [cat(best.c).name, name(best.w)], caption: t('dash_week_category_day_caption_format', pct(best.share)) });
+      out.push({ kicker: 'dash_week_kicker_category_day', key: 'dash_week_category_day_format', args: [cat(best.c).name, name(best.w)], caption: t('dash_week_category_day_caption_format', pct(best.share)), days: [best.w], cat: best.c });
     }
     return out;
   }
@@ -842,7 +842,7 @@
     if (hasSpending) sections.appendChild(paceSection(ov));
     if (ov.weekdaySampleDays >= 14) {
       const ins = weeklyInsights(ov);
-      if (ins.length >= 2) sections.appendChild(weekSection(ins));
+      if (ins.length >= 2) sections.appendChild(weekSection(ins, ov));
     }
     if (hasSpending) { sections.appendChild(categorySection(ov, ctx)); sections.appendChild(spotlightSection(ov)); }
     if (ov.previousMonthsWithExpenses.length) sections.appendChild(historySection(ov, hasSpending));
@@ -894,116 +894,59 @@
     return wrap;
   }
 
+  /* Spending pace: how much more or less than last month, which week it happened in, and what it went to.
+     Weeks are days 1-7, 8-14, 15-21 and 22 to the end; this month stands beside the same days of last month. */
   function paceSection(ov) {
-    const days = Math.max(ov.daysInMonth, 1);
-    const cur = ov.monthCumulative;
-    const prev = ov.previousMonthCumulative.filter(function (p) { return p.day <= days; });
-    const hasPrev = prev.length > 0;
-    const maxY = Math.max(cur.length ? cur[cur.length - 1].amount : 0, prev.reduce(function (m, p) { return Math.max(m, p.amount); }, 0), 1) * 1.15;
-    const dailyMax = Math.max(ov.calendarDays.reduce(function (m, d) { return Math.max(m, d.amount); }, 0), 1);
-    const barScale = maxY * 0.38 / dailyMax;
-    const todayPoint = cur[cur.length - 1];
-
+    const start = new Date(ov.monthStart), prevStart = addMonths(start, -1), today = ov.daysElapsed;
+    const now = ov.monthTotal, last = ov.previousMonthToDateTotal, hasPrev = ov.previousMonthCumulative.length > 0;
+    const less = now <= last, prevName = monthName(prevStart, 'long');
+    const at = function (list, day) { return day < 1 || !list.length ? 0 : list[Math.min(day, list.length) - 1].amount; };
+    const weeks = [[1, 7], [8, 14], [15, 21], [22, ov.daysInMonth]].map(function (w) {
+      const isNow = today >= w[0] && today <= w[1];
+      return { from: w[0], to: w[1], now: isNow, future: w[0] > today,
+        cur: w[0] > today ? 0 : at(ov.monthCumulative, w[1]) - at(ov.monthCumulative, w[0] - 1),
+        last: at(ov.previousMonthCumulative, isNow ? today : w[1] === ov.daysInMonth ? 31 : w[1]) - at(ov.previousMonthCumulative, w[0] - 1) };
+    });
+    const top = Math.max.apply(null, weeks.map(function (w) { return Math.max(w.cur, w.last); }).concat(1));
+    const px = function (v) { return v > 0 ? Math.max(v / top * 88, 4).toFixed(1) : 0; };
+    let s = '<div class="hm-group hm-pace"><div class="hm-pace-answer">' + moneyHTML(hasPrev ? Math.abs(now - last) : now, true) +
+      (hasPrev ? '<span class="' + (less ? 'less' : 'more') + '">' + (less ? 'less' : 'more') + '</span>' : '') + '</div>' +
+      '<div class="hm-pace-sub">' + esc(hasPrev ? 'than by ' + today + ' ' + prevName + ', when you had spent ' + compact(last) : 'spent so far') + '</div><div class="hm-pw">';
+    weeks.forEach(function (w) {
+      s += '<div class="hm-pw-week' + (w.now ? ' now' : '') + '"><div class="hm-pw-bars">' +
+        (w.future ? '' : '<div class="hm-pw-col"><b>' + esc(compactNumber(w.cur)) + '</b><i class="cur" style="height:' + px(w.cur) + 'px"></i></div>') +
+        (hasPrev ? '<div class="hm-pw-col">' + (w.future ? '<b>' + esc(compactNumber(w.last)) + '</b>' : '') + '<i class="last" style="height:' + px(w.last) + 'px"></i></div>' : '') +
+        '</div><small>' + (w.now ? 'Now, ' + (w.from === today ? today : w.from + '–' + today) : w.from + '–' + w.to) + '</small></div>';
+    });
+    s += '</div>';
+    if (hasPrev) s += '<div class="hm-pw-keys"><span><i class="cur"></i>' + monthName(start, 'long') + '</span><span><i class="last"></i>' + prevName + '</span></div>';
+    // what moved it: the categories with the biggest change over the same days
+    const diff = {};
+    expenses().forEach(function (e) {
+      const m = monthStart(e.d).getTime();
+      if (e.d <= ov.now && m === start.getTime()) diff[e.categoryId] = (diff[e.categoryId] || 0) + e.amount;
+      else if (m === prevStart.getTime() && e.d.getDate() <= today) diff[e.categoryId] = (diff[e.categoryId] || 0) - e.amount;
+    });
+    const moved = Object.keys(diff).map(function (id) { return { c: cat(id), v: diff[id] }; })
+      .filter(function (x) { return Math.abs(x.v) >= Math.max(now, last) * 0.02; }).sort(function (a, b) { return Math.abs(b.v) - Math.abs(a.v); }).slice(0, 3);
+    if (hasPrev && moved.length) s += '<div class="hm-pw-why">' + moved.map(function (x) {
+      return '<div><span>' + esc(x.c.name) + '</span><b class="' + (x.v > 0 ? 'more' : 'less') + '">' + (x.v > 0 ? '+' : '−') + esc(compactNumber(Math.abs(x.v))) + '</b></div>';
+    }).join('') + '</div>';
     const wrap = h('<section></section>');
     wrap.appendChild(sectionHeader(t('dash_spending_pace')));
-    const g = h('<div class="hm-group"></div>');
-    const head = h('<div class="hm-pace-head' + (hasPrev ? '' : ' one') + '"><small class="lbl"></small>' + (hasPrev ? '<small>' + esc(t('dashboard_last_month')) + '</small>' : '') +
-      '<span class="hm-delta" hidden></span><div class="hm-pace-now"></div>' + (hasPrev ? '<div class="hm-pace-last"></div>' : '') + '</div>');
-    g.appendChild(head);
-
-    const W = 333, H = 140, plotH = 122;
-    const x = function (d) { return (d - 0.5) / days * W; };
-    const y = function (v) { return plotH - v / maxY * plotH; };
-    const bw = Math.max(W / days * 0.62, 2);
-    let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" role="img" aria-label="' + esc(t('dash_spending_pace')) + '">';
-    ov.calendarDays.forEach(function (d, i) {
-      const isToday = todayPoint && d.day === todayPoint.day;
-      if (d.isFuture) {
-        svg += '<rect class="hm-pace-stub" x="' + (x(d.day) - bw / 2).toFixed(2) + '" y="' + (plotH - 0.015 * plotH).toFixed(2) + '" width="' + bw.toFixed(2) + '" height="' + (0.015 * plotH).toFixed(2) + '" rx="1"/>';
-      } else if (d.amount > 0) {
-        // today is a small building with one lit window, so it keeps a minimum height for the window
-        const bh = Math.max(d.amount * barScale / maxY * plotH, isToday ? 10 : 1.5);
-        svg += '<g class="hm-bar-day" style="animation-delay:' + (i * 0.012).toFixed(3) + 's"><rect class="hm-pace-bar' + (isToday ? ' today' : '') + '" x="' + (x(d.day) - bw / 2).toFixed(2) + '" y="' + (plotH - bh).toFixed(2) + '" width="' + bw.toFixed(2) + '" height="' + bh.toFixed(2) + '" rx="1.2"/>' +
-          (isToday ? '<rect x="' + (x(d.day) - 1.6).toFixed(2) + '" y="' + (plotH - bh + 3).toFixed(2) + '" width="3.2" height="4" rx=".5" fill="var(--window)"/>' : '') + '</g>';
-      }
-    });
-    const curPts = cur.map(function (p) { return [x(p.day), y(p.amount)]; });
-    const prevPts = prev.map(function (p) { return [x(p.day), y(p.amount)]; });
-    if (curPts.length) {
-      const area = monotone(curPts) + 'L' + curPts[curPts.length - 1][0].toFixed(2) + ',' + plotH + 'L' + curPts[0][0].toFixed(2) + ',' + plotH + 'Z';
-      svg += '<defs><linearGradient id="hmPaceFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".16"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>';
-      svg += '<path class="hm-fade" d="' + area + '" fill="url(#hmPaceFill)"/>';
-    }
-    if (prevPts.length) svg += '<path class="hm-fade hm-pace-prev" d="' + monotone(prevPts) + '" fill="none" stroke-dasharray="3 4" vector-effect="non-scaling-stroke"/>';
-    if (curPts.length) svg += '<path class="hm-draw hm-pace-line" pathLength="1" d="' + monotone(curPts) + '" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
-    svg += '<line class="hm-pace-base" x1="0" x2="' + W + '" y1="' + plotH + '" y2="' + plotH + '" vector-effect="non-scaling-stroke"/>';
-    svg += '<line class="hm-sel" x1="0" x2="0" y1="0" y2="' + plotH + '" stroke="var(--fg-2)" stroke-opacity=".5" vector-effect="non-scaling-stroke" visibility="hidden"/>';
-    svg += '</svg>';
-    const chart = h('<div class="hm-pace-chart" style="position:relative"></div>');
-    chart.appendChild(h(svg));
-    // today dot, label and axis labels drawn as HTML so they do not stretch
-    const pctX = function (d) { return ((d - 0.5) / days * 100).toFixed(3) + '%'; };
-    const overlay = h('<div class="hm-pace-overlay"></div>');
-    if (todayPoint) {
-      const ty = y(todayPoint.amount) / H * 140;
-      // near the top of the plot the label goes to the left of the dot, so it never reaches the header
-      const lblPos = ty < 30 ? 'right:18px;top:50%;transform:translateY(-50%)' : 'bottom:20px;left:50%;transform:translateX(-50%)';
-      overlay.appendChild(h('<div class="hm-today" style="position:absolute;left:' + pctX(todayPoint.day) + ';top:' + ty.toFixed(1) + 'px;transform:translate(-50%,-50%)"><div class="hm-pop" style="width:16px;height:16px;border-radius:50%;background:color-mix(in srgb, var(--accent) 14%, transparent);display:grid;place-items:center"><i style="display:block;width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 1.5px var(--card)"></i></div><span class="hm-fade" style="position:absolute;' + lblPos + ';font:var(--t-micro);color:var(--fg);white-space:nowrap">' + esc(t('dash_today_short')) + '</span></div>'));
-    }
-    const firstLabel = '1 ' + monthName(ov.monthStart, 'short');
-    // first and last labels align to the plot edges so they never hang outside the card padding
-    [[1, firstLabel, 'left:0'], [15, '15', 'left:' + pctX(15) + ';transform:translateX(-50%)'], [days, String(days), 'right:0']].forEach(function (a) {
-      overlay.appendChild(h('<span class="hm-axis" style="position:absolute;top:127px;' + a[2] + '">' + esc(a[1]) + '</span>'));
-    });
-    chart.appendChild(overlay);
-    g.appendChild(chart);
-    let keys = '<div class="hm-keys"><span class="hm-key"><i style="width:14px;height:2px;border-radius:2px;background:var(--accent)"></i>' + esc(t('dash_key_month_total')) + '</span>';
-    if (hasPrev) keys += '<span class="hm-key"><i class="hm-key-prev"></i>' + esc(t('dashboard_last_month')) + '</span>';
-    keys += '<span class="hm-key"><i class="hm-key-bar"></i>' + esc(t('dash_key_daily')) + '</span></div>';
-    g.appendChild(h(keys));
-    wrap.appendChild(g);
-
-    // header values + scrub (chartXSelection)
-    const lbl = $(head, '.lbl'), nowEl = $(head, '.hm-pace-now'), lastEl = $(head, '.hm-pace-last'), delta = $(head, '.hm-delta');
-    const sel = $(chart, '.hm-sel'), todayEl = $(chart, '.hm-today');
-    function update(day) {
-      let soFar = ov.monthTotal, lastAt = ov.previousMonthToDateTotal;
-      if (day) {
-        const c = cur.find(function (p) { return p.day === day; }); if (c) soFar = c.amount;
-        const p = prev.find(function (q) { return q.day === day; }); if (p) lastAt = p.amount;
-      }
-      lbl.textContent = day ? t('dash_day_format', day) : t('dash_so_far');
-      nowEl.innerHTML = moneyHTML(soFar, true);
-      if (lastEl) lastEl.innerHTML = moneyHTML(lastAt, true);
-      if (hasPrev && !day) {
-        const diff = soFar - lastAt, less = diff <= 0;
-        delta.hidden = false;
-        delta.className = 'hm-delta ' + (less ? 'less' : 'more');
-        delta.textContent = t(less ? 'dash_delta_less_format' : 'dash_delta_more_format', compact(Math.abs(diff)));
-      } else delta.hidden = true;
-      if (day) { sel.setAttribute('x1', x(day)); sel.setAttribute('x2', x(day)); sel.setAttribute('visibility', 'visible'); }
-      else sel.setAttribute('visibility', 'hidden');
-      if (todayEl) todayEl.style.visibility = day ? 'hidden' : '';
-    }
-    update(null);
-    let dragging = false;
-    function dayAt(ev) {
-      const r = chart.getBoundingClientRect();
-      const px = (ev.clientX - r.left - 10) / (r.width - 20);
-      return Math.min(Math.max(Math.round(px * days + 0.5), 1), days);
-    }
-    chart.addEventListener('pointerdown', function (ev) { dragging = true; try { chart.setPointerCapture(ev.pointerId); } catch (e) { /* ignore */ } update(dayAt(ev)); });
-    chart.addEventListener('pointermove', function (ev) { if (dragging) update(dayAt(ev)); });
-    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (n) { chart.addEventListener(n, function () { if (dragging) { dragging = false; update(null); } }); });
+    wrap.appendChild(h(s + '</div>'));
     return wrap;
   }
 
-  function weekSection(insights) {
+  function weekSection(insights, ov) {
     const wrap = h('<section></section>');
     wrap.appendChild(sectionHeader(t('dash_week_title')));
     const card = h('<div class="hm-group hm-week" role="group" aria-roledescription="carousel"></div>');
     insights.forEach(function (ins, i) {
-      card.appendChild(h('<div class="hm-week-item"><div class="hm-week-head">' + lead(ins.key, ins.args) + '</div><div class="hm-week-cap">' + esc(ins.caption) + '</div></div>'));
+      const vals = ov.weekdayAverages.map(function (w) { return { d: w.weekday, v: ins.cat ? (ov.weekdayCategoryTotals[w.weekday] || {})[ins.cat] || 0 : w.average }; });
+      const max = Math.max.apply(null, vals.map(function (x) { return x.v; }).concat(1));
+      const bars = vals.map(function (x) { return '<span class="' + (ins.days.indexOf(x.d) >= 0 ? 'on' : '') + '"><i style="height:' + Math.max(x.v / max * 32, 3).toFixed(1) + 'px"></i>' + WEEKDAYS[x.d - 1].charAt(0) + '</span>'; }).join('');
+      card.appendChild(h('<div class="hm-week-item"><div class="hm-week-text"><div class="hm-week-head">' + lead(ins.key, ins.args) + '</div><div class="hm-week-cap">' + esc(ins.caption) + '</div></div><div class="hm-week-bars" aria-hidden="true">' + bars + '</div></div>'));
     });
     const dots = h('<div class="hm-week-dots" aria-hidden="true">' + insights.map(function () { return '<i></i>'; }).join('') + '</div>');
     card.appendChild(dots);
@@ -1133,28 +1076,34 @@
     const forecast = Math.max(ov.projectedMonthTotal, hist[hist.length - 1].amount);
     const scale = Math.max(Math.max.apply(null, hist.map(function (m) { return m.amount; })), forecast, average, 1);
     const curName = monthName(hist[hist.length - 1].month);
-    const leadKey = forecast - average <= 0 ? 'dash_month_less_lead_format' : 'dash_month_more_lead_format';
-    const hasLead = average > 0 && hasSpending;
-
+    const now = hist[hist.length - 1].amount;
     const wrap = h('<section></section>');
     wrap.appendChild(sectionHeader(t('dash_last_six_months')));
-    const g = h('<div class="hm-group" aria-label="' + esc((hasLead ? plainLead(leadKey, [curName, compact(Math.abs(forecast - average))]) + '. ' : '') + hist.map(function (m) { return monthName(m.month) + ': ' + full(m.amount); }).join('. ')) + '"></div>');
-    if (hasLead) g.appendChild(h('<div class="hm-lead">' + lead(leadKey, [curName, compact(Math.abs(forecast - average))]) + '</div>'));
-    const rows = h('<div class="hm-hist"></div>');
+    const showF = hasSpending && compactNumber(forecast) !== compactNumber(now);
+    const g = h('<div class="hm-group hm-six" aria-label="' + esc(hist.map(function (m) { return monthName(m.month) + ': ' + full(m.amount); }).join('. ')) + '"><div class="hm-pace-answer">' + moneyHTML(showF ? forecast : now, true) + '<span>' + esc((showF ? 'by the end of ' : 'in ') + curName) + '</span></div>' +
+      '<div class="hm-pace-sub">' + esc(showF ? 'if you keep spending like this' : average > 0 ? 'Your usual month is ' + compact(average) : '') + '</div></div>');
+    // Every month is a building, all on one scale: a lit floor is money spent, a dark floor is still to come.
+    const H = 118, GUT = 46, GAP = 12, n = hist.length;
+    const hOf = function (v) { return Math.round(v > 0 ? Math.max(v / scale * H, 5) : 2); };
+    const bw = Math.min(64, Math.floor((329 - GUT - GAP * (n - 1)) / n)), cols = Math.floor((bw - 6) / 10), x0 = (bw - (cols * 10 - 4)) / 2;
+    const building = function (total, spent, isNow) {
+      let w = '';
+      for (let r = 0, y = total - 12; y >= 5; r++, y -= 11) {
+        const on = total - y - 3.5 <= spent;
+        for (let c = 0; c < cols; c++) w += '<rect class="' + (on ? 'on' : 'off') + '" style="transition-delay:' + (0.15 + r * 0.06 + c * 0.015).toFixed(2) + 's" x="' + (x0 + c * 10).toFixed(1) + '" y="' + y + '" width="6" height="7" rx="1"/>';
+      }
+      return '<svg class="' + (isNow ? 'now' : '') + '" width="' + bw + '" height="' + total + '" viewBox="0 0 ' + bw + ' ' + total + '" overflow="visible"><rect class="wall" width="' + bw + '" height="' + total + '"/>' +
+        '<rect class="roof" x="-2" y="-2" width="' + (bw + 4) + '" height="3" rx="1"/>' + w + '</svg>';
+    };
+    const rows = h('<div class="hm-six-plot" style="gap:' + GAP + 'px;padding-right:' + (GUT + 16) + 'px"></div>');
+    const nowH = hOf(now), avgH = hOf(average);
+    if (average > 0) rows.appendChild(h('<div class="hm-six-mark usual" style="bottom:' + (22 + avgH) + 'px"><span style="top:' + (showF && Math.abs(nowH - avgH) < 26 ? (nowH > avgH ? 0 : -26) : -13) + 'px">usual<br>' + esc(compactNumber(average)) + '</span></div>'));
+    if (showF) rows.appendChild(h('<div class="hm-six-mark spent" style="bottom:' + (22 + nowH) + 'px"><span style="top:' + (average > 0 && Math.abs(nowH - avgH) < 26 ? (nowH > avgH ? -26 : 0) : -13) + 'px">so far<br>' + esc(compactNumber(now)) + '</span></div>'));
     hist.forEach(function (m, i) {
-      const isNow = i === hist.length - 1;
-      const showF = isNow && forecast > 0 && compactNumber(forecast) !== compactNumber(m.amount);
-      const fill = '<div class="hm-hist-fill" style="right:0;transition-delay:' + (0.1 + i * 0.06).toFixed(2) + 's">' +
-        (isNow ? '<i class="hm-dashed" style="width:' + (forecast / scale * 100).toFixed(2) + '%;opacity:.45;background:repeating-linear-gradient(135deg, var(--accent) 0 2px, transparent 2px 5px)"></i>' : '') +
-        '<i data-tw="h-' + m.month.getTime() + '" style="width:' + (m.amount > 0 ? 'max(' + (m.amount / scale * 100).toFixed(2) + '%,3px)' : '0') + ';background:' + (isNow ? 'var(--accent)' : 'color-mix(in srgb, var(--fg) 24%, transparent)') + '"></i></div>';
-      rows.appendChild(h('<div class="hm-hist-row' + (isNow ? ' now' : '') + '"><span class="hm-hist-name">' + esc(monthName(m.month, 'short')) + '</span><div class="hm-hist-track">' + fill + '</div><div class="hm-hist-amt"><b>' + esc(compact(m.amount)) + '</b>' + (showF ? '<small>→ ' + esc(compact(forecast)) + '</small>' : '') + '</div></div>'));
+      const isNow = i === n - 1, total = isNow && showF ? forecast : m.amount;
+      rows.appendChild(h('<div class="hm-six-col' + (isNow ? ' now' : '') + '" style="width:' + bw + 'px"><b>' + esc(compactNumber(total)) + '</b>' + building(hOf(total), hOf(m.amount), isNow) + '<small>' + esc(monthName(m.month, 'short')) + '</small></div>'));
     });
-    if (average > 0) rows.appendChild(h('<i class="hm-avg-line" style="left:calc(16px + 76px + (100% - 32px - 166px) * ' + (average / scale).toFixed(4) + ')"></i>'));
     g.appendChild(rows);
-    let keys = '<div class="hm-keys" style="gap:12px"><span class="hm-key"><i style="width:12px;height:8px;border-radius:2px;background:var(--accent)"></i>' + esc(t('dash_legend_spent')) + '</span>' +
-      '<span class="hm-key"><i class="hm-dashed" style="width:12px;height:8px;opacity:.6;background:repeating-linear-gradient(135deg, var(--accent) 0 2px, transparent 2px 4px)"></i>' + esc(t('dash_key_forecast')) + '</span>';
-    if (average > 0) keys += '<span class="hm-key"><i style="width:0;height:10px;border-left:1.5px dashed var(--fg-2)"></i>' + esc(t('dash_key_average_format', compact(average))) + '</span>';
-    g.appendChild(h(keys + '</div>'));
     wrap.appendChild(g);
     if (reduced() || dashState.settled) rows.classList.add('on');
     else whenVisible(rows, function () { rows.classList.add('on'); });

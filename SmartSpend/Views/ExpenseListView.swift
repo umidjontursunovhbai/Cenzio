@@ -26,13 +26,13 @@ struct ExpenseListView: View {
     @State private var openRangeAfterFilter = false
     @State private var showingDeleted = false
     @State private var editingExpense: Expense?
-    /// Set while a finger drags a row, so the tap that ends a swipe does not open it.
-    @State private var rowDragEndedAt: Date = .distantPast
 
     // Selection & undo
     @State private var isSelecting = false
     @State private var selection: Set<UUID> = []
     @State private var undoBatch: UndoBatch?
+    /// The row swiped open, if any.
+    @State private var openRow: UUID?
 
     private static let initialPageSize = 40
     private static let pageSize = 60
@@ -278,7 +278,7 @@ struct ExpenseListView: View {
     }
 
     private var groundColor: Color {
-        colorScheme == .dark ? NightTheme.ink : Color(.systemGroupedBackground)
+        colorScheme == .dark ? NightTheme.ink : NightTheme.day
     }
 
     private var filterButton: some View {
@@ -491,6 +491,7 @@ struct ExpenseListView: View {
             }
             .listStyle(.insetGrouped)
             .listSectionSpacing(12)
+            .closesRowSwipeOnScroll($openRow)
             .scrollContentBackground(.hidden)
             .scrollDismissesKeyboard(.immediately)
             // Keeps the last rows scrollable above the entry bar and floating tab bar.
@@ -545,34 +546,14 @@ struct ExpenseListView: View {
             selection: isSelecting ? isSelected : nil
         )
         .contentShape(Rectangle())
-        .onTapGesture {
-            guard Date().timeIntervalSince(rowDragEndedAt) > 0.35 else { return }
-            open()
-        }
-        .simultaneousGesture(
-            DragGesture(minimumDistance: 8)
-                // Only sideways drags (swipes); a vertical scroll must not swallow the next tap.
-                .onChanged { value in
-                    if abs(value.translation.width) > abs(value.translation.height) { rowDragEndedAt = Date() }
-                }
-                .onEnded { value in
-                    if abs(value.translation.width) > abs(value.translation.height) { rowDragEndedAt = Date() }
-                }
-        )
+        .onTapGesture(perform: open)
         .accessibilityAddTraits(.isButton)
         .accessibilityAction(.default, open)
+        .rowSwipe(expense.id, open: $openRow, fullPull: .remove, isEnabled: !isSelecting, actions: [
+            RowSwipeAction(title: "delete".localized, icon: "trash") { archive([expense]) },
+        ])
         .listRowBackground(isSelecting && isSelected ? NightTheme.accent.opacity(0.14) : NightTheme.glassFill)
         .listRowSeparatorTint(NightTheme.hair)
-        .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-            if !isSelecting {
-                Button(role: .destructive) {
-                    archive([expense])
-                } label: {
-                    Label("delete".localized, systemImage: "trash")
-                }
-                .tint(.red)
-            }
-        }
         .contextMenu {
             if !isSelecting {
                 Button {

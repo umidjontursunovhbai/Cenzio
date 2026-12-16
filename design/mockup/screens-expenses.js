@@ -259,99 +259,36 @@
   // Long press (context menu) on a row; marks the element so the following click is ignored.
   function onLongPress(el, fn) {
     let t = null, x = 0, y = 0;
+    // on the window: during a swipe the finger can be over the buttons, not the row
+    const moved = e => { if (Math.abs(e.clientX - x) > 8 || Math.abs(e.clientY - y) > 8) stop(); };
+    const ends = ['pointerup', 'pointercancel'];
+    function stop() { clearTimeout(t); window.removeEventListener('pointermove', moved, true); ends.forEach(n => window.removeEventListener(n, stop, true)); }
     el.addEventListener('pointerdown', e => {
-      x = e.clientX; y = e.clientY; el._lp = false;
-      clearTimeout(t); t = setTimeout(() => { el._lp = true; fn(); }, 520);
+      stop(); x = e.clientX; y = e.clientY; el._lp = false;
+      t = setTimeout(() => { stop(); el._lp = true; fn(); }, 520);
+      window.addEventListener('pointermove', moved, true); ends.forEach(n => window.addEventListener(n, stop, true));
     });
-    el.addEventListener('pointermove', e => { if (Math.abs(e.clientX - x) > 8 || Math.abs(e.clientY - y) > 8) clearTimeout(t); });
-    ['pointerup', 'pointercancel', 'pointerleave'].forEach(n => el.addEventListener(n, () => clearTimeout(t)));
     el.addEventListener('contextmenu', e => { e.preventDefault(); clearTimeout(t); el._lp = true; fn(); });
   }
 
   // Track sideways drags so the tap that ends a swipe does not open the row.
   function guardTap(el, fn) {
     let x = 0, y = 0;
-    el.addEventListener('pointerdown', e => { x = e.clientX; y = e.clientY; el._moved = false; });
-    el.addEventListener('pointermove', e => { if (Math.abs(e.clientX - x) > 8) { el._moved = true; el.classList.add('xp-dragging'); } });
-    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => el.addEventListener(n, () => el.classList.remove('xp-dragging')));
+    const moved = e => { if (Math.abs(e.clientX - x) > 8) { el._moved = true; el.classList.add('xp-dragging'); } };
+    const ends = ['pointerup', 'pointercancel'];
+    const stop = () => { el.classList.remove('xp-dragging'); window.removeEventListener('pointermove', moved, true); ends.forEach(n => window.removeEventListener(n, stop, true)); };
+    el.addEventListener('pointerdown', e => {
+      stop(); x = e.clientX; y = e.clientY; el._moved = false;
+      window.addEventListener('pointermove', moved, true); ends.forEach(n => window.addEventListener(n, stop, true));
+    });
     el.addEventListener('click', e => {
       if (el._moved || el._lp) { el._moved = false; el._lp = false; return; }
-      const sw = el.closest('.xp-swipe');
-      if (sw && sw._isOpen && sw._isOpen()) { sw._close(); return; }
       fn(e);
     });
   }
 
-  // Local trailing swipe actions (used for rows with two buttons or a confirm step).
-  let openSwipe = null;
-  function localSwipe(row, actions, opts) {
-    opts = opts || {};
-    const wrap = h('<div class="xp-swipe"></div>');
-    const box = h('<div class="xp-swipe-actions"></div>');
-    actions.forEach(a => {
-      const b = h(`<button class="${a.cls || 'del'}">${a.icon ? ic(a.icon, 22) : ''}<span>${esc(a.label)}</span></button>`);
-      b.addEventListener('click', e => { e.stopPropagation(); close(); a.onTap(); });
-      box.appendChild(b);
-    });
-    wrap.append(box, row);
-    let off = 0, start = 0, sx = 0, sy = 0, mode = null;
-    const width = () => box.offsetWidth || actions.length * 84;
-    let hideT = 0;
-    box.style.visibility = 'hidden';
-    const set = v => {
-      off = v; row.style.transform = v ? `translateX(${v}px)` : '';
-      clearTimeout(hideT);
-      if (v) box.style.visibility = 'visible';
-      else hideT = setTimeout(() => { if (!off) box.style.visibility = 'hidden'; }, reduceMotion() ? 0 : 360);
-    };
-    function close() { set(0); if (openSwipe === wrap) openSwipe = null; }
-    // iOS closes an open row when its list scrolls
-    requestAnimationFrame(() => {
-      const sc = wrap.closest('.scroller');
-      if (sc && !sc._xpSwipeClose) { sc._xpSwipeClose = true; sc.addEventListener('scroll', () => { if (openSwipe && openSwipe._isOpen()) openSwipe._close(); }, { passive: true }); }
-    });
-    wrap._isOpen = () => off !== 0; wrap._close = close;
-    row.addEventListener('pointerdown', e => {
-      if (opts.enabled && !opts.enabled()) return;
-      if (openSwipe && openSwipe !== wrap) openSwipe._close();
-      sx = e.clientX; sy = e.clientY; start = off; mode = 'pending';
-    });
-    row.addEventListener('pointermove', e => {
-      if (!mode) return;
-      const dx = e.clientX - sx, dy = e.clientY - sy;
-      if (mode === 'pending') {
-        if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) { mode = 'drag'; wrap.classList.add('dragging'); try { row.setPointerCapture(e.pointerId); } catch (er) { /* */ } }
-        else if (Math.abs(dy) > 8) { mode = null; return; } else return;
-      }
-      let v = start + dx;
-      const max = opts.full ? wrap.offsetWidth : width() * 1.25;
-      v = Math.min(0, Math.max(-max, v));
-      set(v);
-    });
-    const end = () => {
-      if (mode !== 'drag') { mode = null; return; }
-      mode = null; wrap.classList.remove('dragging');
-      if (opts.full && off < -wrap.offsetWidth * 0.55) { set(-width()); openSwipe = wrap; actions[0].onTap(); return; }
-      if (off < -width() / 2) { set(-width()); openSwipe = wrap; } else close();
-    };
-    row.addEventListener('pointerup', end); row.addEventListener('pointercancel', end);
-    return wrap;
-  }
-
-  // Append a row to a card with the shared swipe-to-delete (UI.swipeRow), or the local fallback.
-  function appendDeletable(card, row, onDelete, enabled) {
-    if (window.UI && typeof UI.swipeRow === 'function') {
-      card.appendChild(row);
-      let r = null;
-      try { r = UI.swipeRow(row, { onDelete, deleteLabel: `<i class="xp-swic">${ic('trash', 22)}</i>${esc(L.del)}` }); } catch (e) { r = null; }
-      if (r instanceof HTMLElement && !r.isConnected) card.appendChild(r);
-      return;
-    }
-    let wrap;
-    const del = () => { wrap.classList.add('xp-row-out'); setTimeout(onDelete, reduceMotion() ? 0 : 300); };
-    wrap = localSwipe(row, [{ label: L.del, icon: 'trash', cls: 'del', onTap: del }], { full: true, enabled });
-    card.appendChild(wrap);
-  }
+  // Swipe left on a row (UI.swipeRow): round buttons, the last one stretches on a full pull.
+  const swipeRow = (row, actions, opts) => UI.swipeRow(row, Object.assign({ actions: actions.map(a => ({ label: esc(a.label), icon: ic(a.icon, 20), kind: a.kind || 'delete', onTap: a.onTap })) }, opts));
 
   // Night street with one unlit building (EmptyStreetView).
   // ---------- Street cast (StreetCast.swift), drawn as SVG and animated like StreetFigureView ----------
@@ -1129,7 +1066,7 @@
         { label: L.edit, icon: 'pencil', noCheckCol: true, onTap: () => App.present('edit-expense', { id: e.id }, { style: 'cover' }) },
         { label: L.add_again, icon: 'plus', noCheckCol: true, onTap: () => { const n = Store.addExpense({ title: e.title, amount: e.amount, categoryId: e.categoryId, date: new Date().toISOString(), note: '', source: 'manual' }); if (n && n.id) X.justAdded.add(n.id); } },
         { divider: true },
-        { label: L.del, icon: 'trash', noCheckCol: true, destructive: true, onTap: () => { const w = row.closest('.xp-swipe') || row; w.classList.add('xp-row-out'); setTimeout(() => archive([e.id]), reduceMotion() ? 0 : 300); } }
+        { label: L.del, icon: 'trash', noCheckCol: true, destructive: true, onTap: () => { const w = row.closest('.swipe-wrap') || row; w.classList.add('xp-row-out'); setTimeout(() => archive([e.id]), reduceMotion() ? 0 : 300); } }
       ]);
     });
     return row;
@@ -1156,7 +1093,7 @@
       g.items.forEach(e => {
         const row = expenseRow(e);
         if (X.selecting) card.appendChild(row);
-        else appendDeletable(card, row, () => archive([e.id]), () => !X.selecting && !voiceBusy());
+        else card.appendChild(swipeRow(row, [{ label: L.del, icon: 'trash', onTap: () => archive([e.id]) }], { full: 'remove', enabled: () => !X.selecting && !voiceBusy() }));
       });
       box.appendChild(sec);
     });
@@ -1645,9 +1582,9 @@
             { label: L.delete_perm, style: 'destructive', onTap: () => Store.purgeDeleted(x.id) },
             { label: L.cancel, style: 'cancel' }
           ] });
-          const wrap = localSwipe(row, [
-            { label: L.restore, icon: 'arrow-uturn-left', cls: 'restore', onTap: restore },
-            { label: L.delete_perm, icon: 'trash', cls: 'purge', onTap: purge }
+          const wrap = swipeRow(row, [
+            { label: L.restore, icon: 'arrow-uturn-left', kind: 'quiet', onTap: restore },
+            { label: L.delete_perm, icon: 'trash', onTap: purge }
           ]);
           guardTap(row, () => {});
           onLongPress(row, () => contextMenu(row, [
@@ -1711,7 +1648,7 @@
   const rDelete = ids => {
     App.actionSheet({ title: ids.length > 1 ? fmt(L.rdel_many, ids.length) : L.rdel_title, message: L.rdel_msg, actions: [
       { label: L.del, style: 'destructive', onTap: () => { ids.forEach(id => Store.deleteRecurring(id)); R.selecting = false; R.sel.clear(); rRepaint(); } },
-      { label: L.cancel, style: 'cancel', onTap: () => { if (openSwipe) openSwipe._close(); } }
+      { label: L.cancel, style: 'cancel', onTap: () => UI.closeSwipe() }
     ] });
   };
   const openRecurringForm = id => { R.editId = id || null; App.present('add-recurring', id ? { id } : {}, { style: 'cover' }); };
@@ -1832,7 +1769,7 @@
       contextMenu(row, items);
     });
     if (R.selecting) return row;
-    return localSwipe(row, [{ label: L.del, icon: 'trash', cls: 'del', onTap: () => rDelete([r.id]) }], { full: true });
+    return swipeRow(row, [{ label: L.del, icon: 'trash', onTap: () => rDelete([r.id]) }], { full: 'ask' });
   }
   function toggleActive(r) {
     const active = r.active === false;
@@ -1859,6 +1796,7 @@
         end: ymd(ex && ex.endDate ? sod(ex.endDate) : addMonths(start0, 12)), active: ex ? ex.active !== false : true };
       if (s.end < s.start) s.end = s.start;
       const { root, body, btn, preview } = formShell(L.save, save);
+      root.classList.add('sv-plain'); // a long form: only Save, no street
 
       // Expense Details
       body.appendChild(sectionHdr(L.details, 'walker'));

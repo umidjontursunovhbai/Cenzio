@@ -352,7 +352,7 @@ private struct SaveBarFade: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
-        let ground = colorScheme == .dark ? NightTheme.ink : Color(.systemGroupedBackground)
+        let ground = colorScheme == .dark ? NightTheme.ink : NightTheme.day
         LinearGradient(colors: [ground.opacity(0), ground], startPoint: .top, endPoint: .bottom)
             .frame(height: 16)
             .offset(y: -16)
