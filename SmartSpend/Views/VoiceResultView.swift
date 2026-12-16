@@ -186,6 +186,7 @@ struct VoiceResultView: View {
             }
             stored += 1
         }
+        Haptics.saved()
         // Like Add Expense: one more window lights, then the page closes.
         withAnimation(reduceMotion ? nil : .easeOut(duration: 0.5)) { saved = true }
         DispatchQueue.main.asyncAfter(deadline: .now() + (reduceMotion ? 0.3 : 0.7)) {

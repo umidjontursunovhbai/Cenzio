@@ -265,6 +265,7 @@ struct AccountView: View {
             }
             CloudSyncController.shared.localDataWasCleared()
             DataManager.shared.clearAllData()
+            Haptics.deleted()
             dismiss()
             store.forgetAccount()
         }

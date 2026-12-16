@@ -320,6 +320,7 @@ struct AddExpenseView: View {
             dataManager.addExpense(expense)
         }
         focusedField = nil
+        Haptics.saved()
         // The onboarding promise: one more window lights, then the sheet closes.
         withAnimation(reduceMotion ? nil : .easeOut(duration: 0.5)) { saved = true }
         DispatchQueue.main.asyncAfter(deadline: .now() + (reduceMotion ? 0.3 : 0.7)) {

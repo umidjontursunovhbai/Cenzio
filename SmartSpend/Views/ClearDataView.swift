@@ -120,6 +120,7 @@ struct ClearDataView: View {
             }
             cloudSync.localDataWasCleared()
             dataManager.clearData(parts)
+            Haptics.deleted()
             dismiss()
         }
     }

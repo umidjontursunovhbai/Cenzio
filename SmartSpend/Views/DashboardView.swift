@@ -832,6 +832,7 @@ struct DashboardView: View {
             .chartXScale(domain: 0.5...(Double(days) + 0.5))
             .chartYScale(domain: 0...maxY)
             .chartXSelection(value: $selectedPaceDay)
+            .sensoryFeedback(.selection, trigger: selectedPaceDay.map { min(max(Int($0.rounded()), 1), days) }) { _, day in day != nil }
             .chartYAxis(.hidden)
             .chartXAxis {
                 AxisMarks(values: [1.0, 15.0, Double(days)]) { value in
