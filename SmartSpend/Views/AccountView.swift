@@ -88,7 +88,7 @@ struct AccountView: View {
                     }
                 }
             }
-            .listRowBackground(Rectangle().fill(.ultraThinMaterial))
+            .listRowBackground(SettingsRowGround())
         }
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)

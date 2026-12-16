@@ -7821,52 +7821,6 @@
         }
       }
     },
-    "dash_delta_less_format": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ less"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ kam"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "На %@ меньше"
-          }
-        }
-      }
-    },
-    "dash_delta_more_format": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ more"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ ko'p"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "На %@ больше"
-          }
-        }
-      }
-    },
     "dash_empty_month_hint": {
       "extractionState": "manual",
       "localizations": {
@@ -7909,52 +7863,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Прогноз на конец месяца"
-          }
-        }
-      }
-    },
-    "dash_key_daily": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Daily"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kunlik"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "За день"
-          }
-        }
-      }
-    },
-    "dash_key_month_total": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "This month, total"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bu oy, jami"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "За этот месяц, всего"
           }
         }
       }
@@ -8212,29 +8120,6 @@
         }
       }
     },
-    "dash_pace_a11y_format": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "So far %@. Last month by this day %@."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Shu kungacha %@. O'tgan oy shu kungacha %@."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Пока %@. В прошлом месяце к этому дню %@."
-          }
-        }
-      }
-    },
     "dash_safe_per_day": {
       "extractionState": "manual",
       "localizations": {
@@ -8417,29 +8302,6 @@
                 }
               }
             }
-          }
-        }
-      }
-    },
-    "dash_today_short": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "today"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "bugun"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "сегодня"
           }
         }
       }
@@ -8812,52 +8674,6 @@
         }
       }
     },
-    "dash_key_forecast": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Forecast to month end"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Oy oxirigacha taxmin"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Прогноз до конца месяца"
-          }
-        }
-      }
-    },
-    "dash_key_average_format": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Average %@"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O'rtacha %@"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "В среднем %@"
-          }
-        }
-      }
-    },
     "dash_weekday_lead_format": {
       "extractionState": "manual",
       "localizations": {
@@ -8900,52 +8716,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "На %@ больше среднего дня"
-          }
-        }
-      }
-    },
-    "dash_month_less_lead_format": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ is heading for **%@** less than average."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ o'rtachadan **%@** kam ketyapti."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@: прогноз на **%@** меньше среднего."
-          }
-        }
-      }
-    },
-    "dash_month_more_lead_format": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ is heading for **%@** more than average."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ o'rtachadan **%@** ko'p ketyapti."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@: прогноз на **%@** больше среднего."
           }
         }
       }
@@ -9031,36 +8801,13 @@
         "uz": {
           "stringUnit": {
             "state": "translated",
-            "value": "**%@** kunlari eng ko'p sarflaysiz"
+            "value": "**%@**: eng qimmat kun"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "**%@**: самые затратные дни"
-          }
-        }
-      }
-    },
-    "dash_week_peak_caption_format": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ on average, %@ above a usual day"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O'rtacha %@, oddiy kundan %@ ko'p"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ в среднем, на %@ больше обычного дня"
+            "value": "**%@**: больше всего трат"
           }
         }
       }
@@ -9077,13 +8824,13 @@
         "uz": {
           "stringUnit": {
             "state": "translated",
-            "value": "**%@** kunlari eng kam sarflaysiz"
+            "value": "**%@**: eng tejamkor kun"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "**%@**: самые экономные дни"
+            "value": "**%@**: меньше всего трат"
           }
         }
       }
@@ -9140,19 +8887,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Weekends cost **%@** more than weekdays"
+            "value": "Weekend days cost **%@** more"
           }
         },
         "uz": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dam olish kunlari ish kunlaridan **%@** ko'p sarflaysiz"
+            "value": "Dam olish kunlari **%@** ko'p"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "В выходные вы тратите на **%@** больше, чем в будни"
+            "value": "Выходные дороже в **%@**"
           }
         }
       }
@@ -9163,19 +8910,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Weekends cost **%@** less than weekdays"
+            "value": "Weekend days cost **%@** less"
           }
         },
         "uz": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dam olish kunlari ish kunlaridan **%@** kam sarflaysiz"
+            "value": "Dam olish kunlari **%@** kam"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "В выходные вы тратите на **%@** меньше, чем в будни"
+            "value": "Выходные дешевле в **%@**"
           }
         }
       }
@@ -9186,19 +8933,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ a day at weekends, %@ on weekdays"
+            "value": "%@ a day, %@ on weekdays"
           }
         },
         "uz": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dam olish kunlari kuniga %@, ish kunlari %@"
+            "value": "Kuniga %@, ish kunlari %@"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ в день в выходные, %@ в будни"
+            "value": "%@ в день, в будни %@"
           }
         }
       }
@@ -9215,13 +8962,13 @@
         "uz": {
           "stringUnit": {
             "state": "translated",
-            "value": "**%@** kunlari pul ko'proq **%@**ga ketadi"
+            "value": "**%@**: ko'pi **%@**ga"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "**%@**: больше всего уходит на **%@**"
+            "value": "**%@**: в основном **%@**"
           }
         }
       }
@@ -9255,19 +9002,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "**%@** spending peaks on **%@**"
+            "value": "**%@** peaks on **%@**"
           }
         },
         "uz": {
           "stringUnit": {
             "state": "translated",
-            "value": "**%@** uchun eng ko'p **%@** kunlari sarflaysiz"
+            "value": "**%@** ko'proq **%@** kuni"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Пик расходов на **%@**: **%@**"
+            "value": "**%@**, пик: **%@**"
           }
         }
       }
@@ -16325,6 +16072,259 @@
           "stringUnit": {
             "state": "translated",
             "value": "Xarajat %2$@ ga nisbatan %1$@ barobardan ko'p"
+          }
+        }
+      }
+    },
+    "dash_pace_more": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "more"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ko'p"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "больше"
+          }
+        }
+      }
+    },
+    "dash_pace_less": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "less"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "kam"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "меньше"
+          }
+        }
+      }
+    },
+    "dash_pace_than_format": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "than by %1$@, when you had spent %2$@"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O'tgan oy, %1$@ holatiga %2$@ sarflagan edingiz"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "чем к %1$@, тогда было потрачено %2$@"
+          }
+        }
+      }
+    },
+    "dash_pace_now_format": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Now, %@"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hozir, %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сейчас, %@"
+          }
+        }
+      }
+    },
+    "dash_month_by_end_format": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "by the end of %@"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ oxirigacha"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "к концу месяца"
+          }
+        }
+      }
+    },
+    "dash_month_in_format": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "in %@"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ oyida"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "в этом месяце"
+          }
+        }
+      }
+    },
+    "dash_month_pace_note": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "if you keep spending like this"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "shu tezlikda sarflasangiz"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "если тратить так же"
+          }
+        }
+      }
+    },
+    "dash_month_usual_format": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your usual month is %@"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odatda oyiga %@ sarflaysiz"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обычно за месяц %@"
+          }
+        }
+      }
+    },
+    "dash_month_usual": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "usual"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "odatda"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "обычно"
+          }
+        }
+      }
+    },
+    "dash_month_so_far": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "so far"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "hozircha"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "пока"
+          }
+        }
+      }
+    },
+    "settings_appearance_iphone": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use iPhone appearance"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ko'rinish iPhone'dagidek"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Как на iPhone"
           }
         }
       }

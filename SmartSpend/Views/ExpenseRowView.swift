@@ -42,6 +42,7 @@ struct ExpenseRowView: View {
                 .foregroundStyle(.primary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
+                .layoutPriority(1)
         }
         .padding(.vertical, 2)
         .frame(minHeight: iOSDesignSystem.Size.minimumTapTarget)

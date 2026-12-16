@@ -116,11 +116,13 @@ struct EditExpenseView: View {
                     Button("done".localized) { focusedField = nil }
                 }
             }
-            .confirmationDialog("exp_delete_expense".localized, isPresented: $confirmingDelete, titleVisibility: .hidden) {
-                Button("exp_delete_expense".localized, role: .destructive) {
-                    dismiss()
-                    onDelete?()
-                }
+            .deleteSheet(
+                "exp_delete_expense".localized,
+                message: "exp_delete_footer".localized,
+                isPresented: $confirmingDelete
+            ) {
+                dismiss()
+                onDelete?()
             }
             .sheet(isPresented: $showingCategoryManagement) {
                 NavigationStack {

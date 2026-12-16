@@ -68,7 +68,6 @@
   background: transparent; cursor: pointer; user-select: none; -webkit-user-select: none; transition: background .2s; }
 .phone .xp-row:active { background: var(--press, var(--card-2)); transition-duration: 0ms; }
 .phone .xp-row.xp-dragging:active { background: transparent; }
-.phone .xp-swipe > .xp-row.xp-dragging:active { background: linear-gradient(var(--card), var(--card)), var(--bg); }
 .phone .xp-row.selected { background: color-mix(in srgb, var(--accent) 14%, var(--card)); }
 .phone .xp-ricon { flex: 0 0 var(--icon-chip); width: var(--icon-chip); height: var(--icon-chip); border-radius: var(--r-chip); display: grid; place-items: center;
   background: var(--icon-fill); color: var(--fg); }
@@ -83,6 +82,9 @@
 .phone .xp-rsubrow { display: flex; gap: 4px; min-width: 0; }
 .phone .xp-rsubrow .xp-rfreq { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .phone .xp-rsubrow .xp-rtint { flex: 0 0 auto; white-space: nowrap; }
+/* a swiped row has less room: cut the end of the line, not the middle */
+.phone .swipe-wrap.open .xp-rfreq { flex: none; }
+.phone .swipe-wrap.open .xp-rtint { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .phone .xp-ramt small { display: block; font: var(--t-foot); color: var(--fg-2); }
 .phone .xp-ramt small.red { color: var(--status-red); }
 .phone .xp-muted { color: var(--fg-2) !important; }
@@ -214,7 +216,7 @@
 
 /* frequency grid */
 .phone .xp-freq { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 10px 16px; }
-.phone .xp-freq button { min-height: var(--btn-h-compact); border-radius: var(--r-inner); border: 0; background: var(--icon-fill); color: var(--fg);
+.phone .xp-freq button { min-height: var(--btn-h-compact); border-radius: var(--r-inner); border: 0; background: var(--choice); color: var(--fg);
   font: var(--t-sub); font-weight: 500; cursor: pointer; transition: background .2s, color .2s; }
 .phone .xp-freq button.on { background: var(--accent); color: var(--accent-fg); font-weight: 600; }
 
@@ -266,7 +268,7 @@
   --sv-sky: linear-gradient(to bottom, rgba(186,176,222,0) 0%, rgba(186,174,224,.44) 40%, rgba(238,178,176,.66) 74%, rgba(255,198,150,.9) 100%);
   --sv-haze: rgba(255,168,104,.32); --sv-far0: #CBBBD8; --sv-far: #A898C0; --sv-farwin: rgba(255,244,232,.34); --sv-mist: rgba(252,212,192,.6);
   --sv-near: #3A3352; --sv-win: rgba(255,232,214,.1); --sv-rim: rgba(255,184,136,.6); --sv-lat: #4A4264; --sv-tree: #2C2840; --sv-lamp: #2C2840;
-  --sv-road: #D3CDDB; --sv-kerb: rgba(5,7,13,.16); --sva-kerb: rgba(58,51,82,.2); --sv-lane: rgba(255,255,255,.75);
+  --sv-road: #5E5674; --sv-kerb: rgba(255,228,210,.45); --sva-kerb: rgba(255,228,210,.45); --sv-lane: rgba(255,255,255,.6);
   --sv-off-fill: #C4BDCE; --sv-off-ink: rgba(40,32,62,.5);
   --sv-wall: #D5D8E1; --sv-wall-edge: rgba(5,7,13,.08); --sv-pane: #FFFFFF;
 }
@@ -483,18 +485,7 @@
 .phone .xp-menu button .ic { color: inherit; display: grid; }
 .phone .xp-menu hr { border: 0; height: 6px; margin: 4px 0; background: var(--fill); }
 
-/* local swipe (deleted + recurring rows, and fallback) */
-.phone .xp-swipe { position: relative; overflow: hidden; }
-.phone .xp-swipe-actions { position: absolute; top: 0; right: 0; bottom: 0; display: flex; }
-.phone .xp-swipe-actions button { border: 0; color: #fff; font: var(--t-foot-sb); line-height: 1; min-width: 84px; padding: 0 10px; cursor: pointer;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
-.phone .xp-swipe-actions .del { background: var(--red); }
-.phone .xp-swipe-actions .restore { background: var(--swipe-alt); color: var(--fg); box-shadow: inset 1px 0 0 var(--glass-line); }
-.phone .xp-swipe-actions .purge { background: var(--red); }
-.phone .xp-swipe > .xp-row { background: linear-gradient(var(--card), var(--card)), var(--bg); }
-.phone .xp-swipe > .xp-row.selected { background: linear-gradient(color-mix(in srgb, var(--accent) 14%, transparent), color-mix(in srgb, var(--accent) 14%, transparent)), linear-gradient(var(--card), var(--card)), var(--bg); }
-.phone .xp-swipe > .xp-row { transition: transform .35s cubic-bezier(.32,.72,0,1); z-index: 1; }
-.phone .xp-swipe.dragging > .xp-row { transition: none; }
+.phone .swipe-wrap > .xp-row.selected { background: linear-gradient(color-mix(in srgb, var(--accent) 14%, transparent), color-mix(in srgb, var(--accent) 14%, transparent)), linear-gradient(var(--card), var(--card)), var(--bg); }
 
 /* calendar range sheet */
 .phone .xp-cal { padding: 8px 16px 24px; }
@@ -572,9 +563,6 @@
 /* undo: 44 pt target */
 .phone .xp-textbtn.xp-undo { min-height: 44px; min-width: 44px; padding: 0 12px; margin-right: -4px; color: var(--fg); font: var(--t-sub-sb); }
 
-/* swipe action labels: 20 pt icon over a 13 pt semibold label (core swipe too) */
-.phone .xp-card .swipe-btn.delete > span { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; font: var(--t-foot-sb); line-height: 1; }
-.phone .xp-card .swipe-btn.delete .xp-swic { display: grid; font-style: normal; }
 
 
 /* calendar range: one continuous band, caps on start/end, rounded at row ends */
@@ -593,3 +581,8 @@
 .phone .xp-fig { display: inline-block; flex: 0 0 auto; pointer-events: none; color: var(--fg); line-height: 0; vertical-align: baseline; }
 .phone .xp-fig svg { display: block; overflow: visible; transform-origin: 50% 50%; }
 .phone .large-title .xp-fig.xp-titlefig { margin-left: 60px; /* 20 + pace 40 */ vertical-align: middle; position: relative; top: -3px; }
+
+/* Recurring form: only the Save button on the page colour, no street */
+.phone .xp-form.sv-plain .xp-a-scene, .phone .xp-form.sv-plain .xp-a-asphalt, .phone .xp-form.sv-plain .xp-a-lane,
+.phone .xp-form.sv-plain .xp-a-pool, .phone .xp-form.sv-plain .xp-a-refl { display: none; }
+.phone .xp-form.sv-plain .xp-savebg { box-shadow: 0 60px 0 var(--bg-grouped); } /* the bar is short here: 80px would leave a gap under it */

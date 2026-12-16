@@ -113,6 +113,7 @@
   /* shell-only extras */
   --glass-line: rgba(255, 255, 255, .10);
   --icon-fill: rgba(255, 255, 255, .09);
+  --choice: rgba(255, 255, 255, .09); /* an unpicked choice button */
   --track: rgba(255, 255, 255, .08);
   --press: rgba(255, 255, 255, .10);
   --nav-bar: rgba(5, 7, 13, .72);
@@ -139,11 +140,11 @@
 .phone[data-theme="light"] {
   color-scheme: light;
   --bg: #FFFFFF;
-  --bg-grouped: #F2F2F7;
+  --bg-grouped: #E6E7EE;
   --card: #FFFFFF;
   --card-2: #F2F2F7;
   --fg: #000000;
-  --fg-2: rgba(60, 60, 67, .8); /* AA on white and on #F2F2F7 */
+  --fg-2: rgba(60, 60, 67, .8); /* AA on white and on #E6E7EE */
   --fg-3: rgba(60, 60, 67, .32);
   --separator: rgba(60, 60, 67, .2);
   --accent: #05070D;
@@ -154,16 +155,17 @@
   --window: #FFC878;
   --taxi: #F2C230;
   --fill: rgba(118, 118, 128, .12);
-  --glass-line: rgba(0, 0, 0, .06);
+  --glass-line: rgba(5, 7, 13, .09);
   --icon-fill: rgba(0, 0, 0, .05);
+  --choice: #DFE1EA;
   --track: rgba(0, 0, 0, .07);
   --press: rgba(0, 0, 0, .08);
-  --nav-bar: rgba(242, 242, 247, .78);
+  --nav-bar: rgba(230, 231, 238, .78);
   --nav-line: rgba(0, 0, 0, .12);
-  --sheet-bg: #F2F2F7;
+  --sheet-bg: #E6E7EE;
   --elevated: #FFFFFF;
   --tab-glass: rgba(255, 255, 255, .62);
-  --tab-sel: #E5E5EA;
+  --tab-sel: #DCDDE5;
   --tab-stroke: rgba(0, 0, 0, .055);
   --tab-highlight: rgba(255, 255, 255, .82);
   --dim: rgba(0, 0, 0, .3);
@@ -222,7 +224,6 @@
   border-radius: var(--r-group);
   overflow: hidden;
 }
-.phone[data-theme="light"] .inset-list .group { border-color: transparent; }
 .inset-list .footer { font: var(--t-foot); letter-spacing: -.08px; color: var(--fg-2); padding: 7px var(--row-pad-x) 0; }
 .inset-list + .inset-list, .inset-list .group + .section-header { margin-top: 0; }
 .inset-list .row {
@@ -278,7 +279,6 @@
   padding: var(--card-pad);
 }
 .card.hero { padding: var(--card-pad-hero); }
-.phone[data-theme="light"] .card { border-color: transparent; }
 .inner { border-radius: var(--r-inner); background: var(--fill); }
 .btn-primary, .btn-secondary, .btn-compact {
   display: flex; align-items: center; justify-content: center; gap: 8px;
@@ -636,28 +636,25 @@
 .row-t1 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .row-sub { font: var(--t-foot); color: var(--fg-2); margin-top: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; letter-spacing: -.08px; }
 
-/* swipe to delete */
+/* swipe on a row: the row makes room, round buttons grow in at its end */
 .swipe-wrap { position: relative; overflow: hidden; }
 .swipe-wrap.has-icon { --sep-inset: var(--sep-inset-icon); }
-.swipe-wrap > .swipe-content { position: relative; z-index: 1; will-change: transform; }
-.swipe-actions {
-  position: absolute; top: 0; right: 0; bottom: 0;
-  width: 0;
-  display: flex;
-  overflow: hidden;
-}
+.swipe-actions { position: absolute; top: 0; right: 12px; bottom: 0; display: flex; align-items: center; gap: 8px; pointer-events: none; visibility: hidden; transition: visibility 0s .38s; }
+.swipe-wrap.open .swipe-actions { pointer-events: auto; visibility: visible; transition-delay: 0s; }
 .swipe-btn {
-  flex: 0 0 0px;
-  display: flex; align-items: center; justify-content: flex-start;
-  overflow: hidden;
-  color: #fff !important;
-  font: 400 15px/1 var(--font-body);
-  padding-left: 16px !important;
-  white-space: nowrap;
+  flex: none; width: 44px; height: 44px; border-radius: var(--r-pill);
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden; white-space: nowrap; cursor: pointer;
+  font: var(--t-sub-sb); transform-origin: 100% 50%;
 }
-.swipe-btn.delete { background: var(--red) !important; flex-grow: 1; }
-.swipe-btn.edit { background: var(--swipe-alt) !important; color: var(--fg) !important; box-shadow: inset 1px 0 0 var(--glass-line); }
-.swipe-wrap.full .swipe-btn.delete { justify-content: flex-start; }
+.swipe-btn svg { flex: none; transition: transform .22s var(--spring); }
+.swipe-btn span { max-width: 0; opacity: 0; transition: max-width .22s var(--spring), opacity .16s, margin .22s var(--spring); }
+.swipe-btn.delete { background: var(--red) !important; color: #fff !important; }
+.swipe-btn.quiet { background: var(--fill) !important; color: var(--fg) !important; }
+.swipe-btn:active { filter: brightness(.88); }
+.swipe-wrap.wide .swipe-btn.delete span { max-width: 160px; margin-left: 6px; opacity: 1; }
+/* far enough: letting go deletes */
+.swipe-wrap.full .swipe-btn.delete svg { transform: scale(1.18) rotate(-8deg); }
 
 /* tab bar: icon-only floating capsule (CompactTabBar in MainTabView.swift) */
 .tabbar {

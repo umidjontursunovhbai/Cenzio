@@ -22,6 +22,9 @@ struct SettingsView: View {
     @State private var showingPrivacyPolicy = false
     @State private var showingClearData = false
     @AppStorage(AppearanceMode.storageKey) private var appearance = AppearanceMode.system
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// When the stars started to fly, for a moment after the moon came up.
+    @State private var starsStart: Date?
 
     private var currency: Currency { dataManager.user.currency }
     private var salary: Double { dataManager.getCurrentMonthSalary() }
@@ -37,7 +40,7 @@ struct SettingsView: View {
                 clearDataSection
                 helpSection
                 }
-                .listRowBackground(Rectangle().fill(.ultraThinMaterial))
+                .listRowBackground(SettingsRowGround())
                 .listRowSeparatorTint(NightTheme.hair)
                 versionFooter
             }
@@ -46,6 +49,9 @@ struct SettingsView: View {
             .background { cityBackground }
             .navigationTitle("settings".localized)
             .navigationBarTitleDisplayMode(.large)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) { SkyButton(turn: turnSky) }
+            }
             .navigationDestination(isPresented: $showingPrivacyPolicy) { PrivacyPolicyView() }
             .navigationDestination(isPresented: $showingAccount) { AccountView() }
             .sheet(isPresented: $showingMonthlySalary) {
@@ -61,6 +67,27 @@ struct SettingsView: View {
             .navigationDestination(isPresented: $showingBudgetGoals) { BudgetSettingsView() }
             .navigationDestination(isPresented: $showingClearData) { ClearDataView() }
         }
+        .task(id: starsStart) {
+            guard starsStart != nil else { return }
+            try? await Task.sleep(for: .seconds(FlyingStars.length))
+            if !Task.isCancelled { starsStart = nil }
+        }
+    }
+
+    /// The new theme opens from the button; after dark, stars fly behind the groups.
+    private func turnSky(to mode: AppearanceMode, from point: CGPoint) {
+        starsStart = nil
+        guard !reduceMotion else {
+            appearance = mode
+            return
+        }
+        Task {
+            await SkyReveal.open(from: point) {
+                appearance = mode
+                mode.apply()
+            }
+            if mode == .dark { starsStart = Date() }
+        }
     }
 
     /// Dark mode: the dashboard's flat ink ground, no city (owner, 2026-11-27).
@@ -71,6 +98,9 @@ struct SettingsView: View {
             NightTheme.ink
                 .ignoresSafeArea()
                 .accessibilityHidden(true)
+                .overlay {
+                    if let starsStart { FlyingStars(start: starsStart) }
+                }
         } else {
             lightCityBackground
         }
@@ -80,7 +110,7 @@ struct SettingsView: View {
     /// before the first group, so groups sit on the plain grouped background.
     private var lightCityBackground: some View {
         ZStack(alignment: .top) {
-            Color(.systemGroupedBackground)
+            NightTheme.day
             NightCityView(page: .privacy, reduceMotion: true, showsOverlay: false)
                 .aspectRatio(City.W / City.H, contentMode: .fill)
                 .frame(height: 170, alignment: .bottom)
@@ -164,24 +194,25 @@ struct SettingsView: View {
                     let active = dataManager.categoryBudgets.filter(\.isEnabled).count
                     if active > 0 {
                         Text(String(format: "settings_active_count".localized, active))
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(NightTheme.secondaryLabel)
                     }
                 }
             }
 
             NavigationLink(destination: CategoryManagementView()) {
-                SettingsRow(symbol: "tag", title: "categories".localized, showsChevron: false) {
+                SettingsRow(symbol: "tag", title: "categories".localized) {
                     if !dataManager.userCategories.isEmpty {
                         Text("\(dataManager.userCategories.count)")
                             .monospacedDigit()
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(NightTheme.secondaryLabel)
                     }
                 }
             }
+            .navigationLinkIndicatorVisibility(.hidden)
 
             Button { showingCurrencySelection = true } label: {
                 SettingsRow(symbol: "dollarsign.circle", title: "currency".localized) {
-                    Text(currency.rawValue).foregroundStyle(.secondary)
+                    Text(currency.rawValue).foregroundStyle(NightTheme.secondaryLabel)
                 }
             }
         } header: {
@@ -236,7 +267,7 @@ struct SettingsView: View {
 
     private var appSection: some View {
         Section {
-            // Same small menu as Appearance (owner, 2026-11-27). Picking a language switches the app at once.
+            // A small menu (owner, 2026-11-27). Picking a language switches the app at once.
             Picker(selection: Binding(
                 get: { AppLanguage.current },
                 set: { AppLanguage.override = $0 }
@@ -250,15 +281,14 @@ struct SettingsView: View {
             .pickerStyle(.menu)
             .accessibilityIdentifier("settings.language")
 
-            Picker(selection: $appearance) {
-                ForEach(AppearanceMode.allCases) { mode in
-                    Text(mode.title).tag(mode)
-                }
-            } label: {
-                SettingsRow(symbol: "moon.stars", title: "appearance".localized, showsChevron: false)
+            // Light or dark is the sun/moon button at the top; this hands the choice back to iPhone.
+            Toggle(isOn: Binding(
+                get: { appearance == .system },
+                set: { appearance = $0 ? .system : (colorScheme == .dark ? .dark : .light) }
+            )) {
+                SettingsRow(symbol: "moon.stars", title: "settings_appearance_iphone".localized, showsChevron: false)
             }
-            .pickerStyle(.menu)
-            .accessibilityIdentifier("settings.appearance")
+            .accessibilityIdentifier("settings.appearance.system")
         } header: {
             StreetSectionHeader(title: "settings_app".localized)
         }
@@ -279,7 +309,7 @@ struct SettingsView: View {
                     if !dataManager.deletedExpenses.isEmpty {
                         Text("\(dataManager.deletedExpenses.count)")
                             .monospacedDigit()
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(NightTheme.secondaryLabel)
                     }
                 }
             }
@@ -386,7 +416,8 @@ private struct NavigationChevron: View {
     var body: some View {
         Image(systemName: "chevron.right")
             .font(.system(size: 13, weight: .semibold))
-            .foregroundStyle(.tertiary)
+            // A fixed color: .tertiary in a button is a pale version of its blue tint.
+            .foregroundStyle(NightTheme.secondaryLabel.opacity(0.75))
             .accessibilityHidden(true)
     }
 }

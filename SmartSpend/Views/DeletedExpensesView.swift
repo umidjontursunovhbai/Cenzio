@@ -5,11 +5,8 @@ struct DeletedExpensesView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var searchText = ""
     @State private var pendingPermanentDelete: ArchivedExpense?
-
-    // Night street swipe colors: dusk blue for Restore, brick red for Delete.
-    // Both are dark enough for the system's white label and icon.
-    private static let restoreTint = Color(red: 58 / 255, green: 88 / 255, blue: 138 / 255)
-    private static let deleteTint = Color(red: 176 / 255, green: 52 / 255, blue: 48 / 255)
+    /// The row swiped open, if any.
+    @State private var openRow: UUID?
 
     private var filteredDeletedExpenses: [ArchivedExpense] {
         let sorted = dataManager.deletedExpenses.sorted { $0.archivedDate > $1.archivedDate }
@@ -39,22 +36,13 @@ struct DeletedExpensesView: View {
                     Section {
                         ForEach(items) { expense in
                             DeletedExpenseRowView(deletedExpense: expense)
-                                // Swipe left only: Delete sits at the edge, Restore next to the row.
-                                .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                                    // No destructive role: the row must stay until the dialog confirms.
-                                    Button {
-                                        pendingPermanentDelete = expense
-                                    } label: {
-                                        Label("delete_button".localized, systemImage: "trash")
-                                    }
-                                    .tint(Self.deleteTint)
-                                    Button {
+                                // Delete sits at the edge, Restore next to the row.
+                                .rowSwipe(expense.id, open: $openRow, actions: [
+                                    RowSwipeAction(title: "restore_button".localized, icon: "arrow-uturn-left", isQuiet: true) {
                                         withAnimation { dataManager.restoreExpense(expense) }
-                                    } label: {
-                                        Label("restore_button".localized, systemImage: "arrow.uturn.backward")
-                                    }
-                                    .tint(Self.restoreTint)
-                                }
+                                    },
+                                    RowSwipeAction(title: "delete_button".localized, icon: "trash") { pendingPermanentDelete = expense },
+                                ])
                                 .contextMenu {
                                     Button {
                                         withAnimation { dataManager.restoreExpense(expense) }
@@ -76,6 +64,7 @@ struct DeletedExpensesView: View {
                 }
             }
             .listStyle(.insetGrouped)
+            .closesRowSwipeOnScroll($openRow)
             .listRowSeparatorTint(NightTheme.hair)
             .scrollContentBackground(.hidden)
             .background(NightGround())
@@ -87,22 +76,21 @@ struct DeletedExpensesView: View {
             .navigationTitle("deleted_expenses_title".localized)
             .navigationBarTitleDisplayMode(.large)
             // Permanent deletion can't be undone, so it always asks first.
-            .confirmationDialog(
+            .deleteSheet(
                 "exp_delete_forever_title".localized,
+                message: "exp_delete_forever_message".localized,
+                button: "delete_button".localized,
                 isPresented: Binding(
                     get: { pendingPermanentDelete != nil },
                     set: { if !$0 { pendingPermanentDelete = nil } }
-                ),
-                titleVisibility: .visible,
-                presenting: pendingPermanentDelete
-            ) { expense in
-                Button("delete_button".localized, role: .destructive) {
-                    withAnimation { dataManager.permanentlyDeleteExpense(expense) }
-                    Haptics.deleted()
-                }
-            } message: { _ in
-                Text("exp_delete_forever_message".localized)
+                )
+            ) {
+                guard let expense = pendingPermanentDelete else { return }
+                withAnimation { dataManager.permanentlyDeleteExpense(expense) }
+                Haptics.deleted()
             }
+            // The row waits open while the question is on screen.
+            .onChange(of: pendingPermanentDelete == nil) { _, answered in if answered { openRow = nil } }
         }
     }
 }

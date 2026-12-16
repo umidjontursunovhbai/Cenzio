@@ -11,8 +11,8 @@ struct RecurringExpensesView: View {
     @State private var selectedRecurringExpenses: Set<UUID> = []
     @State private var filter: RecurringFilter = .all
     @State private var pendingDeletion: Set<UUID> = []
-    /// Row drag state, kept outside SwiftUI observation so drag frames do not re-render the list.
-    @State private var swipeTracker = RowSwipeTracker()
+    /// The row swiped open, if any.
+    @State private var openRow: UUID?
 
     private enum RecurringFilter: CaseIterable, Identifiable {
         case all
@@ -123,22 +123,19 @@ struct RecurringExpensesView: View {
             .fullScreenCover(item: $selectedRecurring) { recurring in
                 EditRecurringExpenseView(recurringExpense: recurring)
             }
-            .confirmationDialog(
+            .deleteSheet(
                 pendingDeletion.count > 1
                     ? String(format: "recurring_delete_selected_format".localized, pendingDeletion.count)
                     : "recurring_delete_title".localized,
+                message: "recurring_delete_message".localized,
                 isPresented: Binding(
                     get: { !pendingDeletion.isEmpty },
-                    set: { if !$0 { pendingDeletion.removeAll(); swipeTracker.revealedID = nil } }
+                    set: { if !$0 { pendingDeletion.removeAll() } }
                 ),
-                titleVisibility: .visible
-            ) {
-                Button("delete".localized, role: .destructive) {
-                    confirmDeletion()
-                }
-            } message: {
-                Text("recurring_delete_message".localized)
-            }
+                action: confirmDeletion
+            )
+            // The row waits open while the question is on screen.
+            .onChange(of: pendingDeletion.isEmpty) { _, answered in if answered { openRow = nil } }
             .onChange(of: filter) { _, _ in
                 // Never delete selected rows the new filter hides.
                 let visible = Set(sortedRecurringExpenses.map(\.id))
@@ -334,6 +331,7 @@ struct RecurringExpensesView: View {
         }
         .listStyle(.insetGrouped)
         .listSectionSpacing(12)
+        .closesRowSwipeOnScroll($openRow)
         .scrollContentBackground(.hidden)
         .scrollIndicators(.hidden)
         .contentMargins(.bottom, (isSelectionMode ? 88 : 12) + tabBarClearance, for: .scrollContent)
@@ -380,42 +378,15 @@ struct RecurringExpensesView: View {
             selection: isSelectionMode ? isSelected : nil
         )
         .contentShape(Rectangle())
-        .onTapGesture {
-            // A tap while a row shows its Delete button only closes it.
-            if swipeTracker.revealedID != nil {
-                swipeTracker.revealedID = nil
-                return
-            }
-            guard Date().timeIntervalSince(swipeTracker.lastDragAt) > 0.35 else { return }
-            open()
-        }
-        .simultaneousGesture(
-            DragGesture(minimumDistance: 8)
-                .onChanged { _ in swipeTracker.lastDragAt = Date() }
-                .onEnded { value in
-                    swipeTracker.lastDragAt = Date()
-                    let dx = value.translation.width
-                    let revealed = !isSelectionMode && dx < -60 && abs(dx) > abs(value.translation.height)
-                    swipeTracker.revealedID = revealed ? recurring.id : nil
-                }
-        )
+        .onTapGesture(perform: open)
         .accessibilityAddTraits(.isButton)
         .accessibilityAction(.default, open)
         .accessibilityIdentifier("recurringExpenseCard")
+        .rowSwipe(recurring.id, open: $openRow, fullPull: .ask, isEnabled: !isSelectionMode, actions: [
+            RowSwipeAction(title: "delete".localized, icon: "trash") { pendingDeletion = [recurring.id] },
+        ])
         .listRowBackground(isSelectionMode && isSelected ? NightTheme.accent.opacity(0.14) : NightTheme.glassFill)
         .listRowSeparatorTint(NightTheme.hair)
-        .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-            if !isSelectionMode {
-                // No destructive role: the row must stay until the confirm dialog says delete.
-                Button {
-                    swipeTracker.revealedID = nil
-                    pendingDeletion = [recurring.id]
-                } label: {
-                    Label("delete".localized, systemImage: "trash")
-                }
-                .tint(.red)
-            }
-        }
         .contextMenu {
             if !isSelectionMode {
                 Button {
@@ -598,7 +569,6 @@ struct RecurringExpensesView: View {
         }
         Haptics.deleted()
         pendingDeletion.removeAll()
-        swipeTracker.revealedID = nil
     }
 
     /// Pause/resume goes through `updateRecurringExpense`, so resuming skips the paused period.
@@ -666,6 +636,7 @@ private struct RecurringRowView: View {
                 .foregroundStyle(isRunning ? Color.primary : NightTheme.secondaryLabel)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
+                .layoutPriority(1)
 
             if let isSelected = selection {
                 selectionMark(isSelected)
@@ -760,12 +731,4 @@ private func exactDueDateText(for date: Date) -> String {
 
 #Preview {
     RecurringExpensesView()
-}
-
-/// Not observed by SwiftUI: written on every drag frame, read only inside gesture closures.
-@MainActor
-private final class RowSwipeTracker {
-    var lastDragAt: Date = .distantPast
-    /// The row whose trailing Delete button is showing after a left swipe.
-    var revealedID: UUID?
 }
