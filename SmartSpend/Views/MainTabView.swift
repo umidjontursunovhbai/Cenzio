@@ -114,6 +114,7 @@ private struct CompactTabBar: View {
                 let item = items[index]
                 let isSelected = selection == index
                 Button {
+                    if !isSelected { Haptics.tick() }
                     selection = index
                 } label: {
                     Image(item.image)

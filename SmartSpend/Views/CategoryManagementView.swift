@@ -80,6 +80,7 @@ struct CategoryManagementView: View {
                 withAnimation {
                     dataManager.deleteUserCategory(category)
                 }
+                Haptics.deleted()
             }
             Button("cancel".localized, role: .cancel) { }
         }

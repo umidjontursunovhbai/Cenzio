@@ -313,6 +313,10 @@ struct AnalyticsView: View {
                     }
                 }
                 .chartXSelection(value: $selectedTrendDate)
+                .sensoryFeedback(.selection, trigger: selection?.date) { old, new in
+                    // Not on the first load, which sets the default point.
+                    old != nil && new != nil
+                }
                 .chartYScale(domain: 0...chartMaximum(snapshot.trend.map(\.amount).max() ?? 0))
                 .chartXAxis {
                     AxisMarks(values: .automatic(desiredCount: selectedTimeframe == .week ? 7 : 6)) { value in
@@ -474,6 +478,10 @@ struct AnalyticsView: View {
                     }
                 }
                 .chartXSelection(value: $selectedMonthDate)
+                .sensoryFeedback(.selection, trigger: selection?.date) { old, new in
+                    // Not on the first load, which sets the default point.
+                    old != nil && new != nil
+                }
                 .chartYScale(domain: 0...chartMaximum(snapshot.months.map(\.amount).max() ?? 0))
                 .chartXAxis {
                     AxisMarks(values: .stride(by: .month, count: 2)) { value in

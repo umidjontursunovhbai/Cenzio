@@ -338,12 +338,14 @@ struct RecurringExpenseFormView: View {
             newRecurring.isActive = isActive
             dataManager.addRecurringExpense(newRecurring)
         }
+        Haptics.saved()
         dismiss()
     }
 
     private func delete() {
         guard let existing else { return }
         dataManager.deleteRecurringExpense(existing)
+        Haptics.deleted()
         dismiss()
     }
 }

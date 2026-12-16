@@ -384,6 +384,7 @@ struct BudgetSettingsView: View {
         }
         dataManager.saveBudgets()
         dataManager.objectWillChange.send()
+        Haptics.deleted()
     }
 
     private func suggestBudgets() {

@@ -98,6 +98,7 @@ struct DeletedExpensesView: View {
             ) { expense in
                 Button("delete_button".localized, role: .destructive) {
                     withAnimation { dataManager.permanentlyDeleteExpense(expense) }
+                    Haptics.deleted()
                 }
             } message: { _ in
                 Text("exp_delete_forever_message".localized)

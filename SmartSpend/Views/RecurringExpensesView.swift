@@ -596,6 +596,7 @@ struct RecurringExpensesView: View {
                 selectedRecurringExpenses.removeAll()
             }
         }
+        Haptics.deleted()
         pendingDeletion.removeAll()
         swipeTracker.revealedID = nil
     }

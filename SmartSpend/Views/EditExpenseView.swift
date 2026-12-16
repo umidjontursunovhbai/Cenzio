@@ -143,6 +143,7 @@ struct EditExpenseView: View {
             updatedExpense.date = selectedDate == expense.date
                 ? selectedDate : min(selectedDate, AddExpenseDraft.latestAllowedDate())
             dataManager.updateExpense(updatedExpense)
+            Haptics.saved()
         }
 
         dismiss()
