@@ -71,6 +71,10 @@ struct VoiceExpenseTests {
     @Test("Loans, card references, counterparties and foreign currency are not relabeled as expenses")
     func unsupported() throws {
         #expect(try draft().canReviewAsExpense(currency: "UZS"))
+        // No currency named means the ledger currency.
+        let unnamed = try draft(["currency": NSNull()])
+        #expect(unnamed.canReviewAsExpense(currency: "UZS"))
+        #expect(VoiceExpensePrefill(draft: unnamed, referenceDate: Date(), ledgerCurrency: "UZS").currency == "UZS")
         let scenarios: [[String: Any]] = [["kind": "loan_received"], ["kind": "income"], ["currency": "USD"], ["account_reference": "Visa"], ["counterparty": "Alice"]]
         for changes in scenarios {
             #expect(try !draft(changes).canReviewAsExpense(currency: "UZS"))

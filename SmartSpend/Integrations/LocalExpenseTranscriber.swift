@@ -2,7 +2,7 @@ import Foundation
 import AVFoundation
 import Speech
 
-enum LocalSpeechFailure: Error { case unsupportedLanguage, emptyRecording, noSpeech }
+enum LocalSpeechFailure: Error { case unsupportedLanguage, modelDownloadFailed, emptyRecording, noSpeech }
 
 /// Audio never leaves the device. Modern speech assets are explicitly prepared.
 @MainActor
@@ -41,10 +41,16 @@ enum LocalExpenseTranscriber {
                                 status: @escaping @MainActor (String) -> Void,
                                 results: @escaping @MainActor () async throws -> String) async throws -> String {
         try Task.checkCancellation()
-        try await AssetInventory.reserve(locale: locale)
-        if let installation = try await AssetInventory.assetInstallationRequest(supporting: [module]) {
-            status(voiceText("Preparing speech model — first use may need a download…", "Подготовка модели речи — при первом запуске может потребоваться загрузка…"))
-            try await installation.downloadAndInstall()
+        do {
+            try await AssetInventory.reserve(locale: locale)
+            if let installation = try await AssetInventory.assetInstallationRequest(supporting: [module]) {
+                status(voiceText("Preparing speech model — first use may need a download…", "Подготовка модели речи — при первом запуске может потребоваться загрузка…"))
+                try await installation.downloadAndInstall()
+            }
+        } catch is CancellationError {
+            throw CancellationError()
+        } catch {
+            throw LocalSpeechFailure.modelDownloadFailed
         }
         try Task.checkCancellation()
         status(voiceText("Transcribing on this iPhone…", "Распознавание на этом iPhone…"))

@@ -5,15 +5,30 @@ import Testing
 @Suite("Inline GPT expense handoff")
 @MainActor
 struct VoiceAIIntegrationTests {
-    @Test("Voice capture uses English even after a previous Russian preference")
-    func englishOnly() throws {
-        let suite = "SmartSpendTests.EnglishOnly.\(UUID().uuidString)"
-        let defaults = try #require(UserDefaults(suiteName: suite))
-        defer { defaults.removePersistentDomain(forName: suite) }
-        defaults.set("ru-RU", forKey: "voice.recognitionLocale")
-        _ = InlineVoiceExpenseController(defaults: defaults)
-        #expect(InlineVoiceExpenseController.recognitionLocale == "en-US")
+    @Test("Voice locale follows the app language, then device languages, then en-US")
+    func recognitionLocale() {
+        let supported = ["en-US", "en-GB", "ru-RU", "de-DE"]
+        #expect(VoiceRecognitionLocale.resolve(appLanguage: .english, preferredLanguages: ["ru-RU"], supported: supported) == "en-US")
+        #expect(VoiceRecognitionLocale.resolve(appLanguage: .russian, preferredLanguages: ["en-US"], supported: supported) == "ru-RU")
+        // Uzbek speech is not supported: the first supported device language wins.
+        #expect(VoiceRecognitionLocale.resolve(appLanguage: .uzbek, preferredLanguages: ["uz-UZ", "ru-UZ", "en-US"], supported: supported) == "ru-RU")
+        #expect(VoiceRecognitionLocale.resolve(appLanguage: .uzbek, preferredLanguages: ["uz-Latn-UZ", "en-GB"], supported: supported) == "en-GB")
+        #expect(VoiceRecognitionLocale.resolve(appLanguage: .uzbek, preferredLanguages: ["uz-UZ"], supported: supported) == "en-US")
+        #expect(VoiceRecognitionLocale.resolve(appLanguage: .russian, preferredLanguages: [], supported: ["en_US"]) == "en-US")
     }
+
+    @Test("Empty results explain a foreign currency or a person instead of no expense")
+    func emptyNotice() {
+        func make(currency: String?, counterparty: String? = nil) -> VoiceDraftResponse {
+            VoiceDraftResponse(transactions: [VoiceTransactionDraft(kind: "expense", amountDecimal: "5", currency: currency, title: "Taxi", categoryID: nil, dateExpression: nil, accountReference: nil, counterparty: counterparty, ambiguousFields: [])], unresolvedFields: [], requiresReview: true, saved: false)
+        }
+        let foreign = VoiceAIReviewBatch.emptyNotice(response: make(currency: "USD"), currency: "UZS")
+        let person = VoiceAIReviewBatch.emptyNotice(response: make(currency: nil, counterparty: "Alice"), currency: "UZS")
+        let none = VoiceAIReviewBatch.emptyNotice(response: VoiceDraftResponse(transactions: [], unresolvedFields: [], requiresReview: true, saved: false), currency: "UZS")
+        #expect(foreign != person && person != none && foreign != none)
+        #expect(foreign.contains("UZS"))
+    }
+
     private func response(title: String = "AI-selected item", category: String? = nil, kind: String = "expense") -> VoiceDraftResponse {
         VoiceDraftResponse(transactions: [VoiceTransactionDraft(kind: kind, amountDecimal: "6000", currency: "UZS", title: title, categoryID: category, dateExpression: "yesterday", accountReference: nil, counterparty: nil, ambiguousFields: [])], unresolvedFields: [], requiresReview: true, saved: false)
     }

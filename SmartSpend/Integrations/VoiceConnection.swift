@@ -14,8 +14,13 @@ enum VoiceServiceError: LocalizedError {
     }
 }
 
-func voiceText(_ english: String, _ russian: String) -> String {
-    AppLanguage.current == .russian ? russian : english
+/// Uzbek text is optional; strings without it show English to Uzbek users.
+func voiceText(_ english: String, _ russian: String, _ uzbek: String? = nil) -> String {
+    switch AppLanguage.current {
+    case .russian: return russian
+    case .uzbek: return uzbek ?? english
+    case .english: return english
+    }
 }
 
 private final class VoiceNoRedirects: NSObject, URLSessionTaskDelegate {
