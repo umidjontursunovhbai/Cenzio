@@ -33,7 +33,7 @@ struct VoiceAIIntegrationTests {
         VoiceDraftResponse(transactions: [VoiceTransactionDraft(kind: kind, amountDecimal: "6000", currency: "UZS", title: title, categoryID: category, dateExpression: "yesterday", accountReference: nil, counterparty: nil, ambiguousFields: [])], unresolvedFields: [], requiresReview: true, saved: false)
     }
 
-    @Test("No model call is made before consent; then exact transcript goes to AI")
+    @Test("Exact transcript goes to AI without a consent card")
     func consentAndHandoff() async throws {
         let suite = "SmartSpendTests.AI.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))
@@ -45,9 +45,7 @@ struct VoiceAIIntegrationTests {
             return expected
         }
         controller.prepareRecognizedText("I bought 2 kilo potato yesterday for 6000")
-        #expect(controller.needsAIConsent)
-        #expect(received == nil)
-        controller.allowAI()
+        #expect(!controller.needsAIConsent)
         for _ in 0..<100 where controller.isProcessing { try await Task.sleep(for: .milliseconds(10)) }
         #expect(received == "I bought 2 kilo potato yesterday for 6000")
         // Deliberately unlike any keyword-derived title: proves output comes from AI.

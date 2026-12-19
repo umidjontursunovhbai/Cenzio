@@ -97,7 +97,9 @@ final class InlineVoiceExpenseController: ObservableObject {
         if speech.hasHeldRecording { askConsentForRecording() } else { finishTranscription() }
     }
 
-    private var hasConsent: Bool { defaults.bool(forKey: Self.consentKey) }
+    /// No separate consent card: sending voice to the speech and AI services is covered by the
+    /// privacy policy, so the recording goes straight to transcription.
+    private var hasConsent: Bool { true }
 
     /// The recording stays on this iPhone until the person agrees to send it.
     private func askConsentForRecording() {
