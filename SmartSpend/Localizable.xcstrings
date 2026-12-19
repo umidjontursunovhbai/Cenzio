@@ -375,19 +375,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your expenses stay on this iPhone, and you can keep using Cenzio without an account."
+            "value": "Your data is saved for this account and comes back when you sign in again. This iPhone will show the welcome screen."
           }
         },
         "uz": {
           "stringUnit": {
             "state": "translated",
-            "value": "Xarajatlar shu iPhone'da qoladi. Cenzio'dan akkauntsiz ham foydalanish mumkin."
+            "value": "Ma'lumotlaringiz shu akkaunt uchun saqlanadi va qayta kirganingizda yana ko'rinadi. iPhone'da kirish ekrani ochiladi."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ваши расходы останутся на этом iPhone, и вы сможете пользоваться Cenzio без аккаунта."
+            "value": "Ваши данные сохранятся для этого аккаунта и появятся снова, когда вы войдёте. На iPhone откроется экран приветствия."
           }
         }
       }

@@ -203,6 +203,38 @@ class DataManager: ObservableObject {
         rebuildLearnedPatternsFromRecentExpenses()
     }
 
+    /// Every app-group key that belongs to one profile (see `ProfileStore`).
+    static let persistedKeys = [
+        "expenses", "user", "archivedExpenses", "categoryBudgets", "spendingGoals", "monthlySalaries",
+        "recurringExpenses", "learnedPatterns", "userCategories", "customStartDate", "customEndDate",
+        "dataLastChangedAt", "mcpLedgerId", "mcpAppliedOperations", "mcpPendingCommit",
+    ]
+
+    /// True when the owner has added anything (settings alone do not count).
+    var hasUserData: Bool {
+        !expenses.isEmpty || !deletedExpenses.isEmpty || !userCategories.isEmpty || !categoryBudgets.isEmpty
+            || !spendingGoals.isEmpty || !monthlySalaries.isEmpty || !recurringExpenses.isEmpty
+    }
+
+    /// Re-reads everything after the stored profile was swapped. Unlike
+    /// `reloadFromSharedStorage`, missing keys reset to empty, and sync is not notified.
+    func reloadFromStorage() {
+        expenses = []
+        user = User(currency: .usd, language: .english)
+        deletedExpenses = []
+        categoryBudgets = []
+        spendingGoals = []
+        monthlySalaries = []
+        recurringExpenses = []
+        learnedPatterns = []
+        userCategories = []
+        selectedTimePeriod = .currentMonth
+        customStartDate = Date()
+        customEndDate = customStartDate
+        dataLastChangedAt = Date()
+        loadData()
+    }
+
     func reloadFromSharedStorage() {
         loadData()
         // Intents and the MCP bridge can write the shared keys outside saveData().
