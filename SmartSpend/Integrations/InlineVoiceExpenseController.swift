@@ -5,7 +5,6 @@ import AVFoundation
 /// Local audio/STT, then one explicit GPT-6 Luna request through the Cenzio Worker. No local semantic fallback.
 @MainActor
 final class InlineVoiceExpenseController: ObservableObject {
-    static let recognitionLocale = "en-US"
     typealias Prepare = @MainActor (String, [UserCategory], Currency, Date, UUID) async throws -> VoiceDraftResponse
     @Published private(set) var isRecording = false
     @Published private(set) var isProcessing = false
@@ -78,7 +77,9 @@ final class InlineVoiceExpenseController: ObservableObject {
         let identifier = generation
         work = Task { [weak self] in
             guard let self else { return }
-            await self.speech.start(locale: Self.recognitionLocale)
+            let locale = await VoiceRecognitionLocale.current()
+            guard !Task.isCancelled, self.generation == identifier else { return }
+            await self.speech.start(locale: locale)
             guard !Task.isCancelled, self.generation == identifier else { return }
             self.refresh()
         }
@@ -160,7 +161,7 @@ final class InlineVoiceExpenseController: ObservableObject {
                     // Nothing to answer here, so a short pill replaces the big card.
                     self.message = nil
                     self.isVisible = false
-                    self.notice = voiceText("No expense found. Try again.", "Расход не найден. Попробуйте снова.")
+                    self.notice = VoiceAIReviewBatch.emptyNotice(response: response, currency: currency.rawValue)
                 } else {
                     self.isVisible = false
                     self.batch = VoiceExpenseBatch(items: drafts)
@@ -229,8 +230,24 @@ enum VoiceAIReviewBatch {
             if let raw = draft.categoryID {
                 guard let id = UUID(uuidString: raw), allowed.contains(id) else { throw VoiceServiceError.invalidResponse }
             }
-            return VoiceExpensePrefill(draft: draft, referenceDate: reference)
+            return VoiceExpensePrefill(draft: draft, referenceDate: reference, ledgerCurrency: currency)
         }
+    }
+
+    /// Why no draft could be reviewed: another currency, a person or account, or nothing found.
+    static func emptyNotice(response: VoiceDraftResponse, currency: String) -> String {
+        let expenses = response.transactions.filter { $0.kind == "expense" }
+        if expenses.contains(where: { ($0.currency ?? currency) != currency }) {
+            return voiceText("Only \(currency) expenses can be added by voice for now.",
+                             "Голосом пока можно добавить только расходы в \(currency).",
+                             "Hozircha ovoz bilan faqat \(currency) valyutasidagi xarajatlarni qo‘shish mumkin.")
+        }
+        if expenses.contains(where: { $0.accountReference != nil || $0.counterparty != nil }) {
+            return voiceText("Expenses with a person or account can't be added by voice yet.",
+                             "Расходы с человеком или счётом пока нельзя добавить голосом.",
+                             "Shaxs yoki hisob bilan bog‘liq xarajatlarni hozircha ovoz bilan qo‘shib bo‘lmaydi.")
+        }
+        return voiceText("No expense found. Try again.", "Расход не найден. Попробуйте снова.", "Xarajat topilmadi. Qayta urinib ko‘ring.")
     }
 }
 

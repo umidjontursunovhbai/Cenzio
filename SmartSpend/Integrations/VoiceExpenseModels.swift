@@ -35,7 +35,8 @@ struct VoiceTransactionDraft: Decodable, Identifiable {
     }
 
     func canReviewAsExpense(currency ledgerCurrency: String) -> Bool {
-        kind == "expense" && currency == ledgerCurrency && accountReference == nil && counterparty == nil
+        // No currency named means the ledger currency.
+        kind == "expense" && (currency ?? ledgerCurrency) == ledgerCurrency && accountReference == nil && counterparty == nil
     }
 }
 
@@ -49,10 +50,10 @@ struct VoiceExpensePrefill: Identifiable {
     let dateExpression: String?
     let requiresDateConfirmation: Bool
 
-    init(draft: VoiceTransactionDraft, referenceDate: Date, calendar: Calendar = .current) {
+    init(draft: VoiceTransactionDraft, referenceDate: Date, ledgerCurrency: String? = nil, calendar: Calendar = .current) {
         id = draft.id
         title = draft.title ?? ""
-        currency = draft.currency
+        currency = draft.currency ?? ledgerCurrency
         // Any declared ambiguity requires the owner to enter the amount again.
         amount = draft.ambiguousFields.isEmpty ? VoiceDraftValidation.amount(draft.amountDecimal) : nil
         categoryID = draft.categoryID.flatMap(UUID.init(uuidString:))

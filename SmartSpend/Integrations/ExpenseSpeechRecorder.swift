@@ -13,7 +13,7 @@ final class ExpenseSpeechRecorder: ObservableObject {
     @Published private(set) var audioLevel: Float = 0
     private var recorder: AVAudioRecorder?
     private var recordingURL: URL?
-    private var locale = "en-US"
+    private var locale = VoiceRecognitionLocale.fallback
     private var peakPower: Float = -160
     private var generation = UUID()
     private var finishingTask: Task<Void, Never>?
@@ -36,6 +36,12 @@ final class ExpenseSpeechRecorder: ObservableObject {
             message = voiceText("Allow Speech Recognition for Cenzio in iPhone Settings, then try recording again.", "Разрешите распознавание речи для Cenzio в настройках iPhone, затем повторите запись.")
             return
         }
+        guard await VoiceRecognitionLocale.isUsable(locale) else {
+            guard !Task.isCancelled, generation == identifier else { return }
+            message = VoiceRecognitionLocale.missingModelMessage(locale)
+            return
+        }
+        guard !Task.isCancelled, generation == identifier else { return }
         let microphone = await AVAudioApplication.requestRecordPermission()
         guard !Task.isCancelled, generation == identifier else { return }
         guard microphone else {
@@ -111,7 +117,11 @@ final class ExpenseSpeechRecorder: ObservableObject {
                 self.message = nil
             } catch {
                 guard !Task.isCancelled, self.generation == identifier else { return }
-                if self.peakPower < -70 {
+                if case LocalSpeechFailure.unsupportedLanguage = error {
+                    self.message = VoiceRecognitionLocale.missingModelMessage(selectedLocale)
+                } else if case LocalSpeechFailure.modelDownloadFailed = error {
+                    self.message = VoiceRecognitionLocale.modelDownloadFailedMessage
+                } else if self.peakPower < -70 {
                     self.message = voiceText("No microphone audio was captured. Check microphone access and try again.", "Звук с микрофона не записан. Проверьте доступ к микрофону и повторите.")
                 } else if error is LocalSpeechFailure {
                     self.message = voiceText("Audio was recorded, but speech could not be transcribed. Please try again. Nothing was uploaded.", "Звук записан, но речь не распознана. Попробуйте ещё раз. Ничего не отправлено.")
@@ -160,7 +170,7 @@ enum SpeechRecognitionFeedback {
             return voiceText("The iPhone speech service stopped. Start a new recording to try again. Audio was not uploaded.", "Служба распознавания iPhone остановилась. Начните новую запись. Аудио не отправлено.")
         default:
             // Never surface raw provider descriptions that may include user data.
-            return voiceText("Speech recognition stopped. Your recognized words are kept. Tap the microphone to retry.", "Распознавание остановилось. Уже распознанный текст сохранён. Нажмите микрофон ещё раз.")
+            return voiceText("Speech recognition stopped. Tap the microphone to try again.", "Распознавание остановилось. Нажмите микрофон, чтобы повторить.", "Nutqni aniqlash to‘xtadi. Qayta urinish uchun mikrofonni bosing.")
         }
     }
 }
