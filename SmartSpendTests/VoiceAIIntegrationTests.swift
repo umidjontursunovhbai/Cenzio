@@ -33,7 +33,7 @@ struct VoiceAIIntegrationTests {
         VoiceDraftResponse(transactions: [VoiceTransactionDraft(kind: kind, amountDecimal: "6000", currency: "UZS", title: title, categoryID: category, dateExpression: "yesterday", accountReference: nil, counterparty: nil, ambiguousFields: [])], unresolvedFields: [], requiresReview: true, saved: false)
     }
 
-    @Test("No model call is made before consent; then exact transcript goes to AI")
+    @Test("Exact transcript goes to AI without a consent card")
     func consentAndHandoff() async throws {
         let suite = "SmartSpendTests.AI.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))
@@ -45,9 +45,7 @@ struct VoiceAIIntegrationTests {
             return expected
         }
         controller.prepareRecognizedText("I bought 2 kilo potato yesterday for 6000")
-        #expect(controller.needsAIConsent)
-        #expect(received == nil)
-        controller.allowAI()
+        #expect(!controller.needsAIConsent)
         for _ in 0..<100 where controller.isProcessing { try await Task.sleep(for: .milliseconds(10)) }
         #expect(received == "I bought 2 kilo potato yesterday for 6000")
         // Deliberately unlike any keyword-derived title: proves output comes from AI.
@@ -62,7 +60,7 @@ struct VoiceAIIntegrationTests {
         let suite = "SmartSpendTests.AIFailure.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
-        defaults.set(true, forKey: "voice.gpt6luna.textConsent.v1")
+        defaults.set(true, forKey: "voice.gpt6luna.textConsent.v2")
         let controller = InlineVoiceExpenseController(defaults: defaults) { _, _, _, _, _ in throw VoiceServiceError.provider }
         controller.prepareRecognizedText("for bus i spend 2500 today")
         for _ in 0..<100 where controller.isProcessing { try await Task.sleep(for: .milliseconds(10)) }
@@ -76,7 +74,7 @@ struct VoiceAIIntegrationTests {
         let suite = "SmartSpendTests.DirectReview.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
-        defaults.set(true, forKey: "voice.gpt6luna.textConsent.v1")
+        defaults.set(true, forKey: "voice.gpt6luna.textConsent.v2")
         func draft() -> VoiceTransactionDraft {
             VoiceTransactionDraft(kind: "expense", amountDecimal: "2500", currency: DataManager.shared.user.currency.rawValue, title: "Bus", categoryID: nil, dateExpression: "2026-10-20", accountReference: nil, counterparty: nil, ambiguousFields: [])
         }
@@ -105,4 +103,27 @@ struct VoiceAIIntegrationTests {
         #expect(try VoiceAIReviewBatch.prefills(response: response(kind: "income"), categories: [], currency: "UZS", reference: Date()).isEmpty)
     }
 
+    @Test("Server speech-to-text errors fall back to on-device speech, cancellation does not")
+    func serverFailureClassification() {
+        #expect(SpeechToTextFallback.serverFailure(for: VoiceServiceError.connection) == .network)
+        #expect(SpeechToTextFallback.serverFailure(for: VoiceServiceError.provider) == .service)
+        #expect(SpeechToTextFallback.serverFailure(for: VoiceServiceError.notConnected) == .service)
+        #expect(SpeechToTextFallback.serverFailure(for: VoiceServiceError.limited) == .service)
+        #expect(SpeechToTextFallback.serverFailure(for: VoiceServiceError.invalidResponse) == .service)
+        #expect(SpeechToTextFallback.serverFailure(for: CancellationError()) == nil)
+        #expect(SpeechToTextFallback.serverFailure(for: URLError(.cancelled)) == nil)
+    }
+
+    @Test("Missing-model message only when the server answered but on-device cannot work")
+    func fallbackOutcome() {
+        #expect(SpeechToTextFallback.localFailure(for: LocalSpeechFailure.unsupportedLanguage) == .modelMissing)
+        #expect(SpeechToTextFallback.localFailure(for: LocalSpeechFailure.modelDownloadFailed) == .modelDownloadFailed)
+        #expect(SpeechToTextFallback.localFailure(for: LocalSpeechFailure.noSpeech) == .other)
+        #expect(SpeechToTextFallback.outcome(server: .network, local: .modelMissing) == .network)
+        #expect(SpeechToTextFallback.outcome(server: .network, local: .modelDownloadFailed) == .network)
+        #expect(SpeechToTextFallback.outcome(server: .service, local: .modelMissing) == .missingModel)
+        #expect(SpeechToTextFallback.outcome(server: .service, local: .modelDownloadFailed) == .modelDownloadFailed)
+        #expect(SpeechToTextFallback.outcome(server: .network, local: .other) == .local)
+        #expect(SpeechToTextFallback.outcome(server: .service, local: .other) == .local)
+    }
 }

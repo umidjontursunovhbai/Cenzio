@@ -559,8 +559,8 @@
 				INFOPLIST_FILE = SmartSpend/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Cenzio;
 				INFOPLIST_KEY_NSFaceIDUsageDescription = "Confirm it is you before Cenzio deletes data.";
-				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Record expenses when you tap the microphone. Audio is recognized on this iPhone.";
-				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Turn your spoken expenses into editable text on this iPhone before you choose to send it to AI.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Record expenses when you tap the microphone. With your OK, the recording is sent to ElevenLabs only to turn it into text.";
+				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Turn your spoken expenses into text on this iPhone when the online speech-to-text service can't be reached.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -595,8 +595,8 @@
 				INFOPLIST_FILE = SmartSpend/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Cenzio;
 				INFOPLIST_KEY_NSFaceIDUsageDescription = "Confirm it is you before Cenzio deletes data.";
-				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Record expenses when you tap the microphone. Audio is recognized on this iPhone.";
-				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Turn your spoken expenses into editable text on this iPhone before you choose to send it to AI.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Record expenses when you tap the microphone. With your OK, the recording is sent to ElevenLabs only to turn it into text.";
+				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Turn your spoken expenses into text on this iPhone when the online speech-to-text service can't be reached.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;

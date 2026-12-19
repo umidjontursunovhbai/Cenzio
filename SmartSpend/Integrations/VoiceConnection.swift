@@ -31,8 +31,13 @@ private final class VoiceNoRedirects: NSObject, URLSessionTaskDelegate {
     }
 }
 
+struct VoiceTranscription: Decodable {
+    let text: String
+    let language: String?
+}
+
 enum VoiceAPI {
-    /// Cloudflare Worker in `voice-worker/`. It holds the OpenRouter key; the app holds no credential.
+    /// Cloudflare Worker in `voice-worker/`. It holds the OpenRouter and ElevenLabs keys; the app holds no credential.
     static let endpoint = URL(string: "https://cenzio-voice.cenzio.workers.dev")!
     static let privacyPolicyURL = URL(string: "https://umidjontursunovhbai.github.io/Cenzio/privacy.html")!
 
@@ -47,11 +52,14 @@ enum VoiceAPI {
         return URLSession(configuration: configuration, delegate: VoiceNoRedirects(), delegateQueue: nil)
     }()
 
-    static func request(path: String, body: Data) async throws -> Data {
+    /// The worker accepts recordings up to 3 MB.
+    static let maxAudioBytes = 3 * 1024 * 1024
+
+    static func request(path: String, body: Data, contentType: String = "application/json") async throws -> Data {
         var request = URLRequest(url: endpoint.appendingPathComponent(path))
         request.httpMethod = "POST"
         request.httpBody = body
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.setValue(contentType, forHTTPHeaderField: "Content-Type")
         do {
             let (data, response) = try await session.data(for: request)
             try Task.checkCancellation()
@@ -68,6 +76,19 @@ enum VoiceAPI {
         catch let error as VoiceServiceError { throw error }
         catch let error as URLError where error.code == .cancelled { throw CancellationError() }
         catch { throw VoiceServiceError.connection }
+    }
+
+    /// Sends the recording to ElevenLabs speech-to-text through the worker and returns the text.
+    /// The worker detects the language itself. An empty result means no speech was heard.
+    static func transcribe(fileURL: URL, contentType: String = "audio/mp4") async throws -> String {
+        let audio: Data
+        do { audio = try Data(contentsOf: fileURL) } catch { throw VoiceServiceError.invalidResponse }
+        guard !audio.isEmpty, audio.count <= maxAudioBytes else { throw VoiceServiceError.invalidResponse }
+        let data = try await request(path: "v1/transcribe", body: audio, contentType: contentType)
+        guard let response = try? JSONDecoder().decode(VoiceTranscription.self, from: data) else {
+            throw VoiceServiceError.invalidResponse
+        }
+        return response.text.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     static func drafts(text: String, categories: [UserCategory], currency: Currency, reference: Date, requestID: UUID) async throws -> VoiceDraftResponse {

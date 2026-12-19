@@ -175,6 +175,8 @@ logs/
 # Cloudflare Wrangler local state
 .wrangler/
 voice-worker/.wrangler/
+.dev.vars
+.dev.vars.*
 
 # Xcode archives (uploaded builds)
 *.xcarchive/

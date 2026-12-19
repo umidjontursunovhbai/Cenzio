@@ -11,6 +11,11 @@ final class ExpenseSpeechRecorder: ObservableObject {
     @Published private(set) var isAuthorizing = false
     @Published var message: String?
     @Published private(set) var audioLevel: Float = 0
+    /// A finished recording kept on this iPhone until the person agrees to send it.
+    @Published private(set) var hasHeldRecording = false
+    /// True when the person agreed to send the recording for speech-to-text.
+    /// Without it, `finish()` keeps the recording and waits for `transcribeHeldRecording()`.
+    var canUpload: @MainActor () -> Bool = { false }
     private var recorder: AVAudioRecorder?
     private var recordingURL: URL?
     private var locale = VoiceRecognitionLocale.fallback
@@ -36,12 +41,8 @@ final class ExpenseSpeechRecorder: ObservableObject {
             message = voiceText("Allow Speech Recognition for Cenzio in iPhone Settings, then try recording again.", "Разрешите распознавание речи для Cenzio в настройках iPhone, затем повторите запись.")
             return
         }
-        guard await VoiceRecognitionLocale.isUsable(locale) else {
-            guard !Task.isCancelled, generation == identifier else { return }
-            message = VoiceRecognitionLocale.missingModelMessage(locale)
-            return
-        }
-        guard !Task.isCancelled, generation == identifier else { return }
+        // No speech model check here: the server turns speech into text. The on-device
+        // model is only the fallback, checked after the server fails.
         let microphone = await AVAudioApplication.requestRecordPermission()
         guard !Task.isCancelled, generation == identifier else { return }
         guard microphone else {
@@ -55,12 +56,14 @@ final class ExpenseSpeechRecorder: ObservableObject {
             if let builtIn = session.availableInputs?.first(where: { $0.portType == .builtInMic }) {
                 try session.setPreferredInput(builtIn)
             }
-            let url = FileManager.default.temporaryDirectory.appendingPathComponent("smartspend-voice-\(UUID().uuidString).caf")
+            // AAC in an .m4a file: small enough to upload (about 250 KB for the 55 s limit)
+            // and readable by the on-device fallback.
+            let url = FileManager.default.temporaryDirectory.appendingPathComponent("smartspend-voice-\(UUID().uuidString).m4a")
             recordingURL = url
             let capture = try AVAudioRecorder(url: url, settings: [
-                AVFormatIDKey: kAudioFormatLinearPCM, AVSampleRateKey: 16000,
-                AVNumberOfChannelsKey: 1, AVLinearPCMBitDepthKey: 16,
-                AVLinearPCMIsFloatKey: false, AVLinearPCMIsBigEndianKey: false
+                AVFormatIDKey: kAudioFormatMPEG4AAC, AVSampleRateKey: 16000,
+                AVNumberOfChannelsKey: 1, AVEncoderBitRateKey: 32000,
+                AVEncoderAudioQualityKey: AVAudioQuality.high.rawValue
             ])
             capture.isMeteringEnabled = true
             guard capture.prepareToRecord(), capture.record() else { throw LocalSpeechFailure.emptyRecording }
@@ -94,6 +97,19 @@ final class ExpenseSpeechRecorder: ObservableObject {
         audioLevel = 0
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
         isRecording = false
+        guard recordingURL != nil else { return }
+        if canUpload() { transcribe() } else { hasHeldRecording = true }
+    }
+
+    /// Turns a recording kept while waiting for consent into text.
+    func transcribeHeldRecording() {
+        guard hasHeldRecording, !isRecording else { return }
+        hasHeldRecording = false
+        transcribe()
+    }
+
+    /// ElevenLabs speech-to-text through the Cenzio worker first; on-device Apple speech if that fails.
+    private func transcribe() {
         isFinishing = true
         let identifier = generation
         guard let url = recordingURL else { isFinishing = false; return }
@@ -107,7 +123,25 @@ final class ExpenseSpeechRecorder: ObservableObject {
                     self.isFinishing = false
                 }
             }
+            let serverFailure: SpeechToTextFallback.ServerFailure
             do {
+                let text = try await VoiceAPI.transcribe(fileURL: url, contentType: "audio/mp4")
+                guard !Task.isCancelled, self.generation == identifier else { return }
+                if text.isEmpty {
+                    self.message = self.peakPower < -70 ? Self.noAudioMessage : SpeechRecognitionFeedback.noSpeech
+                } else {
+                    self.transcript = text
+                    self.message = nil
+                }
+                return
+            } catch {
+                guard !Task.isCancelled, self.generation == identifier,
+                      let failure = SpeechToTextFallback.serverFailure(for: error) else { return }
+                serverFailure = failure
+            }
+            do {
+                guard await VoiceRecognitionLocale.isUsable(selectedLocale) else { throw LocalSpeechFailure.unsupportedLanguage }
+                guard !Task.isCancelled, self.generation == identifier else { return }
                 let text = try await LocalExpenseTranscriber.transcribe(fileURL: url, locale: selectedLocale) { [weak self] status in
                     guard self?.generation == identifier else { return }
                     self?.message = status
@@ -117,19 +151,28 @@ final class ExpenseSpeechRecorder: ObservableObject {
                 self.message = nil
             } catch {
                 guard !Task.isCancelled, self.generation == identifier else { return }
-                if case LocalSpeechFailure.unsupportedLanguage = error {
+                switch SpeechToTextFallback.outcome(server: serverFailure, local: SpeechToTextFallback.localFailure(for: error)) {
+                case .network:
+                    self.message = SpeechToTextFallback.networkMessage
+                case .missingModel:
                     self.message = VoiceRecognitionLocale.missingModelMessage(selectedLocale)
-                } else if case LocalSpeechFailure.modelDownloadFailed = error {
+                case .modelDownloadFailed:
                     self.message = VoiceRecognitionLocale.modelDownloadFailedMessage
-                } else if self.peakPower < -70 {
-                    self.message = voiceText("No microphone audio was captured. Check microphone access and try again.", "Звук с микрофона не записан. Проверьте доступ к микрофону и повторите.")
-                } else if error is LocalSpeechFailure {
-                    self.message = voiceText("Audio was recorded, but speech could not be transcribed. Please try again. Nothing was uploaded.", "Звук записан, но речь не распознана. Попробуйте ещё раз. Ничего не отправлено.")
-                } else {
-                    self.message = SpeechRecognitionFeedback.message(for: error as NSError)
+                case .local:
+                    if self.peakPower < -70 {
+                        self.message = Self.noAudioMessage
+                    } else if error is LocalSpeechFailure {
+                        self.message = voiceText("Audio was recorded, but speech could not be turned into text. Please try again.", "Звук записан, но речь не распознана. Попробуйте ещё раз.", "Ovoz yozildi, lekin nutqni matnga aylantirib bo‘lmadi. Qayta urinib ko‘ring.")
+                    } else {
+                        self.message = SpeechRecognitionFeedback.message(for: error as NSError)
+                    }
                 }
             }
         }
+    }
+
+    private static var noAudioMessage: String {
+        voiceText("No microphone audio was captured. Check microphone access and try again.", "Звук с микрофона не записан. Проверьте доступ к микрофону и повторите.", "Mikrofondan ovoz yozilmadi. Mikrofonga ruxsatni tekshiring va qayta urinib ko‘ring.")
     }
 
     func cancel() {
@@ -142,6 +185,7 @@ final class ExpenseSpeechRecorder: ObservableObject {
         recorder = nil
         if let url = recordingURL { try? FileManager.default.removeItem(at: url) }
         recordingURL = nil
+        hasHeldRecording = false
         audioLevel = 0
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
         isRecording = false
@@ -153,13 +197,13 @@ final class ExpenseSpeechRecorder: ObservableObject {
 
 enum SpeechRecognitionFeedback {
     static var noSpeech: String {
-        voiceText("No speech recognized. Please try recording again.", "Речь не распознана. Попробуйте записать ещё раз.")
+        voiceText("No speech heard. Try again.", "Речь не слышна. Попробуйте ещё раз.", "Ovoz eshitilmadi. Qayta urinib ko‘ring.")
     }
 
     static func message(for error: NSError) -> String {
         switch (error.domain, error.code) {
         case ("kLSRErrorDomain", 102):
-            return voiceText("The speech model is not installed. Enable Dictation in iPhone Settings → General → Keyboard, let its download finish, then retry. Audio was not uploaded.", "Модель речи не установлена. Включите диктовку: Настройки → Основные → Клавиатура, дождитесь загрузки и повторите. Аудио не отправлено.")
+            return voiceText("The speech model is not installed. Enable Dictation in iPhone Settings → General → Keyboard, let its download finish, then retry.", "Модель речи не установлена. Включите диктовку: Настройки → Основные → Клавиатура, дождитесь загрузки и повторите.", "Nutq modeli o‘rnatilmagan. iPhone Sozlamalar → Asosiy → Klaviatura bo‘limida Diktovkani yoqing, yuklanishini kuting va qayta urinib ko‘ring.")
         case ("kLSRErrorDomain", 201):
             return voiceText("Dictation is disabled. Enable it in iPhone Settings → General → Keyboard, then retry.", "Диктовка отключена. Включите её: Настройки → Основные → Клавиатура, затем повторите.")
         case ("kAFAssistantErrorDomain", 1700):
@@ -167,10 +211,56 @@ enum SpeechRecognitionFeedback {
         case ("kAFAssistantErrorDomain", 1110):
             return noSpeech
         case ("kAFAssistantErrorDomain", 1101), ("kAFAssistantErrorDomain", 1107):
-            return voiceText("The iPhone speech service stopped. Start a new recording to try again. Audio was not uploaded.", "Служба распознавания iPhone остановилась. Начните новую запись. Аудио не отправлено.")
+            return voiceText("The iPhone speech service stopped. Start a new recording to try again.", "Служба распознавания iPhone остановилась. Начните новую запись.", "iPhone nutq xizmati to‘xtadi. Qayta urinish uchun yangi yozuv boshlang.")
         default:
             // Never surface raw provider descriptions that may include user data.
             return voiceText("Speech recognition stopped. Tap the microphone to try again.", "Распознавание остановилось. Нажмите микрофон, чтобы повторить.", "Nutqni aniqlash to‘xtadi. Qayta urinish uchun mikrofonni bosing.")
         }
+    }
+}
+
+/// What to do when speech-to-text fails. Pure, so tests can run it without audio or network.
+enum SpeechToTextFallback {
+    /// Why the server (ElevenLabs through the Cenzio worker) gave no text.
+    enum ServerFailure: Equatable { case network, service }
+    /// Why the on-device fallback gave no text.
+    enum LocalFailure: Equatable { case modelMissing, modelDownloadFailed, other }
+    enum Outcome: Equatable { case network, missingModel, modelDownloadFailed, local }
+
+    /// nil means the work was cancelled: show nothing and do not fall back.
+    /// Every other server error (offline, timeout, 5xx, rate limit, bad reply) falls back to on-device speech.
+    static func serverFailure(for error: Error) -> ServerFailure? {
+        if error is CancellationError { return nil }
+        if let error = error as? URLError, error.code == .cancelled { return nil }
+        if case VoiceServiceError.connection = error { return .network }
+        return .service
+    }
+
+    static func localFailure(for error: Error) -> LocalFailure {
+        switch error {
+        case LocalSpeechFailure.unsupportedLanguage: return .modelMissing
+        case LocalSpeechFailure.modelDownloadFailed: return .modelDownloadFailed
+        default: return .other
+        }
+    }
+
+    /// The message to show after the server failed and on-device speech failed too.
+    /// The missing-model message shows only when the server answered but could not help;
+    /// when the server was unreachable and the model is missing, the fix is the internet.
+    static func outcome(server: ServerFailure, local: LocalFailure) -> Outcome {
+        switch (server, local) {
+        case (.network, .modelMissing), (.network, .modelDownloadFailed): return .network
+        case (.service, .modelMissing): return .missingModel
+        case (.service, .modelDownloadFailed): return .modelDownloadFailed
+        case (_, .other): return .local
+        }
+    }
+
+    static var networkMessage: String {
+        voiceText(
+            "Couldn't turn speech into text. Check your internet connection and try again.",
+            "Не удалось превратить речь в текст. Проверьте подключение к интернету и попробуйте снова.",
+            "Nutqni matnga aylantirib bo‘lmadi. Internet aloqasini tekshiring va qayta urinib ko‘ring."
+        )
     }
 }

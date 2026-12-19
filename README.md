@@ -18,7 +18,7 @@ The app has four tabs: **Dashboard, Expenses, Recurring and Settings**.
 
 ## Add an expense by voice
 
-Tap the **microphone** next to the **+** button on the Dashboard or Expenses tab. Speech is transcribed on the iPhone; audio is never uploaded. With your permission, the recognized text, your category names, currency and date are sent to an AI service, which prepares an expense for you to review. Nothing is saved until you tap Save. Voice entry currently supports English.
+Tap the **microphone** next to the **+** button on the Dashboard or Expenses tab. With your permission, the recording is sent to ElevenLabs only to turn your speech into text; it understands English, Russian, Uzbek and mixed speech. If ElevenLabs can't be reached, the iPhone turns the speech into text instead. Then the text, your category names, currency and date are sent to an AI service, which prepares an expense for you to review. Nothing is saved until you tap Save.
 
 ## Your data
 
