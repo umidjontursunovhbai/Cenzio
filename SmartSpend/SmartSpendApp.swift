@@ -51,7 +51,10 @@ final class SmartSpendAppDelegate: NSObject, UIApplicationDelegate {
         // Also covers UIKit-backed scrolling (Form, List) that SwiftUI's modifier may not reach.
         UIScrollView.appearance().showsVerticalScrollIndicator = false
         UIScrollView.appearance().showsHorizontalScrollIndicator = false
-        CloudSyncController.shared.start()
+        // Shows the stored Apple ID's own data; sync runs only while signed in.
+        let userID = AppleAccountStore.shared.account?.userID
+        ProfileSwitcher.shared.prepareAtLaunch(userID: userID)
+        if userID != nil { CloudSyncController.shared.start() }
         application.registerForRemoteNotifications()
         startUpdatePrompt()
         return true
@@ -71,7 +74,7 @@ final class SmartSpendAppDelegate: NSObject, UIApplicationDelegate {
 }
 
 /// Shows the welcome screen until the owner signs in with Apple or continues without an
-/// account. Expenses stay on device either way; this only decides which screen is visible.
+/// account. Each Apple ID sees only its own data (see `ProfileStore`).
 private struct AppRootView: View {
     @StateObject private var account = AppleAccountStore.shared
     @AppStorage(AppearanceMode.storageKey) private var appearance = AppearanceMode.system

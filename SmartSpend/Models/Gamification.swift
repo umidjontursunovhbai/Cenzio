@@ -232,6 +232,19 @@ class GamificationManager: ObservableObject {
         setupDefaultAchievements()
     }
 
+    /// UserDefaults keys that belong to one profile (see `ProfileStore`).
+    static let persistedKeys = ["achievements", "userLevel", "expenseStreak"]
+
+    /// Re-reads progress after the stored profile was swapped; missing keys mean no progress.
+    func reload() {
+        achievements = []
+        recentUnlocks = []
+        userLevel = UserLevel()
+        expenseStreak = ExpenseStreak()
+        loadData()
+        setupDefaultAchievements()
+    }
+
     /// Clear earned progress in memory and on disk without removing app preferences.
     func reset() {
         achievements = []

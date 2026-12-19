@@ -595,7 +595,7 @@ extension String {
             "account_email": "Email",
             "account_sign_out": "Sign Out",
             "account_sign_out_confirm_title": "Sign out of Cenzio?",
-            "account_sign_out_confirm_message": "Your expenses stay on this iPhone, and you can keep using Cenzio without an account.",
+            "account_sign_out_confirm_message": "Your data is saved for this account and comes back when you sign in again. This iPhone will show the welcome screen.",
             "account_local_data_footer": "Your expenses are stored on this iPhone and in your own iCloud. Signing out doesn't delete them.",
             "account_sign_in_footer": "Signing in is optional. Cenzio works the same without an account.",
             "account_delete": "Delete Account",

@@ -53,6 +53,8 @@ final class AppleAccountStore: ObservableObject {
 
     private let keychain = AppleAccountKeychain(service: "ai.humblebee.smartspend.apple-account")
     private var revocationObserver: NSObjectProtocol?
+    /// A sign-in or sign-out is swapping the stored profile; credential checks wait for it.
+    private var isSwitchingProfile = false
     private static let skippedSignInKey = "account.skippedSignIn"
 
     private init() {
@@ -89,10 +91,17 @@ final class AppleAccountStore: ObservableObject {
             let merged = Self.merge(stored: keychain.load(), incoming: incoming)
             keychain.save(merged)
             errorMessage = nil
-            #if DEBUG
-            debugShowsOnboarding = false
-            #endif
-            state = .signedIn(merged)
+            isSwitchingProfile = true
+            Task {
+                // This Apple ID's own data is in place before the app shows it.
+                await ProfileSwitcher.shared.activate(userID: merged.userID)
+                #if DEBUG
+                debugShowsOnboarding = false
+                #endif
+                state = .signedIn(merged)
+                isSwitchingProfile = false
+                CloudSyncController.shared.start()
+            }
         case .failure(let error):
             if Self.isCancellation(error) {
                 errorMessage = nil
@@ -111,20 +120,31 @@ final class AppleAccountStore: ObservableObject {
         setSkippedSignIn(true)
     }
 
-    /// Signing out keeps the owner in the app, signed out.
+    /// Signing out parks this account's data on the iPhone and shows the welcome screen.
+    /// Signing in again with the same Apple ID brings the data back.
     func signOut() {
-        keychain.delete()
-        errorMessage = nil
-        setSkippedSignIn(true)
-        state = .signedOut
+        Task { await endSession() }
     }
 
-    /// After account deletion: forget the Apple ID and show the welcome screen again.
+    /// After account deletion: forget the Apple ID, drop its parked data, show the welcome screen.
     func forgetAccount() {
+        let userID = account?.userID ?? keychain.load()?.userID
+        Task {
+            await endSession()
+            if let userID { ProfileSwitcher.shared.removeSavedProfile(userID: userID) }
+        }
+    }
+
+    /// Stops sync and swaps to the guest profile before the session ends, so the welcome
+    /// screen and a later "Continue without account" never show this account's data.
+    private func endSession() async {
+        isSwitchingProfile = true
+        await ProfileSwitcher.shared.activate(userID: nil)
         keychain.delete()
         errorMessage = nil
         setSkippedSignIn(false)
         state = .signedOut
+        isSwitchingProfile = false
     }
 
     private func setSkippedSignIn(_ skipped: Bool) {
@@ -134,6 +154,7 @@ final class AppleAccountStore: ObservableObject {
 
     /// Re-validates the stored Apple ID with Apple. Call on launch and when the app becomes active.
     func refreshCredentialState() async {
+        guard !isSwitchingProfile else { return }
         guard let stored = keychain.load() else {
             state = .signedOut
             return
@@ -145,14 +166,16 @@ final class AppleAccountStore: ObservableObject {
         } catch {
             outcome = .failed
         }
-        // The keychain may have been cleared while the check was in flight.
+        // The keychain may have been cleared, or a sign-in started, while the check was in flight.
+        guard !isSwitchingProfile else { return }
         let current = keychain.load()
-        state = Self.resolve(outcome, stored: current)
-        if case .signedOut = state, current != nil {
-            keychain.delete()
-            // revoked while the app was closed: same as signOut(), stay in the app signed out
-            setSkippedSignIn(true)
+        let resolved = Self.resolve(outcome, stored: current)
+        if case .signedOut = resolved, current != nil {
+            // revoked while the app was closed: same as signOut()
+            await endSession()
+            return
         }
+        state = resolved
     }
 
     // MARK: - Pure rules (unit-tested)

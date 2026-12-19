@@ -42,10 +42,22 @@ final class CloudSyncController: ObservableObject {
     /// Local edits are batched so a burst of saves becomes one diff and one upload.
     private static let localChangeDelay: Duration = .seconds(5)
     private var accountObserver: NSObjectProtocol?
+    /// Sync runs only for a signed-in Apple ID; `stop()` turns this off until `start()`.
+    private var isEnabled = false
+    /// Local edits get this long to upload before sync stops for a profile switch.
+    private static let stopSendTimeout: Duration = .seconds(3)
 
     private enum Keys {
         static let lastSyncedAt = "cloudSync.lastSyncedAt"
         static let zoneCreated = "cloudSync.zoneCreated"
+    }
+
+    /// Per-profile sync state (see `ProfileStore`): these keys and files swap with the data.
+    nonisolated static let slotDefaultsKeys = ["cloudSync.lastSyncedAt", "cloudSync.zoneCreated"]
+    nonisolated static let slotFileNames = ["metadata.json", "engine-state.json", "pending.json"]
+    nonisolated static var storageDirectory: URL {
+        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("CloudSync", isDirectory: true)
     }
 
     /// Unit tests and UI tests run with the app as host; keep them off the network.
@@ -57,22 +69,32 @@ final class CloudSyncController: ObservableObject {
     private init(dataManager: DataManager = .shared, defaults: UserDefaults = .standard) {
         self.dataManager = dataManager
         self.defaults = defaults
-        directory = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("CloudSync", isDirectory: true)
+        directory = Self.storageDirectory
         // Sync is always on; drop the switch an earlier build stored.
         defaults.removeObject(forKey: "cloudSync.enabled")
-        lastSyncedAt = defaults.object(forKey: Keys.lastSyncedAt) as? Date
-        if let data = try? Data(contentsOf: metadataURL),
-           let decoded = try? JSONDecoder().decode(CloudSyncMetadata.self, from: data) {
-            metadata = decoded
-        }
+        reloadSlotState()
     }
 
     // MARK: - Lifecycle
 
-    /// Called once at launch. Safe to call again.
+    /// Reads the active profile's sync state after a profile swap. Only while stopped.
+    func reloadSlotState() {
+        guard engine == nil else { return }
+        lastSyncedAt = defaults.object(forKey: Keys.lastSyncedAt) as? Date
+        if let data = try? Data(contentsOf: metadataURL),
+           let decoded = try? JSONDecoder().decode(CloudSyncMetadata.self, from: data) {
+            metadata = decoded
+        } else {
+            metadata = CloudSyncMetadata()
+        }
+        lastError = nil
+        accountMismatch = false
+    }
+
+    /// Starts sync for a signed-in Apple ID (at launch and after sign-in). Safe to call again.
     func start() {
         guard !Self.isDisabledForTesting else { return }
+        isEnabled = true
         dataManager.onLocalDataPersisted = { [weak self] in
             Task { @MainActor in self?.localDataDidChange() }
         }
@@ -84,6 +106,28 @@ final class CloudSyncController: ObservableObject {
             }
         }
         Task { await startEngineIfPossible() }
+    }
+
+    /// Stops sync before the visible profile changes. Pending local edits get a short chance
+    /// to upload first (unless `sendPending` is false); what is still pending is kept for this
+    /// profile's next start. Events the old engine sends later are ignored (`handle` checks
+    /// the engine), so they never write into the next profile's files.
+    func stop(sendPending: Bool = true) async {
+        isEnabled = false
+        debounce?.cancel()
+        guard let engine else { return }
+        if sendPending {
+            captureLocalChanges()
+            await Self.wait(atMost: Self.stopSendTimeout) { _ = try? await engine.sendChanges() }
+        }
+        guard engine === self.engine else { return }
+        await engine.cancelOperations()
+        guard engine === self.engine else { return }
+        if sendPending { savePending(engine.state.pendingRecordZoneChanges) }
+        self.engine = nil
+        delegateBridge = nil
+        activity = 0
+        status = .checking
     }
 
     func sceneDidBecomeActive() {
@@ -120,7 +164,10 @@ final class CloudSyncController: ObservableObject {
     /// reachable but the delete could not be sent, so nothing is half deleted.
     func deleteAllCloudData() async throws {
         debounce?.cancel()
-        if engine == nil { await startEngineIfPossible() }
+        if engine == nil {
+            isEnabled = true // only offered to a signed-in owner
+            await startEngineIfPossible()
+        }
         guard let engine else { return } // No iCloud account: nothing is stored there.
         engine.state.remove(pendingRecordZoneChanges: engine.state.pendingRecordZoneChanges)
         engine.state.add(pendingDatabaseChanges: [.deleteZone(CloudSyncRecordMapper.zoneID)])
@@ -136,9 +183,9 @@ final class CloudSyncController: ObservableObject {
     // MARK: - Engine
 
     private func startEngineIfPossible() async {
-        guard engine == nil else { return }
+        guard isEnabled, engine == nil else { return }
         guard await refreshAccountStatus() else { return }
-        guard engine == nil else { return }
+        guard isEnabled, engine == nil else { return }
 
         let bridge = CloudSyncEngineDelegateBridge(controller: self)
         var configuration = CKSyncEngine.Configuration(
@@ -154,16 +201,33 @@ final class CloudSyncController: ObservableObject {
         if !defaults.bool(forKey: Keys.zoneCreated) {
             engine.state.add(pendingDatabaseChanges: [.saveZone(CKRecordZone(zoneID: CloudSyncRecordMapper.zoneID))])
         }
+        restorePending(on: engine)
         // First run uploads everything; later runs upload what changed while the app was closed.
         captureLocalChanges()
         lastForegroundFetch = Date()
         do {
             try await engine.fetchChanges()
             try await engine.sendChanges()
+            guard engine === self.engine else { return } // stopped meanwhile
             markSynced()
         } catch {
+            guard engine === self.engine else { return }
             fail(error)
         }
+    }
+
+    /// The device's iCloud account was switched to another one. This profile's sync state
+    /// belongs to the old account, so it is dropped and nothing local is uploaded; the
+    /// Apple ID session is checked again and sync restarts for a signed-in owner.
+    private func iCloudAccountSwitched() async {
+        await stop(sendPending: false)
+        try? FileManager.default.removeItem(at: stateURL)
+        try? FileManager.default.removeItem(at: pendingURL)
+        metadata.resetServerState()
+        saveMetadata()
+        defaults.set(false, forKey: Keys.zoneCreated)
+        await AppleAccountStore.shared.refreshCredentialState()
+        if AppleAccountStore.shared.account != nil { start() }
     }
 
     /// The device's iCloud account changed (signed in/out in Settings).
@@ -239,10 +303,13 @@ final class CloudSyncController: ObservableObject {
 
         case .accountChange(let change):
             switch change.changeType {
-            case .signIn, .switchAccounts:
-                // Local data is kept and merged into this account's iCloud data.
+            case .signIn:
+                // iCloud became available on this device: the owner's data is merged into it.
                 accountMismatch = false
                 queueAllForUpload(engine)
+            case .switchAccounts:
+                accountMismatch = false
+                Task { await self.iCloudAccountSwitched() }
             case .signOut:
                 metadata.resetServerState()
                 saveMetadata()
@@ -453,6 +520,53 @@ final class CloudSyncController: ObservableObject {
 
     private var metadataURL: URL { directory.appendingPathComponent("metadata.json") }
     private var stateURL: URL { directory.appendingPathComponent("engine-state.json") }
+    /// Changes still pending when sync stopped for a profile switch.
+    private var pendingURL: URL { directory.appendingPathComponent("pending.json") }
+
+    private struct PendingChanges: Codable {
+        var saves: [String]
+        var deletes: [String]
+    }
+
+    private func savePending(_ changes: [CKSyncEngine.PendingRecordZoneChange]) {
+        var pending = PendingChanges(saves: [], deletes: [])
+        for change in changes {
+            switch change {
+            case .saveRecord(let id): pending.saves.append(id.recordName)
+            case .deleteRecord(let id): pending.deletes.append(id.recordName)
+            @unknown default: break
+            }
+        }
+        guard !pending.saves.isEmpty || !pending.deletes.isEmpty else {
+            try? FileManager.default.removeItem(at: pendingURL)
+            return
+        }
+        write(try? JSONEncoder().encode(pending), to: pendingURL)
+    }
+
+    private func restorePending(on engine: CKSyncEngine) {
+        guard let data = try? Data(contentsOf: pendingURL),
+              let pending = try? JSONDecoder().decode(PendingChanges.self, from: data) else { return }
+        engine.state.add(pendingRecordZoneChanges:
+            pending.saves.map { .saveRecord(CloudSyncRecordMapper.recordID($0)) }
+            + pending.deletes.map { .deleteRecord(CloudSyncRecordMapper.recordID($0)) })
+        try? FileManager.default.removeItem(at: pendingURL)
+    }
+
+    /// Runs `work` but returns after `limit` even if it is still running.
+    private static func wait(atMost limit: Duration, for work: @escaping @MainActor () async -> Void) async {
+        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+            let once = ResumeOnce(continuation)
+            Task { @MainActor in
+                await work()
+                once.resume()
+            }
+            Task { @MainActor in
+                try? await Task.sleep(for: limit)
+                once.resume()
+            }
+        }
+    }
 
     private func saveMetadata() {
         write(try? JSONEncoder().encode(metadata), to: metadataURL)
@@ -475,6 +589,18 @@ final class CloudSyncController: ObservableObject {
         } catch {
             logger.error("Could not save sync state: \(error.localizedDescription, privacy: .public)")
         }
+    }
+}
+
+/// Resumes a continuation once; both callers run on the main actor.
+private final class ResumeOnce: @unchecked Sendable {
+    private var continuation: CheckedContinuation<Void, Never>?
+
+    init(_ continuation: CheckedContinuation<Void, Never>) { self.continuation = continuation }
+
+    @MainActor func resume() {
+        continuation?.resume()
+        continuation = nil
     }
 }
 
