@@ -197,7 +197,7 @@ final class ExpenseSpeechRecorder: ObservableObject {
 
 enum SpeechRecognitionFeedback {
     static var noSpeech: String {
-        voiceText("No speech recognized. Please try recording again.", "Речь не распознана. Попробуйте записать ещё раз.")
+        voiceText("No speech heard. Try again.", "Речь не слышна. Попробуйте ещё раз.", "Ovoz eshitilmadi. Qayta urinib ko‘ring.")
     }
 
     static func message(for error: NSError) -> String {

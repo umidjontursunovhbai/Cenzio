@@ -238,6 +238,14 @@ final class InlineVoiceExpenseController: ObservableObject {
         audioLevel = speech.audioLevel
         isRecording = speech.isRecording || speech.isAuthorizing
         if !speech.transcript.isEmpty { transcript = speech.transcript }
+        if let spoken = speech.message, spoken == SpeechRecognitionFeedback.noSpeech {
+            // Nothing was heard: a short pill that hides itself, not the big card.
+            speech.message = nil
+            message = nil
+            isVisible = false
+            notice = spoken
+            return
+        }
         if speech.isRecording || speech.isAuthorizing || speech.isFinishing || transcript.isEmpty { message = speech.message }
         if speech.isFinishing && !isProcessing { finishTranscription() }
         if speech.hasHeldRecording && !speech.isRecording { askConsentForRecording() }
