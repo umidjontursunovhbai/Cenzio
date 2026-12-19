@@ -11,6 +11,10 @@ simple = { limit = 10, period = 60 }
 
 [vars]
 MODEL = "openai/gpt-6-luna"
+# ElevenLabs speech-to-text model for POST /v1/transcribe.
+STT_MODEL = "scribe_v1"
 
-# Secret, set once with: npx wrangler secret put OPENROUTER_API_KEY
-# Never commit it, put it in this file, or paste it in chat.
+# Secrets, set once with:
+#   npx wrangler secret put OPENROUTER_API_KEY
+#   npx wrangler secret put ELEVENLABS_API_KEY
+# Never commit them, put them in this file, or paste them in chat.

@@ -18,7 +18,7 @@ Your records are synced automatically to the private iCloud database of the iClo
 
 ## Voice and AI expense drafts
 
-Voice recording starts only when you tap the microphone and grant permission. Audio is transcribed on your device and deleted afterwards; it is never uploaded. The first time you use AI expense preparation, Cenzio asks for permission to send the recognized text, your category names and identifiers, currency, reference date and time zone to an AI provider (OpenRouter/OpenAI) through Cenzio's server. Past expenses, income, budgets and audio are not sent. Cenzio's server does not store or log this text. The AI provider's own retention policies apply. Nothing is saved until you review the draft and tap Save.
+Voice recording starts only when you tap the microphone and grant permission. The first time you use voice expenses, Cenzio asks for permission to send the recording through Cenzio's server to ElevenLabs, our speech-to-text provider. The audio is used only to turn your speech into text. If ElevenLabs can't be reached, the speech is turned into text on your device instead. The recording is deleted from your device after transcription or cancellation, and Cenzio's server does not store or log it. ElevenLabs' own retention policy applies. The recognized text, your category names and identifiers, currency, reference date and time zone are then sent to an AI provider (OpenRouter/OpenAI) through Cenzio's server. Past expenses, income and budgets are not sent, and audio is not sent to the AI provider. Cenzio's server does not store or log this text. The AI provider's own retention policies apply. Nothing is saved until you review the draft and tap Save.
 
 ## Imports and exports
 

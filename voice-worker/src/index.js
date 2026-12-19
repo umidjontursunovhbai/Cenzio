@@ -1,8 +1,20 @@
-// Cenzio voice drafts: transcript -> review-only expense drafts via OpenRouter.
+// Cenzio voice: recorded audio -> text via ElevenLabs speech-to-text, and
+// transcript -> review-only expense drafts via OpenRouter.
 // Port of mcp-server/src/smartspend_mcp/interpreter.py. Stateless: nothing is
-// stored or logged; the OpenRouter key lives only in the Worker secret.
+// stored or logged; the provider keys live only in Worker secrets.
 
 const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
+const ELEVENLABS_STT_URL = "https://api.elevenlabs.io/v1/speech-to-text";
+const MAX_AUDIO_BYTES = 3 * 1024 * 1024;
+const MAX_STT_RESPONSE_BYTES = 1_048_576;
+const AUDIO_TYPES = new Map([
+  ["audio/mp4", "m4a"],
+  ["audio/m4a", "m4a"],
+  ["audio/x-m4a", "m4a"],
+  ["audio/aac", "aac"],
+  ["audio/wav", "wav"],
+  ["audio/mpeg", "mp3"],
+]);
 const MAX_BODY_BYTES = 65_536;
 const MAX_RESPONSE_BYTES = 65_536;
 const MAX_TRANSACTIONS = 10;
@@ -57,6 +69,7 @@ require human review and are never authorization to save or change any record.`;
 
 class InputError extends Error {}
 class ProviderError extends Error {}
+class TooLargeError extends Error {}
 
 function reply(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -65,7 +78,7 @@ function reply(data, status = 200) {
   });
 }
 
-async function readLimited(stream, limit, error) {
+async function readBytes(stream, limit, error) {
   const reader = stream.getReader();
   const chunks = [];
   let size = 0;
@@ -85,7 +98,11 @@ async function readLimited(stream, limit, error) {
     bytes.set(chunk, offset);
     offset += chunk.byteLength;
   }
-  return new TextDecoder().decode(bytes);
+  return bytes;
+}
+
+async function readLimited(stream, limit, error) {
+  return new TextDecoder().decode(await readBytes(stream, limit, error));
 }
 
 function boundedText(value, limit) {
@@ -246,11 +263,66 @@ async function interpret(input, env) {
   }
 }
 
-async function drafts(request, env) {
+async function overLimit(request, env) {
   const client = request.headers.get("CF-Connecting-IP") || "unknown";
-  if (env.BURST && !(await env.BURST.limit({ key: client })).success) {
-    return reply({ error: "usage_limit", message: "Too many requests. Try again in a minute." }, 429);
+  return env.BURST && !(await env.BURST.limit({ key: client })).success;
+}
+
+const LIMIT_REPLY = { error: "usage_limit", message: "Too many requests. Try again in a minute." };
+
+async function speechToText(audio, contentType, env) {
+  const form = new FormData();
+  form.append("model_id", env.STT_MODEL || "scribe_v1");
+  form.append("tag_audio_events", "false");
+  form.append("file", new Blob([audio], { type: contentType }), "speech." + AUDIO_TYPES.get(contentType));
+  let response;
+  try {
+    // No retries (unexpected spend) and no redirects (credential leak).
+    response = await fetch(ELEVENLABS_STT_URL, {
+      method: "POST",
+      redirect: "manual",
+      headers: { "xi-api-key": env.ELEVENLABS_API_KEY },
+      body: form,
+      signal: AbortSignal.timeout(20_000),
+    });
+  } catch {
+    throw new ProviderError();
   }
+  if (response.status !== 200 || !response.body) throw new ProviderError();
+  try {
+    const result = JSON.parse(await readLimited(response.body, MAX_STT_RESPONSE_BYTES, new ProviderError()));
+    if (!result || typeof result.text !== "string") throw new ProviderError();
+    const language = typeof result.language_code === "string" ? result.language_code.slice(0, 16) : "";
+    return { text: result.text.trim().slice(0, 4000), language };
+  } catch {
+    throw new ProviderError();
+  }
+}
+
+async function transcribe(request, env) {
+  if (await overLimit(request, env)) return reply(LIMIT_REPLY, 429);
+  const contentType = (request.headers.get("Content-Type") || "").split(";")[0].trim().toLowerCase();
+  if (!AUDIO_TYPES.has(contentType)) return reply({ error: "unsupported_media_type" }, 415);
+  const declared = Number(request.headers.get("Content-Length") || "0");
+  if (declared > MAX_AUDIO_BYTES) return reply({ error: "too_large" }, 413);
+  let audio;
+  try {
+    if (!request.body) throw new InputError();
+    audio = await readBytes(request.body, MAX_AUDIO_BYTES, new TooLargeError());
+    if (audio.byteLength === 0) throw new InputError();
+  } catch (error) {
+    if (error instanceof TooLargeError) return reply({ error: "too_large" }, 413);
+    return reply({ error: "invalid_input" }, 400);
+  }
+  try {
+    return reply(await speechToText(audio, contentType, env));
+  } catch {
+    return reply({ error: "provider_failed", message: "Speech could not be turned into text." }, 502);
+  }
+}
+
+async function drafts(request, env) {
+  if (await overLimit(request, env)) return reply(LIMIT_REPLY, 429);
   let input;
   try {
     if ((request.headers.get("Content-Type") || "").split(";")[0] !== "application/json" || !request.body) throw new InputError();
@@ -273,6 +345,11 @@ export default {
       if (request.method !== "POST") return reply({ error: "method_not_allowed" }, 405);
       if (!env.OPENROUTER_API_KEY) return reply({ error: "not_configured" }, 503);
       return drafts(request, env);
+    }
+    if (pathname === "/v1/transcribe") {
+      if (request.method !== "POST") return reply({ error: "method_not_allowed" }, 405);
+      if (!env.ELEVENLABS_API_KEY) return reply({ error: "not_configured" }, 503);
+      return transcribe(request, env);
     }
     return reply({ error: "not_found" }, 404);
   },

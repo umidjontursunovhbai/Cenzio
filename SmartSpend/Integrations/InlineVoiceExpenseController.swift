@@ -2,10 +2,13 @@ import SwiftUI
 import Combine
 import AVFoundation
 
-/// Local audio/STT, then one explicit GPT-6 Luna request through the Cenzio Worker. No local semantic fallback.
+/// Recording, then speech-to-text (ElevenLabs through the Cenzio Worker, on-device Apple speech as fallback),
+/// then one explicit GPT-6 Luna request through the Cenzio Worker. No local semantic fallback.
 @MainActor
 final class InlineVoiceExpenseController: ObservableObject {
     typealias Prepare = @MainActor (String, [UserCategory], Currency, Date, UUID) async throws -> VoiceDraftResponse
+    /// v2 covers sending the recording to ElevenLabs for speech-to-text, so v1 users are asked again.
+    static let consentKey = "voice.gpt6luna.textConsent.v2"
     @Published private(set) var isRecording = false
     @Published private(set) var isProcessing = false
     @Published private(set) var transcript = ""
@@ -49,6 +52,7 @@ final class InlineVoiceExpenseController: ObservableObject {
     }) {
         self.defaults = defaults
         self.prepare = prepare
+        speech.canUpload = { [weak self] in self?.hasConsent ?? false }
         speech.objectWillChange.sink { [weak self] in Task { @MainActor [weak self] in self?.refresh() } }.store(in: &subscriptions)
         NotificationCenter.default.publisher(for: UIApplication.didEnterBackgroundNotification)
             .sink { [weak self] _ in Task { @MainActor [weak self] in self?.cancel() } }.store(in: &subscriptions)
@@ -90,7 +94,18 @@ final class InlineVoiceExpenseController: ObservableObject {
         if speech.isAuthorizing { cancel(); return }
         work?.cancel()
         speech.finish()
-        finishTranscription()
+        if speech.hasHeldRecording { askConsentForRecording() } else { finishTranscription() }
+    }
+
+    private var hasConsent: Bool { defaults.bool(forKey: Self.consentKey) }
+
+    /// The recording stays on this iPhone until the person agrees to send it.
+    private func askConsentForRecording() {
+        guard !isProcessing, !needsAIConsent else { return }
+        isRecording = false
+        isVisible = true
+        message = nil
+        needsAIConsent = true
     }
 
     private func finishTranscription() {
@@ -124,7 +139,7 @@ final class InlineVoiceExpenseController: ObservableObject {
         guard !trimmed.isEmpty, trimmed.count <= 4000 else { return }
         transcript = trimmed
         isVisible = true
-        guard defaults.bool(forKey: "voice.gpt6luna.textConsent.v1") else {
+        guard hasConsent else {
             needsAIConsent = true
             return
         }
@@ -132,15 +147,20 @@ final class InlineVoiceExpenseController: ObservableObject {
     }
 
     func allowAI() {
-        defaults.set(true, forKey: "voice.gpt6luna.textConsent.v1")
+        defaults.set(true, forKey: Self.consentKey)
         needsAIConsent = false
-        runAI()
+        if speech.hasHeldRecording {
+            speech.transcribeHeldRecording()
+            finishTranscription()
+        } else {
+            runAI()
+        }
     }
 
     func retry() { guard canRetry, !isProcessing else { return }; runAI() }
 
     private func runAI() {
-        guard !isProcessing, !transcript.isEmpty, defaults.bool(forKey: "voice.gpt6luna.textConsent.v1") else { return }
+        guard !isProcessing, !transcript.isEmpty, hasConsent else { return }
         isProcessing = true
         canRetry = false
         message = nil // The inline processing label already shows progress.
@@ -218,6 +238,7 @@ final class InlineVoiceExpenseController: ObservableObject {
         if !speech.transcript.isEmpty { transcript = speech.transcript }
         if speech.isRecording || speech.isAuthorizing || speech.isFinishing || transcript.isEmpty { message = speech.message }
         if speech.isFinishing && !isProcessing { finishTranscription() }
+        if speech.hasHeldRecording && !speech.isRecording { askConsentForRecording() }
     }
 }
 
@@ -355,7 +376,11 @@ struct InlineVoiceExpenseStatus: View {
                         .accessibilityIdentifier("voice.speech-message")
                 }
                 if controller.needsAIConsent {
-                    Text(voiceText("To prepare drafts, the recognized text, your category names, currency and date are sent through Cenzio's server to OpenRouter, which uses an OpenAI model. Audio and expense history stay on your iPhone. Nothing is saved until you tap Save.", "Для подготовки черновиков распознанный текст, названия категорий, валюта и дата отправляются через сервер Cenzio в OpenRouter, который использует модель OpenAI. Аудио и история расходов остаются на iPhone. Ничего не сохраняется, пока вы не нажмёте «Сохранить».")).font(.footnote)
+                    Text(voiceText(
+                        "Your recording is sent through Cenzio's server to ElevenLabs, only to turn your speech into text. Then the text, your category names, currency and date are sent to OpenRouter, which uses an OpenAI model, to prepare drafts. Your expense history stays on your iPhone. Nothing is saved until you tap Save.",
+                        "Запись отправляется через сервер Cenzio в ElevenLabs только для того, чтобы превратить речь в текст. Затем текст, названия категорий, валюта и дата отправляются в OpenRouter, который использует модель OpenAI, для подготовки черновиков. История расходов остаётся на iPhone. Ничего не сохраняется, пока вы не нажмёте «Сохранить».",
+                        "Yozuv Cenzio serveri orqali ElevenLabs’ga faqat nutqingizni matnga aylantirish uchun yuboriladi. Keyin matn, kategoriya nomlari, valyuta va sana qoralama tayyorlash uchun OpenAI modelidan foydalanadigan OpenRouter’ga yuboriladi. Xarajatlar tarixingiz iPhone’da qoladi. Saqlash tugmasini bosmaguningizcha hech narsa saqlanmaydi."
+                    )).font(.footnote)
                     Link(voiceText("Privacy Policy", "Политика конфиденциальности"), destination: VoiceAPI.privacyPolicyURL)
                         .font(.footnote)
                     Button { controller.allowAI() } label: {
