@@ -30,19 +30,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Record expenses when you tap the microphone. With your OK, the recording is sent to ElevenLabs only to turn it into text."
+            "value": "Record expenses when you tap the microphone. The recording is sent to ElevenLabs to turn it into text, and the text to an AI service to prepare the expense."
           }
         },
         "uz": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mikrofonni bosganingizda xarajatlar yozib olinadi. Roziligingiz bilan yozuv faqat matnga aylantirish uchun ElevenLabs’ga yuboriladi."
+            "value": "Mikrofonni bosganingizda xarajatlar yozib olinadi. Yozuv matnga aylantirish uchun ElevenLabs’ga, matn esa xarajatni tayyorlash uchun AI xizmatiga yuboriladi."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Запись расходов, когда вы нажимаете на микрофон. С вашего согласия запись отправляется в ElevenLabs только для того, чтобы превратить её в текст."
+            "value": "Запись расходов, когда вы нажимаете на микрофон. Запись отправляется в ElevenLabs, чтобы превратить её в текст, а текст отправляется в ИИ-сервис для подготовки расхода."
           }
         }
       }

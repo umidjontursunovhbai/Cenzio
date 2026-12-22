@@ -559,7 +559,7 @@
 				INFOPLIST_FILE = SmartSpend/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Cenzio;
 				INFOPLIST_KEY_NSFaceIDUsageDescription = "Confirm it is you before Cenzio deletes data.";
-				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Record expenses when you tap the microphone. With your OK, the recording is sent to ElevenLabs only to turn it into text.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Record expenses when you tap the microphone. The recording is sent to ElevenLabs to turn it into text, and the text to an AI service to prepare the expense.";
 				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Turn your spoken expenses into text on this iPhone when the online speech-to-text service can't be reached.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -595,7 +595,7 @@
 				INFOPLIST_FILE = SmartSpend/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Cenzio;
 				INFOPLIST_KEY_NSFaceIDUsageDescription = "Confirm it is you before Cenzio deletes data.";
-				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Record expenses when you tap the microphone. With your OK, the recording is sent to ElevenLabs only to turn it into text.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Record expenses when you tap the microphone. The recording is sent to ElevenLabs to turn it into text, and the text to an AI service to prepare the expense.";
 				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Turn your spoken expenses into text on this iPhone when the online speech-to-text service can't be reached.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
