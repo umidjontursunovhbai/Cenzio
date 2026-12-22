@@ -256,7 +256,7 @@ async function interpret(input, env) {
     const choices = envelope.choices;
     if (!Array.isArray(choices) || choices.length !== 1 || choices[0].finish_reason !== "stop") throw new ProviderError();
     const message = choices[0].message;
-    if (message.refusal || message.tool_calls || typeof message.content !== "string") throw new ProviderError();
+    if (message.refusal || message.tool_calls?.length || typeof message.content !== "string") throw new ProviderError();
     return validateDrafts(JSON.parse(message.content), input);
   } catch {
     throw new ProviderError();
