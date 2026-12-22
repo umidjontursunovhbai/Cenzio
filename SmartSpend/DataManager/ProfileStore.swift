@@ -58,13 +58,10 @@ struct ProfileStore {
 
     /// A swap parked the active slot but could not load the other one. The normal keys are
     /// not the active slot's data then, so they must never be saved over its parked copy.
-    private var isActiveSlotParked: Bool {
+    var isActiveSlotParked: Bool {
         standardDefaults.string(forKey: Keys.swapTarget) != nil
             && standardDefaults.string(forKey: Keys.swapPhase) == Phase.loading
     }
-
-    /// A swap was cut off, so the normal keys may hold a mix of two profiles.
-    var isSwapInterrupted: Bool { standardDefaults.string(forKey: Keys.swapTarget) != nil }
 
     /// First launch of this version: whatever is stored now belongs to the current session.
     /// Nothing is moved, so nobody loses data.
@@ -256,9 +253,10 @@ final class ProfileSwitcher {
         store.removeSavedSlot(ProfileStore.slot(forUserID: userID))
     }
 
-    /// Expenses added from the widget belong to the profile shown now, so they are taken before a swap.
-    private func drainWidgetInbox() {
-        guard !store.isSwapInterrupted else { return }
+    /// Expenses added from the widget belong to the profile shown now, so they are taken before
+    /// a swap. While another profile is still loading they wait in the inbox.
+    func drainWidgetInbox() {
+        guard !store.isActiveSlotParked else { return }
         DataManager.shared.drainWidgetInbox()
     }
 

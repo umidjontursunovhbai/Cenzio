@@ -78,6 +78,20 @@ struct DayMoneyTests {
         #expect(after.state == .left(40, share: 1))
     }
 
+    @Test("A recorded bill stays a bill after its schedule is deleted")
+    func deletedBill() {
+        var rent = expense(20, date(12, 30))
+        rent.id = bill(20, from: date(12, 30)).occurrenceExpenseID(for: rent.date, calendar: calendar)
+        #expect(money(date(12, 30), income: 100, [rent]).state == .left(40, share: 1))
+    }
+
+    @Test("Spending exactly the plan leaves zero, not over by a fraction")
+    func exactZero() {
+        let cents = [33.1, 33.2, 33.7].map { expense($0, date(12, 31)) }
+        #expect(money(date(12, 31), income: 100, cents).state == .left(0, share: 0))
+        #expect(money(date(12, 31), income: 100, [expense(100, date(12, 30))]).state == .left(0, share: 0))
+    }
+
     @Test("An expense already entered for a later day is kept aside")
     func futureExpense() {
         #expect(money(date(12, 30), income: 100, [expense(20, date(12, 31))]).state == .left(40, share: 1))
@@ -112,6 +126,13 @@ struct UsualExpenseTests {
 
     @Test("Old expenses, bills and removed categories are left out")
     func leftOut() {
+        let old = RecurringExpense(title: "Cleaner", amount: 20, categoryId: food, recurrenceType: .weekly, startDate: now)
+        let charges = repeated("Cleaner", 20, 4).enumerated().map { index, expense in
+            var charge = expense
+            charge.id = old.occurrenceExpenseID(for: now.addingTimeInterval(-604_800 * Double(index)))
+            return charge
+        }
+        #expect(pick(charges).isEmpty)
         let bill = RecurringExpense(title: "Internet", amount: 99, categoryId: food, recurrenceType: .monthly, startDate: now)
         #expect(pick(repeated("Old", 5, 5, daysAgo: 61) + repeated("Internet", 99, 3), bills: [bill]).isEmpty)
         #expect(UsualExpense.pick(from: repeated("Taxi", 28, 5), categoryIds: [], bills: [], now: now).isEmpty)
@@ -151,6 +172,28 @@ struct WidgetInboxTests {
             #expect(inbox.expenses().count == 2)
             inbox.remove(try #require(inbox.undoable(taxi, now: now.addingTimeInterval(62))).id)
             #expect(inbox.expenses().map(\.date) == [now])
+        }
+    }
+
+    @Test("A clock turned back does not block taps")
+    func clockBack() throws {
+        try withInbox { inbox, _, _ in
+            let now = Date()
+            try inbox.add(taxi, now: now)
+            try inbox.add(taxi, now: now.addingTimeInterval(-86_400))
+            #expect(inbox.expenses().count == 2)
+        }
+    }
+
+    @Test("Stored expenses that cannot be read are not replaced")
+    func unreadable() throws {
+        try withInbox { inbox, _, defaults in
+            let broken = Data("broken".utf8)
+            defaults.set(broken, forKey: "expenses")
+            try inbox.add(taxi)
+            manager(defaults).drainWidgetInbox(inbox)
+            #expect(defaults.data(forKey: "expenses") == broken)
+            #expect(inbox.expenses().count == 1)
         }
     }
 

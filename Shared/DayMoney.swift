@@ -35,8 +35,7 @@ struct DayMoney: Equatable {
             return
         }
 
-        let billIds = Set(bills.map { $0.occurrenceExpenseID(for: today, calendar: calendar) })
-        let spentToday = ofToday.filter { !billIds.contains($0.id) }.reduce(0) { $0 + $1.amount }
+        let spentToday = ofToday.filter { !$0.id.isBillCharge }.reduce(0) { $0 + $1.amount }
         // Everything else of this month: earlier days, today's recorded bills, and expenses
         // already entered for a later day.
         let reserved = ofMonth.reduce(0) { $0 + $1.amount } - spentToday
@@ -44,16 +43,22 @@ struct DayMoney: Equatable {
         let unpaid = BudgetPeriodCalculator.projectedRecurringTotal(
             recurringExpenses: bills, in: month, calendar: calendar)
         let days = max(calendar.dateComponents([.day], from: today, to: month.end).day ?? 1, 1)
-        let pool = income - reserved - unpaid
-        let plan = pool / Double(days)
+        let pool = Self.settled(income - reserved - unpaid)
+        let plan = max(pool, 0) / Double(days)
+        let left = Self.settled(plan - spentToday)
 
         spent = spentToday
-        if pool <= 0 {
-            state = .overMonth(spentToday - pool)
-        } else if spentToday > plan {
-            state = .overToday(spentToday - plan)
+        if left >= 0, pool >= 0 {
+            state = .left(left, share: plan > 0 ? min(left / plan, 1) : 0)
+        } else if pool > 0 {
+            state = .overToday(-left)
         } else {
-            state = .left(plan - spentToday, share: 1 - spentToday / plan)
+            state = .overMonth(spentToday - pool)
         }
+    }
+
+    /// Sums of cents can miss zero by a tiny fraction, which would show as "over by 0".
+    private static func settled(_ value: Double) -> Double {
+        abs(value) < 0.005 ? 0 : value
     }
 }

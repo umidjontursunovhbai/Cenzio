@@ -241,23 +241,29 @@ class DataManager: ObservableObject {
         onLocalDataPersisted?()
     }
 
-    /// Takes the expenses added from the widget. Call it when memory matches the stored data.
+    /// Takes the expenses added from the widget. Call it when memory matches the stored data;
+    /// the app calls it through `ProfileSwitcher`, which waits for an unfinished profile swap.
     /// A file is deleted only once its expense is stored, and its id stays the same, so a
     /// crash in between never loses or doubles an expense.
     func drainWidgetInbox(_ inbox: WidgetInbox? = .live) {
         guard let inbox else { return }
         let pending = inbox.expenses()
         guard !pending.isEmpty else { return }
+        // Stored data that cannot be read must not be replaced by the widget's few expenses.
+        guard sharedDefaults.data(forKey: "expenses") == nil || storedExpenses != nil else { return }
         let known = Set(expenses.map(\.id)).union(deletedExpenses.map(\.id))
         let new = pending.filter { !known.contains($0.id) }
         if !new.isEmpty {
             addExpensesBatch(new)
-            new.forEach { _ in gamificationManager.recordExpense() }
+            new.forEach { gamificationManager.recordExpense(on: $0.date) }
         }
-        let stored = sharedDefaults.data(forKey: "expenses")
-            .flatMap { try? JSONDecoder().decode([Expense].self, from: $0) } ?? []
-        let safe = Set(stored.map(\.id)).union(deletedExpenses.map(\.id))
+        guard flushMCPStorage() else { return }
+        let safe = Set((storedExpenses ?? []).map(\.id)).union(deletedExpenses.map(\.id))
         pending.filter { safe.contains($0.id) }.forEach { inbox.remove($0.id) }
+    }
+
+    private var storedExpenses: [Expense]? {
+        sharedDefaults.data(forKey: "expenses").flatMap { try? JSONDecoder().decode([Expense].self, from: $0) }
     }
 
     // MARK: - Explicit MCP file exchange

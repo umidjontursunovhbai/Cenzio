@@ -44,7 +44,7 @@ struct MainTabView: View {
         }
         .onAppear {
             dataManager.reloadFromSharedStorage()
-            dataManager.drainWidgetInbox()
+            ProfileSwitcher.shared.drainWidgetInbox()
             dataManager.processRecurringExpenses()
             checkAddExpenseIntent()
         }
@@ -54,7 +54,7 @@ struct MainTabView: View {
         .onChange(of: scenePhase) { _, newPhase in
             if newPhase == .active {
                 dataManager.reloadFromSharedStorage()
-                dataManager.drainWidgetInbox()
+                ProfileSwitcher.shared.drainWidgetInbox()
                 dataManager.processRecurringExpenses()
                 checkAddExpenseIntent()
             }

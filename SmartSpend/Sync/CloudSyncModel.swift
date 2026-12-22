@@ -53,7 +53,7 @@ struct CloudSyncItem {
     /// True for a charge a recurring bill recorded by itself (see `occurrenceExpenseID`).
     var isGeneratedCharge: Bool {
         guard kind == .expense, let id = UUID(uuidString: recordName) else { return false }
-        return id.uuid.6 >> 4 == 5
+        return id.isBillCharge
     }
 }
 

@@ -197,6 +197,11 @@ extension RecurringExpense {
     }
 }
 
+extension UUID {
+    /// True for a charge a recurring bill recorded by itself (see `occurrenceExpenseID`).
+    var isBillCharge: Bool { uuid.6 >> 4 == 5 }
+}
+
 // MARK: - Recurring Expense Notification
 struct RecurringExpenseNotification: Identifiable {
     let id = UUID()

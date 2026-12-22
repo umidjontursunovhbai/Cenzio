@@ -23,7 +23,7 @@ struct UsualExpense: Equatable {
         let start = calendar.date(byAdding: .day, value: -60, to: now) ?? now
         let billKeys = Set(bills.map { key($0.title, $0.amount, $0.categoryId) })
         let recent = expenses.filter {
-            $0.date >= start && $0.date <= now && $0.amount > 0 && categoryIds.contains($0.categoryId)
+            !$0.id.isBillCharge && $0.date >= start && $0.date <= now && $0.amount > 0 && categoryIds.contains($0.categoryId)
                 && !normalized($0.title).isEmpty
         }
         let groups = Dictionary(grouping: recent) { key($0.title, $0.amount, $0.categoryId) }

@@ -39,7 +39,7 @@ struct WidgetInbox {
     func undoable(_ usual: UsualExpense, now: Date = Date()) -> Expense? {
         expenses().last {
             $0.title == usual.title && $0.amount == usual.amount && $0.categoryId == usual.categoryId
-                && now.timeIntervalSince($0.date) < Self.undoWindow
+                && (0..<Self.undoWindow).contains(now.timeIntervalSince($0.date))
         }
     }
 
