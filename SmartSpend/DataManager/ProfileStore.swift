@@ -63,6 +63,9 @@ struct ProfileStore {
             && standardDefaults.string(forKey: Keys.swapPhase) == Phase.loading
     }
 
+    /// A swap was cut off, so the normal keys may hold a mix of two profiles.
+    var isSwapInterrupted: Bool { standardDefaults.string(forKey: Keys.swapTarget) != nil }
+
     /// First launch of this version: whatever is stored now belongs to the current session.
     /// Nothing is moved, so nobody loses data.
     func migrateIfNeeded(currentSlot: String) {
@@ -227,6 +230,7 @@ final class ProfileSwitcher {
     /// a profile that does not match the stored Apple ID (a crash between the two writes).
     func prepareAtLaunch(userID: String?) {
         let target = ProfileStore.slot(forUserID: userID)
+        drainWidgetInbox()
         var changed = store.finishInterruptedSwap()
         store.migrateIfNeeded(currentSlot: target)
         changed = activate(target) || changed
@@ -240,6 +244,7 @@ final class ProfileSwitcher {
         let task = Task { @MainActor in
             await previous?.value
             await CloudSyncController.shared.stop()
+            self.drainWidgetInbox()
             if self.activate(ProfileStore.slot(forUserID: userID)) { self.reloadAll() }
         }
         lastSwitch = task
@@ -249,6 +254,12 @@ final class ProfileSwitcher {
     /// Account deletion: the deleted account's parked data is removed too.
     func removeSavedProfile(userID: String) {
         store.removeSavedSlot(ProfileStore.slot(forUserID: userID))
+    }
+
+    /// Expenses added from the widget belong to the profile shown now, so they are taken before a swap.
+    private func drainWidgetInbox() {
+        guard !store.isSwapInterrupted else { return }
+        DataManager.shared.drainWidgetInbox()
     }
 
     private func activate(_ target: String) -> Bool {

@@ -42,18 +42,6 @@ enum RecurrenceType: String, CaseIterable, Codable {
         return calendar.date(byAdding: component, value: index * interval, to: anchor) ?? anchor
     }
 
-    /// Localized frequency label for UI; `rawValue` stays the stable storage/export value.
-    var localizedName: String {
-        switch self {
-        case .daily: return "recurrence_daily".localized
-        case .weekly: return "recurrence_weekly".localized
-        case .biweekly: return "recurrence_biweekly".localized
-        case .monthly: return "recurrence_monthly".localized
-        case .quarterly: return "recurrence_quarterly".localized
-        case .yearly: return "recurrence_yearly".localized
-        }
-    }
-
     /// Average charges per calendar month, used to show a comparable monthly cost.
     var occurrencesPerMonth: Double {
         switch self {

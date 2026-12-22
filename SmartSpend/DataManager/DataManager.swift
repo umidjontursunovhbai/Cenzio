@@ -241,6 +241,25 @@ class DataManager: ObservableObject {
         onLocalDataPersisted?()
     }
 
+    /// Takes the expenses added from the widget. Call it when memory matches the stored data.
+    /// A file is deleted only once its expense is stored, and its id stays the same, so a
+    /// crash in between never loses or doubles an expense.
+    func drainWidgetInbox(_ inbox: WidgetInbox? = .live) {
+        guard let inbox else { return }
+        let pending = inbox.expenses()
+        guard !pending.isEmpty else { return }
+        let known = Set(expenses.map(\.id)).union(deletedExpenses.map(\.id))
+        let new = pending.filter { !known.contains($0.id) }
+        if !new.isEmpty {
+            addExpensesBatch(new)
+            new.forEach { _ in gamificationManager.recordExpense() }
+        }
+        let stored = sharedDefaults.data(forKey: "expenses")
+            .flatMap { try? JSONDecoder().decode([Expense].self, from: $0) } ?? []
+        let safe = Set(stored.map(\.id)).union(deletedExpenses.map(\.id))
+        pending.filter { safe.contains($0.id) }.forEach { inbox.remove($0.id) }
+    }
+
     // MARK: - Explicit MCP file exchange
 
     private var mcpLedgerId: String {
