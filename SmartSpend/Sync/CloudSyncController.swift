@@ -36,6 +36,9 @@ final class CloudSyncController: ObservableObject {
     private var debounce: Task<Void, Never>?
     private var activity = 0
     private var lastError: String?
+    /// Changes iCloud refused (storage full, for example). The engine forgets these, so they are
+    /// kept in `pendingURL` and queued again on the next foreground or launch.
+    private var unsent: Set<CKSyncEngine.PendingRecordZoneChange> = []
     /// Foreground fetches are throttled; pushes deliver changes in between.
     private var lastForegroundFetch: Date?
     private static let foregroundFetchInterval: TimeInterval = 60
@@ -123,7 +126,8 @@ final class CloudSyncController: ObservableObject {
         guard engine === self.engine else { return }
         await engine.cancelOperations()
         guard engine === self.engine else { return }
-        if sendPending { savePending(engine.state.pendingRecordZoneChanges) }
+        if sendPending { savePending(engine.state.pendingRecordZoneChanges + unsent) }
+        unsent = []
         self.engine = nil
         delegateBridge = nil
         activity = 0
@@ -139,6 +143,7 @@ final class CloudSyncController: ObservableObject {
         captureLocalChanges()
         if let lastForegroundFetch, Date().timeIntervalSince(lastForegroundFetch) < Self.foregroundFetchInterval { return }
         lastForegroundFetch = Date()
+        restorePending(on: engine)
         Task { try? await engine.fetchChanges() }
     }
 
@@ -154,6 +159,8 @@ final class CloudSyncController: ObservableObject {
         debounce?.cancel()
         if let engine {
             engine.state.remove(pendingRecordZoneChanges: engine.state.pendingRecordZoneChanges)
+            unsent = []
+            savePending([])
         }
         metadata = CloudSyncMetadata()
         saveMetadata()
@@ -180,6 +187,8 @@ final class CloudSyncController: ObservableObject {
             throw CKError(.networkFailure)
         }
         defaults.set(false, forKey: Keys.zoneCreated)
+        unsent = []
+        savePending([])
         metadata = CloudSyncMetadata()
         saveMetadata()
     }
@@ -440,19 +449,23 @@ final class CloudSyncController: ObservableObject {
     }
 
     private func handleSent(_ sent: CKSyncEngine.Event.SentRecordZoneChanges, engine: CKSyncEngine) {
+        let previouslyUnsent = unsent
         for record in sent.savedRecords {
             let name = record.recordID.recordName
+            unsent.remove(.saveRecord(record.recordID))
             guard metadata.entries[name] != nil else { continue }
             metadata.entries[name]?.systemFields = CloudSyncRecordMapper.encodeSystemFields(record)
         }
-        for id in sent.deletedRecordIDs where metadata.entries[id.recordName]?.isTombstone == true {
-            metadata.entries[id.recordName] = nil
+        for id in sent.deletedRecordIDs {
+            unsent.remove(.deleteRecord(id))
+            if metadata.entries[id.recordName]?.isTombstone == true { metadata.entries[id.recordName] = nil }
         }
         for (id, error) in sent.failedRecordDeletes {
             if error.code == .unknownItem, metadata.entries[id.recordName]?.isTombstone == true {
                 metadata.entries[id.recordName] = nil
             } else {
                 logger.error("Delete failed: \(error.localizedDescription, privacy: .public)")
+                if !Self.isRetriedByEngine(error.code) { unsent.insert(.deleteRecord(id)) }
             }
         }
 
@@ -473,20 +486,33 @@ final class CloudSyncController: ObservableObject {
             case .unknownItem:
                 metadata.entries[id.recordName]?.systemFields = nil
                 retry.append(.saveRecord(id))
+            case let code where Self.isRetriedByEngine(code):
+                break
+            case .operationCancelled, .batchRequestFailed:
+                unsent.insert(.saveRecord(id))
             case .quotaExceeded:
+                unsent.insert(.saveRecord(id))
                 lastError = "icloud_sync_error_quota".localized
-            case .networkFailure, .networkUnavailable, .zoneBusy, .serviceUnavailable, .notAuthenticated,
-                 .operationCancelled, .requestRateLimited, .batchRequestFailed:
-                break // retried by the engine
             default:
+                unsent.insert(.saveRecord(id))
                 logger.error("Save failed: \(failure.error.localizedDescription, privacy: .public)")
                 lastError = Self.message(for: failure.error)
             }
         }
         saveMetadata()
+        if unsent != previouslyUnsent { savePending(Array(unsent)) }
         if !retry.isEmpty { engine.state.add(pendingRecordZoneChanges: retry) }
         // Last-modified-wins against the server copy; a local winner is resent on its change tag.
         if !conflicts.isEmpty { apply(saves: conflicts, deletions: []) }
+    }
+
+    /// The only errors after which CKSyncEngine keeps a change queued (see its header).
+    private static func isRetriedByEngine(_ code: CKError.Code) -> Bool {
+        switch code {
+        case .notAuthenticated, .accountTemporarilyUnavailable, .networkFailure, .networkUnavailable,
+             .requestRateLimited, .serviceUnavailable, .zoneBusy: return true
+        default: return false
+        }
     }
 
     // MARK: - Status
@@ -524,7 +550,7 @@ final class CloudSyncController: ObservableObject {
 
     private var metadataURL: URL { directory.appendingPathComponent("metadata.json") }
     private var stateURL: URL { directory.appendingPathComponent("engine-state.json") }
-    /// Changes still pending when sync stopped for a profile switch.
+    /// Changes still pending when sync stopped for a profile switch, and `unsent` ones.
     private var pendingURL: URL { directory.appendingPathComponent("pending.json") }
 
     private struct PendingChanges: Codable {
@@ -551,9 +577,13 @@ final class CloudSyncController: ObservableObject {
     private func restorePending(on engine: CKSyncEngine) {
         guard let data = try? Data(contentsOf: pendingURL),
               let pending = try? JSONDecoder().decode(PendingChanges.self, from: data) else { return }
+        // An item deleted or restored since then has its newer change queued already; keep that one.
+        let saves = pending.saves.filter { metadata.entries[$0]?.isTombstone != true }
+        let deletes = pending.deletes.filter { metadata.entries[$0]?.isTombstone != false }
         engine.state.add(pendingRecordZoneChanges:
-            pending.saves.map { .saveRecord(CloudSyncRecordMapper.recordID($0)) }
-            + pending.deletes.map { .deleteRecord(CloudSyncRecordMapper.recordID($0)) })
+            saves.map { .saveRecord(CloudSyncRecordMapper.recordID($0)) }
+            + deletes.map { .deleteRecord(CloudSyncRecordMapper.recordID($0)) })
+        unsent = []
         try? FileManager.default.removeItem(at: pendingURL)
     }
 
