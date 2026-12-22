@@ -9,8 +9,10 @@ private let margin: CGFloat = 16
 
 private struct SunLayout {
     let size: CGSize
-    var k: CGFloat { size.height / 170 }
-    var ground: CGFloat { (98 * k).rounded() }
+    /// The large widget is drawn for 382 pt, with the ground at 132.
+    var isLarge = false
+    var k: CGFloat { size.height / (isLarge ? 382 : 170) }
+    var ground: CGFloat { ((isLarge ? 132 : 98) * k).rounded() }
 }
 
 // MARK: - Colors
@@ -52,13 +54,14 @@ private struct WithPalette<Content: View>: View {
 }
 
 struct SunBackground: View {
+    var isLarge = false
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         let palette = SunPalette(scheme)
         GeometryReader { proxy in
             VStack(spacing: 0) {
-                palette.sky.frame(height: SunLayout(size: proxy.size).ground)
+                palette.sky.frame(height: SunLayout(size: proxy.size, isLarge: isLarge).ground)
                 palette.ground
             }
         }
@@ -248,6 +251,7 @@ private struct SunScene<People: View>: View {
     let radius: CGFloat
     /// From the right edge to the lamp post.
     let lampInset: CGFloat
+    var lampScale: CGFloat = 1.9
     @ViewBuilder let people: People
 
     var body: some View {
@@ -259,7 +263,7 @@ private struct SunScene<People: View>: View {
                         .transition(.opacity)
                 }
                 if money.isOver {
-                    SunLamp(x: proxy.size.width - lampInset * k, scale: 1.9 * k, color: palette.ink)
+                    SunLamp(x: proxy.size.width - lampInset * k, scale: lampScale * k, color: palette.ink)
                         .transition(.opacity)
                 }
                 people
@@ -364,6 +368,57 @@ struct SunMediumView: View {
     }
 }
 
+// MARK: - Home Screen: large
+
+struct SunLargeView: View {
+    let entry: SmartSpendEntry
+
+    var body: some View {
+        WithPalette { palette in
+            GeometryReader { proxy in
+                let layout = SunLayout(size: proxy.size, isLarge: true), k = layout.k
+                VStack(alignment: .leading, spacing: 0) {
+                    SunScene(money: entry.money, palette: palette, k: k, radius: 38, lampInset: 65, lampScale: 2.2) {
+                        SunPerson(figure: .walker, x: margin + 14 * k, scale: 2.2 * k, color: palette.ink)
+                        SunPerson(figure: .shopper, x: margin + 70 * k, scale: 2.2 * k, color: palette.ink)
+                    }
+                    .frame(height: layout.ground)
+
+                    VStack(alignment: .leading, spacing: 0) {
+                        SunLabel(text: entry.money.text("widget_day"), color: palette.soft, k: k)
+                            .accessibilityHidden(true)
+                        SunNumber(amount: entry.money.amount, code: entry.currencyCode, size: 36 * k, label: entry.money.text("widget_day"))
+                            .frame(height: 40 * k)
+                        UsualTiles(entry: entry, palette: palette, k: k)
+                            .padding(.top, 20 * k)
+                        Spacer(minLength: 0)
+                        lastLine(palette, k: k)
+                    }
+                    .padding(.top, 14 * k)
+                    .padding(.bottom, 16 * k)
+                    .padding(.horizontal, margin)
+                    .foregroundStyle(.white)
+                }
+            }
+        }
+    }
+
+    /// The next bill, or what this month has cost when no bill is coming.
+    private func lastLine(_ palette: SunPalette, k: CGFloat) -> some View {
+        let text = entry.nextBill.map { "\($0.title), \(dayText($0.day, from: entry.date))" } ?? widgetText("widget_month_spent")
+        return HStack(spacing: 8) {
+            SunLabel(text: text, color: palette.soft, k: k)
+            Spacer(minLength: 0)
+            Text(sunAmount(entry.nextBill?.amount ?? entry.monthTotal, code: entry.currencyCode))
+                .font(.system(size: 15 * k, weight: .semibold))
+                .monospacedDigit()
+                .lineLimit(1)
+                .layoutPriority(1)
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
 // MARK: - Home Screen: quick add
 
 struct QuickAddView: View {
@@ -385,16 +440,26 @@ struct QuickAddView: View {
                     .padding(.top, 15 * k)
                     .padding(.bottom, 11 * k)
 
-                    HStack(alignment: .top, spacing: 8) {
-                        ForEach(entry.usuals, id: \.usual.title) { tile in
-                            UsualTileButton(tile: tile, code: entry.currencyCode, palette: palette, k: k)
-                        }
-                        OtherTileButton(isAlone: entry.usuals.isEmpty, palette: palette, k: k)
-                    }
+                    UsualTiles(entry: entry, palette: palette, k: k)
                 }
                 .padding(.horizontal, margin)
                 .foregroundStyle(.white)
             }
+        }
+    }
+}
+
+private struct UsualTiles: View {
+    let entry: SmartSpendEntry
+    let palette: SunPalette
+    let k: CGFloat
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 8) {
+            ForEach(entry.usuals, id: \.usual.title) { tile in
+                UsualTileButton(tile: tile, code: entry.currencyCode, palette: palette, k: k)
+            }
+            OtherTileButton(isAlone: entry.usuals.isEmpty, palette: palette, k: k)
         }
     }
 }

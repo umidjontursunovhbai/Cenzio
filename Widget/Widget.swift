@@ -12,9 +12,7 @@ private struct WUser: Codable {
 
 private struct WCategory: Codable {
     let id: UUID
-    let name: String
     let iconSystemName: String
-    let colorName: String
 }
 
 private struct WArchivedExpense: Codable {
@@ -45,13 +43,11 @@ func widgetText(_ key: String) -> String {
 
 struct SmartSpendEntry: TimelineEntry {
     let date: Date
-    let todayTotal: Double
     let monthTotal: Double
-    let monthlySalary: Double
     let currencyCode: String
-    let topCategories: [CategoryRow]
     let money: DayMoney
     let usuals: [UsualTile]
+    let nextBill: NextBill?
 
     /// A one-tap tile. `undoId` is the expense it has just added.
     struct UsualTile {
@@ -60,29 +56,30 @@ struct SmartSpendEntry: TimelineEntry {
         let undoId: UUID?
     }
 
-    struct CategoryRow: Identifiable {
-        let id: UUID
-        let name: String
-        let icon: String
-        let colorName: String
+    /// The first bill of the coming month that is not recorded yet.
+    struct NextBill {
+        let title: String
         let amount: Double
+        let day: Date
     }
 
     static var placeholder: SmartSpendEntry {
         SmartSpendEntry(
             date: .now,
-            todayTotal: 42.50,
             monthTotal: 350.00,
-            monthlySalary: 1200.00,
             currencyCode: "USD",
-            topCategories: [
-                CategoryRow(id: UUID(), name: "Food", icon: "fork.knife", colorName: "systemGreen", amount: 120),
-                CategoryRow(id: UUID(), name: "Transport", icon: "car.fill", colorName: "systemBlue", amount: 80),
-                CategoryRow(id: UUID(), name: "Shopping", icon: "bag.fill", colorName: "systemPurple", amount: 65),
-            ],
             money: .sample(plan: 60, spent: 17.50),
-            usuals: UsualTile.samples(amounts: [12, 9, 36])
+            usuals: UsualTile.samples(amounts: [12, 9, 36]),
+            nextBill: .sample(amount: 15)
         )
+    }
+}
+
+extension SmartSpendEntry.NextBill {
+    static func sample(amount: Double) -> Self {
+        let today = Calendar.current.startOfDay(for: .now)
+        return Self(title: widgetText("widget_sample_bill"), amount: amount,
+                    day: Calendar.current.date(byAdding: .day, value: 2, to: today) ?? today)
     }
 }
 
@@ -177,31 +174,30 @@ private struct StoredData {
         let income = salaries
             .first { $0.month == month.month && $0.year == month.year && $0.currency == currencyCode }?.amount ?? 0
 
-        var totals: [UUID: Double] = [:]
-        for expense in ofMonth { totals[expense.categoryId, default: 0] += expense.amount }
-        let topCategories = totals
-            .sorted { $0.value > $1.value }
-            .compactMap { id, amount in
-                categories[id].map {
-                    SmartSpendEntry.CategoryRow(id: id, name: $0.name, icon: $0.iconSystemName, colorName: $0.colorName, amount: amount)
-                }
-            }
-            .prefix(3)
-
         return SmartSpendEntry(
             date: date,
-            todayTotal: ofMonth.filter { calendar.isDate($0.date, inSameDayAs: date) }.reduce(0) { $0 + $1.amount },
             monthTotal: ofMonth.reduce(0) { $0 + $1.amount },
-            monthlySalary: income,
             currencyCode: currencyCode,
-            topCategories: Array(topCategories),
             money: DayMoney(on: date, income: income, expenses: expenses, bills: bills),
             usuals: usuals.map { usual, added in
                 let shown = added.map { $0.date.addingTimeInterval(WidgetInbox.undoWindow) > date } ?? false
                 return SmartSpendEntry.UsualTile(
                     usual: usual, icon: categories[usual.categoryId]?.iconSystemName ?? "tag", undoId: shown ? added?.id : nil)
-            }
+            },
+            nextBill: nextBill(from: calendar.startOfDay(for: date), calendar: calendar)
         )
+    }
+
+    private func nextBill(from today: Date, calendar: Calendar) -> SmartSpendEntry.NextBill? {
+        guard let end = calendar.date(byAdding: .month, value: 1, to: today) else { return nil }
+        let coming = DateInterval(start: today, end: end)
+        return bills
+            .compactMap { bill in
+                bill.upcomingOccurrences(in: coming, calendar: calendar).first.map {
+                    SmartSpendEntry.NextBill(title: bill.title, amount: bill.amount, day: $0)
+                }
+            }
+            .min { $0.day < $1.day }
     }
 }
 
@@ -215,9 +211,7 @@ struct SmartSpendWidgetView: View {
     var body: some View {
         switch family {
         case .systemLarge:
-            LargeWidgetView(entry: entry)
-                .padding(margins)
-                .containerBackground(.fill.tertiary, for: .widget)
+            SunLargeView(entry: entry).containerBackground(for: .widget) { SunBackground(isLarge: true) }
         case .accessoryCircular:
             SunCircularView(entry: entry).containerBackground(.fill.tertiary, for: .widget)
         case .accessoryRectangular:
@@ -228,181 +222,6 @@ struct SmartSpendWidgetView: View {
             SunMediumView(entry: entry).containerBackground(for: .widget) { SunBackground() }
         default:
             SunSmallView(entry: entry).containerBackground(for: .widget) { SunBackground() }
-        }
-    }
-}
-
-// MARK: - Home Screen: Large
-
-struct LargeWidgetView: View {
-    let entry: SmartSpendEntry
-
-    private var budgetProgress: Double {
-        guard entry.monthlySalary > 0 else { return 0 }
-        return min(entry.monthTotal / entry.monthlySalary, 1.0)
-    }
-
-    private var remaining: Double {
-        max(entry.monthlySalary - entry.monthTotal, 0)
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack {
-                VStack(alignment: .leading, spacing: 3) {
-                    WidgetTopLine(title: "Cenzio", icon: "wallet.pass.fill")
-                    Text(monthYearString(entry.date))
-                        .font(.system(size: 12, weight: .medium))
-                        .foregroundStyle(.secondary)
-                }
-                Spacer()
-                Button(intent: OpenAddExpenseIntent()) {
-                    Label(widgetText("widget_add"), systemImage: "plus")
-                        .font(.system(size: 13, weight: .semibold))
-                        .labelStyle(.titleAndIcon)
-                        .padding(.horizontal, 11)
-                        .frame(height: 31)
-                        .foregroundStyle(.white)
-                        .background(Color.accentColor, in: Capsule())
-                }
-                .buttonStyle(.plain)
-            }
-
-            HStack(spacing: 14) {
-                WidgetValueBlock(title: widgetText("widget_today"), value: widgetAmount(entry.todayTotal, code: entry.currencyCode))
-                Divider().opacity(0.35)
-                WidgetValueBlock(title: widgetText("widget_this_month"), value: widgetAmount(entry.monthTotal, code: entry.currencyCode))
-            }
-
-            VStack(alignment: .leading, spacing: 7) {
-                HStack {
-                    Text(widgetText("widget_budget"))
-                        .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(.secondary)
-                    Spacer()
-                    Text(entry.monthlySalary > 0 ? String(format: widgetText("widget_left"), widgetAmount(remaining, code: entry.currencyCode)) : widgetText("widget_salary_not_set_short"))
-                        .font(.system(size: 12, weight: .medium))
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                }
-                WidgetProgressBar(progress: budgetProgress)
-            }
-
-            VStack(alignment: .leading, spacing: 9) {
-                Text(widgetText("widget_top_categories"))
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(.secondary)
-
-                if entry.topCategories.isEmpty {
-                    Text(widgetText("widget_no_trends"))
-                        .font(.system(size: 13, weight: .medium))
-                        .foregroundStyle(.secondary)
-                } else {
-                    VStack(spacing: 7) {
-                        ForEach(entry.topCategories.prefix(3)) { category in
-                            WidgetCategoryLine(category: category, currencyCode: entry.currencyCode)
-                        }
-                    }
-                }
-            }
-
-            Spacer(minLength: 0)
-        }
-        .padding(16)
-    }
-}
-
-// MARK: - Home Screen Shared Components
-
-private struct WidgetTopLine: View {
-    let title: String
-    let icon: String
-
-    var body: some View {
-        HStack(spacing: 7) {
-            Image(systemName: icon)
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(Color.accentColor)
-            Text(title)
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(.primary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.75)
-        }
-    }
-}
-
-private struct WidgetValueBlock: View {
-    let title: String
-    let value: String
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 5) {
-            Text(title)
-                .font(.system(size: 12, weight: .medium))
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
-            Text(value)
-                .font(.system(size: 24, weight: .semibold, design: .rounded))
-                .foregroundStyle(.primary)
-                .minimumScaleFactor(0.5)
-                .lineLimit(1)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-}
-
-private struct WidgetProgressBar: View {
-    let progress: Double
-
-    private var safeProgress: Double {
-        min(max(progress, 0), 1)
-    }
-
-    private var progressColor: Color {
-        if safeProgress > 0.85 { return .red }
-        if safeProgress > 0.65 { return .orange }
-        return Color.accentColor
-    }
-
-    var body: some View {
-        GeometryReader { proxy in
-            ZStack(alignment: .leading) {
-                Capsule()
-                    .fill(.secondary.opacity(0.18))
-                Capsule()
-                    .fill(progressColor)
-                    .frame(width: max(proxy.size.width * safeProgress, 5))
-            }
-        }
-        .frame(height: 5)
-    }
-}
-
-private struct WidgetCategoryLine: View {
-    let category: SmartSpendEntry.CategoryRow
-    let currencyCode: String
-
-    var body: some View {
-        HStack(spacing: 9) {
-            Image(systemName: symbolName(for: category.icon))
-                .font(.system(size: 12, weight: .medium))
-                .foregroundStyle(colorFromName(category.colorName))
-                .frame(width: 20)
-
-            Text(category.name)
-                .font(.system(size: 13, weight: .medium))
-                .foregroundStyle(.primary)
-                .lineLimit(1)
-
-            Spacer(minLength: 8)
-
-            Text(widgetAmount(category.amount, code: currencyCode))
-                .font(.system(size: 13, weight: .semibold, design: .rounded))
-                .foregroundStyle(.primary)
-                .minimumScaleFactor(0.7)
-                .lineLimit(1)
         }
     }
 }
@@ -427,44 +246,19 @@ func shortAmount(_ amount: Double) -> String {
     return trimTrailingZero(String(format: "%.1fM", amount / 1_000_000))
 }
 
-private func widgetAmount(_ amount: Double, code: String) -> String {
-    let compact = compactAmountWithDecimal(amount)
-    if code == "UZS" {
-        return "\(compact) so'm"
-    }
-    return "\(currencySymbol(for: code))\(compact)"
-}
-
-private func compactAmountWithDecimal(_ amount: Double) -> String {
-    let absAmount = abs(amount)
-    if absAmount >= 1_000_000 {
-        return trimTrailingZero(String(format: "%.1fM", amount / 1_000_000))
-    }
-    if absAmount >= 1_000 {
-        return trimTrailingZero(String(format: "%.1fK", amount / 1_000))
-    }
-    return trimTrailingZero(String(format: "%.0f", amount))
-}
-
 private func trimTrailingZero(_ value: String) -> String {
     value
         .replacingOccurrences(of: ".0M", with: "M")
         .replacingOccurrences(of: ".0K", with: "K")
 }
 
-private func currencySymbol(for code: String) -> String {
-    let formatter = NumberFormatter()
-    formatter.numberStyle = .currency
-    formatter.currencyCode = code
-    return formatter.currencySymbol ?? "\(code) "
-}
-
-private func monthYearString(_ date: Date) -> String {
-    let f = DateFormatter()
-    f.locale = Locale(identifier: widgetLanguage)
-    f.dateFormat = "LLLL yyyy"
-    let text = f.string(from: date)
-    return text.prefix(1).uppercased() + text.dropFirst()
+/// "today", "tomorrow", "in 5 days" in the app's language.
+func dayText(_ day: Date, from now: Date) -> String {
+    let formatter = RelativeDateTimeFormatter()
+    formatter.locale = Locale(identifier: widgetLanguage)
+    formatter.dateTimeStyle = .named
+    let days = Calendar.current.dateComponents([.day], from: Calendar.current.startOfDay(for: now), to: day).day ?? 0
+    return formatter.localizedString(from: DateComponents(day: days))
 }
 
 /// The app stores its own icon names; the widget has only SF Symbols.
@@ -482,25 +276,6 @@ func symbolName(for icon: String) -> String {
     ]
     if let symbol = symbols[icon] { return symbol }
     return UIImage(systemName: icon) == nil ? "tag.fill" : icon
-}
-
-private func colorFromName(_ name: String) -> Color {
-    switch name {
-    case "systemRed":    return .red
-    case "systemOrange": return .orange
-    case "systemYellow": return .yellow
-    case "systemGreen":  return .green
-    case "systemMint":   return Color(.systemMint)
-    case "systemTeal":   return .teal
-    case "systemCyan":   return .cyan
-    case "systemBlue":   return .blue
-    case "systemIndigo": return .indigo
-    case "systemPurple": return .purple
-    case "systemPink":   return .pink
-    case "systemBrown":  return .brown
-    case "systemGray":   return .gray
-    default:             return .blue
-    }
 }
 
 // MARK: - Widget Declaration

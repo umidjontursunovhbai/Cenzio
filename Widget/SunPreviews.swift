@@ -2,9 +2,8 @@ import SwiftUI
 import WidgetKit
 
 private extension SmartSpendEntry {
-    static func sample(_ money: DayMoney, code: String = "UZS", usuals: [UsualTile] = []) -> SmartSpendEntry {
-        SmartSpendEntry(date: .now, todayTotal: money.spent, monthTotal: 6_300_000, monthlySalary: 14_000_000,
-                        currencyCode: code, topCategories: placeholder.topCategories, money: money, usuals: usuals)
+    static func sample(_ money: DayMoney, code: String = "UZS", usuals: [UsualTile] = [], bill: NextBill? = nil) -> SmartSpendEntry {
+        SmartSpendEntry(date: .now, monthTotal: 6_300_000, currencyCode: code, money: money, usuals: usuals, nextBill: bill)
     }
 
     /// Morning, an expense, half spent, almost gone, over today, over this month, no income.
@@ -33,6 +32,15 @@ private extension SmartSpendEntry {
     SmartSpendWidget()
 } timelineProvider: {
     PreviewDay()
+}
+
+#Preview("Large", as: .systemLarge) {
+    SmartSpendWidget()
+} timeline: {
+    let amounts: [Double] = [28_000, 45_000, 180_000]
+    SmartSpendEntry.sample(.sample(plan: 756_500, spent: 84_000), usuals: SmartSpendEntry.UsualTile.samples(amounts: amounts), bill: .sample(amount: 99_000))
+    SmartSpendEntry.sample(.sample(plan: 756_500, spent: 820_500), usuals: SmartSpendEntry.UsualTile.samples(amounts: amounts, undo: 0))
+    SmartSpendEntry.sample(SmartSpendEntry.noIncome)
 }
 
 #Preview("Circular", as: .accessoryCircular) {
@@ -73,9 +81,8 @@ private struct PreviewDay: TimelineProvider {
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<SmartSpendEntry>) -> Void) {
         let entries = (SmartSpendEntry.day + [.long, .dollars]).enumerated().map { index, entry in
-            SmartSpendEntry(date: .now.addingTimeInterval(Double(index) * 3), todayTotal: entry.todayTotal, monthTotal: entry.monthTotal,
-                            monthlySalary: entry.monthlySalary, currencyCode: entry.currencyCode, topCategories: entry.topCategories,
-                            money: entry.money, usuals: entry.usuals)
+            SmartSpendEntry(date: .now.addingTimeInterval(Double(index) * 3), monthTotal: entry.monthTotal, currencyCode: entry.currencyCode,
+                            money: entry.money, usuals: entry.usuals, nextBill: entry.nextBill)
         }
         completion(Timeline(entries: entries, policy: .never))
     }
