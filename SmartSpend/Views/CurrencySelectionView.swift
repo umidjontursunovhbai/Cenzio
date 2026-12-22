@@ -3,13 +3,13 @@ import SwiftUI
 // MARK: - Region grouping
 
 private enum CurrencyRegion: String, CaseIterable {
-    case major       = "Major"
-    case asian       = "Asian"
-    case middleEast  = "Middle East"
-    case european    = "European"
-    case african     = "African"
-    case latinAmerica = "Latin America"
-    case other       = "Other"
+    case major
+    case asian
+    case middleEast
+    case european
+    case african
+    case latinAmerica
+    case other
 
     var currencies: [Currency] {
         switch self {
@@ -40,7 +40,8 @@ struct CurrencySelectionView: View {
         let query = searchText.lowercased()
         return Currency.allCases.filter {
             $0.rawValue.lowercased().contains(query) ||
-            $0.name.lowercased().contains(query)
+            $0.name.lowercased().contains(query) ||
+            $0.localizedName.lowercased().contains(query)
         }
     }
 
@@ -59,7 +60,7 @@ struct CurrencySelectionView: View {
                         CurrencyRowView(currency: selectedCurrency, isSelected: true, onTap: { select(selectedCurrency) })
                     }
                     ForEach(CurrencyRegion.allCases.filter { region in region.currencies.contains { $0 != selectedCurrency } }, id: \.self) { region in
-                        Section(region.rawValue) {
+                        Section("currency_region_\(region.rawValue)".localized) {
                             ForEach(region.currencies.filter { $0 != selectedCurrency }, id: \.self) { currency in
                                 CurrencyRowView(
                                     currency: currency,
@@ -87,10 +88,18 @@ struct CurrencySelectionView: View {
             .searchable(
                 text: $searchText,
                 placement: .navigationBarDrawer(displayMode: .always),
-                prompt: "Search currencies"
+                prompt: "currency_search".localized
             )
         }
         .tint(NightTheme.accent)
+    }
+}
+
+private extension Currency {
+    /// `name` is English only; the system knows the other languages.
+    var localizedName: String {
+        guard AppLanguage.current != .english else { return name }
+        return Locale(identifier: AppLanguage.current.rawValue).localizedString(forCurrencyCode: rawValue)?.capitalizedFirst ?? name
     }
 }
 
@@ -107,7 +116,7 @@ struct CurrencyRowView: View {
                 Text(currency.flag)
                     .font(.title3)
 
-                Text(currency.name)
+                Text(currency.localizedName)
                     .foregroundStyle(.primary)
 
                 Spacer()
