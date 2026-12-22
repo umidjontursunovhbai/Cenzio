@@ -900,14 +900,19 @@ struct CalendarPickerView: View {
     }
 
     private var rangeLengthText: String {
-        let calendar = Calendar.current
-        let dayDelta = calendar.dateComponents([.day], from: tempStartDate, to: tempEndDate).day ?? 0
-        let totalDays = max(dayDelta, 0) + 1
+        let totalDays = Self.dayCount(from: tempStartDate, through: tempEndDate)
         let formatter = DateComponentsFormatter()
+        formatter.calendar = .app
         formatter.unitsStyle = .full
         formatter.allowedUnits = [.day]
         formatter.maximumUnitCount = 1
         return formatter.string(from: DateComponents(day: totalDays)) ?? "\(totalDays) d"
+    }
+
+    /// Calendar days in the range, both ends included; the time of day does not matter.
+    static func dayCount(from start: Date, through end: Date, calendar: Calendar = .current) -> Int {
+        let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: start), to: calendar.startOfDay(for: end)).day ?? 0
+        return max(days, 0) + 1
     }
 
     private func resetRange() {
