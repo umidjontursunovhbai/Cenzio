@@ -2,8 +2,8 @@ import SwiftUI
 import WidgetKit
 
 private extension SmartSpendEntry {
-    static func sample(_ money: DayMoney, code: String = "UZS", usuals: [UsualTile] = [], bill: NextBill? = nil) -> SmartSpendEntry {
-        SmartSpendEntry(date: .now, monthTotal: 6_300_000, currencyCode: code, money: money, usuals: usuals, nextBill: bill)
+    static func sample(_ money: DayMoney, code: String = "UZS", usuals: [UsualTile] = [], bills: ComingBills = ComingBills([], from: .now)) -> SmartSpendEntry {
+        SmartSpendEntry(date: .now, monthTotal: 6_300_000, currencyCode: code, money: money, usuals: usuals, bills: bills)
     }
 
     /// Morning, an expense, half spent, almost gone, over today, over this month, no income.
@@ -38,8 +38,23 @@ private extension SmartSpendEntry {
     SmartSpendWidget()
 } timeline: {
     let amounts: [Double] = [28_000, 45_000, 180_000]
-    SmartSpendEntry.sample(.sample(plan: 756_500, spent: 84_000), usuals: SmartSpendEntry.UsualTile.samples(amounts: amounts), bill: .sample(amount: 99_000))
+    SmartSpendEntry.sample(.sample(plan: 756_500, spent: 84_000), usuals: SmartSpendEntry.UsualTile.samples(amounts: amounts), bills: .sample(amounts: [99_000]))
     SmartSpendEntry.sample(.sample(plan: 756_500, spent: 820_500), usuals: SmartSpendEntry.UsualTile.samples(amounts: amounts, undo: 0))
+    SmartSpendEntry.sample(SmartSpendEntry.noIncome)
+}
+
+#Preview("Bills small", as: .systemSmall) {
+    BillsWidget()
+} timeline: {
+    SmartSpendEntry.sample(SmartSpendEntry.noIncome, bills: .sample(amounts: [99_000, 120_000]))
+    SmartSpendEntry.sample(SmartSpendEntry.noIncome)
+}
+
+#Preview("Bills medium", as: .systemMedium) {
+    BillsWidget()
+} timeline: {
+    SmartSpendEntry.sample(SmartSpendEntry.noIncome, bills: .sample(amounts: [99_000, 120_000]))
+    SmartSpendEntry.sample(SmartSpendEntry.noIncome, bills: .sample(amounts: [99_000]))
     SmartSpendEntry.sample(SmartSpendEntry.noIncome)
 }
 
@@ -82,7 +97,7 @@ private struct PreviewDay: TimelineProvider {
     func getTimeline(in context: Context, completion: @escaping (Timeline<SmartSpendEntry>) -> Void) {
         let entries = (SmartSpendEntry.day + [.long, .dollars]).enumerated().map { index, entry in
             SmartSpendEntry(date: .now.addingTimeInterval(Double(index) * 3), monthTotal: entry.monthTotal, currencyCode: entry.currencyCode,
-                            money: entry.money, usuals: entry.usuals, nextBill: entry.nextBill)
+                            money: entry.money, usuals: entry.usuals, bills: entry.bills)
         }
         completion(Timeline(entries: entries, policy: .never))
     }

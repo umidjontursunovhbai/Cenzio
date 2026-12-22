@@ -7,12 +7,25 @@ import WidgetKit
 
 private let margin: CGFloat = 16
 
+/// The height a widget is drawn for, and where its ground is.
+enum SunShape {
+    case regular, large, billsMedium
+
+    var height: CGFloat { self == .large ? 382 : 170 }
+    var ground: CGFloat {
+        switch self {
+        case .regular: 98
+        case .large: 132
+        case .billsMedium: 84
+        }
+    }
+}
+
 private struct SunLayout {
     let size: CGSize
-    /// The large widget is drawn for 382 pt, with the ground at 132.
-    var isLarge = false
-    var k: CGFloat { size.height / (isLarge ? 382 : 170) }
-    var ground: CGFloat { ((isLarge ? 132 : 98) * k).rounded() }
+    var shape = SunShape.regular
+    var k: CGFloat { size.height / shape.height }
+    var ground: CGFloat { (shape.ground * k).rounded() }
 }
 
 // MARK: - Colors
@@ -54,14 +67,14 @@ private struct WithPalette<Content: View>: View {
 }
 
 struct SunBackground: View {
-    var isLarge = false
+    var shape = SunShape.regular
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         let palette = SunPalette(scheme)
         GeometryReader { proxy in
             VStack(spacing: 0) {
-                palette.sky.frame(height: SunLayout(size: proxy.size, isLarge: isLarge).ground)
+                palette.sky.frame(height: SunLayout(size: proxy.size, shape: shape).ground)
                 palette.ground
             }
         }
@@ -270,9 +283,16 @@ private struct SunScene<People: View>: View {
             }
             .frame(width: proxy.size.width, height: proxy.size.height)
             .clipped()
-            .overlay(alignment: .bottom) {
-                if palette.isPlain { Rectangle().fill(.white.opacity(0.4)).frame(height: 1) }
-            }
+            .groundLine(palette)
+        }
+    }
+}
+
+private extension View {
+    /// Without the two background colors the ground is only a line.
+    func groundLine(_ palette: SunPalette) -> some View {
+        overlay(alignment: .bottom) {
+            if palette.isPlain { Rectangle().fill(.white.opacity(0.4)).frame(height: 1) }
         }
     }
 }
@@ -376,7 +396,7 @@ struct SunLargeView: View {
     var body: some View {
         WithPalette { palette in
             GeometryReader { proxy in
-                let layout = SunLayout(size: proxy.size, isLarge: true), k = layout.k
+                let layout = SunLayout(size: proxy.size, shape: .large), k = layout.k
                 VStack(alignment: .leading, spacing: 0) {
                     SunScene(money: entry.money, palette: palette, k: k, radius: 38, lampInset: 65, lampScale: 2.2) {
                         SunPerson(figure: .walker, x: margin + 14 * k, scale: 2.2 * k, color: palette.ink)
@@ -405,17 +425,197 @@ struct SunLargeView: View {
 
     /// The next bill, or what this month has cost when no bill is coming.
     private func lastLine(_ palette: SunPalette, k: CGFloat) -> some View {
-        let text = entry.nextBill.map { "\($0.title), \(dayText($0.day, from: entry.date))" } ?? widgetText("widget_month_spent")
+        let bill = entry.bills.next.first
         return HStack(spacing: 8) {
-            SunLabel(text: text, color: palette.soft, k: k)
+            if let bill {
+                BillName(bill: bill, now: entry.date, color: palette.soft, k: k)
+            } else {
+                SunLabel(text: widgetText("widget_month_spent"), color: palette.soft, k: k)
+            }
             Spacer(minLength: 0)
-            Text(sunAmount(entry.nextBill?.amount ?? entry.monthTotal, code: entry.currencyCode))
+            Text(sunAmount(bill?.amount ?? entry.monthTotal, code: entry.currencyCode))
                 .font(.system(size: 15 * k, weight: .semibold))
                 .monospacedDigit()
                 .lineLimit(1)
                 .layoutPriority(1)
         }
         .accessibilityElement(children: .combine)
+    }
+}
+
+// MARK: - Home Screen: next bills
+
+/// "Internet, in 2 days".
+private struct BillName: View {
+    let bill: ComingBills.Bill
+    let now: Date
+    let color: Color
+    let k: CGFloat
+    /// A sign shows the date too, so a long name takes the room of the day.
+    var hasSign = false
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 0) {
+                Text(bill.title)
+                day
+            }
+            HStack(spacing: 0) {
+                Text(bill.title)
+                if !hasSign { day }
+            }
+        }
+        .font(.system(size: 14 * k))
+        .foregroundStyle(color)
+        .lineLimit(1)
+        .frame(height: 18 * k)
+    }
+
+    private var day: some View { Text(", " + dayText(bill.day, from: now)).fixedSize() }
+}
+
+private struct SunCyclist: View {
+    let k: CGFloat
+    let color: Color
+
+    var body: some View {
+        Canvas { context, size in
+            // The wheels are 0.5 thicker than their circle.
+            context.translateBy(x: margin + 22 * k, y: size.height - 0.95 * k)
+            context.scaleBy(x: 1.9 * k, y: 1.9 * k)
+            StreetCast.cyclist(context, color: color)
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+/// A street sign with the day of the month, 34 wide and 58 tall.
+private struct DaySign: View {
+    let day: Date
+    let palette: SunPalette
+    let k: CGFloat
+
+    var body: some View {
+        Canvas { context, _ in
+            context.scaleBy(x: k, y: k)
+            var post = Path()
+            post.move(to: CGPoint(x: 17, y: 29))
+            post.addLine(to: CGPoint(x: 17, y: 58))
+            context.stroke(post, with: .color(palette.ink), lineWidth: 2.4)
+            context.drawLayer { sign in
+                sign.fill(Path(roundedRect: CGRect(x: 0, y: 0, width: 34, height: 30), cornerRadius: 6), with: .color(palette.ink))
+                // Tinting makes both colors the same, so there the number is a hole in the sign.
+                if palette.isPlain { sign.blendMode = .destinationOut }
+                let number = Text(String(Calendar.current.component(.day, from: day)))
+                    .font(.system(size: 19, weight: .semibold))
+                    .foregroundStyle(palette.isPlain ? .white : palette.sky)
+                sign.draw(number, at: CGPoint(x: 17, y: 15))
+            }
+        }
+        .frame(width: 34 * k, height: 58 * k)
+        .accessibilityHidden(true)
+    }
+}
+
+struct BillsSmallView: View {
+    let entry: SmartSpendEntry
+
+    var body: some View {
+        WithPalette { palette in
+            GeometryReader { proxy in
+                let layout = SunLayout(size: proxy.size), k = layout.k
+                let bill = entry.bills.next.first
+                VStack(alignment: .leading, spacing: 0) {
+                    ZStack(alignment: .bottomTrailing) {
+                        SunCyclist(k: k, color: palette.ink)
+                        if let bill { DaySign(day: bill.day, palette: palette, k: k).padding(.trailing, margin) }
+                    }
+                    .frame(height: layout.ground)
+                    .groundLine(palette)
+
+                    VStack(alignment: .leading, spacing: 0) {
+                        if let bill {
+                            BillName(bill: bill, now: entry.date, color: palette.soft, k: k, hasSign: true).accessibilityHidden(true)
+                            SunNumber(amount: bill.amount, code: entry.currencyCode, size: 28 * k,
+                                      label: bill.title + ", " + dayText(bill.day, from: entry.date))
+                                .foregroundStyle(.white)
+                        } else {
+                            NoBills(k: k)
+                        }
+                    }
+                    .padding(.top, 10 * k)
+                    .padding(.horizontal, margin)
+                }
+            }
+        }
+    }
+}
+
+struct BillsMediumView: View {
+    let entry: SmartSpendEntry
+
+    var body: some View {
+        WithPalette { palette in
+            GeometryReader { proxy in
+                let layout = SunLayout(size: proxy.size, shape: .billsMedium), k = layout.k
+                let column = (proxy.size.width - 2 * margin - 2 * 8) / 3
+                let bills = Array(entry.bills.next.prefix(2).enumerated())
+                VStack(alignment: .leading, spacing: 0) {
+                    ZStack(alignment: .bottomLeading) {
+                        SunCyclist(k: k, color: palette.ink)
+                        ForEach(bills, id: \.offset) { index, bill in
+                            DaySign(day: bill.day, palette: palette, k: k)
+                                .padding(.leading, margin + CGFloat(index + 1) * (column + 8))
+                        }
+                    }
+                    .frame(height: layout.ground)
+                    .groundLine(palette)
+
+                    HStack(alignment: .top, spacing: 8) {
+                        if bills.isEmpty {
+                            NoBills(k: k)
+                        } else {
+                            self.column(widgetText("widget_bills_total"), entry.bills.total, day: nil, palette, k: k)
+                                .frame(width: column, alignment: .leading)
+                            ForEach(bills, id: \.offset) { _, bill in
+                                self.column(bill.title, bill.amount, day: dayText(bill.day, from: entry.date), palette, k: k)
+                                    .frame(width: column, alignment: .leading)
+                            }
+                        }
+                    }
+                    .padding(.top, 10 * k)
+                    .padding(.horizontal, margin)
+                }
+            }
+        }
+    }
+
+    private func column(_ name: String, _ amount: Double, day: String?, _ palette: SunPalette, k: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(name)
+                .font(.system(size: 14 * k))
+                .foregroundStyle(palette.soft)
+                .lineLimit(1)
+                .minimumScaleFactor(0.85)
+                .frame(height: 18 * k)
+                .accessibilityHidden(true)
+            SunNumber(amount: amount, code: entry.currencyCode, size: 20 * k, label: [name, day].compactMap { $0 }.joined(separator: ", "))
+                .foregroundStyle(.white)
+                .frame(height: 24 * k)
+            if let day { SunLabel(text: day, color: palette.soft, k: k).accessibilityHidden(true) }
+        }
+    }
+}
+
+private struct NoBills: View {
+    let k: CGFloat
+
+    var body: some View {
+        Text(widgetText("widget_bills_none"))
+            .font(.system(size: 17 * k, weight: .semibold))
+            .foregroundStyle(.white)
+            .lineLimit(2)
+            .minimumScaleFactor(0.7)
     }
 }
 
