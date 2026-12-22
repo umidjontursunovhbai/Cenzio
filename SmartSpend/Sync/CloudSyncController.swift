@@ -47,6 +47,10 @@ final class CloudSyncController: ObservableObject {
     private var accountObserver: NSObjectProtocol?
     /// Sync runs only for a signed-in Apple ID; `stop()` turns this off until `start()`.
     private var isEnabled = false
+    /// `restoreFromICloud()` is starting a new engine: what is known about iCloud still holds.
+    private var isRestoring = false
+    /// The last fetch could not read the records.
+    private var fetchFailed = false
     /// Local edits get this long to upload before sync stops for a profile switch.
     private static let stopSendTimeout: Duration = .seconds(3)
 
@@ -173,6 +177,25 @@ final class CloudSyncController: ObservableObject {
         saveMetadata()
     }
 
+    /// Brings back everything stored in iCloud, also what "Clear data" removed from this device.
+    /// A clear keeps the engine's place in iCloud's history, so older records are never sent
+    /// again; forgetting that place makes the engine fetch them all. Local data stays: records
+    /// merge by the usual rules. Returns false when iCloud could not be read to the end; the
+    /// engine then goes on by itself later.
+    func restoreFromICloud() async -> Bool {
+        guard !isRestoring else { return false }
+        isRestoring = true
+        defer { isRestoring = false }
+        // In line with sign-in and sign-out, so another profile's files are never touched.
+        await ProfileSwitcher.shared.runBetweenSwitches {
+            guard AppleAccountStore.shared.account != nil else { return }
+            await self.stop()
+            try? FileManager.default.removeItem(at: self.stateURL)
+            self.isEnabled = true
+        }
+        return await startEngineIfPossible()
+    }
+
     /// Account deletion: removes this app's whole zone from the user's iCloud, so every
     /// device sees it as deleted (see `.fetchedDatabaseChanges`). Throws when iCloud is
     /// reachable but the delete could not be sent, so nothing is half deleted.
@@ -202,10 +225,12 @@ final class CloudSyncController: ObservableObject {
 
     // MARK: - Engine
 
-    private func startEngineIfPossible() async {
-        guard isEnabled, engine == nil else { return }
-        guard await refreshAccountStatus() else { return }
-        guard isEnabled, engine == nil else { return }
+    /// Returns true when everything new in iCloud was fetched.
+    @discardableResult
+    private func startEngineIfPossible() async -> Bool {
+        guard isEnabled, engine == nil else { return false }
+        guard await refreshAccountStatus() else { return false }
+        guard isEnabled, engine == nil else { return false }
 
         let bridge = CloudSyncEngineDelegateBridge(controller: self)
         var configuration = CKSyncEngine.Configuration(
@@ -225,15 +250,19 @@ final class CloudSyncController: ObservableObject {
         // First run uploads everything; later runs upload what changed while the app was closed.
         captureLocalChanges()
         lastForegroundFetch = Date()
+        fetchFailed = false
+        var fetched = false
         do {
             try await engine.fetchChanges()
+            fetched = engine === self.engine && !fetchFailed
             try await engine.sendChanges()
-            guard engine === self.engine else { return } // stopped meanwhile
+            guard engine === self.engine else { return false } // stopped meanwhile
             markSynced()
         } catch {
-            guard engine === self.engine else { return }
+            guard engine === self.engine else { return false }
             fail(error)
         }
+        return fetched
     }
 
     /// The device's iCloud account was switched to another one. This profile's sync state
@@ -325,8 +354,9 @@ final class CloudSyncController: ObservableObject {
             switch change.changeType {
             case .signIn:
                 // iCloud became available on this device: the owner's data is merged into it.
+                // A new engine reports this too; after a restore iCloud's copies are still known.
                 accountMismatch = false
-                queueAllForUpload(engine)
+                if !isRestoring { queueAllForUpload(engine) }
             case .switchAccounts:
                 accountMismatch = false
                 Task { await self.iCloudAccountSwitched() }
@@ -384,6 +414,7 @@ final class CloudSyncController: ObservableObject {
                 if error.code == .zoneNotFound || error.code == .userDeletedZone {
                     queueAllForUpload(engine)
                 } else {
+                    fetchFailed = true
                     lastError = Self.message(for: error)
                 }
             }

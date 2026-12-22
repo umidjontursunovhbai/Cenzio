@@ -1387,19 +1387,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This can't be undone on this iPhone. Face ID or your passcode is needed to delete."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Это нельзя отменить на этом iPhone. Для удаления нужен Face ID или код-пароль."
+            "value": "Only data saved in iCloud can be brought back later. Face ID or your passcode is needed to delete."
           }
         },
         "uz": {
           "stringUnit": {
             "state": "translated",
-            "value": "Buni bu iPhone’da qaytarib bo‘lmaydi. O‘chirish uchun Face ID yoki parol kerak."
+            "value": "Keyin faqat iCloud’da saqlangan maʼlumotlarni qaytarish mumkin. O‘chirish uchun Face ID yoki parol kerak."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Позже можно вернуть только данные, сохранённые в iCloud. Для удаления нужен Face ID или код-пароль."
           }
         }
       }
@@ -17659,6 +17659,190 @@
           "stringUnit": {
             "state": "translated",
             "value": "Следующий месяц"
+          }
+        }
+      }
+    },
+    "icloud_restore": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore from iCloud"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud’dan qaytarish"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Восстановить из iCloud"
+          }
+        }
+      }
+    },
+    "icloud_restore_action": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qaytarish"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Восстановить"
+          }
+        }
+      }
+    },
+    "icloud_restore_running": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restoring…"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qaytarilmoqda…"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Восстановление…"
+          }
+        }
+      }
+    },
+    "icloud_restore_footer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brings back what is saved in your iCloud, also after you cleared data on this iPhone."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud’da saqlangan maʼlumotlarni qaytaradi, bu iPhone’da tozalagan bo‘lsangiz ham."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Возвращает всё, что сохранено в вашем iCloud, даже если вы очистили данные на этом iPhone."
+          }
+        }
+      }
+    },
+    "icloud_restore_confirm_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore from iCloud?"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud’dan qaytarilsinmi?"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Восстановить из iCloud?"
+          }
+        }
+      }
+    },
+    "icloud_restore_confirm_message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Everything saved in iCloud comes back to this iPhone and joins what is here now. It can take a few minutes. Keep Cenzio open."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud’da saqlangan hamma narsa bu iPhone’ga qaytadi va hozirgi maʼlumotlarga qo‘shiladi. Bir necha daqiqa olishi mumkin. Cenzio’ni yopmang."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Всё, что сохранено в iCloud, вернётся на этот iPhone и добавится к текущим данным. Это может занять несколько минут. Не закрывайте Cenzio."
+          }
+        }
+      }
+    },
+    "icloud_restore_done": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done. Expenses brought back: %d"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tayyor. Qaytgan xarajatlar: %d"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Готово. Возвращено расходов: %d"
+          }
+        }
+      }
+    },
+    "icloud_restore_failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud could not be read to the end. Check your internet connection and iCloud, then try again."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud’dan hammasini olib bo‘lmadi. Internet va iCloud’ni tekshirib, qayta urinib ko‘ring."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось получить все данные из iCloud. Проверьте интернет и iCloud и попробуйте ещё раз."
           }
         }
       }

@@ -248,6 +248,17 @@ final class ProfileSwitcher {
         await task.value
     }
 
+    /// Runs `work` in line with the switches, so no profile changes while it runs.
+    func runBetweenSwitches(_ work: @escaping @MainActor () async -> Void) async {
+        let previous = lastSwitch
+        let task = Task { @MainActor in
+            await previous?.value
+            await work()
+        }
+        lastSwitch = task
+        await task.value
+    }
+
     /// Account deletion: the deleted account's parked data is removed too.
     func removeSavedProfile(userID: String) {
         store.removeSavedSlot(ProfileStore.slot(forUserID: userID))
