@@ -17,6 +17,14 @@ struct VoiceExpenseTests {
         #expect(!safe.contains("PRIVATE_TRANSCRIPT"))
     }
 
+    @Test("A recording without speech counts as no speech, other failures do not")
+    func noSpeechFailures() {
+        #expect(SpeechRecognitionFeedback.isNoSpeech(LocalSpeechFailure.noSpeech))
+        #expect(SpeechRecognitionFeedback.isNoSpeech(LocalSpeechFailure.emptyRecording))
+        #expect(!SpeechRecognitionFeedback.isNoSpeech(LocalSpeechFailure.notAuthorized))
+        #expect(!SpeechRecognitionFeedback.isNoSpeech(URLError(.notConnectedToInternet)))
+    }
+
     private func draft(_ changes: [String: Any] = [:]) throws -> VoiceTransactionDraft {
         var object: [String: Any] = [
             "kind": "expense", "amount_decimal": "15800", "currency": "UZS", "title": "Taxi",

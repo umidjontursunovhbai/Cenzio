@@ -66,9 +66,9 @@ struct DashboardView: View {
                         .padding(.top, 10)
                         // The voice status card temporarily replaces the header visually,
                         // keeping its layout space without duplicate controls behind it.
-                        .opacity(voice.coversHeader ? 0 : 1)
-                        .accessibilityHidden(voice.coversHeader)
-                        .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: voice.coversHeader)
+                        .opacity(voice.showsStatusCard ? 0 : 1)
+                        .accessibilityHidden(voice.showsStatusCard)
+                        .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: voice.showsStatusCard)
 
                     heroStreet
                         .padding(.horizontal, margin)

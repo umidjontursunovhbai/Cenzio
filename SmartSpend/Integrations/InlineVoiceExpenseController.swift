@@ -42,9 +42,6 @@ final class InlineVoiceExpenseController: ObservableObject {
         notice != nil && batch == nil && !isRecording && !isProcessing && !showsStatusCard
     }
 
-    /// The header steps aside for either the status card or the notice pill.
-    var coversHeader: Bool { showsStatusCard || showsNotice }
-
     func dismissNotice() { notice = nil }
 
     init(defaults: UserDefaults = .standard, prepare: @escaping Prepare = { text, categories, currency, reference, id in
@@ -427,6 +424,7 @@ struct InlineVoiceNoticePill: View {
             .padding(.horizontal, 18)
             .frame(minHeight: 40)
             .liquidGlassSurface(Capsule())
+            .elevatedBackdrop(Capsule())
             .overlay(Capsule().stroke(NightTheme.hair, lineWidth: 0.5))
             .frame(maxWidth: 340)
             .contentShape(Capsule())
@@ -443,6 +441,7 @@ private struct VoiceExpenseOverlayModifier: ViewModifier {
     @ObservedObject var controller: InlineVoiceExpenseController
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverEnabled
+    @Environment(\.floatingTabBarClearance) private var tabBarClearance
 
     // Recording and processing already show on the entry bar; the card only appears when it needs an answer.
     func body(content: Content) -> some View {
@@ -451,10 +450,15 @@ private struct VoiceExpenseOverlayModifier: ViewModifier {
                 InlineVoiceExpenseStatus(controller: controller)
                     .padding(.horizontal, 16).padding(.top, 8)
                     .transition(reduceMotion ? .opacity : .move(edge: .top).combined(with: .opacity))
-            } else if controller.showsNotice, let notice = controller.notice {
+            }
+        }
+        // The pill sits above the entry bar's 44 pt buttons, so the month header stays visible.
+        .overlay(alignment: .bottom) {
+            if controller.showsNotice, let notice = controller.notice {
                 InlineVoiceNoticePill(text: notice) { controller.dismissNotice() }
-                    .padding(.horizontal, 16).padding(.top, 10)
-                    .transition(reduceMotion ? .opacity : .opacity.combined(with: .offset(y: -6)))
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, 12 + 44 + 12 + tabBarClearance)
+                    .transition(reduceMotion ? .opacity : .opacity.combined(with: .offset(y: 6)))
             }
         }
         .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: controller.showsStatusCard)
