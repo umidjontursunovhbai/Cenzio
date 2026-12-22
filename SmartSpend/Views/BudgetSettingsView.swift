@@ -590,6 +590,7 @@ struct SpendingGoalRow: View {
                     showsThreshold: false
                 )
             }
+            .accessibilityElement(children: .combine)
 
             if let onDelete {
                 Button(role: .destructive, action: onDelete) {
@@ -605,7 +606,8 @@ struct SpendingGoalRow: View {
         .padding(.leading, 12)
         .padding(.trailing, 4)
         .frame(minHeight: 60)
-        .accessibilityElement(children: .combine)
+        // Delete stays its own element, so activating the row never deletes the goal.
+        .accessibilityElement(children: .contain)
     }
 }
 
