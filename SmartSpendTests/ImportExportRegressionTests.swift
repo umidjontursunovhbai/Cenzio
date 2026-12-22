@@ -208,6 +208,31 @@ struct ImportExportRegressionTests {
         #expect(expenses.map(\.amount) == [expected])
     }
 
+    private func importedDays(_ dates: [String]) throws -> [String] {
+        let csv = "Date,Title,Amount,Category\n" + dates.map { "\($0),Bus,5,Food" }.joined(separator: "\n")
+        return try DataImporter.shared.expensesFromCSV(csv, categoryMap: ["food": UUID()])
+            .map { DateFormatter.exportDate.string(from: $0.date) }
+    }
+
+    @Test("Dotted dates are day first; one unambiguous slash date decides the order for the whole file")
+    func dayFirstDates() throws {
+        try #expect(importedDays(["03.04.2026", "3.4.2026", "03.04.2026 14:30"]) == ["2026-04-03", "2026-04-03", "2026-04-03"])
+        try #expect(importedDays(["03/04/2026", "25/04/2026"]) == ["2026-04-03", "2026-04-25"])
+        // Month first stays the default.
+        try #expect(importedDays(["03/04/2026", "04/25/2026"]) == ["2026-03-04", "2026-04-25"])
+        try #expect(importedDays(["2026-04-03", "2026/04/03"]) == ["2026-04-03", "2026-04-03"])
+    }
+
+    @Test("A UTC timestamp keeps its moment; a two-digit year never lands in year 13")
+    func timestampsAndShortYears() throws {
+        let csv = "Date,Title,Amount,Category\n2026-04-03T22:00:00Z,Bus,5,Food"
+        let expenses = try DataImporter.shared.expensesFromCSV(csv, categoryMap: ["food": UUID()])
+        #expect(expenses.first?.date == ISO8601DateFormatter().date(from: "2026-04-03T22:00:00Z"))
+        // Some device languages write short years themselves and can read this one.
+        let shortYear = try? importedDays(["13.04.26"])
+        #expect(shortYear == nil || shortYear == ["2026-04-13"])
+    }
+
     @Test("Reports are real multi-page PDFs and include the final record")
     func multiPagePDF() throws {
         let content = (1...200).map { "Expense \($0): 15,800 so'm" }.joined(separator: "\n")
