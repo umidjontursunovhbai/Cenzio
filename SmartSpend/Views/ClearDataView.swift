@@ -1,12 +1,12 @@
 import SwiftUI
 import LocalAuthentication
 
-/// Lets the owner pick which parts of local data to delete, then confirms with Face ID
-/// (or the device passcode) before anything is removed.
+/// Lets the owner pick which parts of the data to delete, then confirms with Face ID (or the
+/// device passcode) before anything is removed. While signed in, sync deletes it from iCloud too.
 struct ClearDataView: View {
     @Environment(\.dismiss) private var dismiss
     @ObservedObject private var dataManager = DataManager.shared
-    @ObservedObject private var cloudSync = CloudSyncController.shared
+    @ObservedObject private var account = AppleAccountStore.shared
     @State private var selection: Set<DataManager.ClearablePart> = []
     @State private var showingConfirm = false
     @State private var isAuthenticating = false
@@ -48,7 +48,7 @@ struct ClearDataView: View {
                 } header: {
                     Text("clear_data_choose".localized)
                 } footer: {
-                    Text("icloud_sync_clear_note".localized)
+                    if account.account != nil { Text("icloud_sync_clear_note".localized) }
                 }
                 .listRowBackground(NightTheme.glassFill)
 
@@ -85,7 +85,7 @@ struct ClearDataView: View {
                 Button("cancel".localized, role: .cancel) { }
                 Button("delete".localized, role: .destructive) { authenticateAndClear() }
             } message: {
-                Text("clear_data_confirm_auth_message".localized)
+                Text((account.account != nil ? "clear_data_confirm_icloud_message" : "clear_data_confirm_auth_message").localized)
             }
         }
         .tint(NightTheme.accent)
@@ -118,7 +118,6 @@ struct ClearDataView: View {
                 authError = "clear_data_auth_failed".localized
                 return
             }
-            cloudSync.localDataWasCleared()
             dataManager.clearData(parts)
             Haptics.deleted()
             dismiss()

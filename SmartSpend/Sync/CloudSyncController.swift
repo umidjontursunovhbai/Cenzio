@@ -53,10 +53,12 @@ final class CloudSyncController: ObservableObject {
     private enum Keys {
         static let lastSyncedAt = "cloudSync.lastSyncedAt"
         static let zoneCreated = "cloudSync.zoneCreated"
+        /// Hash of the iCloud user the metadata describes.
+        static let iCloudUser = "cloudSync.iCloudUser"
     }
 
     /// Per-profile sync state (see `ProfileStore`): these keys and files swap with the data.
-    nonisolated static let slotDefaultsKeys = ["cloudSync.lastSyncedAt", "cloudSync.zoneCreated"]
+    nonisolated static let slotDefaultsKeys = ["cloudSync.lastSyncedAt", "cloudSync.zoneCreated", "cloudSync.iCloudUser"]
     nonisolated static let slotFileNames = ["metadata.json", "engine-state.json", "pending.json"]
     nonisolated static var storageDirectory: URL {
         FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
@@ -92,6 +94,14 @@ final class CloudSyncController: ObservableObject {
         }
         lastError = nil
         accountMismatch = false
+    }
+
+    /// After signing in with Apple: everything stored in iCloud comes to this device again, not
+    /// only what is new since the last sync. Without its saved state the engine fetches all
+    /// records; the metadata stays, so local edits and deletions not sent yet still count.
+    func startAfterSignIn() {
+        if engine == nil { try? FileManager.default.removeItem(at: stateURL) }
+        start()
     }
 
     /// Starts sync for a signed-in Apple ID (at launch and after sign-in). Safe to call again.
@@ -160,8 +170,9 @@ final class CloudSyncController: ObservableObject {
         try? await engine.fetchChanges()
     }
 
-    /// "Clear all data" is local: forget what this device knew so the clear is not sent as
-    /// deletions to the user's other devices. Their data stays in iCloud.
+    /// The whole zone was deleted (account deletion): forget what this device knew, so clearing
+    /// the local data is not sent as deletions. "Clear data" does not call this: there every
+    /// cleared item is deleted from iCloud like any other deletion.
     func localDataWasCleared() {
         debounce?.cancel()
         if let engine {
@@ -246,6 +257,7 @@ final class CloudSyncController: ObservableObject {
         metadata.resetServerState()
         saveMetadata()
         defaults.set(false, forKey: Keys.zoneCreated)
+        defaults.removeObject(forKey: Keys.iCloudUser)
         await AppleAccountStore.shared.refreshCredentialState()
         if AppleAccountStore.shared.account != nil { start() }
     }
@@ -299,13 +311,16 @@ final class CloudSyncController: ObservableObject {
             + changes.deletes.map { .deleteRecord(CloudSyncRecordMapper.recordID($0)) })
     }
 
-    private func queueAllForUpload(_ engine: CKSyncEngine) {
-        metadata.resetServerState()
+    private func queueAllForUpload(_ engine: CKSyncEngine, keepingDeletions: Bool = false) {
+        metadata.resetServerState(keepingDeletions: keepingDeletions)
         saveMetadata()
         defaults.set(false, forKey: Keys.zoneCreated)
         engine.state.add(pendingDatabaseChanges: [.saveZone(CKRecordZone(zoneID: CloudSyncRecordMapper.zoneID))])
         let names = dataManager.cloudSyncDataset.items().keys
-        engine.state.add(pendingRecordZoneChanges: names.map { .saveRecord(CloudSyncRecordMapper.recordID($0)) })
+        let deleted = metadata.entries.filter { $0.value.isTombstone }.keys
+        engine.state.add(pendingRecordZoneChanges:
+            names.map { .saveRecord(CloudSyncRecordMapper.recordID($0)) }
+            + deleted.map { .deleteRecord(CloudSyncRecordMapper.recordID($0)) })
         captureLocalChanges()
     }
 
@@ -323,16 +338,24 @@ final class CloudSyncController: ObservableObject {
 
         case .accountChange(let change):
             switch change.changeType {
-            case .signIn:
-                // iCloud became available on this device: the owner's data is merged into it.
+            case .signIn(let currentUser):
                 accountMismatch = false
-                queueAllForUpload(engine)
+                let user = CloudSyncRecordMapper.appleAccountHash(currentUser.recordName)
+                let knownUser = defaults.string(forKey: Keys.iCloudUser)
+                defaults.set(user, forKey: Keys.iCloudUser)
+                // A new engine for the same iCloud user (see `startAfterSignIn`): what is known
+                // about the server still holds, so nothing has to be uploaded again.
+                guard knownUser == nil || knownUser != user else { break }
+                // iCloud became available on this device: the owner's data is merged into it.
+                // Metadata from before the user was stored is most likely this user's.
+                queueAllForUpload(engine, keepingDeletions: knownUser == nil)
             case .switchAccounts:
                 accountMismatch = false
                 Task { await self.iCloudAccountSwitched() }
             case .signOut:
                 metadata.resetServerState()
                 saveMetadata()
+                defaults.removeObject(forKey: Keys.iCloudUser)
                 status = .noAccount
             @unknown default:
                 break

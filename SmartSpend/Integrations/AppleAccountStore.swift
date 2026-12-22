@@ -100,7 +100,7 @@ final class AppleAccountStore: ObservableObject {
                 #endif
                 state = .signedIn(merged)
                 isSwitchingProfile = false
-                CloudSyncController.shared.start()
+                CloudSyncController.shared.startAfterSignIn()
             }
         case .failure(let error):
             if Self.isCancellation(error) {

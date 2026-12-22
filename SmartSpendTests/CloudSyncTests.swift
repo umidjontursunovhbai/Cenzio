@@ -284,6 +284,58 @@ struct CloudSyncTests {
         #expect(b.uploads == 0)
     }
 
+    @Test("Clear data deletes from iCloud, and signing in again does not bring it back")
+    func clearDataDeletesFromICloud() {
+        let cloud = FakeCloud()
+        let category = UserCategory(name: "Food")
+        var phone = FakeDevice(name: "Phone")
+        phone.data.userCategories = [category]
+        phone.data.expenses = (0..<5).map { Self.expense("E\($0)", Double($0), category: category.id) }
+        phone.sync(cloud)
+
+        phone.data.expenses = []
+        phone.data.userCategories = []
+        phone.capture() // cleared, then signed out before the deletions were sent
+        phone.metadata.resetServerState(keepingDeletions: true)
+        phone.cursor = 0 // signing in again fetches everything
+        phone.sync(cloud)
+
+        #expect(phone.data.expenses.isEmpty)
+        #expect(phone.data.userCategories.isEmpty)
+        #expect(cloud.records.keys.allSatisfy { CloudSyncRecordKind.parse(recordName: $0)?.kind == .settings })
+    }
+
+    @Test("Signing in again brings back what is in iCloud but missing on this device")
+    func signInAgainFetchesEverything() {
+        let cloud = FakeCloud()
+        let category = UserCategory(name: "Food")
+        var phone = FakeDevice(name: "Phone")
+        phone.data.userCategories = [category]
+        phone.data.expenses = (0..<5).map { Self.expense("E\($0)", Double($0), category: category.id) }
+        phone.sync(cloud)
+
+        // What "Clear data" did up to 2.0.4: local values and metadata gone, place in iCloud kept.
+        phone.data.expenses = []
+        phone.data.userCategories = []
+        phone.metadata = CloudSyncMetadata()
+        phone.sync(cloud)
+        #expect(phone.data.expenses.isEmpty)
+        phone.data.expenses = [Self.expense("New", 9, category: category.id)]
+        phone.sync(cloud)
+
+        phone.cursor = 0 // sign out and in: startAfterSignIn() drops the engine state
+        phone.sync(cloud)
+        #expect(Set(phone.data.expenses.map(\.title)) == ["E0", "E1", "E2", "E3", "E4", "New"])
+        #expect(phone.data.expenses.count == 6)
+        #expect(phone.data.userCategories.map(\.id) == [category.id])
+
+        let uploads = phone.uploads
+        phone.cursor = 0 // once more: nothing doubles, nothing is uploaded again
+        phone.sync(cloud)
+        #expect(phone.data.expenses.count == 6)
+        #expect(phone.uploads == uploads)
+    }
+
     @Test("First sync of two devices with data merges by id without duplicates or loss")
     func firstSyncMerge() {
         let cloud = FakeCloud()
