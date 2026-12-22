@@ -253,15 +253,14 @@ private struct SkyPlan {
     /// The sun goes a quarter circle from `sunHigh` down to `sunLow`.
     let sunHigh, sunLow, moon: CGFloat
     let moonY: CGFloat
-    let dots: Int
     /// Width of the 7 buildings and the height of the tallest.
     var city: (width: CGFloat, gap: CGFloat, tall: CGFloat)
 
-    static let small = SkyPlan(radius: 10.5, top: 12, sunHigh: -12, sunLow: -26, moon: -18, moonY: 28, dots: 9, city: (64, 2, 52))
-    static let medium = SkyPlan(radius: 13, top: 11, sunHigh: 8, sunLow: -40, moon: 46, moonY: 26, dots: 12, city: (180, 6, 60))
-    static let large = SkyPlan(radius: 15, top: 17, sunHigh: 24, sunLow: -38, moon: 48, moonY: 34, dots: 15, city: (176, 7, 94))
+    static let small = SkyPlan(radius: 10.5, top: 12, sunHigh: -12, sunLow: -26, moon: -18, moonY: 28, city: (64, 2, 52))
+    static let medium = SkyPlan(radius: 13, top: 11, sunHigh: 8, sunLow: -40, moon: 46, moonY: 26, city: (180, 6, 60))
+    static let large = SkyPlan(radius: 15, top: 17, sunHigh: 24, sunLow: -38, moon: 48, moonY: 34, city: (176, 7, 94))
     /// No buildings: the sky is only a header.
-    static let quickAdd = SkyPlan(radius: 9.5, top: 9, sunHigh: -84, sunLow: -14, moon: -30, moonY: 24, dots: 14, city: (0, 0, 0))
+    static let quickAdd = SkyPlan(radius: 9.5, top: 9, sunHigh: -84, sunLow: -14, moon: -30, moonY: 24, city: (0, 0, 0))
 
     /// The middle of the sun for a share of money left.
     func sun(_ share: Double, ground: CGFloat) -> CGPoint {
@@ -271,7 +270,7 @@ private struct SkyPlan {
     }
 }
 
-/// The sky: the sun on its path or the moon, the week as buildings, and the people on the ground line.
+/// The sky: the sun or the moon, the week as buildings, and the people on the ground line.
 private struct SunScene<People: View>: View {
     let entry: SmartSpendEntry
     let palette: SunPalette
@@ -291,8 +290,6 @@ private struct SunScene<People: View>: View {
                         .transition(.opacity)
                 }
                 if let share = entry.money.share {
-                    SunPath(plan: plan, left: left, k: k, color: palette.ink)
-                        .opacity(entry.money.isOver ? 0 : 0.45)
                     let place = plan.sun(share, ground: height / k)
                     SunDisc(radius: plan.radius * k, top: palette.sunTop, bottom: palette.sun, glow: palette.glow)
                         .widgetAccentable()
@@ -312,24 +309,6 @@ private struct SunScene<People: View>: View {
             .frame(width: width, height: height, alignment: .bottomLeading)
             .clipped()
         }
-    }
-}
-
-private struct SunPath: View {
-    let plan: SkyPlan
-    let left, k: CGFloat
-    let color: Color
-
-    var body: some View {
-        Canvas { context, size in
-            let ground = size.height / k
-            for index in 0...plan.dots {
-                let point = plan.sun(1 - Double(index) / Double(plan.dots), ground: ground)
-                guard point.y < ground - 3 else { continue }
-                context.fill(Path(ellipseIn: CGRect(x: left + (point.x - 1.3) * k, y: (point.y - 1.3) * k, width: 2.6 * k, height: 2.6 * k)), with: .color(color))
-            }
-        }
-        .accessibilityHidden(true)
     }
 }
 
