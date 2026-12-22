@@ -49,3 +49,11 @@ def test_form_page_lets_the_browser_send_its_origin(form):
     assert submit(url, origin).status_code == 200
     assert json.loads(calls[1][1]["input"])["telegram"]["client_secret"] == SECRET
     assert SECRET not in repr(calls[1][0]) and SECRET not in lines.get(timeout=5)
+
+
+def test_idle_connection_does_not_block_the_form(form):
+    url, _, _ = form
+    parts = urlsplit(url)
+    with socket.create_connection((parts.hostname, parts.port)):
+        assert httpx.get(url, timeout=10, trust_env=False).status_code == 200
+    assert submit(url, "http://" + parts.netloc).status_code == 200

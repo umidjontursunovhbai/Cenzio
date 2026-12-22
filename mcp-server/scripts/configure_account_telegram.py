@@ -41,6 +41,8 @@ def main():
     done = False
 
     class Handler(BaseHTTPRequestHandler):
+        timeout = 2  # Browsers open idle connections; one must not block this single-thread server.
+
         def log_message(self, *_):
             pass
 
