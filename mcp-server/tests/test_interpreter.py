@@ -163,6 +163,11 @@ def test_incomplete_refused_wrong_model_and_malformed_responses_fail(bad):
         run(lambda _: httpx.Response(200, json=envelope(**bad)))
 
 
+def test_deeply_nested_response_is_an_invalid_response():
+    with pytest.raises(LedgerError, match="invalid response"):
+        run(lambda _: httpx.Response(200, content=b"[" * 60000))
+
+
 def test_timeout_is_sanitized():
     def handler(request):
         raise httpx.ReadTimeout(FAKE_KEY + TEXT, request=request)

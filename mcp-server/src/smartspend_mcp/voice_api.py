@@ -145,7 +145,10 @@ def create_app(config: AIConfig, state: DeviceStore, *, inference=interpret, all
                         raise LedgerError("Input is too large")
         except TimeoutError:
             raise LedgerError("Input timed out") from None
-        return json.loads(data)
+        try:
+            return json.loads(data)
+        except RecursionError:
+            raise LedgerError("JSON is nested too deeply") from None
 
     def auth(request: Request) -> str | None:
         value = request.headers.get("authorization", "")

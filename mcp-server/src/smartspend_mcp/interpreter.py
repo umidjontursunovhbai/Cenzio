@@ -198,5 +198,5 @@ def interpret(transcript: str, *, config: AIConfig, categories: list[dict[str, A
         raise LedgerError("AI request failed or timed out; no automatic retry or transaction save was performed") from None
     except LedgerError:
         raise
-    except (ValueError, KeyError, TypeError, AttributeError):
+    except (ValueError, KeyError, TypeError, AttributeError, RecursionError):
         raise LedgerError("AI returned an invalid response; no transaction was saved") from None

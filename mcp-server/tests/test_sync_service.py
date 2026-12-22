@@ -91,6 +91,12 @@ def test_rest_malformed_json_content_type_host(setup_service):
         assert client.get("/v1/sync/context",headers={**headers("owner-a"),"Host":"attacker.example"}).status_code == 400
 
 
+def test_rest_deeply_nested_json_is_rejected(setup_service):
+    _,_,app = setup_service
+    with TestClient(app,base_url="https://sync.example") as client:
+        assert client.post("/v1/sync/exchange",headers={**headers("owner-a"),"Content-Type":"application/json"},content="["*60000).status_code == 409
+
+
 def rpc(client,token,method,params=None,identifier=1):
     return client.post("/mcp",headers={**headers(token),"Accept":"application/json, text/event-stream",
                                        "MCP-Protocol-Version":"2025-06-18"},

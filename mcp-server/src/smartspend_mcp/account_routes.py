@@ -54,7 +54,7 @@ def account_routes(service):
             return reply({"error": "account_deletion_unavailable"}, 503)
         except PermissionError:
             return reply({"error": "unauthorized"}, 401)
-        except (ValueError, TypeError, KeyError, TimeoutError):
+        except (ValueError, TypeError, KeyError, TimeoutError, RecursionError):
             return reply({"error": "invalid_sign_in_request"}, 400)
 
     async def callback(request):
