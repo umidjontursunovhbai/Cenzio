@@ -2071,7 +2071,8 @@ var HERO = {"academic-cap":"<path d=\"M4.26 10.147a60.438 60.438 0 0 0-.491 6.34
     if (i === currentTab) {
       if (st.pages.length > 1) st.popToRoot();
       else {
-        var sc = st.top() && st.top().scroller;
+        var pg = st.top();
+        var sc = pg && (pg.scroller || (pg.el && pg.el.querySelector('.scroller')));
         if (sc) { stopMomentum(); sc.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' }); }
       }
       return;

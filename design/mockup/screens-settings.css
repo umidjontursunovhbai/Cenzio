@@ -6,7 +6,7 @@
 /* free text on info pages sits at --text-x, like headings */
 .ss-info > p { margin-left: calc(var(--text-x) - var(--page-x)); margin-right: calc(var(--text-x) - var(--page-x)); }
 .ss-sec-h.ss-h { font: var(--d-heading); color: var(--fg); margin-top: var(--gap-section); }
-.ss-group { background: var(--card); border: 1px solid var(--glass-line); border-radius: var(--r-group); overflow: hidden; }
+.ss-group { background: var(--card); border: 1px solid var(--glass-line); border-radius: var(--r-list); overflow: hidden; }
 .ss-group + .ss-foot, .ss-foot { font: var(--t-foot); line-height: 18px; color: var(--fg-2); margin: 7px var(--row-pad-x) 0; }
 .ss-row { display: flex; align-items: center; gap: var(--row-gap); min-height: var(--row-1); padding: 0 var(--row-pad-x); position: relative; background: var(--card); color: var(--fg); font: var(--t-body); cursor: pointer; user-select: none; -webkit-user-select: none; transition: background .2s; }
 .ss-row:active { background: var(--card-2); transition-duration: 0ms; }

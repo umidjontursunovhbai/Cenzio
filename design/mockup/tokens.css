@@ -56,7 +56,8 @@
   --sep-inset-icon: 60px;
 
   /* Radii */
-  --r-group: 22px;         /* every grouped list and card */
+  --r-group: 22px;         /* cards */
+  --r-list: 26px;          /* system inset grouped lists */
   --r-inner: 12px;         /* anything nested in a card: cells, tooltips, keypad keys, option tiles */
   --r-chip: 9px;           /* the row icon tile */
   --r-pill: 999px;         /* buttons, chips, pills, round icon buttons */
@@ -234,7 +235,7 @@
 .inset-list .group {
   background: var(--card);
   border: 1px solid var(--glass-line);
-  border-radius: var(--r-group);
+  border-radius: var(--r-list);
   overflow: hidden;
 }
 .inset-list .footer { font: var(--t-foot); line-height: 18px; color: var(--fg-2); padding: 7px var(--row-pad-x) 0; }
