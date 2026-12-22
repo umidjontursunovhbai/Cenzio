@@ -257,11 +257,11 @@ private struct SkyPlan {
     /// Width of the 7 buildings and the height of the tallest.
     var city: (width: CGFloat, gap: CGFloat, tall: CGFloat)
 
-    static let small = SkyPlan(radius: 17, sunHigh: -12, sunLow: -26, moon: -18, moonY: 28, dots: 9, city: (64, 2, 52))
-    static let medium = SkyPlan(radius: 21, top: 9, sunHigh: 8, sunLow: -40, moon: 46, moonY: 26, dots: 12, city: (180, 6, 60))
-    static let large = SkyPlan(radius: 28, top: 14, sunHigh: 24, sunLow: -38, moon: 60, moonY: 38, dots: 15, city: (176, 7, 94))
+    static let small = SkyPlan(radius: 10.5, top: 12, sunHigh: -12, sunLow: -26, moon: -18, moonY: 28, dots: 9, city: (64, 2, 52))
+    static let medium = SkyPlan(radius: 13, top: 11, sunHigh: 8, sunLow: -40, moon: 46, moonY: 26, dots: 12, city: (180, 6, 60))
+    static let large = SkyPlan(radius: 15, top: 17, sunHigh: 24, sunLow: -38, moon: 48, moonY: 34, dots: 15, city: (176, 7, 94))
     /// No buildings: the sky is only a header.
-    static let quickAdd = SkyPlan(radius: 15, top: 6, sunHigh: -84, sunLow: -14, moon: -30, moonY: 24, dots: 14, city: (0, 0, 0))
+    static let quickAdd = SkyPlan(radius: 9.5, top: 9, sunHigh: -84, sunLow: -14, moon: -30, moonY: 24, dots: 14, city: (0, 0, 0))
 
     /// The middle of the sun for a share of money left.
     func sun(_ share: Double, ground: CGFloat) -> CGPoint {
@@ -286,7 +286,7 @@ private struct SunScene<People: View>: View {
             ZStack(alignment: .bottomLeading) {
                 if entry.money.isOver {
                     if plan.city.width > 0 { Stars(color: palette.ink, k: k) }
-                    MoonView(radius: plan.radius * 0.82 * k)
+                    MoonView(radius: plan.radius * 0.9 * k)
                         .position(x: left + plan.moon * k, y: plan.moonY * k)
                         .transition(.opacity)
                 }
@@ -829,7 +829,7 @@ struct BillsSmallView: View {
                 let bill = entry.bills.next.first
                 VStack(alignment: .leading, spacing: 0) {
                     BillsRoad(bills: Array(entry.bills.next.prefix(1)), now: entry.date, palette: palette, k: k,
-                              start: 80 * k, end: proxy.size.width - margin, sun: (32, 15))
+                              start: 80 * k, end: proxy.size.width - margin, sun: (28, 10))
                         .frame(height: layout.ground)
 
                     VStack(alignment: .leading, spacing: 2 * k) {
@@ -861,7 +861,7 @@ struct BillsMediumView: View {
                 let bills = Array(entry.bills.next.prefix(3))
                 VStack(alignment: .leading, spacing: 0) {
                     BillsRoad(bills: bills, now: entry.date, palette: palette, k: k,
-                              start: 76 * k, end: proxy.size.width - margin, sun: (46, 22))
+                              start: 76 * k, end: proxy.size.width - margin, sun: (36, 14))
                         .frame(height: layout.ground)
 
                     HStack(alignment: .top, spacing: 14 * k) {
