@@ -44,7 +44,7 @@ enum LocalExpenseTranscriber {
         do {
             try await AssetInventory.reserve(locale: locale)
             if let installation = try await AssetInventory.assetInstallationRequest(supporting: [module]) {
-                status(voiceText("Preparing speech model — first use may need a download…", "Подготовка модели речи — при первом запуске может потребоваться загрузка…"))
+                status(voiceText("Preparing speech model — first use may need a download…", "Подготовка модели речи — при первом запуске может потребоваться загрузка…", "Nutq modeli tayyorlanmoqda, birinchi marta yuklab olish kerak bo‘lishi mumkin…"))
                 try await installation.downloadAndInstall()
             }
         } catch is CancellationError {
@@ -53,7 +53,7 @@ enum LocalExpenseTranscriber {
             throw LocalSpeechFailure.modelDownloadFailed
         }
         try Task.checkCancellation()
-        status(voiceText("Transcribing on this iPhone…", "Распознавание на этом iPhone…"))
+        status(voiceText("Transcribing on this iPhone…", "Распознавание на этом iPhone…", "Nutq shu iPhone’da matnga aylantirilmoqda…"))
         let file = try AVAudioFile(forReading: fileURL)
         guard file.length > 0 else { throw LocalSpeechFailure.emptyRecording }
         let analyzer = SpeechAnalyzer(modules: [module])

@@ -43,7 +43,7 @@ final class ExpenseSpeechRecorder: ObservableObject {
         let microphone = await AVAudioApplication.requestRecordPermission()
         guard !Task.isCancelled, generation == identifier else { return }
         guard microphone else {
-            message = voiceText("Allow Microphone access for Cenzio in iPhone Settings, then try recording again.", "Разрешите доступ к микрофону для Cenzio в настройках iPhone, затем повторите запись.")
+            message = voiceText("Allow Microphone access for Cenzio in iPhone Settings, then try recording again.", "Разрешите доступ к микрофону для Cenzio в настройках iPhone, затем повторите запись.", "iPhone sozlamalarida Cenzio uchun mikrofonga ruxsat bering, keyin qayta yozib ko‘ring.")
             return
         }
         do {
@@ -81,7 +81,7 @@ final class ExpenseSpeechRecorder: ObservableObject {
             }
         } catch {
             cancel()
-            message = voiceText("Cannot start the microphone. Close other recording apps and try again.", "Не удалось включить микрофон. Закройте другие приложения записи и повторите.")
+            message = voiceText("Cannot start the microphone. Close other recording apps and try again.", "Не удалось включить микрофон. Закройте другие приложения записи и повторите.", "Mikrofonni yoqib bo‘lmadi. Ovoz yozayotgan boshqa ilovalarni yoping va qayta urinib ko‘ring.")
         }
     }
 
@@ -203,9 +203,9 @@ enum SpeechRecognitionFeedback {
         case ("kLSRErrorDomain", 102):
             return voiceText("The speech model is not installed. Enable Dictation in iPhone Settings → General → Keyboard, let its download finish, then retry.", "Модель речи не установлена. Включите диктовку: Настройки → Основные → Клавиатура, дождитесь загрузки и повторите.", "Nutq modeli o‘rnatilmagan. iPhone Sozlamalar → Asosiy → Klaviatura bo‘limida Diktovkani yoqing, yuklanishini kuting va qayta urinib ko‘ring.")
         case ("kLSRErrorDomain", 201):
-            return voiceText("Dictation is disabled. Enable it in iPhone Settings → General → Keyboard, then retry.", "Диктовка отключена. Включите её: Настройки → Основные → Клавиатура, затем повторите.")
+            return voiceText("Dictation is disabled. Enable it in iPhone Settings → General → Keyboard, then retry.", "Диктовка отключена. Включите её: Настройки → Основные → Клавиатура, затем повторите.", "Diktovka o‘chirilgan. Uni iPhone Sozlamalar → Asosiy → Klaviatura bo‘limida yoqing va qayta urinib ko‘ring.")
         case ("kAFAssistantErrorDomain", 1700):
-            return voiceText("Allow Speech Recognition for Cenzio in iPhone Settings, then retry.", "Разрешите распознавание речи для Cenzio в настройках iPhone и повторите.")
+            return voiceText("Allow Speech Recognition for Cenzio in iPhone Settings, then retry.", "Разрешите распознавание речи для Cenzio в настройках iPhone и повторите.", "iPhone sozlamalarida Cenzio uchun nutqni aniqlashga ruxsat bering va qayta urinib ko‘ring.")
         case ("kAFAssistantErrorDomain", 1110):
             return noSpeech
         case ("kAFAssistantErrorDomain", 1101), ("kAFAssistantErrorDomain", 1107):

@@ -5,11 +5,11 @@ enum VoiceServiceError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .notConnected: return voiceText("AI is not available right now. Your text is kept; no expense was saved.", "ИИ сейчас недоступен. Текст сохранён, расход не создан.")
-        case .connection: return voiceText("Cannot reach the server. Check your internet connection and try again.", "Сервер недоступен. Проверьте интернет и попробуйте снова.")
-        case .limited: return voiceText("Too many requests. Try again in a minute; nothing was saved.", "Слишком много запросов. Попробуйте через минуту. Ничего не сохранено.")
-        case .provider: return voiceText("AI could not prepare a draft. Your text is still here; retry when ready.", "ИИ не смог подготовить черновик. Текст сохранён на экране — попробуйте ещё раз.")
-        case .invalidResponse: return voiceText("The server returned an invalid draft. Nothing was saved.", "Сервер вернул некорректный черновик. Ничего не сохранено.")
+        case .notConnected: return voiceText("AI is not available right now. Your text is kept; no expense was saved.", "ИИ сейчас недоступен. Текст сохранён, расход не создан.", "AI hozir ishlamayapti. Matningiz saqlandi, xarajat qo‘shilmadi.")
+        case .connection: return voiceText("Cannot reach the server. Check your internet connection and try again.", "Сервер недоступен. Проверьте интернет и попробуйте снова.", "Serverga ulanib bo‘lmadi. Internetni tekshiring va qayta urinib ko‘ring.")
+        case .limited: return voiceText("Too many requests. Try again in a minute; nothing was saved.", "Слишком много запросов. Попробуйте через минуту. Ничего не сохранено.", "So‘rovlar juda ko‘p. Bir daqiqadan keyin urinib ko‘ring. Hech narsa saqlanmadi.")
+        case .provider: return voiceText("AI could not prepare a draft. Your text is still here; retry when ready.", "ИИ не смог подготовить черновик. Текст сохранён на экране — попробуйте ещё раз.", "AI qoralama tayyorlay olmadi. Matningiz saqlanib turibdi, qayta urinib ko‘ring.")
+        case .invalidResponse: return voiceText("The server returned an invalid draft. Nothing was saved.", "Сервер вернул некорректный черновик. Ничего не сохранено.", "Server noto‘g‘ri qoralama qaytardi. Hech narsa saqlanmadi.")
         }
     }
 }
