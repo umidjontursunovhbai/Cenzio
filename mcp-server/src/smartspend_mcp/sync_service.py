@@ -383,7 +383,8 @@ def create_app(repository: SyncRepository, *, public_url: str, oauth: OAuthVerif
                 try:
                     await asyncio.to_thread(poll)
                     connection_attention[key] = False
-                except (ConnectorError, LedgerError, ValueError, OSError, sqlite3.Error):
+                except Exception:
+                    # One bad connection must never stop polling for the others.
                     connection_attention[key] = True
         while True:
             try:
