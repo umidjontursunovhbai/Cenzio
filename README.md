@@ -24,7 +24,7 @@ Tap the **microphone** next to the **+** button on the Dashboard or Expenses tab
 
 - Export a copy from **Settings → Export Data**. CSV expenses can be imported again.
 - **Settings → Account → Delete Account** deletes your account and all your records on this iPhone and in iCloud, on every device.
-- **Settings → Clear All Data** clears this iPhone only. Copies in your iCloud and on your other devices stay there.
+- **Settings → Clear Data** clears this iPhone and, while you are signed in, deletes the same data from your iCloud. On your other devices, cleared expenses move to Recently deleted.
 - Remove Cenzio's iCloud data in the Settings app under your name → iCloud → Manage Storage.
 
 Read the full [Privacy Policy](https://umidjontursunovhbai.github.io/Cenzio/privacy.html).
