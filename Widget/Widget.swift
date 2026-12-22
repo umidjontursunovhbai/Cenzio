@@ -420,7 +420,7 @@ private struct WidgetCategoryLine: View {
 
     var body: some View {
         HStack(spacing: 9) {
-            Image(systemName: category.icon)
+            Image(systemName: symbolName(for: category.icon))
                 .font(.system(size: 12, weight: .medium))
                 .foregroundStyle(colorFromName(category.colorName))
                 .frame(width: 20)
@@ -617,6 +617,23 @@ private func monthYearShortString() -> String {
     return f.string(from: Date())
 }
 
+/// The app stores its own icon names; the widget has only SF Symbols.
+/// Older categories hold an SF Symbol name already.
+private func symbolName(for icon: String) -> String {
+    let symbols = [
+        "tag": "tag.fill", "shopping-cart": "cart.fill", "shopping-bag": "bag.fill",
+        "credit-card": "creditcard.fill", "banknotes": "banknote.fill", "home": "house.fill",
+        "truck": "truck.box.fill", "building-storefront": "storefront.fill", "briefcase": "briefcase.fill",
+        "academic-cap": "graduationcap.fill", "book-open": "book.fill", "musical-note": "music.note",
+        "ticket": "ticket.fill", "heart": "heart.fill", "beaker": "flask.fill", "bolt": "bolt.fill",
+        "fire": "flame.fill", "gift": "gift.fill", "cake": "birthday.cake.fill",
+        "wrench": "wrench.adjustable.fill", "paint-brush": "paintbrush.fill", "phone": "phone.fill",
+        "envelope": "envelope.fill", "flag": "flag.fill", "star": "star.fill"
+    ]
+    if let symbol = symbols[icon] { return symbol }
+    return UIImage(systemName: icon) == nil ? "tag.fill" : icon
+}
+
 private func colorFromName(_ name: String) -> Color {
     switch name {
     case "systemRed":    return .red
@@ -631,6 +648,7 @@ private func colorFromName(_ name: String) -> Color {
     case "systemPurple": return .purple
     case "systemPink":   return .pink
     case "systemBrown":  return .brown
+    case "systemGray":   return .gray
     default:             return .blue
     }
 }
