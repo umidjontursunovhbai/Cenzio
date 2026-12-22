@@ -154,8 +154,8 @@ enum AmountInputFormatter {
             } else {
                 decimalIndex = kept.firstIndex(of: ".")
             }
-        } else if isGrouping(kept[...], separator: last) {
-            decimalIndex = nil // "1,500" or "1.234.567"
+        } else if isGrouping(kept[...], separator: last) || (last == "," && lastCount > 1) {
+            decimalIndex = nil // "1,500", "1.234.567" or Indian "1,50,000"
         } else {
             decimalIndex = last == "." ? kept.firstIndex(of: ".") : lastIndex
         }

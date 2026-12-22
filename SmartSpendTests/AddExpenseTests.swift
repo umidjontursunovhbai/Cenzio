@@ -49,6 +49,7 @@ struct AddExpenseTests {
         #expect(AmountInputFormatter.formatEditingText("1,500", previous: "") == "1,500")
         #expect(AmountInputFormatter.formatEditingText("1.234.567", previous: "") == "1,234,567")
         #expect(AmountInputFormatter.formatEditingText("$12.50", previous: "") == "12.50")
+        #expect(AmountInputFormatter.formatEditingText("1,50,000", previous: "") == "150,000") // Indian grouping
         #expect(AmountInputFormatter.formatEditingText("-5", previous: "") == "5")
     }
 
