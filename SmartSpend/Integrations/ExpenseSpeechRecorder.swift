@@ -125,7 +125,7 @@ final class ExpenseSpeechRecorder: ObservableObject {
                 let text = try await VoiceAPI.transcribe(fileURL: url, contentType: "audio/mp4")
                 guard !Task.isCancelled, self.generation == identifier else { return }
                 if text.isEmpty {
-                    self.message = self.peakPower < -70 ? Self.noAudioMessage : SpeechRecognitionFeedback.noSpeech
+                    self.message = SpeechRecognitionFeedback.noSpeech
                 } else {
                     self.transcript = text
                     self.message = nil
@@ -157,8 +157,9 @@ final class ExpenseSpeechRecorder: ObservableObject {
                 case .modelDownloadFailed:
                     self.message = VoiceRecognitionLocale.modelDownloadFailedMessage
                 case .local:
-                    if self.peakPower < -70 {
-                        self.message = Self.noAudioMessage
+                    // Microphone access was checked before recording, so silence means nobody spoke.
+                    if self.peakPower < -70 || SpeechRecognitionFeedback.isNoSpeech(error) {
+                        self.message = SpeechRecognitionFeedback.noSpeech
                     } else if error is LocalSpeechFailure {
                         self.message = voiceText("Audio was recorded, but speech could not be turned into text. Please try again.", "Звук записан, но речь не распознана. Попробуйте ещё раз.", "Ovoz yozildi, lekin nutqni matnga aylantirib bo‘lmadi. Qayta urinib ko‘ring.")
                     } else {
@@ -167,10 +168,6 @@ final class ExpenseSpeechRecorder: ObservableObject {
                 }
             }
         }
-    }
-
-    private static var noAudioMessage: String {
-        voiceText("No microphone audio was captured. Check microphone access and try again.", "Звук с микрофона не записан. Проверьте доступ к микрофону и повторите.", "Mikrofondan ovoz yozilmadi. Mikrofonga ruxsatni tekshiring va qayta urinib ko‘ring.")
     }
 
     func cancel() {
@@ -196,6 +193,14 @@ final class ExpenseSpeechRecorder: ObservableObject {
 enum SpeechRecognitionFeedback {
     static var noSpeech: String {
         voiceText("No speech heard. Try again.", "Речь не слышна. Попробуйте ещё раз.", "Ovoz eshitilmadi. Qayta urinib ko‘ring.")
+    }
+
+    /// The recording worked, but there was no speech in it.
+    static func isNoSpeech(_ error: Error) -> Bool {
+        switch error as? LocalSpeechFailure {
+        case .noSpeech, .emptyRecording: true
+        default: false
+        }
     }
 
     static func message(for error: NSError) -> String {
