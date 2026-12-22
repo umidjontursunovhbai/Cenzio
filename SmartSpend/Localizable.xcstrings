@@ -12021,19 +12021,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Data already synced to iCloud stays in iCloud and on your other devices."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Данные, уже синхронизированные с iCloud, останутся в iCloud и на других ваших устройствах."
+            "value": "What you delete here is deleted from iCloud too. On your other devices, expenses move to Recently deleted."
           }
         },
         "uz": {
           "stringUnit": {
             "state": "translated",
-            "value": "iCloud bilan sinxronlangan maʼlumotlar iCloudʼda va boshqa qurilmalaringizda qoladi."
+            "value": "Bu yerda o‘chirilgan narsa iCloud’dan ham o‘chadi. Boshqa qurilmalaringizda xarajatlar “Yaqinda o‘chirilganlar”ga o‘tadi."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалённое здесь удаляется и из iCloud. На других ваших устройствах расходы попадут в «Недавно удаленные»."
           }
         }
       }
@@ -17659,6 +17659,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Следующий месяц"
+          }
+        }
+      }
+    },
+    "clear_data_confirm_icloud_message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This is deleted from this iPhone and from iCloud. It can't be undone on this iPhone. Face ID or your passcode is needed to delete."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu iPhone’dan va iCloud’dan o‘chadi. Buni bu iPhone’da qaytarib bo‘lmaydi. O‘chirish uchun Face ID yoki parol kerak."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Это удалится с этого iPhone и из iCloud. Отменить это на этом iPhone нельзя. Для удаления нужен Face ID или код-пароль."
           }
         }
       }

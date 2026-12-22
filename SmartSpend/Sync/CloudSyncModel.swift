@@ -267,8 +267,9 @@ struct CloudSyncMetadata: Codable, Equatable {
     var hasCapturedOnce = false
 
     /// After an account change or zone reset: nothing is known on the server any more.
-    mutating func resetServerState() {
-        entries = entries.filter { !$0.value.isTombstone }.mapValues { var entry = $0; entry.systemFields = nil; return entry }
+    /// `keepingDeletions` keeps local deletions iCloud has not confirmed yet.
+    mutating func resetServerState(keepingDeletions: Bool = false) {
+        entries = entries.filter { keepingDeletions || !$0.value.isTombstone }.mapValues { var entry = $0; entry.systemFields = nil; return entry }
     }
 }
 
