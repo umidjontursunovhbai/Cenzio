@@ -233,6 +233,18 @@ struct ImportExportRegressionTests {
         #expect(shortYear == nil || shortYear == ["2026-04-13"])
     }
 
+    @Test("Custom columns: a category name is not the title, and an unreadable date is not today")
+    func customColumns() throws {
+        let food = UUID()
+        let csv = "Posting Date,Description,Category Name,Price\n2026-04-03,Lunch,Food,5"
+        let expense = try #require(DataImporter.shared.expensesFromCSV(csv, categoryMap: ["food": food, "other": UUID()]).first)
+        #expect(expense.title == "Lunch")
+        #expect(expense.categoryId == food)
+        #expect(throws: DataImporter.ImportError.self) {
+            try DataImporter.shared.expensesFromCSV("Posting Date,Description,Price\n2026-31-31,Lunch,5", categoryMap: ["other": UUID()])
+        }
+    }
+
     @Test("Reports are real multi-page PDFs and include the final record")
     func multiPagePDF() throws {
         let content = (1...200).map { "Expense \($0): 15,800 so'm" }.joined(separator: "\n")

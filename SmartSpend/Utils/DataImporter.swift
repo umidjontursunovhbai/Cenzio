@@ -327,6 +327,8 @@ class DataImporter: ObservableObject {
         // First, try to match columns using header names
         var foundTitle = false
         var foundAmount = false
+        var foundDate = false
+        var unreadableDate: String?
         
         for (index, columnName) in header.enumerated() {
             guard index < columns.count else { break }
@@ -335,7 +337,8 @@ class DataImporter: ObservableObject {
             let lowerColName = columnName.lowercased()
             
             // Try to match column names
-            if lowerColName.contains("title") || lowerColName.contains("name") || lowerColName.contains("description") {
+            if !lowerColName.contains("category"),
+               lowerColName.contains("title") || lowerColName.contains("name") || lowerColName.contains("description") {
                 title = value
                 foundTitle = true
             } else if lowerColName.contains("amount") || lowerColName.contains("price") || lowerColName.contains("cost") {
@@ -346,10 +349,18 @@ class DataImporter: ObservableObject {
             } else if lowerColName.contains("date") {
                 if let parsedDate = parseDate(value, dayFirst: dayFirst) {
                     date = parsedDate
+                    foundDate = true
+                } else if !value.isEmpty {
+                    unreadableDate = value
                 }
             } else if lowerColName.contains("category") || lowerColName.contains("type") {
                 categoryString = value
             }
+        }
+        
+        // Never record an unreadable date as today.
+        if !foundDate, let unreadableDate {
+            throw ImportError.invalidData("Invalid date: '\(unreadableDate)'")
         }
         
         // If we couldn't find columns by header name, try positional parsing
