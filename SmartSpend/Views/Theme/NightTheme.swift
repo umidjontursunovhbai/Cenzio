@@ -9,9 +9,9 @@ enum NightTheme {
     static let silver = Color(red: 201 / 255, green: 211 / 255, blue: 224 / 255)
     static let body = Color(red: 195 / 255, green: 203 / 255, blue: 218 / 255)
     /// A lit window. City only: windows, lamps, headlight beams.
-    static let window = Color(red: 1, green: 200 / 255, blue: 120 / 255)
+    static let window = StreetCast.warmLight
     /// The taxi body only.
-    static let taxi = Color(red: 242 / 255, green: 194 / 255, blue: 48 / 255)
+    static let taxi = StreetCast.taxiYellow
 
     /// Figures and primary fills: white in dark mode, ink in light mode.
     static func figure(_ scheme: ColorScheme) -> Color { scheme == .dark ? fg : ink }
