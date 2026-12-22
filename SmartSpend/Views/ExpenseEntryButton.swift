@@ -96,7 +96,7 @@ struct ExpenseEntryBar: View {
         // The mic is the one stop control; while the expense is prepared it shows a spinner.
         .disabled(isProcessing)
         .accessibilityIdentifier("\(accessibilityPrefix).voice-expense")
-        .accessibilityLabel(isRecording ? voiceText("Stop recording", "Остановить запись") : isProcessing ? voiceText("Preparing expense", "Подготовка расхода") : voiceText("Add expense by voice", "Добавить расход голосом"))
+        .accessibilityLabel(isRecording ? voiceText("Stop recording", "Остановить запись", "Yozishni to‘xtatish") : isProcessing ? voiceText("Preparing expense", "Подготовка расхода", "Xarajat tayyorlanmoqda") : voiceText("Add expense by voice", "Добавить расход голосом", "Xarajatni ovoz bilan qo‘shish"))
     }
 
     private var regularBar: some View {

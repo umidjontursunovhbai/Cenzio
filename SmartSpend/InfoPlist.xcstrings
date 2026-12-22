@@ -1,0 +1,75 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "NSFaceIDUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirm it is you before Cenzio deletes data."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cenzio maʼlumotlarni o‘chirishdan oldin bu siz ekaningizni tasdiqlang."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подтвердите, что это вы, прежде чем Cenzio удалит данные."
+          }
+        }
+      }
+    },
+    "NSMicrophoneUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Record expenses when you tap the microphone. The recording is sent to ElevenLabs to turn it into text, and the text to an AI service to prepare the expense."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mikrofonni bosganingizda xarajatlar yozib olinadi. Yozuv matnga aylantirish uchun ElevenLabs’ga, matn esa xarajatni tayyorlash uchun AI xizmatiga yuboriladi."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запись расходов, когда вы нажимаете на микрофон. Запись отправляется в ElevenLabs, чтобы превратить её в текст, а текст отправляется в ИИ-сервис для подготовки расхода."
+          }
+        }
+      }
+    },
+    "NSSpeechRecognitionUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn your spoken expenses into text on this iPhone when the online speech-to-text service can't be reached."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Onlayn nutqni matnga aylantirish xizmatiga ulanib bo‘lmaganda, aytgan xarajatlaringiz shu iPhone’da matnga aylantiriladi."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Превращать сказанные расходы в текст на этом iPhone, когда онлайн-сервис распознавания речи недоступен."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

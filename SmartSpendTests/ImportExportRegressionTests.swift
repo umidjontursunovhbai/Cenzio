@@ -182,6 +182,88 @@ struct ImportExportRegressionTests {
         }
     }
 
+    @Test("CSV files saved by Excel in a Windows code page can be imported",
+          arguments: [(String.Encoding.windowsCP1252, "Crème brûlée"), (.windowsCP1251, "Кофе с молоком")])
+    func windowsEncodings(encoding: String.Encoding, title: String) throws {
+        let suiteName = "SmartSpend.ImportTest.Encoding.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+        let manager = DataManager(defaults: defaults, activityManager: GamificationManager(defaults: defaults))
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("encoding-\(UUID().uuidString).csv")
+        try #require("Date;Title;Amount;Category\n2026-10-10;\(title);12,50;Food\n".data(using: encoding)).write(to: url)
+        defer { try? FileManager.default.removeItem(at: url) }
+        #expect(DataImporter.shared.previewCSVImport(fileURL: url)?.totalRows == 1)
+        _ = DataImporter.shared.importFromCSV(fileURL: url, dataManager: manager)
+        #expect(manager.expenses.map(\.title) == [title])
+    }
+
+    @Test("Amounts are read in both decimal notations", arguments: [
+        ("12,50", 12.5), ("1.234,56", 1_234.56), ("1 234,56 ₽", 1_234.56), ("0,5", 0.5),
+        ("1,234.56", 1_234.56), ("1,500", 1_500), ("1,234,567", 1_234_567), ("1,50,000", 150_000),
+        ("12.345", 12.345), ("(12,50)", 12.5),
+    ])
+    func amountNotations(text: String, expected: Double) throws {
+        let expenses = try DataImporter.shared.expensesFromCSV("Date;Title;Amount;Category\n2026-10-10;Bus;\(text);Food",
+                                                               categoryMap: ["food": UUID()])
+        #expect(expenses.map(\.amount) == [expected])
+    }
+
+    private func importedDays(_ dates: [String]) throws -> [String] {
+        let csv = "Date,Title,Amount,Category\n" + dates.map { "\($0),Bus,5,Food" }.joined(separator: "\n")
+        return try DataImporter.shared.expensesFromCSV(csv, categoryMap: ["food": UUID()])
+            .map { DateFormatter.exportDate.string(from: $0.date) }
+    }
+
+    @Test("Dotted dates are day first; one unambiguous slash date decides the order for the whole file")
+    func dayFirstDates() throws {
+        try #expect(importedDays(["03.04.2026", "3.4.2026", "03.04.2026 14:30"]) == ["2026-04-03", "2026-04-03", "2026-04-03"])
+        try #expect(importedDays(["03/04/2026", "25/04/2026"]) == ["2026-04-03", "2026-04-25"])
+        // Month first stays the default.
+        try #expect(importedDays(["03/04/2026", "04/25/2026"]) == ["2026-03-04", "2026-04-25"])
+        try #expect(importedDays(["2026-04-03", "2026/04/03"]) == ["2026-04-03", "2026-04-03"])
+    }
+
+    @Test("A UTC timestamp keeps its moment; a two-digit year never lands in year 13")
+    func timestampsAndShortYears() throws {
+        let csv = "Date,Title,Amount,Category\n2026-04-03T22:00:00Z,Bus,5,Food"
+        let expenses = try DataImporter.shared.expensesFromCSV(csv, categoryMap: ["food": UUID()])
+        #expect(expenses.first?.date == ISO8601DateFormatter().date(from: "2026-04-03T22:00:00Z"))
+        // Some device languages write short years themselves and can read this one.
+        let shortYear = try? importedDays(["13.04.26"])
+        #expect(shortYear == nil || shortYear == ["2026-04-13"])
+    }
+
+    @Test("Custom columns: a category name is not the title, and an unreadable date is not today")
+    func customColumns() throws {
+        let food = UUID()
+        let csv = "Posting Date,Description,Category Name,Price\n2026-04-03,Lunch,Food,5"
+        let expense = try #require(DataImporter.shared.expensesFromCSV(csv, categoryMap: ["food": food, "other": UUID()]).first)
+        #expect(expense.title == "Lunch")
+        #expect(expense.categoryId == food)
+        #expect(throws: DataImporter.ImportError.self) {
+            try DataImporter.shared.expensesFromCSV("Posting Date,Description,Price\n2026-31-31,Lunch,5", categoryMap: ["other": UUID()])
+        }
+    }
+
+    @Test("A title with a Windows line break stays in one exported field")
+    func escapesWindowsLineBreak() throws {
+        let csv = "Date,Title,Amount,Category\n2026-10-10,\(ExpenseCSVDocument.escape("Coffee\r\nlarge")),5,Food"
+        #expect(try ExpenseCSVDocument.parse(csv).rows == [["2026-10-10", "Coffee\nlarge", "5", "Food"]])
+    }
+
+    @Test("Exports are temporary files, not permanent copies in Documents")
+    func exportsAreTemporary() throws {
+        let suiteName = "SmartSpend.ExportTest.Location.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+        let manager = DataManager(defaults: defaults, activityManager: GamificationManager(defaults: defaults))
+        for format in DataExporter.ExportFormat.allCases {
+            let url = try #require(DataExporter.shared.exportData(dataTypes: [.expenses], format: format, data: DataExporter.Snapshot(manager)))
+            defer { try? FileManager.default.removeItem(at: url) }
+            #expect(url.deletingLastPathComponent().standardizedFileURL == FileManager.default.temporaryDirectory.standardizedFileURL)
+        }
+    }
+
     @Test("Reports are real multi-page PDFs and include the final record")
     func multiPagePDF() throws {
         let content = (1...200).map { "Expense \($0): 15,800 so'm" }.joined(separator: "\n")

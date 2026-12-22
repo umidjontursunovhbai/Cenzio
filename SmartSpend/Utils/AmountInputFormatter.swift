@@ -102,13 +102,19 @@ enum AmountInputFormatter {
     /// ("." decimal, no grouping). The untouched remainder is already canonical.
     static func interpretingInsertion(in text: String, previous: String) -> String {
         let old = Array(previous), new = Array(text)
-        guard new.count > old.count else { return text } // deletion or replacement by shorter text
+        let shared = min(old.count, new.count)
 
         var prefix = 0
-        while prefix < old.count && old[prefix] == new[prefix] { prefix += 1 }
+        while prefix < shared && old[prefix] == new[prefix] { prefix += 1 }
         var suffix = 0
-        while suffix < old.count - prefix && old[old.count - 1 - suffix] == new[new.count - 1 - suffix] { suffix += 1 }
-        guard old.count == prefix + suffix else { return text } // not a pure insertion
+        while suffix < shared - prefix && old[old.count - 1 - suffix] == new[new.count - 1 - suffix] { suffix += 1 }
+        guard old.count == prefix + suffix else {
+            // Text was deleted or replaced. An amount pasted over a selection is read as a whole;
+            // text already in our own format ("1,500", "0.125") is left alone.
+            let replacedCount = new.count - prefix - suffix
+            guard replacedCount > 1, text != formatEditingText(text, maxFractionDigits: Int.max) else { return text }
+            return canonicalPastedNumber(text)
+        }
 
         let inserted = String(new[prefix..<(new.count - suffix)])
         let replacement: String
@@ -154,8 +160,8 @@ enum AmountInputFormatter {
             } else {
                 decimalIndex = kept.firstIndex(of: ".")
             }
-        } else if isGrouping(kept[...], separator: last) {
-            decimalIndex = nil // "1,500" or "1.234.567"
+        } else if isGrouping(kept[...], separator: last) || (last == "," && lastCount > 1) {
+            decimalIndex = nil // "1,500", "1.234.567" or Indian "1,50,000"
         } else {
             decimalIndex = last == "." ? kept.firstIndex(of: ".") : lastIndex
         }

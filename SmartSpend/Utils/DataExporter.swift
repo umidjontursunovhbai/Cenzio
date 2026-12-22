@@ -409,10 +409,10 @@ class DataExporter: ObservableObject {
     }
     
     private func saveToFile(content: String, fileName: String, extension: String) -> URL? {
-        let documentsPath = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!
         let timestamp = DateFormatter.fileTimestamp.string(from: Date())
         let fullFileName = "\(fileName)_\(timestamp)_\(UUID().uuidString).\(`extension`)"
-        let fileURL = documentsPath.appendingPathComponent(fullFileName)
+        // Temporary like the PDF: nothing ever removed the copies in Documents, not even deleting the account.
+        let fileURL = FileManager.default.temporaryDirectory.appendingPathComponent(fullFileName)
         
         do {
             try content.write(to: fileURL, atomically: true, encoding: .utf8)

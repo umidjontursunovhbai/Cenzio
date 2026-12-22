@@ -49,7 +49,17 @@ struct AddExpenseTests {
         #expect(AmountInputFormatter.formatEditingText("1,500", previous: "") == "1,500")
         #expect(AmountInputFormatter.formatEditingText("1.234.567", previous: "") == "1,234,567")
         #expect(AmountInputFormatter.formatEditingText("$12.50", previous: "") == "12.50")
+        #expect(AmountInputFormatter.formatEditingText("1,50,000", previous: "") == "150,000") // Indian grouping
         #expect(AmountInputFormatter.formatEditingText("-5", previous: "") == "5")
+        // Pasted over the selected old amount.
+        #expect(AmountInputFormatter.formatEditingText("12,50", previous: "100") == "12.50")
+        #expect(AmountInputFormatter.formatEditingText("12,50", previous: "1,234") == "12.50")
+        #expect(AmountInputFormatter.formatEditingText("1.234,56", previous: "99") == "1,234.56")
+        #expect(AmountInputFormatter.formatEditingText("1,500", previous: "20") == "1,500")
+        #expect(AmountInputFormatter.formatEditingText("0.125", previous: "5", maxFractionDigits: 6) == "0.125")
+        // Deleting a selection is not a paste.
+        #expect(AmountInputFormatter.formatEditingText("1,50", previous: "1,250") == "150")
+        #expect(AmountInputFormatter.formatEditingText("1,5", previous: "1,234") == "15")
     }
 
     @Test("Integer digits are capped while typing, but parsing never truncates")
@@ -175,6 +185,22 @@ struct AddExpenseTests {
             ])
             let suggestions = manager.getTopCategorySuggestions(for: "Bus")
             #expect(suggestions.map(\.category.id) == [transport.id])
+        }
+    }
+
+    @Test("The suggested price counts every past expense once")
+    @MainActor
+    func suggestedPriceCountsEachExpenseOnce() throws {
+        try withManager { manager, _ in
+            let food = UserCategory(name: "Food")
+            manager.userCategories = [food]
+            let now = Date()
+            manager.addExpensesBatch([
+                Expense(title: "Coffee", amount: 10, categoryId: food.id, date: now.addingTimeInterval(-3 * 86_400)),
+                Expense(title: "Coffee", amount: 10, categoryId: food.id, date: now.addingTimeInterval(-2 * 86_400)),
+                Expense(title: "Coffee", amount: 20, categoryId: food.id, date: now.addingTimeInterval(-86_400)),
+            ])
+            #expect(manager.suggestedPrice(forExactTitle: "Coffee") == 10)
         }
     }
 

@@ -23,7 +23,7 @@ Updated October 27, 2026. This is a preparation checklist, not proof of App Stor
 1. **Voice AI runs through the Cloudflare Worker** in `voice-worker/` (OpenRouter key as a Worker secret). Deploy it, set `VoiceAPI.endpoint`, and give the OpenRouter key a monthly credit limit. See `voice-worker/README.md`.
 2. **Login (5.1.1).** Sign-in is optional; every feature works without an account. Mention this in the App Review notes.
 3. **Account deletion (5.1.1(v)).** Settings → Account → Delete Account (shown when signed in) asks for Face ID or the passcode, deletes the app's iCloud zone and local data, then forgets the Apple ID.
-4. In App Store Connect set the Privacy Policy URL and Support URL above, then answer **App Privacy**: data is not collected by the developer; AI voice text goes to a third-party provider only with consent.
+4. In App Store Connect set the Privacy Policy URL and Support URL above, then answer **App Privacy**: data is not collected by the developer; voice recordings go to ElevenLabs and their text to OpenRouter/OpenAI each time the user records, with no separate consent step.
 5. Age rating questionnaire, content rights, pricing and availability, category **Finance**.
 6. Screenshots of the release build with synthetic data (6.9" iPhone, plus iPad if iPad stays supported).
 7. Description and keywords (keywords field: `xarajat,byudjet,расходы,бюджет,spending,money,budget planner,bills`).

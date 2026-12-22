@@ -44,6 +44,15 @@ struct ExpenseListTests {
         #expect(custom.apply(to: all, now: now, calendar: calendar).map(\.title) == ["yesterday", "sep"])
     }
 
+    @MainActor
+    @Test("The range length counts calendar days, whatever the time of day")
+    func rangeLength() {
+        // The start keeps the time the picker opened; the end is a tapped day at midnight.
+        #expect(CalendarPickerView.dayCount(from: date(2026, 12, 22, hour: 15), through: date(2026, 12, 24), calendar: calendar) == 3)
+        #expect(CalendarPickerView.dayCount(from: date(2026, 12, 22, hour: 15), through: date(2026, 12, 22), calendar: calendar) == 1)
+        #expect(CalendarPickerView.dayCount(from: date(2026, 12, 24), through: date(2026, 12, 22), calendar: calendar) == 1)
+    }
+
     @Test("Search matches title, category name and exact amount, ignoring case, accents and padding")
     func search() {
         let food = UUID()

@@ -19,11 +19,17 @@ enum BudgetPeriodCalculator {
             ?? DateInterval(start: date, duration: 0)
     }
 
+    /// `DateInterval.contains` includes the end, which would count a bill dated the 1st at
+    /// midnight in the month before it too.
+    private static func contains(_ date: Date, in interval: DateInterval) -> Bool {
+        date >= interval.start && date < interval.end
+    }
+
     static func expenses(
         _ expenses: [Expense],
         in interval: DateInterval
     ) -> [Expense] {
-        expenses.filter { interval.contains($0.date) }
+        expenses.filter { contains($0.date, in: interval) }
     }
 
     static func total(
@@ -39,7 +45,7 @@ enum BudgetPeriodCalculator {
         in interval: DateInterval
     ) -> [UUID: Double] {
         expenses.reduce(into: [:]) { totals, expense in
-            guard interval.contains(expense.date) else { return }
+            guard contains(expense.date, in: interval) else { return }
             totals[expense.categoryId, default: 0] += expense.amount
         }
     }

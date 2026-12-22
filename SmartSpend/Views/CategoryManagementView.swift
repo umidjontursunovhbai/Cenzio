@@ -10,7 +10,7 @@ struct CategoryManagementView: View {
     var body: some View {
         List {
             if dataManager.userCategories.isEmpty {
-                Text("No categories yet")
+                Text("category_none_yet".localized)
                     .foregroundStyle(.secondary)
             } else {
                 ForEach(dataManager.userCategories) { category in
@@ -25,6 +25,8 @@ struct CategoryManagementView: View {
                     }
                     .frame(minHeight: iOSDesignSystem.Size.minimumTapTarget)
                     .contentShape(Rectangle())
+                    .accessibilityElement(children: .combine)
+                    .accessibilityAddTraits(.isButton)
                     .onTapGesture {
                         editorRoute = .edit(category)
                     }
@@ -33,7 +35,7 @@ struct CategoryManagementView: View {
                         Button {
                             pendingDeletion = category
                         } label: {
-                            HeroIconLabel(title: "Delete", systemName: "trash")
+                            HeroIconLabel(title: "delete".localized, systemName: "trash")
                         }
                         .tint(.red)
                     }
@@ -41,7 +43,7 @@ struct CategoryManagementView: View {
                         Button {
                             editorRoute = .edit(category)
                         } label: {
-                            HeroIconLabel(title: "Edit", systemName: "pencil")
+                            HeroIconLabel(title: "edit".localized, systemName: "pencil")
                         }
                         .tint(.orange)
                     }
@@ -62,6 +64,7 @@ struct CategoryManagementView: View {
                         .iOSMinimumTapTarget()
                 }
                 .liquidGlassButtonStyle()
+                .accessibilityLabel("category_new_title".localized)
             }
         }
         .sheet(item: $editorRoute) { route in
@@ -141,26 +144,26 @@ struct CategoryEditorView: View {
                             .frame(width: 36, height: 36)
                             .background(selectedColor.opacity(0.15), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                             .accessibilityHidden(true)
-                        TextField("Category name", text: $name)
+                        TextField("category_name".localized, text: $name)
                             .textInputAutocapitalization(.words)
                     }
                 }
 
                 // Icon
-                Section("Icon") {
+                Section("category_icon".localized) {
                     iconGrid
                         .listRowInsets(EdgeInsets(top: iOSDesignSystem.Spacing.medium, leading: iOSDesignSystem.Spacing.screenMargin, bottom: iOSDesignSystem.Spacing.medium, trailing: iOSDesignSystem.Spacing.screenMargin))
                 }
 
                 // Color
-                Section("Color") {
+                Section("category_color".localized) {
                     colorGrid
                         .listRowInsets(EdgeInsets(top: iOSDesignSystem.Spacing.medium, leading: iOSDesignSystem.Spacing.screenMargin, bottom: iOSDesignSystem.Spacing.medium, trailing: iOSDesignSystem.Spacing.screenMargin))
                 }
             }
             .scrollContentBackground(.hidden)
             .background(NightGround())
-            .navigationTitle(isEditing ? "Edit Category" : "New Category")
+            .navigationTitle((isEditing ? "category_edit_title" : "category_new_title").localized)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
@@ -174,10 +177,10 @@ struct CategoryEditorView: View {
                     .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
             }
-            .alert("Invalid Name", isPresented: $showValidationError) {
-                Button("OK", role: .cancel) { }
+            .alert("category_invalid_name".localized, isPresented: $showValidationError) {
+                Button("ok".localized, role: .cancel) { }
             } message: {
-                Text("Please enter a unique category name.")
+                Text("category_unique_name".localized)
             }
         }
     }
@@ -203,7 +206,7 @@ struct CategoryEditorView: View {
                         )
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(iconName.replacingOccurrences(of: "-", with: " "))
+                .accessibilityLabel(("icon_" + iconName.replacingOccurrences(of: "-", with: "_")).localized)
                 .accessibilityAddTraits(isSelected ? .isSelected : [])
             }
         }

@@ -130,6 +130,8 @@ final class AppleAccountStore: ObservableObject {
     func forgetAccount() {
         let userID = account?.userID ?? keychain.load()?.userID
         Task {
+            // Everything was just deleted: do not upload the emptied profile's settings again.
+            await CloudSyncController.shared.stop(sendPending: false)
             await endSession()
             if let userID { ProfileSwitcher.shared.removeSavedProfile(userID: userID) }
         }

@@ -48,18 +48,7 @@ class DataImporter: ObservableObject {
         }
         
         do {
-            // Try multiple encodings to handle different CSV formats
-            let encodings: [String.Encoding] = [.utf8, .utf16, .ascii, .isoLatin1]
-            var csvContent: String?
-            
-            for encoding in encodings {
-                if let content = try? String(contentsOf: fileURL, encoding: encoding) {
-                    csvContent = content
-                    break
-                }
-            }
-            
-            guard let content = csvContent else {
+            guard let content = readText(from: fileURL) else {
                 return .failure(error: "Failed to read file - unsupported encoding")
             }
             
@@ -92,6 +81,7 @@ class DataImporter: ObservableObject {
             // Detect CSV format (SmartSpend or custom)
             let format = detectCSVFormat(header: header)
             debugLog("📝 Detected Format: \(format)")
+            let dayFirst = usesDayFirstDates(header: header, rows: dataRows)
             
             var importedCount = 0
             var skippedCount = 0
@@ -149,7 +139,7 @@ class DataImporter: ObservableObject {
             for (index, row) in dataRows.enumerated() {
                 do {
                     let parsedColumns = row
-                    let expense = try parseExpenseFromRow(parsedColumns, header: header, format: format, categoryMap: categoryMap)
+                    let expense = try parseExpenseFromRow(parsedColumns, header: header, format: format, categoryMap: categoryMap, dayFirst: dayFirst)
                     expensesToAdd.append(expense)
                     importedCount += 1
                 } catch {
@@ -190,6 +180,21 @@ class DataImporter: ObservableObject {
         }
     }
     
+    /// UTF-8, UTF-16 with its byte order mark, or a Windows code page (older Excel files).
+    /// Decoding as UTF-16 without the mark "succeeds" on any file and returns garbage.
+    private func readText(from fileURL: URL) -> String? {
+        guard let data = try? Data(contentsOf: fileURL) else { return nil }
+        if let text = String(data: data, encoding: .utf8) { return text }
+        if data.starts(with: [0xFF, 0xFE]) || data.starts(with: [0xFE, 0xFF]) {
+            return String(data: data, encoding: .utf16)
+        }
+        var text: NSString?
+        let codePages = [String.Encoding.windowsCP1251, .windowsCP1252].map(\.rawValue)
+        _ = NSString.stringEncoding(for: data, encodingOptions: [.suggestedEncodingsKey: codePages, .useOnlySuggestedEncodingsKey: true],
+                                    convertedString: &text, usedLossyConversion: nil)
+        return text as String? ?? String(data: data, encoding: .isoLatin1)
+    }
+
     // MARK: - Preview Import
 
     private func isFinancialStoreEmpty(_ manager: DataManager) -> Bool {
@@ -220,8 +225,9 @@ class DataImporter: ObservableObject {
     func expensesFromCSV(_ content: String, categoryMap: [String: UUID]) throws -> [Expense] {
         let document = try ExpenseCSVDocument.parse(content)
         let format = detectCSVFormat(header: document.headers)
+        let dayFirst = usesDayFirstDates(header: document.headers, rows: document.rows)
         return try document.rows.map {
-            try parseExpenseFromRow($0, header: document.headers, format: format, categoryMap: categoryMap)
+            try parseExpenseFromRow($0, header: document.headers, format: format, categoryMap: categoryMap, dayFirst: dayFirst)
         }
     }
     
@@ -233,18 +239,7 @@ class DataImporter: ObservableObject {
             if accessedResource { fileURL.stopAccessingSecurityScopedResource() }
         }
         
-        // Try multiple encodings to handle different CSV formats
-        let encodings: [String.Encoding] = [.utf8, .utf16, .ascii, .isoLatin1]
-        var csvContent: String?
-        
-        for encoding in encodings {
-            if let content = try? String(contentsOf: fileURL, encoding: encoding) {
-                csvContent = content
-                break
-            }
-        }
-        
-        guard let content = csvContent else {
+        guard let content = readText(from: fileURL) else {
             return nil
         }
         
@@ -279,17 +274,17 @@ class DataImporter: ObservableObject {
     
     // MARK: - Helper Methods
     
-    private func parseExpenseFromRow(_ columns: [String], header: [String], format: CSVFormat, categoryMap: [String: UUID]) throws -> Expense {
+    private func parseExpenseFromRow(_ columns: [String], header: [String], format: CSVFormat, categoryMap: [String: UUID], dayFirst: Bool) throws -> Expense {
         switch format {
         case .smartSpend:
-            return try parseSmartSpendRow(columns: columns, header: header, categoryMap: categoryMap)
+            return try parseSmartSpendRow(columns: columns, header: header, categoryMap: categoryMap, dayFirst: dayFirst)
         case .custom:
-            return try parseCustomRow(columns: columns, header: header, categoryMap: categoryMap)
+            return try parseCustomRow(columns: columns, header: header, categoryMap: categoryMap, dayFirst: dayFirst)
         }
     }
     
     
-    private func parseSmartSpendRow(columns: [String], header: [String], categoryMap: [String: UUID]) throws -> Expense {
+    private func parseSmartSpendRow(columns: [String], header: [String], categoryMap: [String: UUID], dayFirst: Bool) throws -> Expense {
         guard let dateIndex = header.firstIndex(where: { $0.lowercased() == "date" }),
               let titleIndex = header.firstIndex(where: { $0.lowercased() == "title" }),
               let amountIndex = header.firstIndex(where: { $0.lowercased() == "amount" }),
@@ -311,7 +306,7 @@ class DataImporter: ObservableObject {
             throw ImportError.invalidData("Invalid amount: '\(amountString)'")
         }
         
-        guard let date = parseDate(dateString) else {
+        guard let date = parseDate(dateString, dayFirst: dayFirst) else {
             throw ImportError.invalidData("Invalid date: '\(dateString)'")
         }
         
@@ -322,7 +317,7 @@ class DataImporter: ObservableObject {
         return Expense(title: title, amount: amount, categoryId: categoryId, date: date)
     }
     
-    private func parseCustomRow(columns: [String], header: [String], categoryMap: [String: UUID]) throws -> Expense {
+    private func parseCustomRow(columns: [String], header: [String], categoryMap: [String: UUID], dayFirst: Bool) throws -> Expense {
         // Try to intelligently map columns
         var title = ""
         var amount: Double = 0
@@ -332,6 +327,8 @@ class DataImporter: ObservableObject {
         // First, try to match columns using header names
         var foundTitle = false
         var foundAmount = false
+        var foundDate = false
+        var unreadableDate: String?
         
         for (index, columnName) in header.enumerated() {
             guard index < columns.count else { break }
@@ -340,7 +337,8 @@ class DataImporter: ObservableObject {
             let lowerColName = columnName.lowercased()
             
             // Try to match column names
-            if lowerColName.contains("title") || lowerColName.contains("name") || lowerColName.contains("description") {
+            if !lowerColName.contains("category"),
+               lowerColName.contains("title") || lowerColName.contains("name") || lowerColName.contains("description") {
                 title = value
                 foundTitle = true
             } else if lowerColName.contains("amount") || lowerColName.contains("price") || lowerColName.contains("cost") {
@@ -349,12 +347,20 @@ class DataImporter: ObservableObject {
                     foundAmount = true
                 }
             } else if lowerColName.contains("date") {
-                if let parsedDate = parseDate(value) {
+                if let parsedDate = parseDate(value, dayFirst: dayFirst) {
                     date = parsedDate
+                    foundDate = true
+                } else if !value.isEmpty {
+                    unreadableDate = value
                 }
             } else if lowerColName.contains("category") || lowerColName.contains("type") {
                 categoryString = value
             }
+        }
+        
+        // Never record an unreadable date as today.
+        if !foundDate, let unreadableDate {
+            throw ImportError.invalidData("Invalid date: '\(unreadableDate)'")
         }
         
         // If we couldn't find columns by header name, try positional parsing
@@ -373,14 +379,14 @@ class DataImporter: ObservableObject {
                     amount = parsedAmount
                     
                     // Try to determine if col2 is category or date
-                    if parseDate(col2) != nil {
+                    if let parsedDate = parseDate(col2, dayFirst: dayFirst) {
                         // col2 is date, col3 might be category
-                        date = parseDate(col2) ?? Date()
+                        date = parsedDate
                         categoryString = col3
                     } else {
                         // col2 is probably category, col3 should be date
                         categoryString = col2
-                        date = parseDate(col3) ?? Date()
+                        date = parseDate(col3, dayFirst: dayFirst) ?? Date()
                     }
                 }
             }
@@ -419,7 +425,7 @@ class DataImporter: ObservableObject {
             return nil
         }
         
-        // Remove currency symbols, commas, spaces, and keep only numbers, dots, and minus
+        // Remove currency symbols, spaces, and keep only numbers, separators, and minus
         var cleaned = trimmed
         
         // Handle common currency symbols
@@ -429,7 +435,6 @@ class DataImporter: ObservableObject {
         cleaned = cleaned.replacingOccurrences(of: "¥", with: "")
         cleaned = cleaned.replacingOccurrences(of: "₽", with: "")
         cleaned = cleaned.replacingOccurrences(of: "₹", with: "")
-        cleaned = cleaned.replacingOccurrences(of: ",", with: "")
         cleaned = cleaned.replacingOccurrences(of: " ", with: "")
         cleaned = cleaned.trimmingCharacters(in: .whitespacesAndNewlines)
         
@@ -438,8 +443,20 @@ class DataImporter: ObservableObject {
             cleaned = "-" + cleaned.dropFirst().dropLast()
         }
         
-        // Keep only numbers, dots, and minus
-        cleaned = cleaned.replacingOccurrences(of: "[^0-9.-]", with: "", options: .regularExpression)
+        // Keep only numbers, separators, and minus
+        cleaned = cleaned.replacingOccurrences(of: "[^0-9.,-]", with: "", options: .regularExpression)
+        
+        // "12,50" and "1.234,56" have a decimal comma; in "1,500" and "1,234.56" it groups thousands.
+        if let comma = cleaned.lastIndex(of: ",") {
+            let isDecimalComma: Bool
+            if let dot = cleaned.lastIndex(of: ".") {
+                isDecimalComma = comma > dot
+            } else {
+                isDecimalComma = cleaned.firstIndex(of: ",") == comma && cleaned[comma...].dropFirst().count != 3
+            }
+            if isDecimalComma { cleaned = cleaned.replacingOccurrences(of: ".", with: "") }
+            cleaned = cleaned.replacingOccurrences(of: ",", with: isDecimalComma ? "." : "")
+        }
         
         // Handle empty after cleaning
         guard !cleaned.isEmpty else {
@@ -462,7 +479,22 @@ class DataImporter: ObservableObject {
         return positiveAmount
     }
     
-    private func parseDate(_ value: String) -> Date? {
+    /// "03/04/2026" is April 3 or March 4 depending on who wrote the file. Dots are only used day
+    /// first; otherwise one date that can't be month first (25/04/2026) decides for every row.
+    private func usesDayFirstDates(header: [String], rows: [[String]]) -> Bool {
+        guard let index = header.firstIndex(where: { $0.lowercased() == "date" })
+                ?? header.firstIndex(where: { $0.lowercased().contains("date") }) else { return false }
+        return rows.contains { row in
+            guard index < row.count else { return false }
+            let value = row[index].trimmingCharacters(in: .whitespacesAndNewlines)
+            let parts = value.split(whereSeparator: { !$0.isNumber })
+            guard parts.count >= 3, parts[0].count <= 2, let first = Int(parts[0]), let second = Int(parts[1]),
+                  second <= 12 else { return false }
+            return first > 12 || value.first(where: { !$0.isNumber }) == "."
+        }
+    }
+
+    private func parseDate(_ value: String, dayFirst: Bool = false) -> Date? {
         let cleanedValue = value.trimmingCharacters(in: .whitespacesAndNewlines)
         
         // If empty, use today's date as fallback
@@ -484,14 +516,15 @@ class DataImporter: ObservableObject {
             }
         }
         
-        for formatter in DataImporter.cachedDateFormatters {
-            if let date = formatter.date(from: cleanedValue) {
+        // DateFormatter treats every separator alike and reads "26" as the year 26.
+        for formatter in dayFirst ? DataImporter.dayFirstDateFormatters : DataImporter.cachedDateFormatters {
+            if let date = formatter.date(from: cleanedValue), date >= DataImporter.earliestDate {
                 return date
             }
         }
 
         for formatter in DataImporter.cachedLocaleDateFormatters {
-            if let date = formatter.date(from: cleanedValue) {
+            if let date = formatter.date(from: cleanedValue), date >= DataImporter.earliestDate {
                 return date
             }
         }
@@ -503,13 +536,18 @@ class DataImporter: ObservableObject {
         return nil
     }
     
+    private static let earliestDate = Date(timeIntervalSince1970: -2_208_988_800) // 1900
+
+    private static let dayFirstDateFormatters: [DateFormatter] =
+        cachedDateFormatters.filter { $0.dateFormat.hasPrefix("d") } + cachedDateFormatters.filter { !$0.dateFormat.hasPrefix("d") }
+
     private static let cachedDateFormatters: [DateFormatter] = {
         let formats = [
             "yyyy-MM-dd", "MM/dd/yyyy", "dd/MM/yyyy", "M/d/yyyy", "d/M/yyyy",
             "yyyy/MM/dd", "dd-MM-yyyy", "dd.MM.yyyy", "MM-dd-yyyy", "M-d-yyyy",
             "d-M-yyyy", "yyyy.MM.dd",
             "yyyy-MM-dd HH:mm:ss", "MM/dd/yyyy HH:mm:ss", "dd/MM/yyyy HH:mm:ss",
-            "M/d/yyyy HH:mm:ss", "yyyy-MM-dd HH:mm", "MM/dd/yyyy HH:mm",
+            "M/d/yyyy HH:mm:ss", "yyyy-MM-dd HH:mm", "MM/dd/yyyy HH:mm", "dd/MM/yyyy HH:mm",
             "yyyy-MM-dd'T'HH:mm:ss", "yyyy-MM-dd'T'HH:mm:ss.SSS",
             "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd'T'HH:mm:ss.SSSZ",
             "yyyy-MM-dd'T'HH:mm:ssZ",
@@ -517,7 +555,7 @@ class DataImporter: ObservableObject {
         return formats.map { format in
             let f = DateFormatter()
             f.locale = Locale(identifier: "en_US_POSIX")
-            f.timeZone = TimeZone.current
+            f.timeZone = format.hasSuffix("'Z'") ? TimeZone(secondsFromGMT: 0) : TimeZone.current
             f.dateFormat = format
             return f
         }

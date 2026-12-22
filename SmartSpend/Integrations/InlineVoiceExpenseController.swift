@@ -307,7 +307,7 @@ struct InlineVoiceExpenseStatus: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(voiceText("Cancel voice entry", "Отменить голосовой ввод"))
+                .accessibilityLabel(voiceText("Cancel voice entry", "Отменить голосовой ввод", "Ovozli kiritishni bekor qilish"))
                 .accessibilityIdentifier("voice.overlay-close")
             }
             if hasDetails {
@@ -337,11 +337,11 @@ struct InlineVoiceExpenseStatus: View {
     }
 
     private var statusTitle: String {
-        if controller.isRecording { return voiceText("Listening", "Слушаю") }
-        if controller.isProcessing { return voiceText("Preparing expense…", "Подготовка расхода…") }
-        if controller.needsAIConsent { return voiceText("Prepare your expense", "Подготовить расход") }
-        if controller.canRetry { return voiceText("Try once more", "Попробуйте ещё раз") }
-        return voiceText("Voice expense", "Голосовой расход")
+        if controller.isRecording { return voiceText("Listening", "Слушаю", "Tinglayapman") }
+        if controller.isProcessing { return voiceText("Preparing expense…", "Подготовка расхода…", "Xarajat tayyorlanmoqda…") }
+        if controller.needsAIConsent { return voiceText("Prepare your expense", "Подготовить расход", "Xarajatni tayyorlash") }
+        if controller.canRetry { return voiceText("Try once more", "Попробуйте ещё раз", "Qayta urinib ko‘ring") }
+        return voiceText("Voice expense", "Голосовой расход", "Ovozli xarajat")
     }
 
     private var waveform: some View {
@@ -359,7 +359,7 @@ struct InlineVoiceExpenseStatus: View {
             levels = reduceMotion ? Array(repeating: level, count: 5) : Array(levels.dropFirst()) + [level]
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(voiceText("Microphone activity", "Уровень микрофона"))
+        .accessibilityLabel(voiceText("Microphone activity", "Уровень микрофона", "Mikrofon darajasi"))
         .accessibilityIdentifier("voice.waveform")
     }
 
@@ -378,7 +378,7 @@ struct InlineVoiceExpenseStatus: View {
     private var details: some View {
         VStack(alignment: .leading, spacing: 10) {
                 if controller.canRetry {
-                    Text(voiceText("Couldn't prepare this expense. Try again.", "Не удалось подготовить расход. Попробуйте снова."))
+                    Text(voiceText("Couldn't prepare this expense. Try again.", "Не удалось подготовить расход. Попробуйте снова.", "Xarajatni tayyorlab bo‘lmadi. Qayta urinib ko‘ring."))
                         .font(.footnote).foregroundStyle(.secondary)
                         .accessibilityIdentifier("voice.speech-message")
                 } else if let message = controller.message {
@@ -391,10 +391,10 @@ struct InlineVoiceExpenseStatus: View {
                         "Запись отправляется через сервер Cenzio в ElevenLabs только для того, чтобы превратить речь в текст. Затем текст, названия категорий, валюта и дата отправляются в OpenRouter, который использует модель OpenAI, для подготовки черновиков. История расходов остаётся на iPhone. Ничего не сохраняется, пока вы не нажмёте «Сохранить».",
                         "Yozuv Cenzio serveri orqali ElevenLabs’ga faqat nutqingizni matnga aylantirish uchun yuboriladi. Keyin matn, kategoriya nomlari, valyuta va sana qoralama tayyorlash uchun OpenAI modelidan foydalanadigan OpenRouter’ga yuboriladi. Xarajatlar tarixingiz iPhone’da qoladi. Saqlash tugmasini bosmaguningizcha hech narsa saqlanmaydi."
                     )).font(.footnote)
-                    Link(voiceText("Privacy Policy", "Политика конфиденциальности"), destination: VoiceAPI.privacyPolicyURL)
+                    Link(voiceText("Privacy Policy", "Политика конфиденциальности", "Maxfiylik siyosati"), destination: VoiceAPI.privacyPolicyURL)
                         .font(.footnote)
                     Button { controller.allowAI() } label: {
-                        Text(voiceText("Continue", "Продолжить"))
+                        Text(voiceText("Continue", "Продолжить", "Davom etish"))
                             .frame(minHeight: 44)
                             .contentShape(Rectangle())
                     }
@@ -402,7 +402,7 @@ struct InlineVoiceExpenseStatus: View {
                 }
                 if controller.canRetry {
                     Button { controller.retry() } label: {
-                        Text(voiceText("Try again", "Попробовать снова"))
+                        Text(voiceText("Try again", "Попробовать снова", "Qayta urinish"))
                             .frame(minHeight: 44)
                             .contentShape(Rectangle())
                     }
@@ -434,7 +434,7 @@ struct InlineVoiceNoticePill: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(text)
             .accessibilityAddTraits(.isStaticText)
-            .accessibilityAction(named: voiceText("Dismiss", "Скрыть"), onDismiss)
+            .accessibilityAction(named: voiceText("Dismiss", "Скрыть", "Yopish"), onDismiss)
             .accessibilityIdentifier("voice.notice")
     }
 }

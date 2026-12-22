@@ -186,7 +186,7 @@ struct AddExpenseView: View {
                         .accessibilityIdentifier("expense.date")
                     if needsDateConfirmation {
                         if let phrase = prefill?.dateExpression {
-                            Text(voiceText("Check the date for: \(phrase)", "Проверьте дату: \(phrase)"))
+                            Text(voiceText("Check the date for: \(phrase)", "Проверьте дату: \(phrase)", "Sanani tekshiring: \(phrase)"))
                                 .font(.footnote).foregroundStyle(NightTheme.statusOrange)
                         }
                     }
@@ -219,7 +219,7 @@ struct AddExpenseView: View {
                     CategoryManagementView()
                 }
             }
-            .alert(voiceText("Expense not saved", "Расход не сохранён"), isPresented: Binding(get: { saveError != nil }, set: { if !$0 { saveError = nil } })) {
+            .alert(voiceText("Expense not saved", "Расход не сохранён", "Xarajat saqlanmadi"), isPresented: Binding(get: { saveError != nil }, set: { if !$0 { saveError = nil } })) {
                 Button("ok".localized) { saveError = nil }
             } message: { Text(saveError ?? "") }
             .onChange(of: dataManager.userCategories) { oldValue, newValue in

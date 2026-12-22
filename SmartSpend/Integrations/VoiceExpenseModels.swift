@@ -68,8 +68,12 @@ enum VoiceExpenseSaveError: LocalizedError {
     case invalidExpense, storageFailure
     var errorDescription: String? {
         switch self {
-        case .invalidExpense: return "The expense changed or is incomplete. Check its amount, currency and category before saving."
-        case .storageFailure: return "The expense could not be saved on this iPhone. Your draft is still here; please try again."
+        case .invalidExpense: return voiceText("The expense changed or is incomplete. Check its amount, currency and category before saving.",
+                             "Расход изменился или заполнен не полностью. Проверьте сумму, валюту и категорию перед сохранением.",
+                             "Xarajat o‘zgargan yoki to‘liq emas. Saqlashdan oldin summa, valyuta va kategoriyani tekshiring.")
+        case .storageFailure: return voiceText("The expense could not be saved on this iPhone. Your draft is still here; please try again.",
+                             "Не удалось сохранить расход на этом iPhone. Черновик на месте, попробуйте ещё раз.",
+                             "Xarajatni bu iPhone’da saqlab bo‘lmadi. Qoralama joyida, qayta urinib ko‘ring.")
         }
     }
 }

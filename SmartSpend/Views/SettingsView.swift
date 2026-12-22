@@ -1,5 +1,6 @@
 import SwiftUI
 import StoreKit
+import WidgetKit
 
 /// Settings as a plain native grouped list over the still night city: account, money,
 /// app preferences, the user's data, and help. Street figures stand on the account
@@ -270,7 +271,10 @@ struct SettingsView: View {
             // A small menu (owner, 2026-11-27). Picking a language switches the app at once.
             Picker(selection: Binding(
                 get: { AppLanguage.current },
-                set: { AppLanguage.override = $0 }
+                set: {
+                    AppLanguage.override = $0
+                    WidgetCenter.shared.reloadAllTimelines()
+                }
             )) {
                 ForEach(Language.allCases) { language in
                     Text(language.name).tag(language)

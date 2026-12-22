@@ -325,9 +325,11 @@ struct CloudSyncTests {
         var b = FakeDevice(name: "B")
         a.sync(cloud); b.sync(cloud)
 
-        a.clock += 10; a.data.expenses[0].amount = 11       // A edits X
-        b.clock += 20; b.data.expenses[1].amount = 22       // B edits Y
-        b.data.expenses[0].title = "X from B"               // and X, later than A
+        // Fetched records arrive in any order.
+        func index(_ device: FakeDevice, _ expense: Expense) -> Int { device.data.expenses.firstIndex { $0.id == expense.id }! }
+        a.clock += 10; a.data.expenses[index(a, x)].amount = 11       // A edits X
+        b.clock += 20; b.data.expenses[index(b, y)].amount = 22       // B edits Y
+        b.data.expenses[index(b, x)].title = "X from B"               // and X, later than A
         a.sync(cloud); b.sync(cloud); a.sync(cloud)
 
         for device in [a, b] {
@@ -357,6 +359,58 @@ struct CloudSyncTests {
         let staleItem = try #require(stale.items().values.first { $0.kind == .recurring })
         try dataset.upsert(kind: .recurring, payload: staleItem.payload)
         #expect(dataset.recurringExpenses.first?.lastProcessedDate == day)
+    }
+
+    /// What processRecurringExpenses does on one device.
+    private static func charge(_ device: inout FakeDevice, on day: Date) {
+        let bill = device.data.recurringExpenses[0]
+        device.data.expenses.append(expense(bill.title, bill.amount, category: bill.categoryId, id: bill.occurrenceExpenseID(for: day)))
+        device.data.recurringExpenses[0].lastProcessedDate = day
+    }
+
+    @Test("A bill charged again on a second device does not undo the owner's correction")
+    func generatedChargeKeepsEdit() {
+        let cloud = FakeCloud()
+        let day = Date(timeIntervalSince1970: 1_790_000_000)
+        var a = FakeDevice(name: "A")
+        a.data.recurringExpenses = [RecurringExpense(title: "Rent", amount: 100, categoryId: UUID(), recurrenceType: .monthly, startDate: day)]
+        var b = FakeDevice(name: "B")
+        a.sync(cloud); b.sync(cloud)
+
+        a.clock += 10; Self.charge(&a, on: day); a.sync(cloud)
+        a.clock += 10; a.data.expenses[0].amount = 110; a.sync(cloud)
+        b.clock += 100; Self.charge(&b, on: day) // opened later, before iCloud delivered A's charge
+        b.sync(cloud); a.sync(cloud)
+
+        for device in [a, b] { #expect(device.data.expenses.map(\.amount) == [110]) }
+    }
+
+    @Test("Recording a due bill on one device does not undo a newer edit or pause from another")
+    func cursorMoveKeepsEdit() {
+        let cloud = FakeCloud()
+        let first = Date(timeIntervalSince1970: 1_790_000_000), second = first.addingTimeInterval(30 * 86_400)
+        var a = FakeDevice(name: "A")
+        a.data.recurringExpenses = [RecurringExpense(title: "Rent", amount: 100, categoryId: UUID(), recurrenceType: .monthly, startDate: first)]
+        Self.charge(&a, on: first)
+        var b = FakeDevice(name: "B")
+        a.sync(cloud); b.sync(cloud)
+
+        a.clock += 10
+        a.data.recurringExpenses[0].amount = 120
+        a.data.recurringExpenses[0].isActive = false
+        a.sync(cloud)
+        b.clock += 100; Self.charge(&b, on: second) // B has not seen A's edit yet
+        b.sync(cloud); a.sync(cloud); b.sync(cloud)
+
+        for device in [a, b] {
+            #expect(device.data.recurringExpenses.map(\.amount) == [120])
+            #expect(device.data.recurringExpenses.map(\.isActive) == [false])
+            #expect(device.data.recurringExpenses.first?.lastProcessedDate == second)
+        }
+        // A real edit made after that still wins.
+        b.clock += 100; b.data.recurringExpenses[0].amount = 130
+        b.sync(cloud); a.sync(cloud)
+        #expect(a.data.recurringExpenses.map(\.amount) == [130])
     }
 }
 

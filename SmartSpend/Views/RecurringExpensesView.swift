@@ -726,7 +726,7 @@ private func relativeDueText(for date: Date) -> String {
 }
 
 private func exactDueDateText(for date: Date) -> String {
-    date.formatted(date: .abbreviated, time: .omitted)
+    date.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted, locale: .app))
 }
 
 #Preview {

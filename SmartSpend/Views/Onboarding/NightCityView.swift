@@ -493,20 +493,21 @@ extension CityFrame {
         ctx.stroke(line, with: .color(silver.opacity(0.7)), style: StrokeStyle(lineWidth: 1, dash: [3, 4]))
         ctx.draw(Text("onboarding_daily_limit".localized).font(.system(size: 12)).foregroundColor(silver.opacity(0.85)),
                  at: CGPoint(x: 14 * sx, y: limitY - 4), anchor: .bottomLeading)
+        let dayNames = Self.dayNames
         for (i, ti) in City.weekTowers.enumerated() {
             let t = s.towers[ti]
             let color = i == 4 ? Color(red: 1, green: 138 / 255, blue: 122 / 255) : silver.opacity(0.8)
-            ctx.draw(Text(Self.dayNames[i]).font(.system(size: 12, weight: .semibold)).foregroundColor(color),
+            ctx.draw(Text(dayNames[i]).font(.system(size: 12, weight: .semibold)).foregroundColor(color),
                      at: CGPoint(x: (t.x + t.w / 2) * sx, y: (City.HY + 16) * sy), anchor: .center)
         }
     }
 
     /// Short weekday names in the app's language, Monday first.
-    static let dayNames: [String] = {
-        let symbols = Calendar.current.shortWeekdaySymbols
+    static var dayNames: [String] {
+        let symbols = Calendar.app.shortWeekdaySymbols
         guard symbols.count == 7 else { return ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] }
         return Array(symbols[1...]) + [symbols[0]]
-    }()
+    }
 
     // MARK: Street scenes
 
