@@ -39,6 +39,8 @@ struct DataExportView: View {
                         .onTapGesture {
                             toggleDataType(dataType)
                         }
+                        .accessibilityElement(children: .combine)
+                        .accessibilityAddTraits(selectedDataTypes.contains(dataType) ? [.isButton, .isSelected] : .isButton)
                     }
                 }
                 .listRowBackground(NightTheme.glassFill)
