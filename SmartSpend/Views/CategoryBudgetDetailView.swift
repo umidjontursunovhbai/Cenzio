@@ -123,11 +123,12 @@ struct CategoryBudgetDetailView: View {
     private var monthExpenses: [Expense] {
         let month = BudgetPeriodCalculator.monthInterval(containing: Date())
         return dataManager.expenses
-            .filter { $0.categoryId == categoryID && month.contains($0.date) }
+            .filter { $0.categoryId == categoryID && $0.date >= month.start && $0.date < month.end }
             .sorted { $0.date > $1.date }
     }
 
-    /// Totals for this month and the five before it, oldest first.
+    /// Totals for this month and the five before it, oldest first. The month end is the next
+    /// month's first moment, so a charge dated midnight on the 1st counts only once.
     private var monthlyTotals: [(month: Date, total: Double)] {
         let calendar = Calendar.current
         let thisMonth = BudgetPeriodCalculator.monthInterval(containing: Date()).start
@@ -135,7 +136,7 @@ struct CategoryBudgetDetailView: View {
         return (0..<6).reversed().compactMap { offset in
             guard let start = calendar.date(byAdding: .month, value: -offset, to: thisMonth) else { return nil }
             let interval = BudgetPeriodCalculator.monthInterval(containing: start)
-            let total = categoryExpenses.filter { interval.contains($0.date) }.reduce(0) { $0 + $1.amount }
+            let total = categoryExpenses.filter { $0.date >= interval.start && $0.date < interval.end }.reduce(0) { $0 + $1.amount }
             return (start, total)
         }
     }
