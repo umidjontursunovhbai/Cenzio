@@ -477,14 +477,14 @@ class DataManager: ObservableObject {
     }
     
     func moveToDeletedExpenses(_ expense: Expense) {
-        let deletedExpense = ArchivedExpense(from: expense)
-        deletedExpenses.append(deletedExpense)
-        expenses.removeAll { $0.id == expense.id }
-        saveData()
+        moveToDeletedExpenses([expense])
     }
     
-    /// Archives several expenses with a single save.
-    func moveToDeletedExpenses(_ toArchive: [Expense]) {
+    /// Archives several expenses with a single save. One that is no longer active (a repeated
+    /// tap, or removed by iCloud meanwhile) is skipped: a second copy would double it on restore.
+    func moveToDeletedExpenses(_ requested: [Expense]) {
+        let activeIds = Set(expenses.map(\.id))
+        let toArchive = requested.filter { activeIds.contains($0.id) }
         guard !toArchive.isEmpty else { return }
         let ids = Set(toArchive.map(\.id))
         deletedExpenses.append(contentsOf: toArchive.map { ArchivedExpense(from: $0) })

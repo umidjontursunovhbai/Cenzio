@@ -46,6 +46,20 @@ struct ExpenseAndRecurringFixTests {
         }
     }
 
+    @Test("Deleting the same row twice archives it once, so a restore cannot double it")
+    @MainActor
+    func repeatedArchive() throws {
+        try withManager { manager, _ in
+            let expense = Expense(title: "A", amount: 1, categoryId: UUID(), date: date(2026, 10, 1))
+            manager.addExpensesBatch([expense])
+            manager.moveToDeletedExpenses([expense])
+            manager.moveToDeletedExpenses([expense])
+            #expect(manager.deletedExpenses.map(\.id) == [expense.id])
+            manager.restoreExpenses(ids: [expense.id])
+            #expect(manager.expenses.map(\.id) == [expense.id])
+        }
+    }
+
     @Test("Saving a stale edit sheet does not rewind the cursor and duplicate charges")
     @MainActor
     func staleEditKeepsCursor() throws {
