@@ -60,7 +60,7 @@ struct ExpenseRowView: View {
     private var subtitle: String {
         let parts = Calendar.current.dateComponents([.hour, .minute], from: expense.date)
         guard parts.hour != 0 || parts.minute != 0 else { return category.name }
-        return "\(category.name) · \(expense.date.formatted(date: .omitted, time: .shortened))"
+        return "\(category.name) · \(expense.date.formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: .app)))"
     }
 
     private func selectionMark(_ isSelected: Bool) -> some View {

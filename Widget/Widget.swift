@@ -27,6 +27,20 @@ private struct WMonthlySalary: Codable {
     let month: Int
     let year: Int
     let amount: Double
+    let currency: String?
+}
+
+// MARK: - Language
+
+/// The language picked in the app's Settings, or the iPhone's when none is picked.
+private var widgetLanguage: String {
+    UserDefaults(suiteName: appGroupID)?.string(forKey: "appLanguage")
+        ?? Bundle.main.preferredLocalizations.first ?? "en"
+}
+
+private func widgetText(_ key: String) -> String {
+    let bundle = Bundle.main.path(forResource: widgetLanguage, ofType: "lproj").flatMap(Bundle.init(path:)) ?? .main
+    return bundle.localizedString(forKey: key, value: nil, table: nil)
 }
 
 // MARK: - Timeline Entry
@@ -74,8 +88,11 @@ struct SmartSpendProvider: TimelineProvider {
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<SmartSpendEntry>) -> Void) {
         let entry = loadEntry()
-        let nextUpdate = Calendar.current.date(byAdding: .hour, value: 1, to: .now)!
-        completion(Timeline(entries: [entry], policy: .after(nextUpdate)))
+        // Hourly, and right after midnight so "Today" starts from zero.
+        let calendar = Calendar.current
+        let inOneHour = entry.date.addingTimeInterval(3600)
+        let midnight = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: entry.date)) ?? inOneHour
+        completion(Timeline(entries: [entry], policy: .after(min(inOneHour, midnight))))
     }
 
     private func loadEntry() -> SmartSpendEntry {
@@ -111,26 +128,29 @@ struct SmartSpendProvider: TimelineProvider {
         let nowComponents = calendar.dateComponents([.year, .month], from: now)
         let startOfMonth = calendar.date(from: nowComponents)!
 
-        let todayTotal = expenses
+        // Expenses dated later than now are not spent yet; the Dashboard leaves them out too.
+        let spent = expenses.filter { $0.date <= now }
+
+        let todayTotal = spent
             .filter { calendar.isDateInToday($0.date) }
             .reduce(0) { $0 + $1.amount }
 
-        let monthTotal = expenses
+        let monthTotal = spent
             .filter { $0.date >= startOfMonth }
             .reduce(0) { $0 + $1.amount }
 
+        // A salary saved in another currency is not comparable, same as on the Dashboard.
         let monthlySalary = salaries
-            .first { $0.month == nowComponents.month! && $0.year == nowComponents.year! }?.amount ?? 0
+            .first { $0.month == nowComponents.month! && $0.year == nowComponents.year! && $0.currency == currencyCode }?.amount ?? 0
 
-        let categoryDict = Dictionary(uniqueKeysWithValues: categories.map { ($0.id, $0) })
+        let categoryDict = Dictionary(categories.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         var catTotals: [UUID: Double] = [:]
-        for expense in expenses where expense.date >= startOfMonth {
+        for expense in spent where expense.date >= startOfMonth {
             catTotals[expense.categoryId, default: 0] += expense.amount
         }
 
         let topCategories = catTotals
             .sorted { $0.value > $1.value }
-            .prefix(3)
             .compactMap { catId, amount -> SmartSpendEntry.CategoryRow? in
                 guard let cat = categoryDict[catId] else { return nil }
                 return SmartSpendEntry.CategoryRow(
@@ -138,6 +158,7 @@ struct SmartSpendProvider: TimelineProvider {
                     icon: cat.iconSystemName, colorName: cat.colorName, amount: amount
                 )
             }
+            .prefix(3)
 
         return SmartSpendEntry(
             date: now,
@@ -145,7 +166,7 @@ struct SmartSpendProvider: TimelineProvider {
             monthTotal: monthTotal,
             monthlySalary: monthlySalary,
             currencyCode: currencyCode,
-            topCategories: topCategories
+            topCategories: Array(topCategories)
         )
     }
 }
@@ -181,7 +202,7 @@ struct SmallWidgetView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            WidgetTopLine(title: "Today", icon: "wallet.pass.fill")
+            WidgetTopLine(title: widgetText("widget_today"), icon: "wallet.pass.fill")
 
             Spacer(minLength: 0)
 
@@ -193,7 +214,7 @@ struct SmallWidgetView: View {
 
             VStack(alignment: .leading, spacing: 6) {
                 WidgetProgressBar(progress: budgetProgress)
-                Text(entry.monthlySalary > 0 ? "\(Int(budgetProgress * 100))% of monthly budget" : "Monthly salary not set")
+                Text(entry.monthlySalary > 0 ? String(format: widgetText("widget_budget_percent"), Int(budgetProgress * 100)) : widgetText("widget_salary_not_set"))
                     .font(.system(size: 11, weight: .medium))
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
@@ -229,15 +250,15 @@ struct MediumWidgetView: View {
             }
 
             HStack(spacing: 12) {
-                WidgetValueBlock(title: "Today", value: widgetAmount(entry.todayTotal, code: entry.currencyCode))
+                WidgetValueBlock(title: widgetText("widget_today"), value: widgetAmount(entry.todayTotal, code: entry.currencyCode))
                 Divider().opacity(0.35)
-                WidgetValueBlock(title: "Month", value: widgetAmount(entry.monthTotal, code: entry.currencyCode))
+                WidgetValueBlock(title: widgetText("widget_month"), value: widgetAmount(entry.monthTotal, code: entry.currencyCode))
             }
 
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 6) {
                     WidgetProgressBar(progress: budgetProgress)
-                    Text(entry.monthlySalary > 0 ? "\(widgetAmount(remaining, code: entry.currencyCode)) left" : "Set monthly salary")
+                    Text(entry.monthlySalary > 0 ? String(format: widgetText("widget_left"), widgetAmount(remaining, code: entry.currencyCode)) : widgetText("widget_set_salary"))
                         .font(.system(size: 11, weight: .medium))
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
@@ -252,6 +273,7 @@ struct MediumWidgetView: View {
                         .background(Color.accentColor, in: Circle())
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel(widgetText("widget_add_expense"))
             }
         }
         .padding(16)
@@ -283,7 +305,7 @@ struct LargeWidgetView: View {
                 }
                 Spacer()
                 Button(intent: OpenAddExpenseIntent()) {
-                    Label("Add", systemImage: "plus")
+                    Label(widgetText("widget_add"), systemImage: "plus")
                         .font(.system(size: 13, weight: .semibold))
                         .labelStyle(.titleAndIcon)
                         .padding(.horizontal, 11)
@@ -295,18 +317,18 @@ struct LargeWidgetView: View {
             }
 
             HStack(spacing: 14) {
-                WidgetValueBlock(title: "Today", value: widgetAmount(entry.todayTotal, code: entry.currencyCode))
+                WidgetValueBlock(title: widgetText("widget_today"), value: widgetAmount(entry.todayTotal, code: entry.currencyCode))
                 Divider().opacity(0.35)
-                WidgetValueBlock(title: "This month", value: widgetAmount(entry.monthTotal, code: entry.currencyCode))
+                WidgetValueBlock(title: widgetText("widget_this_month"), value: widgetAmount(entry.monthTotal, code: entry.currencyCode))
             }
 
             VStack(alignment: .leading, spacing: 7) {
                 HStack {
-                    Text("Budget")
+                    Text(widgetText("widget_budget"))
                         .font(.system(size: 12, weight: .semibold))
                         .foregroundStyle(.secondary)
                     Spacer()
-                    Text(entry.monthlySalary > 0 ? "\(widgetAmount(remaining, code: entry.currencyCode)) left" : "Salary not set")
+                    Text(entry.monthlySalary > 0 ? String(format: widgetText("widget_left"), widgetAmount(remaining, code: entry.currencyCode)) : widgetText("widget_salary_not_set_short"))
                         .font(.system(size: 12, weight: .medium))
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
@@ -316,12 +338,12 @@ struct LargeWidgetView: View {
             }
 
             VStack(alignment: .leading, spacing: 9) {
-                Text("Top categories")
+                Text(widgetText("widget_top_categories"))
                     .font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(.secondary)
 
                 if entry.topCategories.isEmpty {
-                    Text("Add expenses to see trends")
+                    Text(widgetText("widget_no_trends"))
                         .font(.system(size: 13, weight: .medium))
                         .foregroundStyle(.secondary)
                 } else {
@@ -412,7 +434,7 @@ private struct WidgetCategoryLine: View {
 
     var body: some View {
         HStack(spacing: 9) {
-            Image(systemName: category.icon)
+            Image(systemName: symbolName(for: category.icon))
                 .font(.system(size: 12, weight: .medium))
                 .foregroundStyle(colorFromName(category.colorName))
                 .frame(width: 20)
@@ -455,7 +477,7 @@ struct AccessoryCircularView: View {
                     Text(compactAmount(entry.todayTotal))
                         .font(.system(size: 11, weight: .bold))
                         .minimumScaleFactor(0.5)
-                    Text("today")
+                    Text(widgetText("widget_today_short"))
                         .font(.system(size: 7))
                 }
             }
@@ -502,7 +524,7 @@ struct AccessoryRectangularView: View {
 
             // Today row
             HStack {
-                Text("Today")
+                Text(widgetText("widget_today"))
                     .font(.system(size: 11))
                     .foregroundStyle(.secondary)
                 Spacer()
@@ -514,7 +536,7 @@ struct AccessoryRectangularView: View {
 
             // Month row
             HStack {
-                Text("Month")
+                Text(widgetText("widget_month"))
                     .font(.system(size: 11))
                     .foregroundStyle(.secondary)
                 Spacer()
@@ -542,7 +564,7 @@ struct AccessoryInlineView: View {
 
     var body: some View {
         Label {
-            Text("Today: \(formatAmount(entry.todayTotal, code: entry.currencyCode))")
+            Text(String(format: widgetText("widget_today_amount"), formatAmount(entry.todayTotal, code: entry.currencyCode)))
         } icon: {
             Image(systemName: "banknote.fill")
         }
@@ -599,14 +621,35 @@ private func currencySymbol(for code: String) -> String {
 
 private func monthYearString() -> String {
     let f = DateFormatter()
-    f.dateFormat = "MMMM yyyy"
-    return f.string(from: Date())
+    f.locale = Locale(identifier: widgetLanguage)
+    f.dateFormat = "LLLL yyyy"
+    let text = f.string(from: Date())
+    return text.prefix(1).uppercased() + text.dropFirst()
 }
 
 private func monthYearShortString() -> String {
     let f = DateFormatter()
-    f.dateFormat = "MMM yyyy"
-    return f.string(from: Date())
+    f.locale = Locale(identifier: widgetLanguage)
+    f.dateFormat = "LLL yyyy"
+    let text = f.string(from: Date())
+    return text.prefix(1).uppercased() + text.dropFirst()
+}
+
+/// The app stores its own icon names; the widget has only SF Symbols.
+/// Older categories hold an SF Symbol name already.
+private func symbolName(for icon: String) -> String {
+    let symbols = [
+        "tag": "tag.fill", "shopping-cart": "cart.fill", "shopping-bag": "bag.fill",
+        "credit-card": "creditcard.fill", "banknotes": "banknote.fill", "home": "house.fill",
+        "truck": "truck.box.fill", "building-storefront": "storefront.fill", "briefcase": "briefcase.fill",
+        "academic-cap": "graduationcap.fill", "book-open": "book.fill", "musical-note": "music.note",
+        "ticket": "ticket.fill", "heart": "heart.fill", "beaker": "flask.fill", "bolt": "bolt.fill",
+        "fire": "flame.fill", "gift": "gift.fill", "cake": "birthday.cake.fill",
+        "wrench": "wrench.adjustable.fill", "paint-brush": "paintbrush.fill", "phone": "phone.fill",
+        "envelope": "envelope.fill", "flag": "flag.fill", "star": "star.fill"
+    ]
+    if let symbol = symbols[icon] { return symbol }
+    return UIImage(systemName: icon) == nil ? "tag.fill" : icon
 }
 
 private func colorFromName(_ name: String) -> Color {
@@ -623,6 +666,7 @@ private func colorFromName(_ name: String) -> Color {
     case "systemPurple": return .purple
     case "systemPink":   return .pink
     case "systemBrown":  return .brown
+    case "systemGray":   return .gray
     default:             return .blue
     }
 }

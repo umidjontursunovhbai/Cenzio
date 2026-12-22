@@ -636,7 +636,7 @@ extension String {
             "budget_info_alerts_body": "On the Dashboard, the Categories card turns a category orange or red when it is near or over its limit, and Insights lists them too. Tap a category on the Dashboard to jump straight to its budget here. Alerts stay inside the app; Cenzio doesn't send notifications for budgets.",
             "budget_info_more_title": "Good to know",
             "budget_info_more_goals": "Spending goals are separate: they add up every expense ever recorded in their category, not just this month, and compare it with your target.",
-            "budget_info_more_suggest": "Suggest from history sets each limit to your average monthly spending in that category over the last 2 months, plus 5%."
+            "budget_info_more_suggest": "Suggest from history sets each limit to your average monthly spending in that category over the last 3 full months, plus 5%."
         ]
 
 
@@ -652,5 +652,27 @@ extension String {
     /// "5 расходов"), resolved in the app's language rather than the iPhone's.
     func localized(count: Int) -> String {
         String(format: self.localized, locale: Locale(identifier: AppLanguage.current.rawValue), count)
+    }
+}
+
+extension Locale {
+    /// The app's language with the iPhone's region and settings. After a language change in the
+    /// app, `Locale.current` keeps the old language until the next launch.
+    static var app: Locale {
+        let current = Locale.current
+        guard current.language.languageCode?.identifier != AppLanguage.current.rawValue else { return current }
+        var parts = Locale.Components(locale: current)
+        parts.languageComponents = Locale.Language.Components(identifier: AppLanguage.current.rawValue)
+        parts.languageComponents.region = current.region
+        return Locale(components: parts)
+    }
+}
+
+extension Calendar {
+    /// Month and weekday names in the app's language.
+    static var app: Calendar {
+        var calendar = Calendar.current
+        calendar.locale = .app
+        return calendar
     }
 }

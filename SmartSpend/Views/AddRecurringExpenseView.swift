@@ -48,7 +48,9 @@ struct RecurringExpenseFormView: View {
         // State is seeded here, not in onAppear, so returning from the category sheet keeps edits.
         _title = State(initialValue: existing?.title ?? "")
         _amount = State(initialValue: existing.map { AmountInputFormatter.formatValue($0.amount) } ?? "")
-        _selectedCategory = State(initialValue: existing.map { DataManager.shared.resolveCategory(id: $0.categoryId) })
+        // getCategory, not resolveCategory: the fallback "Other" has a fresh random id,
+        // so saving another field would move the bill to a category that does not exist.
+        _selectedCategory = State(initialValue: existing.flatMap { DataManager.shared.getCategory(id: $0.categoryId) })
         _recurrence = State(initialValue: existing?.recurrenceType ?? .monthly)
         _startDate = State(initialValue: start)
         _hasEndDate = State(initialValue: existing?.endDate != nil)
@@ -147,7 +149,7 @@ struct RecurringExpenseFormView: View {
                 action: delete
             )
             .onAppear {
-                if selectedCategory == nil {
+                if selectedCategory == nil && !isEditing {
                     selectedCategory = dataManager.userCategories.first
                 }
             }
@@ -249,7 +251,7 @@ struct RecurringExpenseFormView: View {
         Section {
             if let lastProcessed = stored.lastProcessedDate {
                 LabeledContent("last_processed".localized) {
-                    Text(lastProcessed.formatted(date: .abbreviated, time: .omitted))
+                    Text(lastProcessed.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted, locale: .app)))
                 }
             }
             LabeledContent("next_due".localized) {
@@ -258,7 +260,7 @@ struct RecurringExpenseFormView: View {
                 } else if stored.isExpired {
                     Text("expired".localized)
                 } else {
-                    Text(stored.nextDueDate.formatted(date: .abbreviated, time: .omitted))
+                    Text(stored.nextDueDate.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted, locale: .app)))
                         .foregroundStyle(stored.isOverdue ? RecurringStatusColor.overdue : NightTheme.secondaryLabel)
                 }
             }
@@ -291,7 +293,7 @@ struct RecurringExpenseFormView: View {
             count += 1
             index += 1
         }
-        let since = startDay.formatted(date: .abbreviated, time: .omitted)
+        let since = startDay.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted, locale: .app))
         switch count {
         case 0: return nil
         case 1: return String(format: "recurring_backfill_one_format".localized, since)
@@ -306,11 +308,11 @@ struct RecurringExpenseFormView: View {
     private var canSave: Bool {
         guard let value = AmountInputFormatter.parse(amount), value > 0, value.isFinite else { return false }
         if hasEndDate && Calendar.current.startOfDay(for: endDate) < startDay { return false }
-        return !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && selectedCategory != nil
+        return !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && (selectedCategory != nil || isEditing)
     }
 
     private func save() {
-        guard canSave, let amountValue = AmountInputFormatter.parse(amount), let categoryId = selectedCategory?.id else { return }
+        guard canSave, let amountValue = AmountInputFormatter.parse(amount), let categoryId = selectedCategory?.id ?? existing?.categoryId else { return }
         let calendar = Calendar.current
         let cleanTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
         let end = hasEndDate ? max(calendar.startOfDay(for: endDate), startDay) : nil
@@ -414,7 +416,7 @@ struct RecurrencePreviewView: View {
                         .foregroundStyle(NightTheme.secondaryLabel)
                         .frame(width: 18, alignment: .leading)
 
-                    Text(date.formatted(date: .abbreviated, time: .omitted))
+                    Text(date.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted, locale: .app)))
                         .foregroundStyle(.primary)
 
                     if date == startDay {

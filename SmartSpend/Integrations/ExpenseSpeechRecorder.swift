@@ -33,20 +33,17 @@ final class ExpenseSpeechRecorder: ObservableObject {
         message = nil
         transcript = ""
         self.locale = locale
-        let speech = await withCheckedContinuation { continuation in
+        // The server turns speech into text, so a denial here does not stop the recording.
+        // On-device speech is only the fallback: its permission and model are checked after
+        // the server fails.
+        _ = await withCheckedContinuation { continuation in
             SFSpeechRecognizer.requestAuthorization { continuation.resume(returning: $0) }
         }
         guard !Task.isCancelled, generation == identifier else { return }
-        guard speech == .authorized else {
-            message = voiceText("Allow Speech Recognition for Cenzio in iPhone Settings, then try recording again.", "Разрешите распознавание речи для Cenzio в настройках iPhone, затем повторите запись.")
-            return
-        }
-        // No speech model check here: the server turns speech into text. The on-device
-        // model is only the fallback, checked after the server fails.
         let microphone = await AVAudioApplication.requestRecordPermission()
         guard !Task.isCancelled, generation == identifier else { return }
         guard microphone else {
-            message = voiceText("Allow Microphone access for Cenzio in iPhone Settings, then try recording again.", "Разрешите доступ к микрофону для Cenzio в настройках iPhone, затем повторите запись.")
+            message = voiceText("Allow Microphone access for Cenzio in iPhone Settings, then try recording again.", "Разрешите доступ к микрофону для Cenzio в настройках iPhone, затем повторите запись.", "iPhone sozlamalarida Cenzio uchun mikrofonga ruxsat bering, keyin qayta yozib ko‘ring.")
             return
         }
         do {
@@ -84,7 +81,7 @@ final class ExpenseSpeechRecorder: ObservableObject {
             }
         } catch {
             cancel()
-            message = voiceText("Cannot start the microphone. Close other recording apps and try again.", "Не удалось включить микрофон. Закройте другие приложения записи и повторите.")
+            message = voiceText("Cannot start the microphone. Close other recording apps and try again.", "Не удалось включить микрофон. Закройте другие приложения записи и повторите.", "Mikrofonni yoqib bo‘lmadi. Ovoz yozayotgan boshqa ilovalarni yoping va qayta urinib ko‘ring.")
         }
     }
 
@@ -140,6 +137,7 @@ final class ExpenseSpeechRecorder: ObservableObject {
                 serverFailure = failure
             }
             do {
+                guard SFSpeechRecognizer.authorizationStatus() == .authorized else { throw LocalSpeechFailure.notAuthorized }
                 guard await VoiceRecognitionLocale.isUsable(selectedLocale) else { throw LocalSpeechFailure.unsupportedLanguage }
                 guard !Task.isCancelled, self.generation == identifier else { return }
                 let text = try await LocalExpenseTranscriber.transcribe(fileURL: url, locale: selectedLocale) { [weak self] status in
@@ -205,9 +203,9 @@ enum SpeechRecognitionFeedback {
         case ("kLSRErrorDomain", 102):
             return voiceText("The speech model is not installed. Enable Dictation in iPhone Settings → General → Keyboard, let its download finish, then retry.", "Модель речи не установлена. Включите диктовку: Настройки → Основные → Клавиатура, дождитесь загрузки и повторите.", "Nutq modeli o‘rnatilmagan. iPhone Sozlamalar → Asosiy → Klaviatura bo‘limida Diktovkani yoqing, yuklanishini kuting va qayta urinib ko‘ring.")
         case ("kLSRErrorDomain", 201):
-            return voiceText("Dictation is disabled. Enable it in iPhone Settings → General → Keyboard, then retry.", "Диктовка отключена. Включите её: Настройки → Основные → Клавиатура, затем повторите.")
+            return voiceText("Dictation is disabled. Enable it in iPhone Settings → General → Keyboard, then retry.", "Диктовка отключена. Включите её: Настройки → Основные → Клавиатура, затем повторите.", "Diktovka o‘chirilgan. Uni iPhone Sozlamalar → Asosiy → Klaviatura bo‘limida yoqing va qayta urinib ko‘ring.")
         case ("kAFAssistantErrorDomain", 1700):
-            return voiceText("Allow Speech Recognition for Cenzio in iPhone Settings, then retry.", "Разрешите распознавание речи для Cenzio в настройках iPhone и повторите.")
+            return voiceText("Allow Speech Recognition for Cenzio in iPhone Settings, then retry.", "Разрешите распознавание речи для Cenzio в настройках iPhone и повторите.", "iPhone sozlamalarida Cenzio uchun nutqni aniqlashga ruxsat bering va qayta urinib ko‘ring.")
         case ("kAFAssistantErrorDomain", 1110):
             return noSpeech
         case ("kAFAssistantErrorDomain", 1101), ("kAFAssistantErrorDomain", 1107):
@@ -224,7 +222,7 @@ enum SpeechToTextFallback {
     /// Why the server (ElevenLabs through the Cenzio worker) gave no text.
     enum ServerFailure: Equatable { case network, service }
     /// Why the on-device fallback gave no text.
-    enum LocalFailure: Equatable { case modelMissing, modelDownloadFailed, other }
+    enum LocalFailure: Equatable { case notAuthorized, modelMissing, modelDownloadFailed, other }
     enum Outcome: Equatable { case network, missingModel, modelDownloadFailed, local }
 
     /// nil means the work was cancelled: show nothing and do not fall back.
@@ -238,6 +236,7 @@ enum SpeechToTextFallback {
 
     static func localFailure(for error: Error) -> LocalFailure {
         switch error {
+        case LocalSpeechFailure.notAuthorized: return .notAuthorized
         case LocalSpeechFailure.unsupportedLanguage: return .modelMissing
         case LocalSpeechFailure.modelDownloadFailed: return .modelDownloadFailed
         default: return .other
@@ -246,13 +245,13 @@ enum SpeechToTextFallback {
 
     /// The message to show after the server failed and on-device speech failed too.
     /// The missing-model message shows only when the server answered but could not help;
-    /// when the server was unreachable and the model is missing, the fix is the internet.
+    /// when the server was unreachable and on-device speech is not possible, the fix is the internet.
     static func outcome(server: ServerFailure, local: LocalFailure) -> Outcome {
         switch (server, local) {
-        case (.network, .modelMissing), (.network, .modelDownloadFailed): return .network
+        case (.network, .notAuthorized), (.network, .modelMissing), (.network, .modelDownloadFailed): return .network
         case (.service, .modelMissing): return .missingModel
         case (.service, .modelDownloadFailed): return .modelDownloadFailed
-        case (_, .other): return .local
+        case (.service, .notAuthorized), (_, .other): return .local
         }
     }
 
