@@ -22,6 +22,19 @@ struct ExpenseDateFilterAndResetTests {
         #expect(!ExpenseDateFilter.contains(interval.end, in: .month, relativeTo: reference, calendar: calendar))
     }
 
+    @Test("A bill dated the first of the next month at midnight is not counted in this month's totals")
+    func monthTotalsExcludeNextMonthStart() throws {
+        let calendar = calendar()
+        let reference = try #require(calendar.date(from: DateComponents(year: 2026, month: 10, day: 10)))
+        let month = BudgetPeriodCalculator.monthInterval(containing: reference, calendar: calendar)
+        let category = UUID()
+        let expenses = [Expense(title: "October rent", amount: 100, categoryId: category, date: month.start),
+                        Expense(title: "November rent", amount: 700, categoryId: category, date: month.end)]
+        #expect(BudgetPeriodCalculator.expenses(expenses, in: month).map(\.title) == ["October rent"])
+        #expect(BudgetPeriodCalculator.total(for: expenses, in: month) == 100)
+        #expect(BudgetPeriodCalculator.totalsByCategory(for: expenses, in: month) == [category: 100])
+    }
+
     @Test("This Week respects local calendar boundaries across daylight saving")
     func weekBoundaries() throws {
         let calendar = calendar(timeZone: "America/New_York")
