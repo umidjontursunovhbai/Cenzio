@@ -321,6 +321,7 @@ class DataManager: ObservableObject {
         let plan = try previewMCPChanges(document)
         guard !plan.changes.isEmpty else { return 0 }
         let existing = Dictionary(expenses.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let archivedNotionIds = Dictionary(deletedExpenses.map { ($0.id, $0.notionId) }, uniquingKeysWith: { first, _ in first })
         func localExpense(_ record: MCPExpenseRecord) throws -> Expense {
             guard let id = UUID(uuidString: record.id), let category = UUID(uuidString: record.categoryId),
                   let amount = Double(record.amount),
@@ -328,12 +329,18 @@ class DataManager: ObservableObject {
                 throw MCPExpenseExchangeError.invalidRecord
             }
             var expense = Expense(title: record.title, amount: amount, categoryId: category,
-                                  date: date, notionId: existing[id]?.notionId)
+                                  date: date, notionId: existing[id]?.notionId ?? archivedNotionIds[id] ?? nil)
             expense.id = id
             guard try mcpRecord(expense).amount == record.amount else { throw MCPExpenseExchangeError.invalidRecord }
             return expense
         }
-        let updatedExpenses = try plan.expenses.map(localExpense)
+        // Records the file did not change keep their exact stored value. Rebuilding them rounds
+        // the date, and iCloud sync would then send every expense as a fresh edit.
+        let updatedExpenses = try plan.expenses.map { record -> Expense in
+            if let id = UUID(uuidString: record.id), let previous = existing[id],
+               try mcpRecord(previous) == record { return previous }
+            return try localExpense(record)
+        }
         let updatedArchived = try plan.archivedExpenses.map { record -> ArchivedExpense in
             if let previous = deletedExpenses.first(where: { $0.id.uuidString.lowercased() == record.id }),
                try mcpRecord(previous) == record { return previous }

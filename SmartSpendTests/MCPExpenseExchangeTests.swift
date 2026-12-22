@@ -126,6 +126,32 @@ struct MCPExpenseExchangeTests {
         #expect(cleared.appliedOperationIds.isEmpty)
     }
 
+    @Test("Applying a change leaves the other expenses untouched and keeps a restored Notion link")
+    @MainActor
+    func untouchedExpensesStayIdentical() throws {
+        let suite = "SmartSpendTests.MCP.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let manager = DataManager(defaults: defaults, activityManager: GamificationManager(defaults: defaults))
+        let food = try #require(UUID(uuidString: category))
+        manager.updateCurrency(.uzs)
+        manager.userCategories = [UserCategory(id: food, name: "Food")]
+        // Dates typed in the app carry more than the milliseconds the exchange file has.
+        let other = Expense(title: "Bus", amount: 5, categoryId: food, date: Date(timeIntervalSinceReferenceDate: 800_000_000.123456))
+        var linked = Expense(title: "Lunch", amount: 7, categoryId: food,
+                             date: Date(timeIntervalSinceReferenceDate: 800_000_000), notionId: "notion-page")
+        linked.id = try #require(UUID(uuidString: expenseId))
+        manager.addExpensesBatch([other, linked])
+        manager.moveToDeletedExpenses([linked])
+
+        let snapshot = try JSONDecoder().decode(MCPExchangeSnapshot.self, from: manager.exportMCPSnapshot())
+        let archived = try #require(snapshot.archivedExpenses.first)
+        try manager.applyMCPChanges(MCPExpenseOperationsDocument(schemaVersion: 1, ledgerId: snapshot.ledgerId, currency: "UZS",
+            operations: [operation(.restore, before: archived, after: archived)]))
+        #expect(manager.expenses.first { $0.id == other.id } == other)
+        #expect(manager.expenses.first { $0.id == linked.id }?.notionId == "notion-page")
+    }
+
     @Test("Interrupted confirmed batches recover their records and replay acknowledgments together")
     @MainActor
     func recoverCommit() throws {
