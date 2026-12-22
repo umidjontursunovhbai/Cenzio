@@ -229,6 +229,8 @@ def reconcile(store, adapter, connector_id, state_path=None, confirmation_digest
                         prior = local.get(key)
                         if prior and prior["archived"] != target["archived"] and prior["expense"] != target["expense"]:
                             state["conflicts"][key] = "archive_or_restore_with_edits_requires_review"
+                            # Drop it so the next poll judges the current values, not these.
+                            del state["pending"][key]
                             continue
                         kind = ("create" if pending["baseRevision"] == 0 else
                                 "archive" if target["archived"] else
@@ -240,6 +242,7 @@ def reconcile(store, adapter, connector_id, state_path=None, confirmation_digest
                             _save(conn, connector_id, state)
                         if kind == "create" and target["archived"]:
                             state["conflicts"][key] = "new_deleted_record_ignored"
+                            del state["pending"][key]
                             continue
                         result = store.exchange({"schemaVersion": 1, "ledgerId": ledger, "currency": currency,
                             "clientId": state["clientId"], "afterSequence": 0, "operations": [pending["operation"]]},
