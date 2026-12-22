@@ -166,7 +166,7 @@ def test_invalid_money(amount):
         amount_text(amount)
 
 
-@pytest.mark.parametrize("date", ["2026-10-20", "2026-10-20T12:00:00", "2026-02-30T01:00:00Z", "2026-10-20T12:00:00.1234Z", "2300-01-01T00:00:00Z"])
+@pytest.mark.parametrize("date", ["2026-10-20", "2026-10-20T12:00:00", "2026-02-30T01:00:00Z", "2026-10-20T12:00:00.1234Z", "2300-01-01T00:00:00Z", "0001-01-01T00:00:00+05:00", "9999-12-31T23:59:59-05:00"])
 def test_invalid_dates(date):
     with pytest.raises(LedgerError):
         date_text(date)

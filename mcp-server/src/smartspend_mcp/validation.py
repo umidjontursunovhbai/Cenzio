@@ -48,7 +48,7 @@ def date_text(value: str) -> str:
         raise LedgerError("Date must be an ISO8601 timestamp with an explicit timezone and at most millisecond precision")
     try:
         result = datetime.fromisoformat(value.replace("Z", "+00:00")).astimezone(timezone.utc)
-    except ValueError as exc:
+    except (ValueError, OverflowError) as exc:
         raise LedgerError("Invalid calendar date") from exc
     if not 1900 <= result.year <= 2200:
         raise LedgerError("Date must be between years 1900 and 2200")
