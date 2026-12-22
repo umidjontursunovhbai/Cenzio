@@ -185,6 +185,48 @@ struct ProfileStoreTests {
         }
     }
 
+    @Test("When the other profile can't be read, the parked account data is never overwritten")
+    func failedLoadKeepsParkedData() throws {
+        try withFixture { fixture in
+            fixture.store.migrateIfNeeded(currentSlot: ProfileStore.guestSlot)
+            _ = Self.addLunch(to: fixture.manager)
+            try fixture.store.swap(to: Self.slotA)
+            fixture.manager.reloadFromStorage()
+            let expense = Self.addLunch(to: fixture.manager)
+            let guestFile = fixture.store.profilesDirectory.appendingPathComponent("guest/data.plist")
+            try FileManager.default.removeItem(at: guestFile)
+
+            #expect(throws: (any Error).self) { try fixture.activate(ProfileStore.guestSlot) }
+            fixture.manager.reloadFromStorage()
+            #expect(fixture.store.hasSavedSlot(Self.slotA))
+
+            // Another account signs in, then the first one again.
+            try #expect(fixture.activate(Self.slotB))
+            #expect(fixture.manager.expenses.isEmpty)
+            try #expect(fixture.activate(Self.slotA))
+            #expect(fixture.manager.expenses.map(\.id) == [expense.id])
+        }
+    }
+
+    @Test("Signing back in to the same account after a failed swap brings its data back")
+    func failedLoadThenSameAccount() throws {
+        try withFixture { fixture in
+            fixture.store.migrateIfNeeded(currentSlot: ProfileStore.guestSlot)
+            try fixture.store.swap(to: Self.slotA)
+            fixture.manager.reloadFromStorage()
+            let expense = Self.addLunch(to: fixture.manager)
+            let guestFile = fixture.store.profilesDirectory.appendingPathComponent("guest/data.plist")
+            try FileManager.default.removeItem(at: guestFile)
+            #expect(throws: (any Error).self) { try fixture.activate(ProfileStore.guestSlot) }
+            fixture.manager.reloadFromStorage()
+
+            try #expect(fixture.activate(Self.slotA))
+            #expect(fixture.manager.expenses.map(\.id) == [expense.id])
+            #expect(fixture.store.activeSlot == Self.slotA)
+            #expect(fixture.store.finishInterruptedSwap() == false)
+        }
+    }
+
     @Test("Removing a deleted account's saved slot leaves the active data alone")
     func removeSavedSlot() throws {
         try withFixture { fixture in

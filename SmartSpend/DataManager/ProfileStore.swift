@@ -56,6 +56,13 @@ struct ProfileStore {
 
     var activeSlot: String? { standardDefaults.string(forKey: Keys.activeSlot) }
 
+    /// A swap parked the active slot but could not load the other one. The normal keys are
+    /// not the active slot's data then, so they must never be saved over its parked copy.
+    private var isActiveSlotParked: Bool {
+        standardDefaults.string(forKey: Keys.swapTarget) != nil
+            && standardDefaults.string(forKey: Keys.swapPhase) == Phase.loading
+    }
+
     /// First launch of this version: whatever is stored now belongs to the current session.
     /// Nothing is moved, so nobody loses data.
     func migrateIfNeeded(currentSlot: String) {
@@ -78,11 +85,11 @@ struct ProfileStore {
     @discardableResult
     func activate(_ target: String, activeHasData: Bool) throws -> Bool {
         let active = activeSlot ?? Self.guestSlot
-        guard active != target else {
+        guard active != target || isActiveSlotParked else {
             migrateIfNeeded(currentSlot: target)
             return false
         }
-        if active == Self.guestSlot, target != Self.guestSlot, activeHasData, !hasSavedSlot(target) {
+        if !isActiveSlotParked, active == Self.guestSlot, target != Self.guestSlot, activeHasData, !hasSavedSlot(target) {
             standardDefaults.set(target, forKey: Keys.activeSlot)
             return false
         }
@@ -104,9 +111,10 @@ struct ProfileStore {
 
     /// Parks the active slot and loads `target` (empty when it was never saved).
     func swap(to target: String) throws {
-        guard target != activeSlot else { return }
+        let isParked = isActiveSlotParked
+        guard target != activeSlot || isParked else { return }
         standardDefaults.set(target, forKey: Keys.swapTarget)
-        standardDefaults.set(Phase.saving, forKey: Keys.swapPhase)
+        if !isParked { standardDefaults.set(Phase.saving, forKey: Keys.swapPhase) }
         do {
             try runSwap(to: target)
         } catch where standardDefaults.string(forKey: Keys.swapPhase) == Phase.saving {
@@ -221,9 +229,7 @@ final class ProfileSwitcher {
         let target = ProfileStore.slot(forUserID: userID)
         var changed = store.finishInterruptedSwap()
         store.migrateIfNeeded(currentSlot: target)
-        if store.activeSlot != target {
-            changed = activate(target) || changed
-        }
+        changed = activate(target) || changed
         if changed { reloadAll() }
     }
 
