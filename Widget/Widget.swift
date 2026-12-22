@@ -47,20 +47,13 @@ struct SmartSpendEntry: TimelineEntry {
     let currencyCode: String
     let money: DayMoney
     let usuals: [UsualTile]
-    let nextBill: NextBill?
+    let bills: ComingBills
 
     /// A one-tap tile. `undoId` is the expense it has just added.
     struct UsualTile {
         let usual: UsualExpense
         let icon: String
         let undoId: UUID?
-    }
-
-    /// The first bill of the coming month that is not recorded yet.
-    struct NextBill {
-        let title: String
-        let amount: Double
-        let day: Date
     }
 
     static var placeholder: SmartSpendEntry {
@@ -70,16 +63,20 @@ struct SmartSpendEntry: TimelineEntry {
             currencyCode: "USD",
             money: .sample(plan: 60, spent: 17.50),
             usuals: UsualTile.samples(amounts: [12, 9, 36]),
-            nextBill: .sample(amount: 15)
+            bills: .sample(amounts: [15, 24])
         )
     }
 }
 
-extension SmartSpendEntry.NextBill {
-    static func sample(amount: Double) -> Self {
+extension ComingBills {
+    /// Two bills, 2 and 5 days from today.
+    static func sample(amounts: [Double]) -> ComingBills {
         let today = Calendar.current.startOfDay(for: .now)
-        return Self(title: widgetText("widget_sample_bill"), amount: amount,
-                    day: Calendar.current.date(byAdding: .day, value: 2, to: today) ?? today)
+        let kinds = [("widget_sample_internet", 2), ("widget_sample_power", 5)]
+        return ComingBills(zip(kinds, amounts).map { kind, amount in
+            RecurringExpense(title: widgetText(kind.0), amount: amount, categoryId: UUID(), recurrenceType: .monthly,
+                             startDate: Calendar.current.date(byAdding: .day, value: kind.1, to: today) ?? today)
+        }, from: today)
     }
 }
 
@@ -184,20 +181,8 @@ private struct StoredData {
                 return SmartSpendEntry.UsualTile(
                     usual: usual, icon: categories[usual.categoryId]?.iconSystemName ?? "tag", undoId: shown ? added?.id : nil)
             },
-            nextBill: nextBill(from: calendar.startOfDay(for: date), calendar: calendar)
+            bills: ComingBills(bills, from: date)
         )
-    }
-
-    private func nextBill(from today: Date, calendar: Calendar) -> SmartSpendEntry.NextBill? {
-        guard let end = calendar.date(byAdding: .month, value: 1, to: today) else { return nil }
-        let coming = DateInterval(start: today, end: end)
-        return bills
-            .compactMap { bill in
-                bill.upcomingOccurrences(in: coming, calendar: calendar).first.map {
-                    SmartSpendEntry.NextBill(title: bill.title, amount: bill.amount, day: $0)
-                }
-            }
-            .min { $0.day < $1.day }
     }
 }
 
@@ -211,7 +196,7 @@ struct SmartSpendWidgetView: View {
     var body: some View {
         switch family {
         case .systemLarge:
-            SunLargeView(entry: entry).containerBackground(for: .widget) { SunBackground(isLarge: true) }
+            SunLargeView(entry: entry).containerBackground(for: .widget) { SunBackground(shape: .large) }
         case .accessoryCircular:
             SunCircularView(entry: entry).containerBackground(.fill.tertiary, for: .widget)
         case .accessoryRectangular:
@@ -309,5 +294,30 @@ struct QuickAddWidget: Widget {
         .description("Save a usual expense with one tap.")
         .supportedFamilies([.systemMedium])
         .contentMarginsDisabled()
+    }
+}
+
+struct BillsWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "CenzioBillsWidget", provider: SmartSpendProvider()) { entry in
+            BillsWidgetView(entry: entry)
+        }
+        .configurationDisplayName("Next Bills")
+        .description("See which bills are coming and when.")
+        .supportedFamilies([.systemSmall, .systemMedium])
+        .contentMarginsDisabled()
+    }
+}
+
+private struct BillsWidgetView: View {
+    let entry: SmartSpendEntry
+    @Environment(\.widgetFamily) private var family
+
+    var body: some View {
+        if family == .systemMedium {
+            BillsMediumView(entry: entry).containerBackground(for: .widget) { SunBackground(shape: .billsMedium) }
+        } else {
+            BillsSmallView(entry: entry).containerBackground(for: .widget) { SunBackground() }
+        }
     }
 }

@@ -245,3 +245,50 @@ struct WidgetInboxTests {
         }
     }
 }
+
+@Suite("Sun widget: coming bills")
+struct ComingBillsTests {
+    private let category = UUID()
+    private var calendar: Calendar {
+        var value = Calendar(identifier: .gregorian)
+        value.timeZone = TimeZone(secondsFromGMT: 5 * 3600)!
+        return value
+    }
+
+    private func date(_ month: Int, _ day: Int, hour: Int = 0) -> Date {
+        calendar.date(from: DateComponents(year: 2026, month: month, day: day, hour: hour))!
+    }
+
+    private func bill(_ title: String, _ amount: Double, _ type: RecurrenceType = .monthly, from start: Date) -> RecurringExpense {
+        RecurringExpense(title: title, amount: amount, categoryId: category, recurrenceType: type, startDate: start)
+    }
+
+    @Test("The soonest first, also over the end of the month")
+    func order() {
+        let bills = [bill("Rent", 500, from: date(7, 5)), bill("Internet", 99, from: date(6, 28))]
+        let coming = ComingBills(bills, from: date(6, 26, hour: 15), calendar: calendar)
+        #expect(coming.next.map(\.title) == ["Internet", "Rent"])
+        #expect(coming.next.map(\.day) == [date(6, 28), date(7, 5)])
+        #expect(coming.total == 599)
+    }
+
+    @Test("A weekly bill is listed once and counted each time")
+    func weekly() {
+        let coming = ComingBills([bill("Gym", 10, .weekly, from: date(6, 1))], from: date(6, 1), calendar: calendar)
+        #expect(coming.next.count == 1)
+        #expect(coming.total == 50) // 1, 8, 15, 22 and 29 June
+    }
+
+    @Test("Today counts until it is recorded; paused, ended and far bills are left out")
+    func edges() {
+        let today = bill("Today", 7, from: date(6, 10))
+        var recorded = bill("Recorded", 5, from: date(6, 10)); recorded.lastProcessedDate = date(6, 10)
+        var paused = bill("Paused", 5, from: date(6, 12)); paused.isActive = false
+        var ended = bill("Ended", 5, from: date(5, 12)); ended.endDate = date(6, 1)
+        let far = bill("Far", 5, .yearly, from: date(7, 10)) // the 31st day
+        let coming = ComingBills([recorded, paused, ended, far, today], from: date(6, 10, hour: 23), calendar: calendar)
+        #expect(coming.next.map(\.title) == ["Today"])
+        #expect(coming.total == 7)
+        #expect(ComingBills([], from: date(6, 10), calendar: calendar).next.isEmpty)
+    }
+}
