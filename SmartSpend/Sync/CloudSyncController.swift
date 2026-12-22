@@ -144,7 +144,14 @@ final class CloudSyncController: ObservableObject {
         if let lastForegroundFetch, Date().timeIntervalSince(lastForegroundFetch) < Self.foregroundFetchInterval { return }
         lastForegroundFetch = Date()
         restorePending(on: engine)
-        Task { try? await engine.fetchChanges() }
+        Task {
+            do {
+                try await engine.fetchChanges()
+            } catch {
+                guard engine === self.engine else { return } // stopped meanwhile
+                fail(error)
+            }
+        }
     }
 
     func didReceiveRemoteNotification() async {
@@ -361,6 +368,8 @@ final class CloudSyncController: ObservableObject {
             handleSent(sent, engine: engine)
 
         case .willFetchChanges, .willSendChanges:
+            // A new attempt: an earlier error counts only while something is still refused.
+            if activity == 0, unsent.isEmpty { lastError = nil }
             activity += 1
             status = .syncing
 
