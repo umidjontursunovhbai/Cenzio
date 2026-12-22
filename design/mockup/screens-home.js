@@ -14,38 +14,36 @@
     dash_over_plan: 'Over your plan by',
     dash_left_until_month_end: 'Left until month end',
     dash_of_income_days_format: 'of %@ income · %d days left',
-    dash_vs_last_month_format: '%@ vs last month', dash_spending_vs_format: 'Spending %1$@ vs %2$@', dash_spending_over_x_format: 'Spending over %1$@× %2$@',
+    dash_spending_vs_format: 'Spending %1$@ vs %2$@', dash_spending_over_x_format: 'Spending over %1$@× vs %2$@',
     dash_legend_spent: 'Spent', dash_legend_bills: 'Bills', dash_legend_free: 'Free',
     set_income_for_budget: 'Set monthly income to see your plan',
     dash_set_income_hint: 'See how much is safe to spend each day',
     dash_safe_per_day: 'Safe per day', dash_daily_average: 'Daily average', dash_forecast: 'Month-end forecast',
-    dash_spending_pace: 'Spending pace', dash_day_format: 'Day %d', dash_so_far: 'So far',
-    dashboard_last_month: 'Last month', dash_delta_less_format: '%@ less', dash_delta_more_format: '%@ more',
-    dash_key_month_total: 'This month, total', dash_key_daily: 'Daily', dash_today_short: 'today',
+    dash_spending_pace: 'Spending pace', dash_so_far: 'So far', dash_pace_less: 'less', dash_pace_more: 'more',
+    dash_pace_than_format: 'than by %1$@, when you had spent %2$@', dash_pace_now_format: 'Now, %@',
     dash_where_it_goes: 'Where it goes', dash_budgets: 'Budgets', other_categories: 'Other categories',
-    dash_budget_over_format: '%@ over', dash_budget_of_format: 'of %@',
-    dash_spotlight: 'Top spending', dash_top_places: 'Top places', dash_largest: 'Largest', dash_times_format: '%d times', dash_time_one: '%d time',
-    dash_week_title: 'Your week', dash_week_days_format: '%@s',
-    dash_week_peak_format: '**%@** cost you the most', dash_week_peak_caption_format: '%@ on average',
+    dash_budget_over_format: '%@ over', dash_budget_of_format: 'of %@', dash_category_hint: "Opens this category's budget",
+    dash_spotlight: 'Top spending', dash_top_places: 'Top places', dash_largest: 'Largest',
+    dash_week_title: 'Your week', dash_week_days_format: '%@s', dash_week_footnote: 'Last 12 weeks',
+    dash_week_peak_format: '**%@** cost you the most',
     dash_week_light_format: '**%@** are your lightest day', dash_week_light_caption_format: '%@ on average',
     dash_week_weekend_more_format: 'Weekend days cost **%@** more',
     dash_week_weekend_less_format: 'Weekend days cost **%@** less',
     dash_week_weekend_caption_format: '%@ a day, %@ on weekdays', dash_week_times_format: '%@×',
     dash_week_day_category_format: 'On **%@**, most goes to **%@**', dash_week_day_category_caption_format: "%@ of that day's spending",
     dash_week_category_day_format: '**%@** peaks on **%@**', dash_week_category_day_caption_format: '%@ of it happens that day',
-    dash_week_kicker_peak: 'Peak day', dash_week_kicker_light: 'Light day', dash_week_kicker_weekend: 'Weekends',
-    dash_week_kicker_peak_category: 'Where it goes', dash_week_kicker_category_day: 'Category rhythm',
-    dash_last_six_months: 'Last 6 months', dash_month_less_lead_format: '%@ is heading for **%@** less than average.',
-    dash_month_more_lead_format: '%@ is heading for **%@** more than average.', dash_key_forecast: 'Forecast to month end',
-    dash_key_average_format: 'Average %@',
+    dash_last_six_months: 'Last 6 months', dash_month_by_end_format: 'by the end of %@', dash_month_in_format: 'in %@',
+    dash_month_pace_note: 'if you keep spending like this', dash_month_usual_format: 'Your usual month is %@',
+    dash_month_usual: 'usual', dash_month_so_far: 'so far',
     upcoming_bills: 'Upcoming bills', view_all: 'View all', due_today: 'Due today', due_tomorrow: 'Due tomorrow',
     due_in_days_format: 'Due in %d days', add_expense: 'Add Expense',
-    budget_goals: 'Budget goals', budget_month_days_left: '%1$@ · %2$d days left', budget_row_left: '%@ left', budget_row_over: '%@ over', budget_left_in_budgets: 'Left in budgets', budget_over_budgets: 'Over budgets', budget_status_ahead: 'Ahead of pace',
-    budget_total_used_percent: 'You spent %d%% of your total budget', budget_days_left: '%d days left', budget_day_left: '1 day left', budget_label_budget: 'Budget', budget_label_spent: 'Spent',
+    budget_goals: 'Budget goals', budget_more_actions: 'More', budget_row_left: '%@ left', budget_row_over: '%@ over',
+    budget_left_in_budgets: 'Left in budgets', budget_over_in_budgets: 'Over budgets', budget_status_ahead_of_pace: 'Ahead of pace',
+    budget_total_used_percent: 'You spent %d%% of your total budget', budget_label_budget: 'Budget', budget_label_spent: 'Spent',
     budget_label_limit: 'Limit', budget_daily_allowance: 'You can spend about %@ a day until the month ends.',
-    budget_daily_allowance_days: 'About %1$@ a day for the next %2$d days.',
     budget_no_limits_title: 'No limits yet', budget_no_limits_message: 'Switch on a category below and enter a monthly limit to start tracking.',
-    budget_category_section: 'Category budgets', budget_active_count: '%d of %d set', budget_no_limit_section: 'No limit yet',
+    budget_category_section: 'Category budgets', budget_set_count: '%d of %d set', budget_no_limit_section: 'No limit yet',
+    budget_no_categories_title: 'No categories yet', budget_no_categories_message: 'Create a category or import expenses before setting category budgets.',
     budget_row_left_label: 'left', budget_row_over_label: 'over', budget_row_spent_of: '%@ of %@',
     budget_row_spent_this_month: '%@ this month', budget_row_nothing_spent: 'Nothing spent this month', budget_set_limit: 'Set limit',
     budget_goals_section: 'Spending goals', budget_no_goals_title: 'No spending goals',
@@ -55,13 +53,14 @@
     budget_status_on_track: 'On track', near_limit: 'Near limit', over_budget: 'Over budget', budget_status_no_limit: 'No limit',
     budget_this_month: 'This month', budget_detail_no_limit: 'No limit yet. Set one to track this category.',
     budget_monthly_limit: 'Monthly limit', budget_no_limit_value: 'Not set', edit: 'Edit',
-    budget_suggest_average: 'Avg (3 mo) %@', budget_suggest_last_month: 'Last month %@', budget_remove_limit: 'Remove limit',
+    budget_suggest_average: 'Avg (3 mo): %@', budget_suggest_last_month: 'Last month: %@', budget_remove_limit: 'Remove limit',
     budget_last_six_months: 'Last 6 months', budget_average_short: '6-mo avg %@', budget_limit_short: 'limit %@',
-    budget_expense_count: '%d expenses', budget_show_all: 'Show all (%d)', budget_show_less: 'Show less',
-    budget_info_title: 'How budget goals work',
+    budget_show_all: 'Show all (%d)', budget_show_less: 'Show less',
+    budget_info_title: 'How it works',
     budget_info_why_body: 'A monthly limit turns "I spend too much on food" into a number you can watch. You see trouble in the middle of the month, while there is still time to adjust, instead of after the money is gone.',
     budget_info_states_title: 'What the colors mean',
-    budget_info_state_on_track: 'Spent less than 80% of the limit, and not ahead of the month.', budget_info_state_ahead: 'Spending faster than the month is passing: more of the limit is used than of the month.',
+    budget_info_state_on_track: 'Spent less than 80% of the limit, in step with the month.',
+    budget_info_state_ahead: 'Under 80%, but more than 10 points ahead of the month. At this pace you may run out before month end.',
     budget_info_state_near: "Spent 80% of the limit or more. An early warning while there's still room to adjust.",
     budget_info_state_over: 'Spent more than the limit. The amount over is shown in red.',
     example_header: 'Example', budget_info_example: 'Example: %@ has a %@ limit, so the warning starts at %@.',
@@ -70,18 +69,22 @@
     budget_info_calc_category: 'Each category is measured on its own: what you spent in that category this month, divided by its monthly limit.',
     budget_info_calc_active: 'Only categories that are switched on with a limit above 0 are tracked. The totals at the top add up just those categories.',
     budget_info_alerts_title: "Where you'll see alerts",
-    budget_info_alerts_body: "On the Dashboard a category turns red once it goes over its limit. Tap it to see its budget here. Alerts stay inside the app; Cenzio doesn't send notifications for budgets.",
+    budget_info_alerts_body: "On the Dashboard, the Categories card turns a category orange or red when it is near or over its limit, and Insights lists them too. Tap a category on the Dashboard to jump straight to its budget here. Alerts stay inside the app; Cenzio doesn't send notifications for budgets.",
     budget_info_more_title: 'Good to know',
     budget_info_more_goals: 'Spending goals are separate: they add up every expense ever recorded in their category, not just this month, and compare it with your target.',
-    budget_info_more_suggest: 'Suggest from history sets each limit to your average monthly spending in that category over the last 3 months, plus 5%.',
-    monthly_salary_title: 'Monthly income', budget_info_short: 'How it works', cancel: 'Cancel', save: 'Save', done: 'Done', reset: 'Reset', got_it: 'Got it',
-    achievements_title: 'Achievements', level_format: 'Level %d', progress_to_level_format: 'Progress to Level %d',
+    budget_info_more_suggest: 'Suggest from history sets each limit to your average monthly spending in that category over the last 2 months, plus 5%.',
+    goal_form_footer: 'Progress updates from your expenses in this category until the deadline.',
+    monthly_salary_title: 'Monthly income', cancel: 'Cancel', save: 'Save', done: 'Done', ok: 'OK', reset: 'Reset', got_it: 'Got it', dismiss: 'Dismiss',
+    achievements_title: 'Achievements', recently_unlocked: 'Recently Unlocked', level_format: 'Level %d', progress_to_level_format: 'Progress to Level %d',
     total_xp: 'Total XP', current_level: 'Current Level', expense_streak: 'Expense Streak', current_streak: 'Current Streak',
     best_streak: 'Best Streak', last_tracked: 'Last tracked', all: 'All', all_categories: 'All Categories',
     timeframe_week: 'Week', timeframe_month: 'Month', timeframe_year: 'Year', smartspend: 'Cenzio',
     tap_to_return_today: 'Tap to return to current', daily_avg: 'Daily Average', spendable_today: 'Spendable Today',
     categories: 'Categories', spending_trends: 'Spending Trends', category_breakdown: 'Category Breakdown', monthly_history: 'Last 12 Months'
   };
+  // counted strings (xcstrings plural variations): dash_times_format, exp_days_left_format, budget_expense_count, budget_daily_allowance_days_count
+  function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
+  function daysLeftText(n) { return plural(n, 'day', 'days') + ' left'; }
   function t(key) {
     const args = Array.prototype.slice.call(arguments, 1);
     let i = 0;
@@ -120,8 +123,20 @@
     'chevron-up-down': 'M8.25 15 12 18.75 15.75 15m-7.5-6L12 5.25 15.75 9',
     wallet: 'M21 12a2.25 2.25 0 0 0-2.25-2.25H15a3 3 0 1 1-6 0H5.25A2.25 2.25 0 0 0 3 12m18 0v6a2.25 2.25 0 0 1-2.25 2.25H5.25A2.25 2.25 0 0 1 3 18v-6m18 0V9M3 12V9m18 0a2.25 2.25 0 0 0-2.25-2.25H5.25A2.25 2.25 0 0 0 3 9m18 0V6a2.25 2.25 0 0 0-2.25-2.25H5.25A2.25 2.25 0 0 0 3 6v3'
   };
+  // SF Symbols the app draws where it does not use Heroicons (info, ellipsis, mic.fill, arrow.counterclockwise,
+  // arrow.up.right / arrow.down.right in bold): 24 px boxes, same visual weight as the symbol.
+  const SF = {
+    info: '<g fill="currentColor"><circle cx="12.2" cy="4.4" r="1.9"/><path d="M8.6 9.2h4.9v9.2h2.3v2.4H8.2v-2.4h2.4v-6.8h-2z"/></g>',
+    ellipsis: '<g fill="currentColor"><circle cx="4.6" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19.4" cy="12" r="2"/></g>',
+    'mic-fill': '<rect x="8.1" y="1.6" width="7.8" height="13" rx="3.9" fill="currentColor"/><path d="M4.9 10.6v1.5a7.1 7.1 0 0 0 14.2 0v-1.5M12 19.2v3M8 22.2h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+    'arrow-ccw': '<path d="M5.2 7.2A8.6 8.6 0 1 1 3.4 12.6M5.6 2.6 5 7.6l5 .5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+    'arrow-ur': '<path d="M5 19 19 5M8.4 5H19v10.6" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>',
+    'arrow-dr': '<path d="M5 5l14 14M8.4 19H19V8.4" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>',
+    xmark: '<path d="M4.5 4.5l15 15M19.5 4.5l-15 15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>'
+  };
   function icon(name, size) {
     size = size || 22;
+    if (SF[name]) return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" aria-hidden="true">' + SF[name] + '</svg>';
     if (LOCAL_ICONS[name]) return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + LOCAL_ICONS[name] + '"/></svg>';
     try { return window.UI && UI.icon ? (UI.icon(name, size) || '') : ''; } catch (e) { return ''; }
   }
@@ -216,23 +231,55 @@
   function symbolFor(c) {
     try { return new Intl.NumberFormat('en-US', { style: 'currency', currency: c }).formatToParts(0).find(function (p) { return p.type === 'currency'; }).value; } catch (e) { return c + ' '; }
   }
-  /** Numbers come from data.js so every screen formats alike: Store.fmt (full), Store.fmtCompact (charts,
-      legends, chips), Store.pct (change badges). */
+  /** The app's CurrencyFormatter. full = formatFull ("1,540,000 so'm"); compact = formatChartCompact: one decimal
+      under 100 ("15.5M"), whole above ("214K"), no ".0"; money = format: compact from 100,000 so'm up
+      (1M for JPY/CLP/COP/HUF, 10,000 for the rest), full below. */
   function full(n) { return Store.fmt(n, currency()); }
-  const money = full;
-  function compact(n) { return Store.fmtCompact(n, { currency: currency() }); }
-  function compactNumber(n) { return Store.fmtCompact(n, { currency: currency(), unit: false }); }
+  function compactParts(n) {
+    const a = Math.abs(n), units = [[1e9, 'B'], [1e6, 'M'], [1e3, 'K'], [1, '']];
+    const rounded = function (i) {
+      const raw = a / units[i][0], one = raw < 100, v = one ? Math.round(raw * 10) / 10 : Math.round(raw);
+      return { v: v, d: one && Math.round(v) !== v ? 1 : 0 };
+    };
+    let i = units.findIndex(function (u) { return a >= u[0]; });
+    if (i < 0) i = units.length - 1;
+    let r = rounded(i);
+    if (r.v >= 1000 && i > 0) r = rounded(--i);
+    return { sign: n < 0 ? '-' : '', text: r.v.toFixed(r.d) + units[i][1] };
+  }
+  function compact(n) {
+    const p = compactParts(+n || 0), c = currency();
+    if (c === 'UZS') return p.sign + p.text + " so'm";
+    const sym = symbolFor(c);
+    return p.sign + sym + (sym === c ? ' ' : '') + p.text;
+  }
+  function compactNumber(n) { const s = compact(n); return currency() === 'UZS' ? s.replace(/ so'm$/, '') : s; }
+  function money(n) {
+    const c = currency(), a = Math.abs(n);
+    const from = ['UZS', 'IRR', 'IDR', 'VND', 'KRW'].indexOf(c) >= 0 ? 1e5 : ['JPY', 'CLP', 'COP', 'HUF'].indexOf(c) >= 0 ? 1e6 : 1e4;
+    return a >= from ? compact(n) : full(n);
+  }
   function numberOnly(n) { const s = full(n); return currency() === 'UZS' ? s.replace(/ so'm$/, '') : s; }
   function pct(share) { return Math.round(share * 100) + '%'; }
-  /** Amount as HTML with a smaller "so'm" unit; short = compact (15.5M). */
-  function moneyHTML(n, short) {
-    if (currency() !== 'UZS') return esc(short ? compact(n) : full(n));
-    return esc(short ? compactNumber(n) : numberOnly(n)) + '<span class="hm-unit">so\'m</span>';
+  /** DisplayAmount: Big Shoulders number with a unit of .68 the size. Steps down 1 / .86 / .72 (number only),
+      then switches to the compact amount at full size (stepFit). */
+  function displayAmount(n, size, cls) {
+    return '<span class="hm-da ' + (cls || '') + '" style="--s:' + size + 'px" data-full="' + esc(numberOnly(n)) + '" data-short="' + esc(compactNumber(n)) + '" aria-label="' + esc(full(n)) + '"><span class="n">' + esc(numberOnly(n)) + '</span>' +
+      (currency() === 'UZS' ? '<span class="u">so\'m</span>' : '') + '</span>';
   }
-  /** Display amount with the small unit; suffix ("left", "over") joins the unit: "667,000 so'm left". */
-  function amountHTML(n, suffix) {
-    if (currency() !== 'UZS') return esc(full(n)) + (suffix ? '<span class="hm-unit">' + esc(suffix) + '</span>' : '');
-    return esc(numberOnly(n)) + '<span class="hm-unit">so\'m' + (suffix ? ' ' + esc(suffix) : '') + '</span>';
+  const STEPS = [1, 0.86, 0.72];
+  /** ViewThatFits for one DisplayAmount inside its parent. */
+  function stepFit(el) {
+    const n = $(el, '.n'), box = el.parentElement;
+    if (!n || !box || !box.clientWidth) return;
+    const cs = getComputedStyle(box), room = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - (+el.dataset.reserve || 0);
+    n.textContent = el.dataset.full;
+    for (let i = 0; i < STEPS.length; i++) {
+      el.style.setProperty('--k', STEPS[i]);
+      if (el.offsetWidth <= room + 0.5) return;
+    }
+    n.textContent = el.dataset.short;
+    el.style.setProperty('--k', 1);
   }
 
   // ---------- shrink-to-fit (SwiftUI lineLimit(1) + minimumScaleFactor) ----------
@@ -309,11 +356,11 @@
     return total;
   }
   function upcomingBills() {
-    const today = sod(new Date()), limit = addDays(today, 7);
+    const today = sod(new Date()), limit = addDays(today, 7); // midnight, like the app
     return (S().recurring || []).filter(function (r) {
       if (r.active === false || !r.nextDate) return false;
       const d = new Date(r.nextDate);
-      return d >= today && d <= addDays(limit, 1) && sod(d) <= limit;
+      return d >= today && d <= limit && !(r.endDate && sod(new Date(r.endDate)) < today);
     }).sort(function (a, b) { return new Date(a.nextDate) - new Date(b.nextDate); });
   }
   function dueText(date) {
@@ -417,11 +464,12 @@
     if (!(ov.monthTotal > 0) || !(ov.previousMonthToDateTotal > 0)) return null;
     return { ch: (ov.monthTotal - ov.previousMonthToDateTotal) / ov.previousMonthToDateTotal, prevName: monthName(addMonths(ov.monthStart, -1), 'short') };
   }
-  /** "Spending +28% vs Nov": red when spending is up, green when down; "over 5x" above +500%. */
-  function changeChip(mc) {
+  /** "Spending +28% vs Nov": a plain line, red with an arrow when up, green when down, gray at 0%;
+      "over 5×" when more than 5 times last month. */
+  function changeLine(mc) {
     const p = Math.round(Math.abs(mc.ch) * 100), up = mc.ch > 0 && p > 0, down = mc.ch < 0 && p > 0;
-    const txt = mc.ch > 5 ? t('dash_spending_over_x_format', '5', mc.prevName) : t('dash_spending_vs_format', Store.pct(mc.ch * 100), mc.prevName);
-    return '<span class="hm-chg' + (up ? ' up' : down ? ' down' : '') + '">' + (up || down ? icon(up ? 'arrow-trending-up' : 'arrow-trending-down', 12) : '') + '<span>' + esc(txt) + '</span></span>';
+    const txt = mc.ch > 4 ? t('dash_spending_over_x_format', '5', mc.prevName) : t('dash_spending_vs_format', (up ? '+' : down ? '\u2212' : '') + p + '%', mc.prevName);
+    return '<div class="hm-chg' + (up ? ' up' : down ? ' down' : '') + '">' + (up || down ? icon(up ? 'arrow-ur' : 'arrow-dr', 9) : '') + '<span>' + esc(txt) + '</span></div>';
   }
   /** The one peak weekday (12-week window of DashboardOverview): "Your week" and Insights agree. */
   function peakWeekday(ov) {
@@ -441,11 +489,11 @@
     if (peak) {
       const others = [1, 2, 3, 4, 5, 6, 7].filter(function (d) { return d !== peak.weekday; }).map(A);
       const above = peak.average - others.reduce(function (a, b) { return a + b; }, 0) / others.length;
-      if (above > 0) out.push({ kicker: 'dash_week_kicker_peak', key: 'dash_week_peak_format', args: [name(peak.weekday)], caption: t('dash_week_peak_caption_format', compact(peak.average)), days: [peak.weekday] });
+      if (above > 0) out.push({ key: 'dash_week_peak_format', args: [name(peak.weekday)], caption: t('dash_week_light_caption_format', compact(peak.average)), days: [peak.weekday] });
       const lights = ov.weekdayAverages.filter(function (w) { return w.average > 0 && w.weekday !== peak.weekday && w.average < peak.average; });
       if (lights.length) {
         const light = lights.reduce(function (a, b) { return b.average < a.average ? b : a; });
-        out.push({ kicker: 'dash_week_kicker_light', key: 'dash_week_light_format', args: [name(light.weekday)], caption: t('dash_week_light_caption_format', compact(light.average)), days: [light.weekday] });
+        out.push({ key: 'dash_week_light_format', args: [name(light.weekday)], caption: t('dash_week_light_caption_format', compact(light.average)), days: [light.weekday] });
       }
     }
     const weekend = (A(7) + A(1)) / 2, work = [2, 3, 4, 5, 6].map(A).reduce(function (a, b) { return a + b; }, 0) / 5;
@@ -453,7 +501,7 @@
       const r = weekend / work;
       if (r < 0.9 || r > 1.1) {
         const more = r > 1, times = (more ? r : work / weekend).toFixed(1);
-        out.push({ kicker: 'dash_week_kicker_weekend', key: more ? 'dash_week_weekend_more_format' : 'dash_week_weekend_less_format', args: [t('dash_week_times_format', times)], caption: t('dash_week_weekend_caption_format', compact(weekend), compact(work)), days: [7, 1] });
+        out.push({ key: more ? 'dash_week_weekend_more_format' : 'dash_week_weekend_less_format', args: [t('dash_week_times_format', times)], caption: t('dash_week_weekend_caption_format', compact(weekend), compact(work)), days: [7, 1] });
       }
     }
     let peakPair = null;
@@ -466,7 +514,7 @@
         const share = dayTotal > 0 ? totals[top] / dayTotal : 0;
         if (share >= 0.25) {
           peakPair = { c: top, w: peak.weekday };
-          out.push({ kicker: 'dash_week_kicker_peak_category', key: 'dash_week_day_category_format', args: [name(peak.weekday), cat(top).name], caption: t('dash_week_day_category_caption_format', pct(share)), days: [peak.weekday], cat: top });
+          out.push({ key: 'dash_week_day_category_format', args: [name(peak.weekday), cat(top).name], caption: t('dash_week_day_category_caption_format', pct(share)), days: [peak.weekday], cat: top });
         }
       }
     }
@@ -481,7 +529,7 @@
       if (!best || share > best.share) best = { c: cid, w: top[0], share: share };
     });
     if (best && best.share >= 0.3 && !(peakPair && peakPair.c === best.c && peakPair.w === best.w)) {
-      out.push({ kicker: 'dash_week_kicker_category_day', key: 'dash_week_category_day_format', args: [cat(best.c).name, name(best.w)], caption: t('dash_week_category_day_caption_format', pct(best.share)), days: [best.w], cat: best.c });
+      out.push({ key: 'dash_week_category_day_format', args: [cat(best.c).name, name(best.w)], caption: t('dash_week_category_day_caption_format', pct(best.share)), days: [best.w], cat: best.c });
     }
     return out;
   }
@@ -496,9 +544,10 @@
     g += line(0, -11, 0, -18.5, 4.6);
     g += '<circle cx="0.6" cy="-22.4" r="3" stroke="none"/>';
     if (o.bags) {
-      [[2.5, 'var(--window)'], [-2, 'var(--taxi)']].forEach(function (b) {
+      [[2.5, '#B48A5A'], [-2, '#8F6C45']].forEach(function (b) {
         g += line(0, -17.5, b[0], -11, 2);
         g += '<rect x="' + (b[0] - 3) + '" y="-11" width="6" height="7" fill="' + b[1] + '" stroke="none"/>';
+        g += '<path d="M' + (b[0] - 1.8) + ' -11a1.8 1.8 0 0 1 3.6 0" fill="none" stroke="' + b[1] + '" stroke-width="1"/>';
       });
     } else if (o.reach != null) {
       g += line(0, -17.5, 4 + o.reach * 3, -15 + o.reach * 1.5, 2);
@@ -508,28 +557,28 @@
     }
     return g + '</g>';
   }
-  /** StreetLoopView: a figure that paces along the lane between a heading and its action. */
+  /** StreetLoopView: the shopper walks the lane between a heading and its action at 14 pt/s, turns at once at
+      each end. The clock only runs while the lane is on screen, so a re-render never sends it back to the start. */
+  const laneClock = { t: 0, last: 0 };
   function streetLoop(lane, kind) {
-    const s = 22 / 27;
+    const s = 22 / 27, wide = 18 * s, speed = 14;
     lane.innerHTML = '<svg aria-hidden="true"></svg>';
     const svg = lane.firstChild;
-    const start = performance.now();
     animate(lane, function (ts) {
-      const w = lane.clientWidth / s;
+      const w = lane.clientWidth;
       if (w <= 0) return;
-      const span = Math.max(w - 18, 0);
-      if (reduced()) { svg.setAttribute('viewBox', '0 -27 ' + w + ' 27'); svg.innerHTML = person(9, 0, { scale: 1, bags: kind === 'shopper' }); return; }
-      const speed = 13, walkT = span / speed, rest = 1.2, cycle = 2 * (walkT + rest);
-      const tt = ((ts - start) / 1000) % cycle;
-      let p, dir = 1, walking = true;
-      if (tt < walkT) p = tt / walkT;
-      else if (tt < walkT + rest) { p = 1; walking = false; }
-      else if (tt < 2 * walkT + rest) { p = 1 - (tt - walkT - rest) / walkT; dir = -1; }
-      else { p = 0; walking = false; dir = -1; }
-      const e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
-      const x = 9 + span * e;
-      svg.setAttribute('viewBox', '0 -27 ' + w.toFixed(1) + ' 27');
-      patchSvg(svg, person(x, 0, { walk: walking, ph: x / 3.2, dir: dir, bags: kind === 'shopper' }));
+      svg.setAttribute('viewBox', '0 -27 ' + (w / s).toFixed(1) + ' 27');
+      if (reduced()) { patchSvg(svg, person(9, 0, { scale: 1, bags: kind === 'shopper' })); return; }
+      if (laneClock.last) laneClock.t += Math.min(Math.max((ts - laneClock.last) / 1000, 0), 1 / 12);
+      laneClock.last = ts;
+      const room = Math.max(0, w - wide);
+      let x = 0, dir = 1;
+      if (room > 4) {
+        const period = 2 * room / speed, u = (laneClock.t % period) / period;
+        x = u < 0.5 ? room * u * 2 : room * (1 - (u - 0.5) * 2);
+        dir = u < 0.5 ? 1 : -1;
+      }
+      patchSvg(svg, person(x / s + 9, 0, { walk: true, ph: laneClock.t * 6.5, dir: dir, bags: kind === 'shopper' }));
     });
   }
   /** PayScene: a somsa stand beside the hero amount. Returns {el}. Bill lands at BILL_LANDS seconds. */
@@ -593,7 +642,7 @@
     const b = clamp01((t - WALK_END) / 0.7);
     if (b < 1) {
       const slide = b < 0.75 ? 17 * (b / 0.75) : 17 + (b - 0.75) / 0.25;
-      const alpha = (b < 0.75 ? 1 : 1 - (b - 0.75) / 0.25) * (fadesIn ? we : 1);
+      const alpha = (b < 0.75 ? 1 : 1 - (b - 0.75) / 0.25) * (fadesIn ? Math.min(w / 0.25, 1) : 1);
       const m = mid - 34 * (1 - we) + flip * (49 + 3 - mid) + slide;
       g += pRect(m - 3, 13, 6, 3.6, 0.6, warm, alpha);
     }
@@ -606,7 +655,7 @@
     const reach = FOOT_REACH * Math.sin(phase);
     const lift1 = 1.2 * Math.max(0, Math.cos(phase) * heading) * stride, lift2 = 1.2 * Math.max(0, -Math.cos(phase) * heading) * stride;
     const foot1 = 41 + (mid + reach - 41) * stride, foot2 = 48 + (mid - reach - 48) * stride;
-    g += '<g transform="translate(' + f2(-34 * (1 - we) + mid) + ' 0) scale(' + f2(flip) + ' 1) translate(' + (-mid) + ' 0)"' + (fadesIn && we < 0.25 ? ' opacity="' + f2(we / 0.25) + '"' : '') + '>' +
+    g += '<g transform="translate(' + f2(-34 * (1 - we) + mid) + ' 0) scale(' + f2(flip) + ' 1) translate(' + (-mid) + ' 0)"' + (fadesIn && w < 0.25 ? ' opacity="' + f2(w / 0.25) + '"' : '') + '>' +
       '<circle cx="44" cy="' + f2(10 - up) + '" r="2.6" fill="' + ink + '"/>' +
       '<path d="M42 ' + f2(13 - up) + 'L46.5 ' + f2(13 - up) + 'L47.5 ' + f2(21 - walkBob) + 'L41 ' + f2(21 - walkBob) + 'Z" fill="' + ink + '"/>' +
       pLine(43, 21 - walkBob, foot1, 29 - lift1, 1.8) + pLine(46, 21 - walkBob, foot2, 29 - lift2, 1.8) +
@@ -616,11 +665,12 @@
   function payScene() {
     const el = h('<div class="hm-pay" aria-hidden="true"><svg width="96" height="30" viewBox="0 0 96 30" shape-rendering="geometricPrecision"></svg></div>');
     const svg = el.firstChild;
-    let start = performance.now();
-    el._replay = function () { start = performance.now(); kick(); };
+    // plays from the start on every appear; a data change does not restart it
+    if (dashState.payStart == null) dashState.payStart = performance.now();
+    el._replay = function () { dashState.payStart = performance.now(); kick(); };
     animate(el, function (ts) {
       if (reduced()) { patchSvg(svg, paySvg(SCENE_LEN, 0, false, 1)); return; }
-      const e = Math.max((ts - start) / 1000, 0), pp = pingPong(e), first = e < SCENE_LEN;
+      const e = Math.max((ts - dashState.payStart) / 1000, 0), pp = pingPong(e), first = e < SCENE_LEN;
       patchSvg(svg, paySvg(pp.t, Math.max(e - SCENE_LEN, 0), first, first ? 1 : facingAt(pp.t, pp.back)));
     });
     return el;
@@ -636,7 +686,8 @@
     if (opts.action) $(el, '.hm-sh-action').addEventListener('click', opts.onAction);
     return el;
   }
-  function rowIcon(name) { return '<span class="hm-row-icon">' + icon(name, 17) + '</span>'; }
+  function rowIcon(name) { return '<span class="hm-row-icon">' + icon(name, 18) + '</span>'; }
+  function divider() { return h('<div class="hm-divider"></div>'); }
   function segmented(options, value, onChange) {
     const el = h('<div class="hm-seg" role="tablist"><span class="hm-seg-thumb"></span></div>');
     const thumb = el.firstChild;
@@ -656,27 +707,6 @@
     thumb.style.width = 'calc((100% - 4px) / ' + options.length + ')';
     thumb.style.transform = 'translateX(' + (idx * 100) + '%)';
     return el;
-  }
-  /** Monotone cubic path (Swift Charts .monotone). */
-  function monotone(pts) {
-    const n = pts.length;
-    if (!n) return '';
-    if (n === 1) return 'M' + pts[0][0] + ',' + pts[0][1];
-    const dx = [], dy = [], m = [], tg = [];
-    for (let i = 0; i < n - 1; i++) { dx[i] = pts[i + 1][0] - pts[i][0]; dy[i] = pts[i + 1][1] - pts[i][1]; m[i] = dy[i] / (dx[i] || 1); }
-    tg[0] = m[0]; tg[n - 1] = m[n - 2];
-    for (let i = 1; i < n - 1; i++) tg[i] = m[i - 1] * m[i] <= 0 ? 0 : (m[i - 1] + m[i]) / 2;
-    for (let i = 0; i < n - 1; i++) {
-      if (m[i] === 0) { tg[i] = 0; tg[i + 1] = 0; continue; }
-      const a = tg[i] / m[i], b = tg[i + 1] / m[i], s = a * a + b * b;
-      if (s > 9) { const k = 3 / Math.sqrt(s); tg[i] = k * a * m[i]; tg[i + 1] = k * b * m[i]; }
-    }
-    let d = 'M' + pts[0][0].toFixed(2) + ',' + pts[0][1].toFixed(2);
-    for (let i = 0; i < n - 1; i++) {
-      const h3 = dx[i] / 3;
-      d += 'C' + (pts[i][0] + h3).toFixed(2) + ',' + (pts[i][1] + tg[i] * h3).toFixed(2) + ' ' + (pts[i + 1][0] - h3).toFixed(2) + ',' + (pts[i + 1][1] - tg[i + 1] * h3).toFixed(2) + ' ' + pts[i + 1][0].toFixed(2) + ',' + pts[i + 1][1].toFixed(2);
-    }
-    return d;
   }
   function whenVisible(el, cb) {
     if (!('IntersectionObserver' in window)) { cb(); return; }
@@ -710,10 +740,10 @@
   // =====================================================================
   // Dashboard (tab 0)
   // =====================================================================
-  const dashState = { spotlight: 'places', insight: 0, rendered: false, tw: {}, lastAmount: null, replay: null };
+  const dashState = { spotlight: 'places', insight: 0, rendered: false, monthsShown: false, trio: null, replay: null, payStart: null };
   /** Rolls only the digits that changed (SwiftUI .contentTransition(.numericText)): the old glyph leaves,
       the new one enters, 25 ms stagger from the right. dir 1 = value went down (digits move down). */
-  function rollDigits(el, from, to, dir) {
+  function rollDigits(el, from, to, dir, dur) {
     clearTimeout(el._rollT);
     if (reduced() || from === to) { el.textContent = to; return; }
     const n = to.length, m = from.length;
@@ -723,10 +753,11 @@
       if (ch === old) { html += esc(ch); continue; }
       html += '<span class="hm-dg" style="--d:' + ((n - 1 - i) * 25) + 'ms;--dir:' + dir + '">' + (old ? '<i class="o">' + esc(old) + '</i>' : '') + '<i class="n">' + esc(ch) + '</i></span>';
     }
+    el.style.setProperty('--dur', (dur || 350) + 'ms');
     el.innerHTML = html;
-    el._rollT = setTimeout(function () { el.textContent = to; }, 420 + n * 25);
+    el._rollT = setTimeout(function () { el.textContent = to; }, (dur || 350) + 70 + n * 25);
   }
-  let voice = { state: 'idle', timer: 0 };
+  const voice = { state: 'idle', timer: 0, cancel: function () {} };
 
   function renderDashboard(params, ctx) {
     const ov = overview();
@@ -736,11 +767,9 @@
     const root = h('<div class="hm-screen hm-dash"></div>');
     ctx = ctx || {};
     hideNavBar(ctx);
-    // Entrances play on the first render only; a Store change re-renders in place (see settle below).
+    // The pay scene and its tick play on appear only; a Store change re-renders in place.
     const fresh = !dashState.rendered;
     dashState.rendered = true;
-    dashState.settled = !fresh;
-    const after = [];
 
     // month header
     const now = ov.now;
@@ -749,11 +778,8 @@
     // hero
     const isOver = income > 0 && snap.after < 0;
     const amount = income > 0 ? Math.abs(snap.after) : ov.monthTotal;
-    const hero = h('<div class="hm-hero' + (isOver ? ' over' : '') + '"></div>');
-    let top = '<div class="hm-hero-top"><div class="hm-hero-title">' + esc(income <= 0 ? t('month_spending') : isOver ? t('dash_over_plan') : t('dash_left_until_month_end')) + '</div>';
+    const hero = h('<div class="hm-hero' + (isOver ? ' over' : '') + '"><div class="hm-hero-title">' + esc(income <= 0 ? t('month_spending') : isOver ? t('dash_over_plan') : t('dash_left_until_month_end')) + '</div></div>');
     const mc = monthChange(ov);
-    if (mc && income <= 0) top += changeChip(mc);
-    hero.appendChild(h(top + '</div>'));
     const row = h('<div class="hm-hero-row" aria-label="' + esc(full(amount)) + '"><div class="hm-hero-amount"><span class="hm-hero-num"></span>' + (currency() === 'UZS' ? '<span class="hm-hero-unit">so\'m</span>' : '') + '</div></div>');
     const num = $(row, '.hm-hero-num');
     const pay = payScene();
@@ -766,35 +792,27 @@
       const last = todays[0];
       tick = income <= 0 ? -Math.min(last.amount, ov.monthTotal) : snap.after < 0 ? -Math.min(last.amount, Math.abs(snap.after)) : last.amount;
     }
-    // The scale is fitted to the wider of the start and end values so the ticking number never grows
-    // into the scene; the scene always keeps the trailing edge (Swift: minimumScaleFactor .45).
     const startVal = Math.max(amount + tick, 0);
-    const prevAmount = dashState.lastAmount;
-    const widest = [numberOnly(amount), numberOnly(startVal), prevAmount != null ? numberOnly(prevAmount) : ''].sort(function (a, b) { return b.length - a.length; })[0];
+    // The scale is fitted to the wider of the start and end values, so the ticking number never grows
+    // into the scene (Swift: minimumScaleFactor .45 on the number and the unit).
+    const widest = [numberOnly(amount), numberOnly(startVal)].sort(function (a, b) { return b.length - a.length; })[0];
     fit($(row, '.hm-hero-amount'), null, 0.45, function (amountEl) {
       const cur = num.innerHTML;
       num.textContent = widest;
       amountEl.style.fontSize = '';
-      const k = amountEl.scrollWidth > amountEl.clientWidth + 0.5 ? Math.max(amountEl.clientWidth / amountEl.scrollWidth * 0.98, 0.45) : 1;
+      const k = amountEl.scrollWidth > amountEl.clientWidth + 0.5 ? Math.max(amountEl.clientWidth / amountEl.scrollWidth * 0.99, 0.45) : 1;
       if (k < 1) amountEl.style.fontSize = (60 * k).toFixed(2) + 'px';
       num.innerHTML = cur;
     });
-    // the hero number never counts through values: only changed digits roll
-    const heroDir = function (from, to) { return to < from ? 1 : -1; };
     let playedAt = performance.now();
     function playTick() {
+      clearTimeout(dashState.tickT);
       if (tick === 0 || reduced()) { num.textContent = numberOnly(amount); return; }
       num.textContent = numberOnly(startVal);
-      clearTimeout(num._tickT);
-      num._tickT = setTimeout(function () { if (num.isConnected) rollDigits(num, numberOnly(startVal), numberOnly(amount), heroDir(startVal, amount)); }, BILL_LANDS * 1000);
+      dashState.tickT = setTimeout(function () { if (num.isConnected) rollDigits(num, numberOnly(startVal), numberOnly(amount), amount < startVal ? 1 : -1, 500); }, BILL_LANDS * 1000);
     }
-    if (fresh) playTick();
-    else if (prevAmount != null && prevAmount !== amount) {
-      num.textContent = numberOnly(prevAmount);
-      after.push(function () { rollDigits(num, numberOnly(prevAmount), numberOnly(amount), heroDir(prevAmount, amount)); });
-    } else num.textContent = numberOnly(amount);
-    dashState.lastAmount = amount;
-    // Swift runs playPayScene() on every appear: scene and tick replay when the tab comes back
+    // a data change shows the new amount at once, without an animation
+    if (fresh) playTick(); else num.textContent = numberOnly(amount);
     dashState.replay = function () {
       if (!num.isConnected || performance.now() - playedAt < 1500) return;
       playedAt = performance.now();
@@ -804,37 +822,69 @@
 
     if (income > 0) {
       hero.appendChild(h('<div class="hm-hero-income">' + esc(t('dash_of_income_days_format', money(income), snap.daysRemaining)) + '</div>'));
-      const spent = Math.min(ov.monthTotal, income);
+      const spent = Math.min(ov.monthTotal, income), overspent = ov.monthTotal > income ? ' over' : '';
       const bills = Math.min(Math.max(snap.upcoming, 0), Math.max(income - spent, 0));
       const free = Math.max(snap.after, 0);
+      const item = function (sw, title, v) { return '<span class="it"><i class="hm-sw ' + sw + '"></i><span class="l">' + esc(title) + '</span><span class="v">' + esc(compact(v)) + '</span></span>'; };
       let bar = '<div class="hm-meter"><div class="hm-meter-bar">';
-      if (spent > 0) bar += '<i class="hm-meter-spent' + (ov.monthTotal > income ? ' over' : '') + '" data-tw="m-spent" style="width:max(' + (spent / income * 100).toFixed(2) + '%,4px)"></i>';
-      if (bills > 0) bar += '<i class="hm-dashed" data-tw="m-bills" style="width:max(' + (bills / income * 100).toFixed(2) + '%,4px)"></i>';
-      bar += '</div><div class="hm-meter-legend"><span><i class="hm-sw spent' + (ov.monthTotal > income ? ' over' : '') + '"></i>' + esc(t('dash_legend_spent')) + ' <span>' + esc(compact(ov.monthTotal)) + '</span></span>';
-      if (snap.upcoming > 0) bar += '<span><i class="hm-sw hm-dashed"></i>' + esc(t('dash_legend_bills')) + ' <span>' + esc(compact(snap.upcoming)) + '</span></span>';
-      bar += '<span><i class="hm-sw free"></i>' + esc(t('dash_legend_free')) + ' <span>' + esc(compact(free)) + '</span></span>' + (mc ? changeChip(mc) : '') + '</div></div>';
-      hero.appendChild(h(bar));
+      if (spent > 0) bar += '<i class="hm-meter-spent' + overspent + '" style="width:max(' + (spent / income * 100).toFixed(2) + '%,4px)"></i>';
+      if (bills > 0) bar += '<i class="hm-dashed" style="width:max(' + (bills / income * 100).toFixed(2) + '%,4px)"></i>';
+      bar += '</div><div class="hm-meter-legend">' + item('spent' + overspent, t('dash_legend_spent'), ov.monthTotal) +
+        (snap.upcoming > 0 ? item('hm-dashed', t('dash_legend_bills'), snap.upcoming) : '') +
+        item('free', t('dash_legend_free'), free) + '</div>' + (mc ? changeLine(mc) : '') + '</div>';
+      const meter = h(bar);
+      hero.appendChild(meter);
+      fit($(meter, '.hm-meter-legend'), null, 0.8);
     } else {
-      const btn = h('<button class="hm-plain hm-group hm-setincome hm-press">' + rowIcon('wallet') + '<span><b>' + esc(t('set_income_for_budget')) + '</b><small>' + esc(t('dash_set_income_hint')) + '</small></span><span class="hm-chev">' + icon('chevron-right', 13) + '</span></button>');
+      if (mc) { const l = h(changeLine(mc)); l.classList.add('solo'); hero.appendChild(l); }
+      const btn = h('<button class="hm-plain hm-group hm-setincome hm-press">' + '<span class="hm-row-icon s17">' + icon('wallet', 17) + '</span><span class="tx"><b>' + esc(t('set_income_for_budget')) + '</b><small>' + esc(t('dash_set_income_hint')) + '</small></span><span class="hm-chev">' + icon('chevron-right', 13) + '</span></button>');
       btn.addEventListener('click', function () { App.present('monthly-salary', {}, { style: 'sheet' }); });
       hero.appendChild(btn);
     }
     root.appendChild(hero);
 
-    // metric trio
-    const forecastOver = income > 0 && ov.projectedMonthTotal > income;
-    // values shrink together to fit (min .72), then switch to compact amounts (15.5M so'm)
-    function trioVal(n, show, cls) {
-      return '<b class="' + (cls || '') + '"' + (show ? ' data-short="' + esc(moneyHTML(n, true)) + '"' : '') + '>' + (show ? moneyHTML(n) : '—') + '</b>';
-    }
-    let trio = '<div class="hm-trio">';
-    if (income > 0) trio += '<div class="hm-trio-item"><small>' + esc(t('dash_safe_per_day')) + '</small>' + trioVal(snap.perDay, true, snap.after <= 0 ? 'hm-red' : '') + '</div>';
-    trio += '<div class="hm-trio-item"><small>' + esc(t('dash_daily_average')) + '</small>' + trioVal(ov.dailyAverage, hasSpending) + '</div>';
-    trio += '<div class="hm-trio-item"><small>' + esc(t('dash_forecast')) + '</small>' + trioVal(ov.projectedMonthTotal, hasSpending, forecastOver ? 'hm-red' : '') + '</div></div>';
-    const trioEl = h(trio);
+    // metric trio: all values step down together (number only), then all switch to compact
+    const entries = [];
+    if (income > 0) entries.push([t('dash_safe_per_day'), snap.perDay, snap.after <= 0]);
+    entries.push([t('dash_daily_average'), hasSpending ? ov.dailyAverage : null, false]);
+    entries.push([t('dash_forecast'), hasSpending ? ov.projectedMonthTotal : null, income > 0 && ov.projectedMonthTotal > income]);
+    const trioEl = h('<div class="hm-trio">' + entries.map(function (e) {
+      return '<div class="hm-trio-item"><small><span>' + esc(e[0]) + '</span></small>' +
+        (e[1] == null ? '<span class="hm-da" style="--s:22px"><span class="n">—</span></span>' : displayAmount(e[1], 22, e[2] ? 'hm-red' : '')) + '</div>';
+    }).join('') + '</div>');
     root.appendChild(trioEl);
-    fit(trioEl, '.hm-trio-item b', 0.72);
-    $$(trioEl, '.hm-trio-item small').forEach(function (s) { fit(s, null, 0.86); });
+    const oldTrio = dashState.trio;
+    dashState.trio = entries.map(function (e) { return e[1]; });
+    let rolled = fresh || !oldTrio || oldTrio.length !== entries.length;
+    fit(trioEl, null, 1, function () {
+      const items = $$(trioEl, '.hm-trio-item'), das = $$(trioEl, '.hm-da');
+      const set = function (k, short) { das.forEach(function (d) { d.style.setProperty('--k', k); d.style.fontSize = ''; if (d.dataset.full != null) $(d, '.n').textContent = short ? d.dataset.short : d.dataset.full; }); };
+      const natural = function () {
+        return items.reduce(function (a, it, i) { return a + (i ? 1 + 12 : 0) + 4 + Math.max($(it, 'small span').offsetWidth, $(it, '.hm-da').offsetWidth); }, 0);
+      };
+      items.forEach(function (it) { $(it, 'small').style.fontSize = ''; });
+      trioEl.classList.remove('short');
+      let k = 0;
+      for (; k < STEPS.length; k++) { set(STEPS[k], false); if (natural() <= trioEl.clientWidth + 0.5) break; }
+      if (k === STEPS.length) {
+        set(1, true);
+        trioEl.classList.add('short');
+        items.forEach(function (it, i) { const d = das[i], room = it.clientWidth - (i ? 12 : 0) - 4; if (d.offsetWidth > room) d.style.setProperty('--k', Math.max(room / d.offsetWidth * 0.98, 0.6)); });
+      }
+      items.forEach(function (it) {
+        const sm = $(it, 'small'), sp = $(sm, 'span');
+        if (sp.offsetWidth > sm.clientWidth) sm.style.fontSize = (12 * Math.max(sm.clientWidth / sp.offsetWidth * 0.99, 0.86)).toFixed(2) + 'px';
+      });
+      if (!rolled) {
+        rolled = true;
+        das.forEach(function (d, i) {
+          const a = oldTrio[i], b = entries[i][1];
+          if (a == null || b == null || a === b) return;
+          const short = trioEl.classList.contains('short');
+          rollDigits($(d, '.n'), short ? compactNumber(a) : numberOnly(a), short ? compactNumber(b) : numberOnly(b), b < a ? 1 : -1, 500);
+        });
+      }
+    });
 
     const sections = h('<div class="hm-sections"></div>');
     const bills = upcomingBills();
@@ -845,30 +895,12 @@
       if (ins.length >= 2) sections.appendChild(weekSection(ins, ov));
     }
     if (hasSpending) { sections.appendChild(categorySection(ov, ctx)); sections.appendChild(spotlightSection(ov)); }
-    if (ov.previousMonthsWithExpenses.length) sections.appendChild(historySection(ov, hasSpending));
+    // hidden when the last six months hold no earlier spending
+    if (ov.monthlyHistory.slice(0, -1).some(function (m) { return m.amount > 0; })) sections.appendChild(historySection(ov, hasSpending));
     root.appendChild(sections);
 
     root.appendChild(entryBar(root));
     fillScroller(root);
-    if (!fresh) root.classList.add('hm-settled');
-    // After core inserts the page (same task): a re-render finishes every entrance at once, then changed
-    // bars and meters tween from their old width to the new one. Each render records widths for the next.
-    Promise.resolve().then(function () {
-      if (!fresh && root.getAnimations) root.getAnimations({ subtree: true }).forEach(function (a) { try { a.finish(); } catch (e) { /* infinite */ } });
-      const next = {};
-      $$(root, '[data-tw]').forEach(function (el) {
-        const key = el.dataset.tw, to = el.style.width, from = dashState.tw[key];
-        next[key] = to;
-        if (fresh || from == null || from === to || reduced()) return;
-        el.style.transition = 'none';
-        el.style.width = from;
-        void el.offsetWidth;
-        el.style.transition = 'width 350ms cubic-bezier(.25,1,.5,1)';
-        el.style.width = to;
-      });
-      dashState.tw = next;
-      after.forEach(function (fn) { fn(); });
-    });
     return root;
   }
   /** min-height = the scroller's visible content box, so a short page still ends at the bottom edge
@@ -882,13 +914,22 @@
     })(0);
   }
 
+  /** Bills, Top places and Largest rows: 15/500 title, 12 subtitle, 15/600 full amount. */
+  function dataRow(ic, title, sub, amount, rank) {
+    return h('<div class="hm-rrow" aria-label="' + esc((rank ? rank + '. ' : '') + title + ', ' + sub + ', ' + full(amount)) + '">' + rowIcon(ic) + '<div class="hm-rrow-main"><b>' + esc(title) + '</b><small>' + esc(sub) + '</small></div><div class="hm-rrow-amt">' + esc(full(amount)) + '</div></div>');
+  }
+  /** CardAnswer: a 22/800 amount, a 15/600 unit and a tail in the same display size; shrinks to .6. */
+  function cardAnswer(n, tail, cls) {
+    return '<div class="hm-answer"><span class="in"><span class="n">' + esc(compactNumber(n)) + '</span>' + (currency() === 'UZS' ? '<span class="u">so\'m</span>' : '') + (tail ? '<span class="t ' + (cls || '') + '">' + esc(tail) + '</span>' : '') + '</span></div>';
+  }
+
   function billsSection(bills) {
     const wrap = h('<section></section>');
     wrap.appendChild(sectionHeader(t('upcoming_bills'), { action: t('view_all'), onAction: function () { App.tab(2); } }));
     const g = h('<div class="hm-group"></div>');
     bills.slice(0, 3).forEach(function (b, i) {
-      if (i) g.appendChild(h('<div class="hm-divider"></div>'));
-      g.appendChild(h('<div class="hm-rrow">' + rowIcon(cat(b.categoryId).icon) + '<div class="hm-rrow-main"><b>' + esc(b.title) + '</b><small>' + esc(dueText(new Date(b.nextDate))) + '</small></div><div class="hm-rrow-amt">' + esc(money(+b.amount || 0)) + '</div></div>'));
+      if (i) g.appendChild(divider());
+      g.appendChild(dataRow(cat(b.categoryId).icon, b.title, dueText(new Date(b.nextDate)), +b.amount || 0));
     });
     wrap.appendChild(g);
     return wrap;
@@ -909,14 +950,15 @@
     });
     const top = Math.max.apply(null, weeks.map(function (w) { return Math.max(w.cur, w.last); }).concat(1));
     const px = function (v) { return v > 0 ? Math.max(v / top * 88, 4).toFixed(1) : 0; };
-    let s = '<div class="hm-group hm-pace"><div class="hm-pace-answer">' + moneyHTML(hasPrev ? Math.abs(now - last) : now, true) +
-      (hasPrev ? '<span class="' + (less ? 'less' : 'more') + '">' + (less ? 'less' : 'more') + '</span>' : '') + '</div>' +
-      '<div class="hm-pace-sub">' + esc(hasPrev ? 'than by ' + today + ' ' + prevName + ', when you had spent ' + compact(last) : 'spent so far') + '</div><div class="hm-pw">';
+    // the same day of last month, "November 22"; a shorter month stops at its last day
+    const same = addDays(prevStart, Math.min(today, Math.max(ov.previousMonthCumulative.length, 1)) - 1).toLocaleString('en-US', { month: 'long', day: 'numeric' });
+    let s = '<div class="hm-group hm-pace">' + cardAnswer(hasPrev ? Math.abs(now - last) : now, hasPrev ? t(less ? 'dash_pace_less' : 'dash_pace_more') : '', less ? 'less' : 'more') +
+      '<div class="hm-pace-sub">' + esc(hasPrev ? t('dash_pace_than_format', same, compact(last)) : t('dash_so_far')) + '</div><div class="hm-pw">';
     weeks.forEach(function (w) {
       s += '<div class="hm-pw-week' + (w.now ? ' now' : '') + '"><div class="hm-pw-bars">' +
         (w.future ? '' : '<div class="hm-pw-col"><b>' + esc(compactNumber(w.cur)) + '</b><i class="cur" style="height:' + px(w.cur) + 'px"></i></div>') +
         (hasPrev ? '<div class="hm-pw-col">' + (w.future ? '<b>' + esc(compactNumber(w.last)) + '</b>' : '') + '<i class="last" style="height:' + px(w.last) + 'px"></i></div>' : '') +
-        '</div><small>' + (w.now ? 'Now, ' + (w.from === today ? today : w.from + '–' + today) : w.from + '–' + w.to) + '</small></div>';
+        '</div><small>' + esc(w.now ? t('dash_pace_now_format', w.from === today ? today : w.from + '–' + today) : w.from + '–' + w.to) + '</small></div>';
     });
     s += '</div>';
     if (hasPrev) s += '<div class="hm-pw-keys"><span><i class="cur"></i>' + monthName(start, 'long') + '</span><span><i class="last"></i>' + prevName + '</span></div>';
@@ -928,26 +970,52 @@
       else if (m === prevStart.getTime() && e.d.getDate() <= today) diff[e.categoryId] = (diff[e.categoryId] || 0) - e.amount;
     });
     const moved = Object.keys(diff).map(function (id) { return { c: cat(id), v: diff[id] }; })
-      .filter(function (x) { return Math.abs(x.v) >= Math.max(now, last) * 0.02; }).sort(function (a, b) { return Math.abs(b.v) - Math.abs(a.v); }).slice(0, 3);
+      .filter(function (x) { return x.v !== 0 && Math.abs(x.v) >= Math.max(now, last) * 0.02; }).sort(function (a, b) { return Math.abs(b.v) - Math.abs(a.v); }).slice(0, 3);
     if (hasPrev && moved.length) s += '<div class="hm-pw-why">' + moved.map(function (x) {
-      return '<div><span>' + esc(x.c.name) + '</span><b class="' + (x.v > 0 ? 'more' : 'less') + '">' + (x.v > 0 ? '+' : '−') + esc(compactNumber(Math.abs(x.v))) + '</b></div>';
+      return '<div><span>' + esc(x.c.name) + '</span><b class="' + (x.v > 0 ? 'more' : 'less') + '">' + (x.v > 0 ? '+' : '\u2212') + esc(compactNumber(Math.abs(x.v))) + '</b></div>';
     }).join('') + '</div>';
-    const wrap = h('<section></section>');
+    const wrap = h('<section></section>'), card = h(s + '</div>');
     wrap.appendChild(sectionHeader(t('dash_spending_pace')));
-    wrap.appendChild(h(s + '</div>'));
+    wrap.appendChild(card);
+    fitAnswer(card);
     return wrap;
+  }
+  function fitAnswer(card) {
+    const box = $(card, '.hm-answer');
+    fit(box, null, 0.6, function () {
+      const el = box.firstChild;
+      box.style.setProperty('--k', 1);
+      if (el.offsetWidth > box.clientWidth) box.style.setProperty('--k', Math.max(box.clientWidth / el.offsetWidth * 0.98, 0.6));
+    });
   }
 
   function weekSection(insights, ov) {
     const wrap = h('<section></section>');
     wrap.appendChild(sectionHeader(t('dash_week_title')));
-    const card = h('<div class="hm-group hm-week" role="group" aria-roledescription="carousel"></div>');
-    insights.forEach(function (ins, i) {
-      const vals = ov.weekdayAverages.map(function (w) { return { d: w.weekday, v: ins.cat ? (ov.weekdayCategoryTotals[w.weekday] || {})[ins.cat] || 0 : w.average }; });
-      const max = Math.max.apply(null, vals.map(function (x) { return x.v; }).concat(1));
-      const bars = vals.map(function (x) { return '<span class="' + (ins.days.indexOf(x.d) >= 0 ? 'on' : '') + '"><i style="height:' + Math.max(x.v / max * 32, 3).toFixed(1) + 'px"></i>' + WEEKDAYS[x.d - 1].charAt(0) + '</span>'; }).join('');
-      card.appendChild(h('<div class="hm-week-item"><div class="hm-week-text"><div class="hm-week-head">' + lead(ins.key, ins.args) + '</div><div class="hm-week-cap">' + esc(ins.caption) + '</div></div><div class="hm-week-bars" aria-hidden="true">' + bars + '</div></div>'));
+    const card = h('<div class="hm-group hm-week" role="group" aria-roledescription="carousel"><div class="hm-week-text"></div></div>');
+    const text = $(card, '.hm-week-text');
+    insights.forEach(function (ins) {
+      const it = h('<div class="hm-week-item"><div class="hm-week-head"><span>' + lead(ins.key, ins.args) + '</span></div><div class="hm-week-cap"><span>' + esc(ins.caption) + '</span></div></div>');
+      [['.hm-week-head', 15, 0.8], ['.hm-week-cap', 12, 0.85]].forEach(function (l) {
+        fit($(it, l[0]), null, l[2], function (el) {
+          el.style.fontSize = '';
+          const w = el.firstChild.offsetWidth;
+          if (w > el.clientWidth) el.style.fontSize = (l[1] * Math.max(el.clientWidth / w * 0.99, l[2])).toFixed(2) + 'px';
+        });
+      });
+      text.appendChild(it);
     });
+    // seven bars; the days the text is about are lit, heights and colors follow the text in the same .35 s
+    const bars = h('<div class="hm-week-bars" aria-hidden="true"><div>' + ov.weekdayAverages.map(function (w) { return '<span><i></i><em>' + WEEKDAYS[w.weekday - 1].charAt(0) + '</em></span>'; }).join('') + '</div></div>');
+    card.appendChild(bars);
+    function setBars(ins) {
+      const vals = ov.weekdayAverages.map(function (w) { return ins.cat ? (ov.weekdayCategoryTotals[w.weekday] || {})[ins.cat] || 0 : w.average; });
+      const max = Math.max.apply(null, vals.concat(1));
+      $$(bars, 'span').forEach(function (sp, i) {
+        sp.className = ins.days.indexOf(ov.weekdayAverages[i].weekday) >= 0 ? 'on' : '';
+        sp.firstChild.style.height = Math.max(vals[i] / max * 32, 3).toFixed(1) + 'px';
+      });
+    }
     const dots = h('<div class="hm-week-dots" aria-hidden="true">' + insights.map(function () { return '<i></i>'; }).join('') + '</div>');
     card.appendChild(dots);
     wrap.appendChild(card);
@@ -955,7 +1023,9 @@
     let index = dashState.insight % insights.length;
     items[index].classList.add('on');
     dotEls[index].classList.add('on');
-    card.setAttribute('aria-label', items[index].textContent);
+    setBars(insights[index]);
+    const speak = function () { card.setAttribute('aria-label', plainLead(insights[index].key, insights[index].args) + '. ' + insights[index].caption + '. ' + t('dash_week_footnote')); };
+    speak();
 
     function show(next, forward) {
       next = ((next % insights.length) + insights.length) % insights.length;
@@ -975,7 +1045,8 @@
       dotEls[index].classList.remove('on'); dotEls[next].classList.add('on');
       index = next;
       dashState.insight = next;
-      card.setAttribute('aria-label', neu.textContent);
+      setBars(insights[next]);
+      speak();
     }
     let timer = 0, visible = false;
     function restart() {
@@ -1014,21 +1085,22 @@
     wrap.appendChild(sectionHeader(t('dash_where_it_goes'), { figure: 'shopper', action: t('dash_budgets'), onAction: function () { (ctx.push || App.push)('budget-settings', {}); } }));
     const g = h('<div class="hm-group"></div>');
     rows.forEach(function (it, i) {
-      if (i) g.appendChild(h('<div class="hm-divider"></div>'));
+      if (i) g.appendChild(divider());
       const c = cat(it.categoryId), limit = budgets[it.categoryId];
       const progress = limit ? it.amount / limit : (topAmount > 0 ? it.amount / topAmount : 0);
       const over = !!limit && it.amount > limit;
-      const caption = limit ? (over ? t('dash_budget_over_format', money(it.amount - limit)) : t('dash_budget_of_format', money(limit))) : '';
-      const b = h('<button class="hm-plain hm-rrow hm-press" aria-label="' + esc([c.name, full(it.amount), caption].filter(Boolean).join(', ')) + '">' + rowIcon(c.icon) +
-        '<div class="hm-cat-main"><b>' + esc(c.name) + '</b><div class="hm-track"><i class="' + (over ? 'over' : '') + '" data-tw="c-' + esc(it.categoryId) + '" style="width:max(' + (Math.min(progress, 1) * 100).toFixed(2) + '%,4px);animation-delay:' + (i * 0.05) + 's"></i></div></div>' +
-        '<div class="hm-rrow-amt' + (over ? ' hm-red' : '') + '">' + esc(money(it.amount)) + (caption ? '<small class="' + (over ? 'hm-red' : '') + '">' + esc(caption) + '</small>' : '') + '</div></button>');
+      const caption = limit ? (over ? t('dash_budget_over_format', full(it.amount - limit)) : t('dash_budget_of_format', full(limit))) : '';
+      const b = h('<button class="hm-plain hm-rrow hm-press" title="' + esc(t('dash_category_hint')) + '" aria-label="' + esc([c.name, full(it.amount), caption].filter(Boolean).join(', ')) + '">' + rowIcon(c.icon) +
+        '<div class="hm-cat-main"><b>' + esc(c.name) + '</b><div class="hm-track"><i class="' + (over ? 'over' : '') + '" style="width:max(' + (Math.min(progress, 1) * 100).toFixed(2) + '%,4px)"></i></div></div>' +
+        '<div class="hm-rrow-amt' + (over ? ' hm-red' : '') + '">' + esc(full(it.amount)) + (caption ? '<small class="' + (over ? 'hm-red' : '') + '">' + esc(caption) + '</small>' : '') + '</div></button>');
+      b.removeAttribute('title');
       b.addEventListener('click', function () { (ctx.push || App.push)('category-budget', { id: it.categoryId }); });
       g.appendChild(b);
     });
     if (ov.sortedCategories.length > rows.length) {
       const rest = ov.sortedCategories.slice(rows.length).reduce(function (s, x) { return s + x.amount; }, 0);
-      g.appendChild(h('<div class="hm-divider"></div>'));
-      g.appendChild(h('<div class="hm-other"><span>' + esc(t('other_categories')) + '</span><span class="hm-num">' + esc(money(rest)) + '</span></div>'));
+      g.appendChild(divider());
+      g.appendChild(h('<div class="hm-other"><span>' + esc(t('other_categories')) + '</span><span class="hm-num">' + esc(full(rest)) + '</span></div>'));
     }
     wrap.appendChild(g);
     return wrap;
@@ -1042,13 +1114,11 @@
     const list = h('<div></div>');
     function fill() {
       list.innerHTML = '';
-      list.className = 'hm-swap';
-      const items = dashState.spotlight === 'places' ? ov.topTitles : ov.largest;
-      items.forEach(function (it, i) {
-        if (i) list.appendChild(h('<div class="hm-divider"></div>'));
+      const places = dashState.spotlight === 'places';
+      (places ? ov.topTitles : ov.largest).forEach(function (it, i) {
+        if (i) list.appendChild(divider());
         const c = cat(it.categoryId);
-        const sub = dashState.spotlight === 'places' ? t(it.count === 1 ? 'dash_time_one' : 'dash_times_format', it.count) : c.name + ' · ' + it.d.toLocaleString('en-US', { month: 'short', day: 'numeric' });
-        list.appendChild(h('<div class="hm-rrow" aria-label="' + esc((i + 1) + '. ' + it.title + ', ' + sub + ', ' + full(it.amount)) + '">' + rowIcon(c.icon) + '<div class="hm-rrow-main"><b>' + esc(it.title) + '</b><small>' + esc(sub) + '</small></div><div class="hm-rrow-amt">' + esc(money(it.amount)) + '</div></div>'));
+        list.appendChild(dataRow(c.icon, it.title, places ? plural(it.count, 'time', 'times') : c.name + ' · ' + it.d.toLocaleString('en-US', { month: 'short', day: 'numeric' }), it.amount, i + 1));
       });
     }
     segWrap.appendChild(segmented([{ label: t('dash_top_places'), value: 'places' }, { label: t('dash_largest'), value: 'largest' }], dashState.spotlight, function (v) {
@@ -1056,8 +1126,10 @@
       dashState.spotlight = v;
       fill();
       if (!reduced()) {
-        const after = g.offsetHeight;
-        g.animate([{ height: before + 'px' }, { height: after + 'px' }], { duration: 300, easing: 'cubic-bezier(.32,.72,0,1)' });
+        // .snappy: rows cross-fade while the card and the sections below move to the new height
+        const after = g.offsetHeight, o = { duration: 500, easing: 'cubic-bezier(.22,1,.36,1)' };
+        g.animate([{ height: before + 'px' }, { height: after + 'px' }], o);
+        list.animate([{ opacity: 0 }, { opacity: 1 }], o);
       }
     }));
     g.appendChild(segWrap);
@@ -1068,105 +1140,154 @@
   }
 
   function historySection(ov, hasSpending) {
-    // start at the first month with data (no empty leading rows)
-    const first = ov.monthlyHistory.findIndex(function (m) { return m.amount > 0; });
-    const hist = ov.monthlyHistory.slice(first < 0 ? ov.monthlyHistory.length - 1 : Math.min(first, ov.monthlyHistory.length - 1));
+    // starts at the first month with data
+    const hist = ov.monthlyHistory.slice(ov.monthlyHistory.findIndex(function (m) { return m.amount > 0; }));
     const prevNZ = hist.slice(0, -1).map(function (m) { return m.amount; }).filter(function (a) { return a > 0; });
     const average = prevNZ.length ? prevNZ.reduce(function (a, b) { return a + b; }, 0) / prevNZ.length : 0;
-    const forecast = Math.max(ov.projectedMonthTotal, hist[hist.length - 1].amount);
-    const scale = Math.max(Math.max.apply(null, hist.map(function (m) { return m.amount; })), forecast, average, 1);
-    const curName = monthName(hist[hist.length - 1].month);
-    const now = hist[hist.length - 1].amount;
+    const n = hist.length, now = hist[n - 1].amount;
+    const forecast = Math.max(ov.projectedMonthTotal, now);
+    const showF = hasSpending && compactNumber(forecast) !== compactNumber(now);
+    const scale = Math.max(Math.max.apply(null, hist.map(function (m) { return m.amount; })), showF ? forecast : 0, average, 1);
+    const curName = monthName(hist[n - 1].month);
+    const usualNote = average > 0 ? t('dash_month_usual_format', compact(average)) : '';
+    const tail = t(showF ? 'dash_month_by_end_format' : 'dash_month_in_format', curName);
+    const note = showF ? t('dash_month_pace_note') : usualNote;
     const wrap = h('<section></section>');
     wrap.appendChild(sectionHeader(t('dash_last_six_months')));
-    const showF = hasSpending && compactNumber(forecast) !== compactNumber(now);
-    const g = h('<div class="hm-group hm-six" aria-label="' + esc(hist.map(function (m) { return monthName(m.month) + ': ' + full(m.amount); }).join('. ')) + '"><div class="hm-pace-answer">' + moneyHTML(showF ? forecast : now, true) + '<span>' + esc((showF ? 'by the end of ' : 'in ') + curName) + '</span></div>' +
-      '<div class="hm-pace-sub">' + esc(showF ? 'if you keep spending like this' : average > 0 ? 'Your usual month is ' + compact(average) : '') + '</div></div>');
-    // Every month is a building, all on one scale: a lit floor is money spent, a dark floor is still to come.
-    const H = 118, GUT = 46, GAP = 12, n = hist.length;
-    const hOf = function (v) { return Math.round(v > 0 ? Math.max(v / scale * H, 5) : 2); };
-    const bw = Math.min(64, Math.floor((329 - GUT - GAP * (n - 1)) / n)), cols = Math.floor((bw - 6) / 10), x0 = (bw - (cols * 10 - 4)) / 2;
-    const building = function (total, spent, isNow) {
-      let w = '';
-      for (let r = 0, y = total - 12; y >= 5; r++, y -= 11) {
-        const on = total - y - 3.5 <= spent;
-        for (let c = 0; c < cols; c++) w += '<rect class="' + (on ? 'on' : 'off') + '" style="transition-delay:' + (0.15 + r * 0.06 + c * 0.015).toFixed(2) + 's" x="' + (x0 + c * 10).toFixed(1) + '" y="' + y + '" width="6" height="7" rx="1"/>';
+    const g = h('<div class="hm-group hm-six" aria-label="' + esc([compact(showF ? forecast : now) + ' ' + tail, note, showF ? usualNote : ''].concat(hist.map(function (m) { return monthName(m.month) + ': ' + full(m.amount); })).filter(Boolean).join('. ')) + '">' +
+      cardAnswer(showF ? forecast : now, tail) + (note ? '<div class="hm-pace-sub">' + esc(note) + '</div>' : '') + '</div>');
+    fitAnswer(g);
+    // MonthStreet: every month is a building, all on one scale: a lit floor is money spent, a dark floor is
+    // still to come. 118 plot + 22 names + 24 amounts; 62 on the right for "usual" and "so far".
+    const H = 118, NAMES = 22, GUT = 62, GAP = 12;
+    const hOf = function (v) { return v > 0 ? Math.round(Math.max(v / scale * H, 5)) : 2; };
+    const plot = h('<div class="hm-six-plot"></div>');
+    function draw() {
+      const W = plot.clientWidth;
+      if (!W || plot._w === W) return;
+      plot._w = W;
+      const street = W - 16 - GUT, bw = Math.min(64, Math.floor((street - GAP * (n - 1)) / n));
+      const cols = Math.max(Math.floor((bw - 6) / 10), 0), x0 = (bw - (cols * 10 - 4)) / 2;
+      const nowH = hOf(now), avgH = hOf(average);
+      let out = '<i class="ground"></i>';
+      if (average > 0) {
+        // the usual month across the street, with a gap where it would cross an amount
+        let x = 0, d = '';
+        const to = function (end) { if (end - x > 2) d += 'M' + x.toFixed(1) + ' .75H' + end.toFixed(1); };
+        hist.forEach(function (m, i) {
+          const top = hOf(i === n - 1 && showF ? forecast : m.amount);
+          if (!(avgH > top + 1 && avgH < top + 24)) return;
+          const bx = i * (bw + GAP), room = Math.max(0, (40 - bw) / 2);
+          to(bx - room);
+          x = Math.max(x, bx + bw + room);
+        });
+        to(street);
+        out += '<svg class="avg" width="' + street + '" height="1.5" style="bottom:' + (NAMES + avgH) + 'px"><path d="' + d + '"/></svg>';
       }
-      return '<svg class="' + (isNow ? 'now' : '') + '" width="' + bw + '" height="' + total + '" viewBox="0 0 ' + bw + ' ' + total + '" overflow="visible"><rect class="wall" width="' + bw + '" height="' + total + '"/>' +
-        '<rect class="roof" x="-2" y="-2" width="' + (bw + 4) + '" height="3" rx="1"/>' + w + '</svg>';
-    };
-    const rows = h('<div class="hm-six-plot" style="gap:' + GAP + 'px;padding-right:' + (GUT + 16) + 'px"></div>');
-    const nowH = hOf(now), avgH = hOf(average);
-    if (average > 0) rows.appendChild(h('<div class="hm-six-mark usual" style="bottom:' + (22 + avgH) + 'px"><span style="top:' + (showF && Math.abs(nowH - avgH) < 26 ? (nowH > avgH ? 0 : -26) : -13) + 'px">usual<br>' + esc(compactNumber(average)) + '</span></div>'));
-    if (showF) rows.appendChild(h('<div class="hm-six-mark spent" style="bottom:' + (22 + nowH) + 'px"><span style="top:' + (average > 0 && Math.abs(nowH - avgH) < 26 ? (nowH > avgH ? -26 : 0) : -13) + 'px">so far<br>' + esc(compactNumber(now)) + '</span></div>'));
-    hist.forEach(function (m, i) {
-      const isNow = i === n - 1, total = isNow && showF ? forecast : m.amount;
-      rows.appendChild(h('<div class="hm-six-col' + (isNow ? ' now' : '') + '" style="width:' + bw + 'px"><b>' + esc(compactNumber(total)) + '</b>' + building(hOf(total), hOf(m.amount), isNow) + '<small>' + esc(monthName(m.month, 'short')) + '</small></div>'));
-    });
-    g.appendChild(rows);
+      hist.forEach(function (m, i) {
+        const isNow = i === n - 1, total = isNow && showF ? forecast : m.amount, tall = hOf(total), lit = hOf(m.amount);
+        let off = '', on = '';
+        for (let y = tall - 12; y >= 5; y -= 11) for (let c = 0; c < cols; c++) {
+          const r = '<rect x="' + (x0 + c * 10).toFixed(1) + '" y="' + y + '" width="6" height="7" rx="1"/>';
+          off += r;
+          if (tall - y - 3.5 <= lit) on += r;
+        }
+        const dim = '" width="' + bw + '" height="' + tall + '" viewBox="0 0 ' + bw + ' ' + tall + '">';
+        out += '<div class="hm-six-col' + (isNow ? ' now' : '') + '" style="left:' + (16 + i * (bw + GAP)) + 'px;width:' + bw + 'px"><b>' + esc(compactNumber(total)) + '</b>' +
+          '<div class="house" style="height:' + tall + 'px"><svg class="off' + dim + off + '</svg><div class="light" style="transition-delay:' + (0.1 + i * 0.08).toFixed(2) + 's"><svg class="on' + dim + on + '</svg></div><i class="roof"></i></div>' +
+          '<small>' + esc(monthName(m.month, 'short')) + '</small></div>';
+      });
+      // "so far" and "usual" beside the street, moved apart when their heights are close
+      const close = showF && average > 0 && Math.abs(nowH - avgH) < 26;
+      const mark = function (cls, title, v, y, shift) {
+        return '<div class="hm-six-mark ' + cls + '" style="left:' + (16 + street + 8) + 'px;bottom:' + (NAMES + y - Math.min(shift, y - 2)) + 'px">' + esc(title) + '<br>' + esc(compactNumber(v)) + '</div>';
+      };
+      if (average > 0) out += mark('usual', t('dash_month_usual'), average, avgH, close ? (nowH >= avgH ? 26 : 0) : 13);
+      if (showF) out += mark('spent', t('dash_month_so_far'), now, nowH, close ? (nowH >= avgH ? 0 : 26) : 13);
+      plot.innerHTML = out;
+    }
+    fit(plot, null, 1, draw);
+    g.appendChild(plot);
     wrap.appendChild(g);
-    if (reduced() || dashState.settled) rows.classList.add('on');
-    else whenVisible(rows, function () { rows.classList.add('on'); });
+    // windows light up from the ground the first time the card is seen after the Dashboard appears
+    if (reduced() || dashState.monthsShown) plot.classList.add('on');
+    else whenVisible(plot, function () { dashState.monthsShown = true; plot.classList.add('on'); });
     return wrap;
   }
 
   // ---------- entry bar + inline voice ----------
+  // ExpenseEntryBar (compact): the Add pill is off while the voice runs; the mic is the one stop control and
+  // shows a spinner while the expense is prepared. Nothing slides in at the top: the voice card appears only
+  // when it needs an answer, a short notice as a pill (see voiceNotice).
   function entryBar(root) {
-    const bar = h('<div class="hm-entry"><button class="hm-plain hm-add hm-press">' + icon('plus', 16) + '<span>' + esc(t('add_expense')) + '</span></button><button class="hm-plain hm-mic" aria-label="Voice expense">' + icon('microphone', 18) + '</button></div>');
+    const bar = h('<div class="hm-entry"><button class="hm-plain hm-add hm-press">' + icon('plus', 16) + '<span>' + esc(t('add_expense')) + '</span></button><button class="hm-plain hm-mic"></button></div>');
     const add = $(bar, '.hm-add'), mic = $(bar, '.hm-mic');
     add.addEventListener('click', function () { App.present('add-expense', {}, { style: 'cover' }); });
     function setMic(state) {
       voice.state = state;
       add.disabled = state !== 'idle';
-      bar.classList.toggle('voice-on', state !== 'idle');
+      mic.disabled = state === 'proc';
       mic.classList.toggle('rec', state === 'rec');
-      mic.innerHTML = state === 'rec' ? '<i class="hm-stop-sq"></i>' : state === 'proc' ? icon('x-mark', 18) : icon('microphone', 18);
-      mic.setAttribute('aria-label', state === 'rec' ? 'Stop' : state === 'proc' ? 'Cancel' : 'Voice expense');
+      mic.innerHTML = state === 'rec' ? '<i class="hm-stop-sq"></i>' : state === 'proc' ? '<span class="hm-spin">' + spinner() + '</span>' : icon('mic-fill', 20);
+      mic.setAttribute('aria-label', state === 'rec' ? 'Stop recording' : state === 'proc' ? 'Preparing expense' : 'Add expense by voice');
     }
-    let card = null, waveTimer = 0, procTimer = 0;
-    function closeCard() {
-      clearInterval(waveTimer); clearTimeout(procTimer);
-      const month = $(root, '.hm-month');
-      if (month) month.classList.remove('covered');
-      if (card) { const c = card; card = null; c.classList.add('out'); setTimeout(function () { c.remove(); }, 200); }
-    }
-    function cancel() { closeCard(); setMic('idle'); }
-    function showCard(state) {
-      const month = $(root, '.hm-month');
-      if (month) month.classList.add('covered');
-      if (!card) { card = h('<div class="hm-voice" role="status"></div>'); root.appendChild(card); }
-      card.innerHTML = '<div class="hm-wave' + (state === 'rec' ? '' : ' idle') + '"><i></i><i></i><i></i><i></i><i></i></div><div class="hm-voice-title">' + (state === 'rec' ? 'Listening' : 'Preparing expense…') + '</div>' +
-        (state === 'rec' ? '<button class="hm-plain hm-vbtn stop" aria-label="Stop"><span class="hm-vstop"><i></i></span></button>' : '') +
-        '<button class="hm-plain hm-vbtn x" aria-label="Cancel">' + icon('x-mark', 15) + '</button>';
-      const st = $(card, '.stop');
-      if (st) st.addEventListener('click', stop);
-      $(card, '.x').addEventListener('click', cancel);
-      clearInterval(waveTimer);
-      if (state === 'rec' && !reduced()) {
-        const bars = $$(card, '.hm-wave i'), wts = [0.45, 0.75, 1, 0.75, 0.45];
-        waveTimer = setInterval(function () {
-          if (!bars[0].isConnected) { clearInterval(waveTimer); return; }
-          const lvl = Math.random();
-          bars.forEach(function (b, i) { b.style.transform = 'scaleY(' + ((5 + wts[i] * (5 + lvl * 17)) / 27).toFixed(3) + ')'; });
-        }, 100);
-      }
-    }
-    function start() { setMic('rec'); showCard('rec'); }
     function stop() {
-      setMic('proc'); showCard('proc');
-      procTimer = setTimeout(function () {
-        closeCard(); setMic('idle');
+      setMic('proc');
+      clearTimeout(voice.timer);
+      voice.timer = setTimeout(function () {
+        setMic('idle');
+        if (!bar.isConnected || parked(bar)) return;
         // "for bus i spend 2500 today" (the app's own UI-test phrase)
         const draft = { title: 'Bus', amount: 2500, date: new Date(), categoryId: (categories().find(function (c) { return /transport|taxi|bus/i.test(c.name); }) || categories()[0] || {}).id };
         if (hasScreen('voice-result')) App.present('voice-result', { items: [draft] }, { style: 'cover' });
         else App.present('add-expense', {}, { style: 'cover' });
       }, 1400);
     }
-    mic.addEventListener('click', function () {
-      if (voice.state === 'idle') start(); else if (voice.state === 'rec') stop(); else cancel();
-    });
+    mic.addEventListener('click', function () { if (voice.state === 'idle') { closeNotice(root); setMic('rec'); } else if (voice.state === 'rec') stop(); });
+    // leaving the tab or opening a page cancels the voice input (Swift: onDisappear)
+    voice.cancel = function () { clearTimeout(voice.timer); if (voice.state !== 'idle') setMic('idle'); closeNotice(root); };
+    clearTimeout(voice.timer);
     setMic('idle');
     return bar;
+  }
+  /** System ProgressView: eight fading spokes. */
+  function spinner() {
+    let s = '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">';
+    for (let i = 0; i < 8; i++) s += '<line x1="10" y1="1.6" x2="10" y2="6" transform="rotate(' + i * 45 + ' 10 10)" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" opacity="' + (0.25 + i * 0.1).toFixed(2) + '"/>';
+    return s + '</svg>';
+  }
+  function voiceHost(root) { const pg = root.closest('.page'); return pg || root; }
+  function closeNotice(root) {
+    const el = voiceHost(root).querySelector('.hm-notice, .hm-voice');
+    if (!el || el._gone) return;
+    el._gone = true;
+    clearTimeout(el._t);
+    el.classList.add('out');
+    const month = $(root, '.hm-month'); if (month) month.classList.remove('covered');
+    setTimeout(function () { el.remove(); }, 250);
+  }
+  /** InlineVoiceNoticePill: "No expense found. Try again.", gone after 3 s or on tap.
+      InlineVoiceExpenseStatus (error): "Try once more" with a text and a Try again button.
+      Demo: HomeScreens.voice('notice') and HomeScreens.voice('error'). */
+  function showVoice(kind) {
+    const root = document.querySelector('.phone .hm-dash');
+    if (!root) return;
+    closeNotice(root);
+    const host = voiceHost(root), top = parseFloat(getComputedStyle(host.querySelector('.scroller') || host).paddingTop) || 0;
+    let el;
+    if (kind === 'error') {
+      el = h('<div class="hm-voice" role="status"><div class="hd"><div class="hm-wave"><i></i><i></i><i></i><i></i><i></i></div><b>Try once more</b><button class="hm-plain x" aria-label="Cancel voice entry">' + icon('xmark', 13) + '</button></div>' +
+        '<div class="bd"><p>Couldn\'t prepare this expense. Try again.</p><button class="hm-plain retry">Try again</button></div></div>');
+      $(el, '.x').addEventListener('click', function () { closeNotice(root); });
+      $(el, '.retry').addEventListener('click', function () { closeNotice(root); });
+    } else {
+      el = h('<div class="hm-notice" role="status">No expense found. Try again.</div>');
+      el.addEventListener('click', function () { closeNotice(root); });
+      el._t = setTimeout(function () { closeNotice(root); }, 3000);
+    }
+    el.style.top = (top + (kind === 'error' ? 8 : 10)) + 'px';
+    const month = $(root, '.hm-month'); if (month) month.classList.add('covered');
+    host.appendChild(el);
   }
 
   // =====================================================================
@@ -1176,54 +1297,73 @@
   function goals() { const v = (Store.state.settings || {}).spendingGoals; return Array.isArray(v) ? v.map(function (g) { return Object.assign({}, g, { targetAmount: g.targetAmount || g.target || 0 }); }) : []; }
   /** Goals carry both `target` (settings worker / Swift name) and `targetAmount`. */
   function saveGoals(list) { Store.setSetting('spendingGoals', list.map(function (g) { const v = +g.targetAmount || +g.target || 0; return Object.assign({}, g, { target: v, targetAmount: v }); })); }
+  /** Counts from the day the goal was made (older goals: from the first expense) through its deadline day. */
   function goalProgress(g) {
-    const spent = sum(expenses().filter(function (e) { return e.categoryId === g.categoryId; }));
-    return { current: spent, progress: g.targetAmount > 0 ? Math.min(spent / g.targetAmount, 1) : 0, done: spent >= g.targetAmount };
+    const from = g.createdAt ? sod(new Date(g.createdAt)) : null;
+    const p = String(g.deadline || '').slice(0, 10).split('-'), end = p.length === 3 ? new Date(+p[0], +p[1] - 1, +p[2] + 1) : null;
+    const spent = sum(expenses().filter(function (e) { return e.categoryId === g.categoryId && (!from || e.d >= from) && (!end || e.d < end); }));
+    const share = g.targetAmount > 0 ? spent / g.targetAmount : 0;
+    return { current: spent, share: share, progress: Math.min(share, 1), done: spent >= g.targetAmount };
   }
   function monthSpendBy() {
     const ms = monthStart(new Date()), out = {};
     expenses().forEach(function (e) { if (e.d >= ms) out[e.categoryId] = (out[e.categoryId] || 0) + e.amount; });
     return out;
   }
-  /** The one budget status used on every screen. Pace-aware: a limit used faster than the month is
-      passing is "Ahead of pace" even below 80% (e.g. 60% used on day 13 of 31). */
+  /** BudgetGoalStatus.evaluate: over > near (80%) > ahead (10 points ahead of the month) > on track. */
   const AHEAD_MARGIN = 0.1;
   function status(spent, limit, frac) {
     if (!(limit > 0)) return 'none';
     if (frac == null) frac = monthPace().frac;
     if (spent > limit) return 'over';
     if (spent >= limit * 0.8) return 'near';
-    if (spent / limit > frac + AHEAD_MARGIN) return 'ahead';
+    if (spent / limit > frac + AHEAD_MARGIN + 1e-9) return 'ahead';
     return 'on-track';
   }
-  // bar = fill for bars and dots (bright system colors); text = accessible text color (light: #248A3D/#C93400/#D70015)
+  // text = the status color of pills and dots; bars are accent, red only when over
   const STATUS = {
-    'on-track': { title: 'budget_status_on_track', bar: 'var(--accent)', text: 'var(--status-green)', pill: 'ok', rank: 3 },
-    ahead: { title: 'budget_status_ahead', bar: 'var(--accent)', text: 'var(--status-orange)', pill: 'warn', rank: 2 },
-    near: { title: 'near_limit', bar: 'var(--accent)', text: 'var(--status-orange)', pill: 'warn', rank: 1 },
-    over: { title: 'over_budget', bar: 'var(--red)', text: 'var(--status-red)', pill: 'bad', rank: 0 },
-    none: { title: 'budget_status_no_limit', bar: 'var(--fg-3)', text: 'var(--fg-2)', pill: 'plain', rank: 4 }
+    'on-track': { title: 'budget_status_on_track', text: 'var(--status-green)', rank: 3 },
+    ahead: { title: 'budget_status_ahead_of_pace', text: 'var(--status-orange)', rank: 2 },
+    near: { title: 'near_limit', text: 'var(--status-orange)', rank: 1 },
+    over: { title: 'over_budget', text: 'var(--status-red)', rank: 0 },
+    none: { title: 'budget_status_no_limit', text: '#8E8E93', rank: 4 }
   };
-  function pill(st) { return '<span class="pill ' + STATUS[st].pill + '">' + esc(t(STATUS[st].title)) + '</span>'; }
+  /** A category's color: the preset name the app stores (systemOrange, ...) or an old hex value. */
+  function colorOf(c) { const v = String(c.color || 'systemGray'); return v[0] === '#' ? v : 'var(--' + v + ')'; }
+  function barTint(st) { return st === 'over' ? 'var(--status-red)' : 'var(--accent)'; }
+  function pill(st) { return '<span class="hm-pill" style="--c:' + STATUS[st].text + '"><i></i>' + esc(t(STATUS[st].title)) + '</span>'; }
+  /** Today counts as a full day, for the days left, the today mark and "Ahead of pace". */
   function monthPace() {
     const now = new Date(), total = dim(now), today = now.getDate();
-    const ms = monthStart(now), me = addMonths(now, 1);
-    return { daysLeft: Math.max(1, total - today + 1), frac: Math.min(Math.max((now - ms) / (me - ms), 0), 1) };
+    return { daysLeft: Math.max(1, total - today + 1), frac: Math.min(today / total, 1) };
   }
-  function paceBar(progress, tint, frac) {
-    return '<div class="hm-pacebar"><div class="hm-pacebar-track"><i class="hm-pacebar-fill" style="width:' + (progress > 0 ? 'max(8px,' + (Math.min(Math.max(progress, 0), 1) * 100).toFixed(2) + '%)' : '0') + ';background:' + tint + '"></i><i class="hm-pacebar-today" style="left:calc(' + (frac * 100).toFixed(2) + '% - 1px);top:-4px;bottom:-4px"></i></div></div>';
+  function paceBar(progress, tint, frac, key) {
+    return '<div class="hm-pacebar"><div class="hm-pacebar-track"><i class="hm-pacebar-fill" data-bar="' + esc(key) + '" style="width:' + (progress > 0 ? 'max(8px,' + (Math.min(progress, 1) * 100).toFixed(2) + '%)' : '0px') + ';background:' + tint + '"></i></div><i class="hm-pacebar-today" style="left:clamp(0px, calc(' + (frac * 100).toFixed(2) + '% - 1px), calc(100% - 2px))"></i></div>';
+  }
+  /** BudgetProgressBar. */
+  function progressBar(progress, tint, height, key) {
+    return '<div class="hm-bar" style="height:' + height + 'px"><i data-bar="' + esc(key) + '" style="width:' + (progress > 0 ? 'max(' + height + 'px,' + (Math.min(progress, 1) * 100).toFixed(2) + '%)' : '0px') + ';background:' + tint + '"></i></div>';
+  }
+  const barMem = {};
+  /** Bars move from their last width to the new one in .25 s (.easeOut), they never grow in on appear. */
+  function tweenBars(root) {
+    $$(root, '[data-bar]').forEach(function (el) {
+      const k = el.dataset.bar, to = el.style.width, from = barMem[k];
+      barMem[k] = to;
+      if (from == null || from === to || reduced() || !el.animate) return;
+      el.animate([{ width: from }, { width: to }], { duration: 250, easing: 'ease-out' });
+    });
   }
   function split(spent, limit, label) {
-    return '<div class="hm-split"><div><small>' + esc(t('budget_label_spent')) + '</small><b>' + esc(money(spent)) + '</b></div><div><small>' + esc(label) + '</small><b>' + esc(money(limit)) + '</b></div></div>';
+    return '<div class="hm-split"><div><small>' + esc(t('budget_label_spent')) + '</small>' + displayAmount(spent, 20) + '</div><div><small>' + esc(label) + '</small>' + displayAmount(limit, 20) + '</div></div>';
   }
   /** Category tile: neutral fill + fg glyph, like the dashboard rows (category colors never carry status). */
-  function catIcon(c, size) {
-    return '<span class="hm-cat-icon">' + icon(c.icon, 18) + '</span>';
-  }
-  /** Section heading: the dashboard's NightSectionHeader (Big Shoulders 600, 21, sentence case). */
+  function catIcon(c) { return '<span class="hm-cat-icon">' + icon(c.icon, 18) + '</span>'; }
+  /** Section heading: Big Shoulders 600, 21, at the card's edge, 32 high, with a 12/600 detail. */
   function h3(title, detail) { return '<div class="hm-h3"><h3>' + esc(title) + '</h3>' + (detail ? '<small>' + esc(detail) + '</small>' : '') + '</div>'; }
-  function emptyState(ic, title, message, actionTitle, onAction) {
-    const el = h('<div class="card"><div class="empty-state"><div class="title">' + esc(title) + '</div><div class="text">' + esc(message) + '</div>' + (actionTitle ? '<button class="btn-compact">' + icon('plus', 16) + '<span>' + esc(actionTitle) + '</span></button>' : '') + '</div></div>');
+  /** NightEmptyState in an 18 pt card. */
+  function emptyState(title, message, actionTitle, onAction) {
+    const el = h('<div class="hm-card r18 hm-empty"><div class="ttl">' + esc(title) + '</div><div class="msg">' + esc(message) + '</div>' + (actionTitle ? '<button class="btn-compact">' + esc(actionTitle) + '</button>' : '') + '</div>');
     if (actionTitle) $(el, 'button').addEventListener('click', onAction);
     return el;
   }
@@ -1237,48 +1377,48 @@
     const root = h('<div class="hm-screen"><div class="hm-page"></div></div>');
     const page = root.firstChild;
     const pace = monthPace();
-    const daysLeft = pace.daysLeft === 1 ? t('budget_day_left') : t('budget_days_left', pace.daysLeft);
+    const push = function (id, p) { (ctx && ctx.push ? ctx.push : App.push)(id, p); };
 
     // overview: the amount says which base it uses ("left in budgets", not the income)
-    const st = status(spentActive, totalBudget, pace.frac);
     let ovh = '<div class="hm-card hm-pad20">';
     if (totalBudget > 0) {
-      const remaining = totalBudget - spentActive, progress = spentActive / totalBudget;
-      ovh += '<div class="hm-ov-top"><span class="hm-ov-label">' + esc(t(remaining < 0 ? 'budget_over_budgets' : 'budget_left_in_budgets')) + '</span>' + pill(st) + '</div>' +
-        '<div class="hm-big' + (remaining < 0 ? ' hm-red' : '') + '">' + amountHTML(Math.abs(remaining)) + '</div>' +
-        '<div class="hm-ov-sub">' + esc(t('budget_total_used_percent', Math.round(progress * 100))) + ' · ' + esc(daysLeft) + '</div>';
-      ovh += paceBar(progress, STATUS[st].bar, pace.frac);
+      const st = status(spentActive, totalBudget, pace.frac), remaining = totalBudget - spentActive, progress = spentActive / totalBudget;
+      ovh += '<div class="hm-ov-top"><span class="hm-ov-label">' + esc(t(remaining < 0 ? 'budget_over_in_budgets' : 'budget_left_in_budgets')) + '</span>' + pill(st) + '</div>' +
+        '<div class="hm-amt">' + displayAmount(Math.abs(remaining), 40, remaining < 0 ? 'hm-red' : '') +
+        '<div class="hm-ov-sub">' + esc(t('budget_total_used_percent', Math.round(progress * 100))) + ' · ' + esc(daysLeftText(pace.daysLeft)) + '</div></div>';
+      ovh += paceBar(progress, barTint(st), pace.frac, 'all');
       ovh += split(spentActive, totalBudget, t('budget_label_budget'));
       if (remaining > 0) ovh += '<div class="hm-foot">' + esc(t('budget_daily_allowance', money(remaining / pace.daysLeft))) + '</div>';
     } else {
-      ovh += '<b class="hm-stat">' + esc(t('budget_no_limits_title')) + '</b><div class="hm-foot">' + esc(t('budget_no_limits_message')) + '</div>';
+      ovh += '<div class="hm-ov-top"><span class="hm-ov-label">' + esc(monthName(new Date()) + ' ' + new Date().getFullYear()) + '</span></div>' +
+        '<b class="hm-nolimit">' + esc(t('budget_no_limits_title')) + '</b><div class="hm-foot">' + esc(t('budget_no_limits_message')) + '</div>';
     }
     page.appendChild(h(ovh + '</div>'));
 
-    // categories: most urgent first (over > near > ahead > on track), name on its own line
-    const catSec = h('<div class="hm-stack10">' + h3(t('budget_category_section'), cats.length ? t('budget_active_count', active.length, cats.length) : '') + '</div>');
-    if (!cats.length) catSec.appendChild(emptyState('tag', 'No categories yet', 'Create a category or import expenses before setting category budgets.'));
-    const limited = cats.filter(function (c) { return +c.budget > 0; }).map(function (c) {
+    // categories: over > near > ahead > on track, each in the user's own order
+    const catSec = h('<div class="hm-stack10">' + h3(t('budget_category_section'), cats.length ? t('budget_set_count', active.length, cats.length) : '') + '</div>');
+    if (!cats.length) catSec.appendChild(emptyState(t('budget_no_categories_title'), t('budget_no_categories_message')));
+    const limited = active.map(function (c, i) {
       const spent = by[c.id] || 0, limit = +c.budget;
-      return { c: c, spent: spent, limit: limit, st: status(spent, limit, pace.frac) };
-    }).sort(function (x, y) { return STATUS[x.st].rank - STATUS[y.st].rank || (y.spent / y.limit) - (x.spent / x.limit); });
-    const unlimited = cats.filter(function (c) { return !(+c.budget > 0); });
+      return { c: c, i: i, spent: spent, limit: limit, st: status(spent, limit, pace.frac) };
+    }).sort(function (x, y) { return STATUS[x.st].rank - STATUS[y.st].rank || x.i - y.i; });
+    const unlimited = cats.filter(function (c) { return !(+c.budget > 0); }).map(function (c) { return { c: c, spent: by[c.id] || 0, limit: 0 }; });
     function group(list) {
       const g = h('<div class="hm-card"></div>');
       list.forEach(function (it, i) {
-        if (i) g.appendChild(h('<div class="hm-divider"></div>'));
-        const c = it.c || it, spent = it.c ? it.spent : (by[c.id] || 0), limit = it.c ? it.limit : 0;
+        if (i) g.appendChild(divider());
+        const c = it.c, spent = it.spent, limit = it.limit;
         let inner;
         if (limit > 0) {
-          const s = it.st, remaining = limit - spent, isOver = remaining < 0, prog = spent / limit;
-          inner = '<div class="hm-bline-main"><div class="hm-bline-top"><b>' + esc(c.name) + '</b><span class="hm-bline-left' + (isOver ? ' hm-red' : '') + '">' + esc(t(isOver ? 'budget_row_over' : 'budget_row_left', money(Math.abs(remaining)))) + '</span></div>' +
-            '<div class="hm-bar6"><i style="width:' + (prog > 0 ? 'max(6px,' + (Math.min(prog, 1) * 100).toFixed(2) + '%)' : '0') + ';background:' + STATUS[s].bar + '"></i></div>' +
-            '<div class="hm-bline-bot"><span>' + esc(t('budget_row_spent_of', numberOnly(spent), money(limit))) + '</span><span class="hm-bline-pct' + (isOver ? ' hm-red' : '') + '">' + Math.round(prog * 100) + '%</span></div></div>';
+          const left = limit - spent, isOver = left < 0, prog = spent / limit;
+          inner = '<div class="hm-bline-main"><div class="hm-bline-top"><b>' + esc(c.name) + '</b><span class="hm-bline-left' + (isOver ? ' hm-red' : '') + '">' + esc(t(isOver ? 'budget_row_over' : 'budget_row_left', full(Math.abs(left)))) + '</span></div>' +
+            progressBar(prog, isOver ? 'var(--status-red)' : 'var(--accent)', 6, 'c-' + c.id) +
+            '<div class="hm-bline-bot"><span>' + esc(t('budget_row_spent_of', numberOnly(spent), full(limit))) + '</span><span class="hm-bline-pct"' + (it.st === 'on-track' ? '' : ' style="color:' + STATUS[it.st].text + '"') + '>' + Math.round(prog * 100) + '%</span></div></div>';
         } else {
-          inner = '<div class="hm-bline-main" style="flex-direction:row;align-items:center;gap:12px"><div style="flex:1;min-width:0"><b class="hm-bline-name">' + esc(c.name) + '</b><small style="display:block;font:var(--t-foot);color:var(--fg-2);margin-top:2px">' + esc(spent > 0 ? t('budget_row_spent_this_month', money(spent)) : t('budget_row_nothing_spent')) + '</small></div><span class="hm-setlimit">' + esc(t('budget_set_limit')) + '</span></div>';
+          inner = '<div class="hm-bline-un"><div><b>' + esc(c.name) + '</b><small>' + esc(spent > 0 ? t('budget_row_spent_this_month', money(spent)) : t('budget_row_nothing_spent')) + '</small></div><span class="hm-setlimit">' + esc(t('budget_set_limit')) + '</span></div>';
         }
         const b = h('<button class="hm-plain hm-bline hm-press' + (limit > 0 ? '' : ' unl') + '">' + catIcon(c) + inner + '<span class="hm-tert">' + icon('chevron-right', 13) + '</span></button>');
-        b.addEventListener('click', function () { ctx.push ? ctx.push('category-budget', { id: c.id }) : App.push('category-budget', { id: c.id }); });
+        b.addEventListener('click', function () { push('category-budget', { id: c.id }); });
         g.appendChild(b);
       });
       return g;
@@ -1292,25 +1432,28 @@
 
     // spending goals (the header + only when there is a list; the empty state has its own button)
     const list = goals();
-    const goalSec = h('<div class="hm-stack10" style="gap:12px"><div style="display:flex;align-items:center;gap:12px"><div style="flex:1">' + h3(t('budget_goals_section'), list.length ? String(list.length) : '') + '</div>' +
+    const goalSec = h('<div class="hm-stack12"><div class="hm-goal-head">' + h3(t('budget_goals_section'), list.length ? String(list.length) : '') +
       (list.length ? '<button class="hm-plain hm-circle-btn hm-press" aria-label="' + esc(t('budget_add_goal')) + '">' + icon('plus', 20) + '</button>' : '') + '</div></div>');
-    const openAdd = function () { App.present('add-spending-goal', {}, { style: 'sheet' }); };
+    const openAdd = function () {
+      App.present('add-spending-goal', {}, { style: 'sheet', detents: ['medium', 'large'] }).then(function (r) {
+        // a goal already reached on save is announced once the sheet has closed
+        if (r && r.completed) App.alert({ title: 'Goal completed', message: 'You reached your goal: ' + r.completed, actions: [{ label: t('ok'), style: 'default' }] });
+      });
+    };
     if (list.length) $(goalSec, '.hm-circle-btn').addEventListener('click', openAdd);
-    if (!list.length) goalSec.appendChild(emptyState('flag', t('budget_no_goals_title'), t('budget_no_goals_message'), t('budget_add_goal'), openAdd));
+    if (!list.length) goalSec.appendChild(emptyState(t('budget_no_goals_title'), t('budget_no_goals_message'), t('budget_add_goal'), openAdd));
     else {
       const g = h('<div class="hm-card r18"></div>');
       list.forEach(function (goal, i) {
-        if (i) g.appendChild(h('<div class="hm-divider"></div>'));
+        if (i) g.appendChild(divider());
         const c = cat(goal.categoryId), p = goalProgress(goal);
-        // title gets the whole first line; amounts and % go on the second line
-        const row = h('<div class="hm-goal">' + catIcon(c, 19) + '<div class="hm-goal-main"><b class="hm-goal-title">' + esc(goal.title) + '</b>' +
-          '<div class="hm-bar6" style="height:4px"><i style="width:' + (p.progress * 100).toFixed(2) + '%;background:var(--accent)"></i></div>' +
-          '<div class="hm-goal-bot"><span>' + esc(c.name + ' · ' + t('budget_row_spent_of', compact(p.current), compact(goal.targetAmount))) + '</span><span' + (p.done ? ' class="hm-green"' : '') + '>' + Math.floor(p.progress * 100) + '%</span></div></div>' +
-          '<button class="hm-plain hm-goal-del" aria-label="Delete">' + icon('trash', 17) + '</button></div>');
+        const row = h('<div class="hm-goal">' + catIcon(c) + '<div class="hm-goal-main"><b class="hm-goal-title">' + esc(goal.title) + '</b>' +
+          '<div class="hm-goal-bot"><span>' + esc(t('budget_row_spent_of', money(p.current), money(goal.targetAmount))) + '</span><span>' + Math.round(p.share * 100) + '%</span></div>' +
+          progressBar(p.progress, p.done ? 'var(--status-green)' : 'var(--accent)', 4, 'g-' + goal.id) + '</div>' +
+          '<button class="hm-plain hm-goal-del" aria-label="Delete ' + esc(goal.title) + '">' + icon('trash', 17) + '</button></div>');
         $(row, '.hm-goal-del').addEventListener('click', function () {
           saveGoals(goals().filter(function (x) { return x.id !== goal.id; }));
-          row.classList.add('hm-goal-row-out');
-          setTimeout(function () { ctx.rerender && ctx.rerender(); }, 300);
+          if (ctx.rerender) ctx.rerender();
         });
         g.appendChild(row);
       });
@@ -1320,23 +1463,38 @@
     return root;
   }
 
+  /** System Menu (pull-down) under a button, right-aligned with it. */
+  function openMenu(anchor, items) {
+    const phone = anchor.closest('.phone') || document.querySelector('.phone');
+    const pr = phone.getBoundingClientRect(), ar = anchor.getBoundingClientRect(), k = pr.width / (phone.offsetWidth || pr.width) || 1;
+    const scrim = h('<div class="hm-menu-scrim"></div>'), m = h('<div class="hm-menu-pop" role="menu"></div>');
+    let gone = false;
+    const close = function () { if (gone) return; gone = true; scrim.remove(); m.classList.add('out'); setTimeout(function () { m.remove(); }, 180); };
+    items.forEach(function (it) {
+      const b = h('<button role="menuitem"' + (it.disabled ? ' disabled' : '') + (it.destructive ? ' class="destr"' : '') + '><span>' + esc(it.label) + '</span>' + (it.icon ? icon(it.icon, 18) : '') + '</button>');
+      b.addEventListener('click', function () { close(); setTimeout(it.onTap, 60); });
+      m.appendChild(b);
+    });
+    scrim.addEventListener('click', close);
+    phone.appendChild(scrim); phone.appendChild(m);
+    m.style.top = Math.min((ar.bottom - pr.top) / k + 4, phone.offsetHeight - m.offsetHeight - 34) + 'px';
+    m.style.right = Math.max((pr.right - ar.right) / k, 12) + 'px';
+  }
   function budgetSettingsNavRight(params, ctx) {
-    const wrap = h('<div style="display:flex;gap:4px"></div>');
-    const info = UI.navButton({ icon: 'information-circle', round: true, title: t('budget_info_title'), onTap: function () { (ctx && ctx.push ? ctx.push : App.push)('budget-info', {}); } });
-    const more = UI.navButton({ icon: 'ellipsis-horizontal', round: true, title: 'More' });
-    more.addEventListener('click', function () {
-      App.actionSheet({ title: '', actions: [
-        { label: t('budget_suggest_title'), style: 'default', onTap: suggestBudgets },
-        { label: t('budget_reset_row_title'), style: 'destructive', onTap: function () {
+    // two toolbar items share one glass capsule; plain "i" and "…" symbols, 18/600
+    const wrap = h('<div class="hm-navpair"><button class="hm-plain" aria-label="' + esc(t('budget_info_title')) + '">' + icon('info', 19) + '</button><button class="hm-plain" aria-label="' + esc(t('budget_more_actions')) + '">' + icon('ellipsis', 21) + '</button></div>');
+    wrap.children[0].addEventListener('click', function () { (ctx && ctx.push ? ctx.push : App.push)('budget-info', {}); });
+    wrap.children[1].addEventListener('click', function () {
+      openMenu(wrap.children[1], [
+        { label: t('budget_suggest_title'), icon: 'sparkles', disabled: (S().expenses || []).length < 10, onTap: suggestBudgets },
+        { label: t('budget_reset_row_title'), icon: 'arrow-ccw', destructive: true, onTap: function () {
           App.alert({ title: t('budget_reset_title'), message: t('budget_reset_message'), actions: [
             { label: t('cancel'), style: 'cancel' },
             { label: t('reset'), style: 'destructive', onTap: function () { categories().forEach(function (c) { if (+c.budget > 0) Store.updateCategory(c.id, { budget: 0 }); }); } }
           ] });
-        } },
-        { label: t('cancel'), style: 'cancel' }
-      ] });
+        } }
+      ]);
     });
-    wrap.appendChild(info); wrap.appendChild(more);
     return wrap;
   }
   function suggestBudgets() {
@@ -1378,93 +1536,109 @@
     const page = root.firstChild;
     const pace = monthPace();
 
-    // hero: month name as the card title; the Limit cell opens the inline editor (no separate limit card)
+    // hero: this month's state, read only
     const st = status(spent, limit, pace.frac), remaining = limit - spent;
-    const unit = currency() === 'UZS' ? 'so\'m' : currency();
-    let hero = '<div class="hm-card hm-pad20"><div style="display:flex;align-items:center;gap:12px">' + catIcon(c) + '<b style="font:var(--t-body-sb);flex:1">' + esc(monthName(new Date())) + '</b>' + (st !== 'none' ? pill(st) : '') + '</div>';
+    let hero = '<div class="hm-card hm-pad20"><div class="hm-ov-top g12">' + catIcon(c) + '<b class="hm-hero-month">' + esc(monthName(new Date())) + '</b>' + (st !== 'none' ? pill(st) : '') + '</div>';
     if (limit > 0) {
-      hero += '<div class="hm-big' + (remaining < 0 ? ' hm-red' : '') + '">' + amountHTML(Math.abs(remaining), remaining < 0 ? 'over' : 'left') + '</div>';
-      hero += paceBar(spent / limit, STATUS[st].bar, pace.frac);
-      hero += '<div class="hm-split"><div><small>' + esc(t('budget_label_spent')) + '</small><b>' + esc(money(spent)) + '</b></div>' +
-        '<button class="hm-plain hm-press hm-limit-cell edit"' + (ds.editing ? ' aria-expanded="true"' : '') + '><small>' + esc(t('budget_label_limit')) + ' <span class="hm-edit-tag">' + esc(t('edit')) + '</span></small><b>' + esc(money(limit)) + '</b></button></div>';
-      if (remaining > 0) hero += '<div class="hm-foot">' + esc(t('budget_daily_allowance_days', money(remaining / pace.daysLeft), pace.daysLeft)) + '</div>';
+      hero += '<div class="hm-amt"><small>' + esc(t(remaining < 0 ? 'budget_row_over_label' : 'budget_row_left_label')) + '</small>' + displayAmount(Math.abs(remaining), 40, remaining < 0 ? 'hm-red' : '') + '</div>';
+      hero += paceBar(spent / limit, barTint(st), pace.frac, 'd-' + id);
+      hero += split(spent, limit, t('budget_label_limit'));
+      if (remaining > 0) hero += '<div class="hm-foot">' + esc('About ' + money(remaining / pace.daysLeft) + ' a day for the next ' + plural(pace.daysLeft, 'day', 'days') + '.') + '</div>';
     } else {
-      hero += '<div class="hm-big">' + amountHTML(spent) + '</div><div class="hm-foot">' + esc(t('budget_detail_no_limit')) + '</div>' +
-        '<button class="hm-plain hm-cap-btn primary hm-press edit"' + (ds.editing ? ' style="display:none"' : '') + '>' + esc(t('budget_set_limit')) + '</button>';
+      hero += '<div class="hm-amt">' + displayAmount(spent, 40) + '</div><div class="hm-foot">' + esc(t('budget_detail_no_limit')) + '</div>';
     }
+    page.appendChild(h(hero + '</div>'));
 
-    // inline limit editor
+    // limit card: the limit with an Edit capsule; the editor slides open below, inside the card
     const past = totals.slice(0, -1).map(function (x) { return x.total; });
     const last3 = past.slice(-3).filter(function (x) { return x > 0; });
     const average = last3.length ? Math.round(last3.reduce(function (a, b) { return a + b; }, 0) / last3.length) : 0;
     const lastMonth = past[past.length - 1] || 0;
-    hero += '<div class="hm-editor-clip' + (ds.editing ? ' open' : '') + '"><div><div class="hm-editor" style="padding:0">' +
-      '<label class="hm-input-wrap"><input inputmode="decimal" placeholder="0" aria-label="' + esc(t('budget_monthly_limit')) + '"><span>' + esc(unit) + '</span></label>' +
-      ((average > 0 || lastMonth > 0) ? '<div class="hm-chips">' + (average > 0 ? '<button class="hm-plain hm-sug hm-press" data-v="' + average + '">' + esc(t('budget_suggest_average', compact(average))) + '</button>' : '') + (lastMonth > 0 ? '<button class="hm-plain hm-sug hm-press" data-v="' + lastMonth + '">' + esc(t('budget_suggest_last_month', compact(lastMonth))) + '</button>' : '') + '</div>' : '') +
-      '<div class="hm-two"><button class="hm-plain hm-cap-btn hm-press cancel">' + esc(t('cancel')) + '</button><button class="hm-plain hm-cap-btn primary hm-press save">' + esc(t('save')) + '</button></div>' +
-      (limit > 0 ? '<button class="hm-plain hm-destr remove">' + esc(t('budget_remove_limit')) + '</button>' : '') +
-      '</div></div></div>';
-    const card = h(hero + '</div>');
+    const chip = function (key, v) { return '<button class="hm-plain hm-sug hm-press" data-v="' + v + '">' + esc(t(key, money(v))) + '</button>'; };
+    const card = h('<div class="hm-card hm-limit"><div class="hm-limit-top"><div class="tx"><small>' + esc(t('budget_monthly_limit')) + '</small>' + (limit > 0 ? displayAmount(limit, 24) : '<b>' + esc(t('budget_no_limit_value')) + '</b>') + '</div>' +
+      '<button class="hm-plain hm-cap-btn hm-press edit">' + esc(t(limit > 0 ? 'edit' : 'budget_set_limit')) + '</button></div>' +
+      '<div class="hm-editor-clip"><div><div class="hm-editor">' +
+      '<label class="hm-input-wrap"><input inputmode="decimal" placeholder="0" aria-label="' + esc(t('budget_monthly_limit')) + '"><span>' + esc(currency()) + '</span></label>' +
+      ((average > 0 || lastMonth > 0) ? '<div class="hm-chips">' + (average > 0 ? chip('budget_suggest_average', average) : '') + (lastMonth > 0 ? chip('budget_suggest_last_month', lastMonth) : '') + '</div>' : '') +
+      '<div class="hm-two"><button class="hm-plain hm-press cancel">' + esc(t('cancel')) + '</button><button class="hm-plain hm-press save">' + esc(t('save')) + '</button></div>' +
+      (limit > 0 ? '<button class="hm-plain hm-destr hm-press remove">' + esc(t('budget_remove_limit')) + '</button>' : '') +
+      '</div></div></div></div>');
     page.appendChild(card);
+    // the chips share one line; their text shrinks (to .8) when it is too long
+    const chips = $(card, '.hm-chips');
+    if (chips) fit(chips, null, 0.8, function () {
+      const bs = $$(chips, 'button');
+      bs.forEach(function (b) { b.style.fontSize = ''; });
+      const pad = 24 * bs.length, room = chips.clientWidth - 8 * (bs.length - 1) - pad;
+      const need = bs.reduce(function (s, b) { return s + b.scrollWidth - 24; }, 0);
+      if (need > room) bs.forEach(function (b) { b.style.fontSize = (13 * Math.max(room / need * 0.99, 0.8)).toFixed(2) + 'px'; });
+    });
     const input = $(card, 'input'), saveB = $(card, '.save'), clip = $(card, '.hm-editor-clip'), editB = $(card, '.edit');
-    function fmtInput(v) { const digits = String(v).replace(/[^\d]/g, ''); return digits ? (+digits).toLocaleString('en-US') : ''; }
+    // AmountInputFormatter: grouped digits, at most 12 before and 2 after the point
+    function fmtInput(v) {
+      const m = String(v).replace(/[^\d.]/g, '').split('.'), a = m[0].replace(/^0+(?=\d)/, '').slice(0, 12);
+      if (!a && m.length < 2) return '';
+      return (a || '0').replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (m.length > 1 ? '.' + m[1].slice(0, 2) : '');
+    }
     function parsed() { return +String(input.value).replace(/[^\d.]/g, '') || 0; }
     function syncSave() { saveB.disabled = parsed() <= 0; }
+    function put(v) { input.value = fmtInput(v); ds.draft = input.value; syncSave(); }
     input.value = ds.draft;
     syncSave();
-    input.addEventListener('input', function () { input.value = fmtInput(input.value); ds.draft = input.value; syncSave(); });
-    $$(card, '.hm-sug').forEach(function (b) { b.addEventListener('click', function () { input.value = fmtInput(b.dataset.v); ds.draft = input.value; syncSave(); }); });
-    function open() {
-      ds.editing = true; ds.draft = limit > 0 ? fmtInput(limit) : ''; input.value = ds.draft; syncSave();
-      if (limit > 0) editB.setAttribute('aria-expanded', 'true'); else editB.style.display = 'none';
+    if (ds.editing) { clip.classList.add('open'); editB.style.display = 'none'; }
+    input.addEventListener('input', function () { put(input.value); });
+    $$(card, '.hm-sug').forEach(function (b) { b.addEventListener('click', function () { put(b.dataset.v); }); });
+    editB.addEventListener('click', function () {
+      ds.editing = true;
+      put(limit > 0 ? String(limit) : '');
+      editB.style.display = 'none';
       clip.classList.add('open');
-      setTimeout(function () { input.focus(); }, 50);
-    }
-    function close() {
-      ds.editing = false; clip.classList.remove('open'); input.blur();
-      if (limit > 0) editB.removeAttribute('aria-expanded'); else setTimeout(function () { editB.style.display = ''; }, 200);
-    }
-    editB.addEventListener('click', function () { if (ds.editing) close(); else open(); });
+      setTimeout(function () { input.focus(); }, 30);
+    });
+    const close = function () { ds.editing = false; input.blur(); clip.classList.remove('open'); editB.style.display = ''; };
+    /** Save and Remove: the editor closes in .2 s while the new state comes in. */
+    const commit = function (v) { close(); Store.updateCategory(id, { budget: v }); if (ctx.rerender) ctx.rerender(); };
     $(card, '.cancel').addEventListener('click', close);
-    saveB.addEventListener('click', function () { const v = parsed(); if (v <= 0) return; ds.editing = false; Store.updateCategory(id, { budget: v }); if (ctx.rerender) ctx.rerender(); });
+    saveB.addEventListener('click', function () { const v = parsed(); if (v > 0) commit(v); });
     const rm = $(card, '.remove');
-    if (rm) rm.addEventListener('click', function () { ds.editing = false; Store.updateCategory(id, { budget: 0 }); if (ctx.rerender) ctx.rerender(); });
+    if (rm) rm.addEventListener('click', function () { commit(0); });
 
-    // history chart: past months quiet (--fg-3), this month --accent, red only when over the limit
+    // history chart: past months quiet, this month accent, red only when over the limit; no y axis
     const nz = totals.map(function (x) { return x.total; }).filter(function (x) { return x > 0; });
     const havg = nz.length ? nz.reduce(function (a, b) { return a + b; }, 0) / nz.length : 0;
-    const hs = h('<div class="hm-stack10">' + h3(t('budget_last_six_months'), havg > 0 ? t('budget_average_short', compact(havg)) : '') + '</div>');
-    const W = 320, H = 150, plotH = 126;
-    const maxV = Math.max(Math.max.apply(null, totals.map(function (x) { return x.total; })), limit, 1) * 1.18;
+    const hs = h('<div class="hm-stack10">' + h3(t('budget_last_six_months'), havg > 0 ? t('budget_average_short', money(havg)) : '') + '</div>');
+    // Swift Charts fits its domain to the data and rounds the top to a nice step
+    const W = 329, H = 150, plotH = 132;
+    const maxV = niceMax(Math.max(Math.max.apply(null, totals.map(function (x) { return x.total; })), limit));
     let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(t('budget_last_six_months')) + '">';
     const slot = W / 6, bwid = slot * 0.6;
     totals.forEach(function (x, i) {
       const isCur = i === 5, isOver = limit > 0 && x.total > limit;
       const bh = x.total / maxV * plotH;
-      svg += '<g class="hm-bar-day" style="animation-delay:' + (i * 0.06) + 's"><rect x="' + (i * slot + (slot - bwid) / 2).toFixed(1) + '" y="' + (plotH - bh).toFixed(1) + '" width="' + bwid.toFixed(1) + '" height="' + Math.max(bh, 0).toFixed(1) + '" rx="5" fill="' + (isOver ? 'var(--red)' : isCur ? 'var(--accent)' : 'var(--fg-3)') + '"/></g>';
-      svg += '<text x="' + (i * slot + slot / 2).toFixed(1) + '" y="' + (H - 4) + '" text-anchor="middle" font-size="11" fill="var(--fg-2)">' + esc(monthName(x.month, 'short')) + '</text>';
+      svg += '<rect x="' + (i * slot + (slot - bwid) / 2).toFixed(1) + '" y="' + (plotH - bh).toFixed(1) + '" width="' + bwid.toFixed(1) + '" height="' + Math.max(bh, 0).toFixed(1) + '" rx="' + Math.min(5, bh / 2).toFixed(1) + '" fill="' + (isOver ? 'var(--status-red)' : isCur ? 'var(--accent)' : 'var(--hm-tert)') + '"/>';
+      svg += '<text x="' + (i * slot + slot / 2).toFixed(1) + '" y="' + (H - 3) + '" text-anchor="middle" font-size="10" fill="var(--fg-2)">' + esc(monthName(x.month, 'short')) + '</text>';
     });
     let limitLabel = '';
     if (limit > 0) {
       const ly = plotH - limit / maxV * plotH;
       svg += '<line x1="0" x2="' + W + '" y1="' + ly.toFixed(1) + '" y2="' + ly.toFixed(1) + '" stroke="var(--fg-2)" stroke-width="1.5" stroke-dasharray="4 4"/>';
-      // label: a card-colored pill above the line, left-aligned, drawn over the bars
-      limitLabel = '<span class="hm-limit-label" style="top:max(calc(' + (ly / H * 100).toFixed(2) + '% - 24px), 0px)">' + esc(t('budget_limit_short', compact(limit))) + '</span>';
+      limitLabel = '<span class="hm-limit-label" style="bottom:' + ((H - ly) / H * 100).toFixed(2) + '%">' + esc(t('budget_limit_short', money(limit))) + '</span>';
     }
     hs.appendChild(h('<div class="hm-card hm-chart-card"><div style="position:relative">' + svg + '</svg>' + limitLabel + '</div></div>'));
     page.appendChild(hs);
 
-    // this month's expenses
-    const es = h('<div class="hm-stack10">' + h3(t('budget_this_month'), list.length ? (list.length === 1 ? '1 expense' : t('budget_expense_count', list.length)) : '') + '</div>');
-    if (!list.length) es.appendChild(h('<div class="hm-card" style="padding:var(--card-pad);font:var(--t-sub);color:var(--fg-2)">' + esc(t('budget_row_nothing_spent')) + '</div>'));
+    // this month's expenses (ExpenseRowView)
+    const es = h('<div class="hm-stack10">' + h3(t('budget_this_month'), list.length ? plural(list.length, 'expense', 'expenses') : '') + '</div>');
+    if (!list.length) es.appendChild(h('<div class="hm-card hm-nospend">' + esc(t('budget_row_nothing_spent')) + '</div>'));
     else {
       const g = h('<div class="hm-card" style="overflow:hidden"></div>');
       (ds.all ? list : list.slice(0, 5)).forEach(function (e, i) {
-        if (i) g.appendChild(h('<div class="hm-divider"></div>'));
-        g.appendChild(h('<div class="hm-erow">' + catIcon(c, 18) + '<div class="hm-erow-main"><b>' + esc(e.title) + '</b><small>' + esc(e.d.toLocaleString('en-US', { month: 'short', day: 'numeric' })) + (e.note ? ' · ' + esc(e.note) : '') + '</small></div><div class="hm-erow-amt">' + esc(money(e.amount)) + '</div></div>'));
+        if (i) { const dv = divider(); dv.style.marginLeft = '62px'; g.appendChild(dv); }
+        const timed = e.d.getHours() || e.d.getMinutes();
+        g.appendChild(h('<div class="hm-erow">' + catIcon(c) + '<div class="hm-erow-main"><b>' + esc(String(e.title || '').trim() || 'Untitled') + '</b><small>' + esc(c.name + (timed ? ' · ' + e.d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : '')) + '</small></div><div class="hm-erow-amt">' + esc(money(e.amount)) + '</div></div>'));
       });
       if (list.length > 5) {
-        const b = h('<button class="hm-plain hm-showall">' + esc(ds.all ? t('budget_show_less') : t('budget_show_all', list.length)) + '</button>');
+        const b = h('<button class="hm-plain hm-showall hm-press">' + esc(ds.all ? t('budget_show_less') : t('budget_show_all', list.length)) + '</button>');
         b.addEventListener('click', function () { ds.all = !ds.all; if (ctx.rerender) ctx.rerender(); });
         g.appendChild(b);
       }
@@ -1480,25 +1654,25 @@
   function renderBudgetInfo() {
     const root = h('<div class="hm-screen"><div class="hm-info"><p class="hm-info-lead">' + esc(t('budget_info_why_body')) + '</p></div></div>');
     const page = root.firstChild;
-    const span = 1.2;
+    const span = 1.2; // the meter runs to 120% so the over-budget zone has room
+    const at = function (v) { return (v / span * 100).toFixed(3) + '%'; };
     function sec(title, body) { const s = h('<section class="hm-info-sec"><h4>' + esc(title) + '</h4></section>'); s.appendChild(body); return s; }
-    const states = h('<div class="hm-group"><div class="hm-info-meter"><div class="hm-info-meter-bar"><div><span style="width:' + (0.8 / span * 100) + '%;background:var(--accent)"></span><span style="width:' + (0.2 / span * 100) + '%;background:color-mix(in srgb, var(--accent) 45%, transparent)"></span><span style="flex:1;background:var(--red)"></span></div>' +
-      '<i style="left:calc(' + (0.8 / span * 100) + '% - 1px)"></i><i style="left:calc(' + (1 / span * 100) + '% - 1px)"></i></div>' +
-      '<div class="hm-info-meter-labels"><span style="left:0">0%</span><span style="left:' + (0.8 / span * 100) + '%">80%</span><span style="left:' + (1 / span * 100) + '%">100%</span></div></div>' +
-      [['on-track', 'budget_info_state_on_track'], ['ahead', 'budget_info_state_ahead'], ['near', 'budget_info_state_near'], ['over', 'budget_info_state_over']].map(function (s) {
-        return '<div class="hm-state"><i style="background:' + STATUS[s[0]].text + '"></i><div><b style="color:' + STATUS[s[0]].text + '">' + esc(t(STATUS[s[0]].title)) + '</b><small>' + esc(t(s[1])) + '</small></div></div>';
+    const states = h('<div class="hm-group"><div class="hm-info-meter"><div class="hm-info-meter-bar"><div><b style="width:' + at(0.8) + ';background:var(--accent)"></b><b style="width:' + at(0.2) + ';background:var(--accent);opacity:.45"></b><b style="flex:1;background:var(--status-red)"></b></div>' +
+      '<i style="left:calc(' + at(0.8) + ' - 1px)"></i><i style="left:calc(' + at(1) + ' - 1px)"></i></div>' +
+      '<div class="hm-info-meter-labels"><span style="left:0">0%</span><span style="left:' + at(0.8) + '">80%</span><span style="left:' + at(1) + '">100%</span></div></div>' +
+      [['on-track', 'budget_info_state_on_track'], ['ahead', 'budget_info_state_ahead'], ['near', 'budget_info_state_near'], ['over', 'budget_info_state_over']].map(function (s, i) {
+        return '<div class="hm-thin" style="margin-left:' + (i ? 36 : 0) + 'px"></div><div class="hm-state"><i style="background:' + STATUS[s[0]].text + '"></i><div><b style="color:' + STATUS[s[0]].text + '">' + esc(t(STATUS[s[0]].title)) + '</b><small>' + esc(t(s[1])) + '</small></div></div>';
       }).join('') + '</div>');
-    $$(states, '.hm-info-meter-bar span').forEach(function (s) { s.style.display = 'block'; s.style.height = '100%'; });
     page.appendChild(sec(t('budget_info_states_title'), states));
     const ex = categories().find(function (c) { return +c.budget > 0; });
     if (ex) {
-      page.appendChild(sec(t('example_header'), h('<div class="hm-group" style="padding:var(--card-pad);display:flex;flex-direction:column;gap:10px"><div style="display:flex;gap:8px;font:var(--t-sub-sb)"><span style="flex:1">' + esc(ex.name) + '</span><span class="hm-sec hm-num">' + esc(money(+ex.budget)) + '</span></div>' +
-        '<div style="position:relative;height:8px;border-radius:99px;background:var(--fill)"><i style="position:absolute;left:0;top:0;bottom:0;width:80%;border-radius:99px;background:var(--accent)"></i><i style="position:absolute;left:calc(80% - 1px);top:-1px;bottom:-1px;width:2px;border-radius:2px;background:var(--fg-2)"></i></div>' +
+      page.appendChild(sec(t('example_header'), h('<div class="hm-group hm-info-ex"><div class="top"><span>' + esc(ex.name) + '</span><span class="hm-sec hm-num">' + esc(money(+ex.budget)) + '</span></div>' +
+        '<div class="hm-bar tick" style="height:8px"><i style="width:80%;background:var(--accent)"></i><u></u></div>' +
         '<div class="hm-foot">' + esc(t('budget_info_example', ex.name, money(+ex.budget), money(+ex.budget * 0.8))) + '</div></div>')));
     }
-    function infoList(rows) { return h('<div class="hm-group">' + rows.map(function (r) { return '<div class="hm-info-row"><span class="hm-row-icon">' + icon(r[0], 18) + '</span><p>' + esc(t(r[1])) + '</p></div>'; }).join('') + '</div>'); }
-    page.appendChild(sec(t('budget_info_calc_title'), infoList([['calendar', 'budget_info_calc_month'], ['tag', 'budget_info_calc_category'], ['check', 'budget_info_calc_active']])));
-    page.appendChild(sec(t('budget_info_alerts_title'), h('<div class="hm-group" style="padding:var(--card-pad);font:var(--t-sub);color:var(--fg-2)">' + esc(t('budget_info_alerts_body')) + '</div>')));
+    function infoList(rows) { return h('<div class="hm-group">' + rows.map(function (r, i) { return (i ? '<div class="hm-thin" style="margin-left:56px"></div>' : '') + '<div class="hm-info-row"><span class="ic">' + icon(r[0], 17) + '</span><p>' + esc(t(r[1])) + '</p></div>'; }).join('') + '</div>'); }
+    page.appendChild(sec(t('budget_info_calc_title'), infoList([['calendar-days', 'budget_info_calc_month'], ['tag', 'budget_info_calc_category'], ['check-circle', 'budget_info_calc_active']])));
+    page.appendChild(sec(t('budget_info_alerts_title'), h('<div class="hm-group hm-info-text">' + esc(t('budget_info_alerts_body')) + '</div>')));
     page.appendChild(sec(t('budget_info_more_title'), infoList([['flag', 'budget_info_more_goals'], ['sparkles', 'budget_info_more_suggest']])));
     return root;
   }
@@ -1509,15 +1683,14 @@
   function renderSalary(params, ctx) {
     const now = new Date();
     const st = ctx._hmSal = ctx._hmSal || { y: (params && params.year) || now.getFullYear(), m: params && params.month != null ? params.month : now.getMonth(), amount: '' };
-    function load() { const v = salaryFor(st.y, st.m); st.amount = v > 0 ? Math.round(v).toLocaleString('en-US') : ''; }
+    function load() { const v = salaryFor(st.y, st.m); st.amount = v > 0 ? (+v.toFixed(2)).toLocaleString('en-US') : ''; }
     if (!st.loaded) { load(); st.loaded = true; }
-    const root = h('<div class="hm-screen hm-sal"><div class="hm-sal-step"><button class="hm-plain prev" aria-label="Previous month">' + icon('chevron-left', 20) + '</button><b></b><button class="hm-plain next" aria-label="Next month">' + icon('chevron-right', 20) + '</button></div>' +
+    const root = h('<div class="hm-screen hm-sal"><div class="hm-sal-step"><button class="hm-plain prev" aria-label="Previous month">' + icon('chevron-left', 22) + '</button><b></b><button class="hm-plain next" aria-label="Next month">' + icon('chevron-right', 22) + '</button></div>' +
       '<div class="hm-sal-amt"><div></div></div><div class="hm-pad"></div></div>');
     const label = $(root, '.hm-sal-step b'), amt = $(root, '.hm-sal-amt div');
     function paint() {
       label.textContent = monthName(new Date(st.y, st.m, 1)) + ' ' + st.y;
       amt.innerHTML = '<span class="hm-sal-num">' + esc(st.amount || '0') + '</span><span class="hm-sal-unit">' + esc(currency() === 'UZS' ? "so'm" : currency()) + '</span>';
-      amt.dataset.full = amt.innerHTML;
       amt.classList.toggle('empty', !st.amount);
       refit(amt);
       if (st.saveBtn) st.saveBtn.disabled = !st.amount || !(parseFloat(st.amount.replace(/,/g, '')) >= 0);
@@ -1530,27 +1703,34 @@
     const noDot = currency() === 'UZS';
     ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', 'del'].forEach(function (k) {
       if (k === '.' && noDot) { pad.appendChild(h('<span class="hm-pad-blank" aria-hidden="true"></span>')); return; }
-      const b = h('<button class="hm-plain' + (k === 'del' ? ' del' : '') + '" aria-label="' + (k === 'del' ? 'Delete' : k) + '">' + (k === 'del' ? icon('backspace', 24) : k) + '</button>');
+      const b = h('<button class="hm-plain' + (k === 'del' ? ' del' : '') + '" aria-label="' + (k === 'del' ? 'Delete' : k) + '">' + (k === 'del' ? icon('x-mark', 26) : k) + '</button>');
       b.addEventListener('click', function () {
         let raw = st.amount.replace(/,/g, '');
         if (k === 'del') raw = raw.slice(0, -1);
         else if (k === '.') { if (raw.indexOf('.') >= 0) return; raw = raw ? raw + '.' : '0.'; }
         else if (raw === '0') raw = k;
-        else { const dot = raw.indexOf('.'); if (dot >= 0 && raw.length - dot - 1 >= 2) return; raw += k; }
+        else { const dot = raw.indexOf('.'); if (dot >= 0 ? raw.length - dot - 1 >= 2 : raw.length >= 12) return; raw += k; }
         const parts = raw.split('.');
         st.amount = parts[0] ? (+parts[0]).toLocaleString('en-US') + (parts.length > 1 ? '.' + parts[1] : '') : (parts.length > 1 ? '0.' + parts[1] : '');
         paint();
       });
       pad.appendChild(b);
     });
-    fit(amt, null, 0.5);
+    // only the number shrinks (.4), the unit keeps its size
+    fit(amt, null, 0.4, function () {
+      const n = $(amt, '.hm-sal-num'), u = $(amt, '.hm-sal-unit');
+      if (!n) return;
+      n.style.fontSize = '';
+      const room = amt.clientWidth - u.offsetWidth - 6;
+      if (n.offsetWidth > room) n.style.fontSize = (64 * Math.max(room / n.offsetWidth * 0.99, 0.4)).toFixed(2) + 'px';
+    });
     paint();
-    // fill the sheet: amount in the middle, keypad on the bottom edge (like the Phone/Wallet keypads)
+    // the block keeps its own height and sits in the middle of the large sheet, below the bar
     (function fill(n) {
       const sc = root.closest('.scroller');
       if (!sc) { if (n < 30) requestAnimationFrame(function () { fill(n + 1); }); return; }
       const cs = getComputedStyle(sc);
-      root.style.minHeight = Math.max(sc.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom), 0) + 'px';
+      root.style.minHeight = Math.max(sc.clientHeight - parseFloat(cs.paddingTop) - Math.max(parseFloat(cs.paddingBottom), 34), 0) + 'px';
     })(0);
     return root;
   }
@@ -1562,19 +1742,23 @@
     const cats = categories();
     const d30 = addDays(new Date(), 30);
     const iso = function (d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
-    const root = h('<div class="hm-screen"><div class="hm-page" style="gap:22px">' +
-      '<div class="hm-card r18">' +
-      '<div class="hm-field"><label>Goal name</label><input class="title" placeholder="e.g. Dining limit" autocapitalize="words"></div>' +
-      '<div class="hm-field"><label>Target amount</label><input class="amount" inputmode="decimal" placeholder="0"><span class="hm-field-unit">' + esc(currency() === 'UZS' ? "so'm" : currency()) + '</span></div>' +
-      '<div class="hm-field"><label>Deadline</label><span class="hm-date"><span class="hm-date-txt"></span><input class="deadline" type="date" min="' + iso(new Date()) + '" value="' + iso(d30) + '" aria-label="Deadline"></span></div>' +
-      '<div class="hm-field"><label>Category</label>' + (cats.length ? '<span class="hm-menu"><select class="cat">' + cats.map(function (c) { return '<option value="' + esc(c.id) + '">' + esc(c.name) + '</option>'; }).join('') + '</select>' + icon('chevron-up-down', 14) + '</span>' : '<span class="hm-sec" style="margin-left:auto">No categories</span>') + '</div>' +
-      '</div><div class="hm-form-foot">Progress updates from your expenses in this category until the deadline.</div></div></div>');
-    // confirm lives in the nav bar ("Add", bold), like the salary and category sheets
-    const ng = (ctx && (ctx._hmGoal = ctx._hmGoal || {})) || {};
-    const title = $(root, '.title'), amount = $(root, '.amount'), sel = $(root, '.cat');
+    const root = h('<div class="hm-screen hm-goalform"><div class="hm-card r18 form">' +
+      '<div class="hm-field"><label>Goal name</label><input class="title" placeholder="e.g. Dining limit" autocapitalize="words"></div><div class="hm-thin"></div>' +
+      '<div class="hm-field"><label>Target amount</label><span class="hm-amtfield"><input class="amount" inputmode="decimal" placeholder="0"><span class="hm-field-unit">' + esc(currency() === 'UZS' ? "so'm" : currency()) + '</span></span></div><div class="hm-thin"></div>' +
+      '<div class="hm-field"><label>Deadline</label><span class="hm-date"><span class="hm-date-txt"></span><input class="deadline" type="date" min="' + iso(new Date()) + '" value="' + iso(d30) + '" aria-label="Deadline"></span></div><div class="hm-thin"></div>' +
+      '<div class="hm-field"><label>Category</label>' + (cats.length ? '<button class="hm-plain hm-menu cat"></button>' : '<span class="hm-sec">No categories</span>') + '</div>' +
+      '</div><div class="hm-form-foot">' + esc(t('goal_form_footer')) + '</div><button class="btn-primary hm-goal-save">' + icon('plus', 18) + '<span>Add goal</span></button></div>');
+    const title = $(root, '.title'), amount = $(root, '.amount'), catB = $(root, '.cat'), saveB = $(root, '.hm-goal-save');
+    let picked = cats[0];
+    function paintCat() {
+      if (!catB) return;
+      catB.innerHTML = '<span class="ic" style="color:' + esc(colorOf(picked)) + '">' + icon(picked.icon, 17) + '</span><span class="nm">' + esc(picked.name) + '</span><span class="ch">' + icon('chevron-right', 14) + '</span>';
+    }
+    paintCat();
+    if (catB) catB.addEventListener('click', function () { openMenu(catB, cats.map(function (c) { return { label: c.name, onTap: function () { picked = c; paintCat(); } }; })); });
     function val() { return +String(amount.value).replace(/[^\d.]/g, '') || 0; }
-    function valid() { return !!(title.value.trim() && val() > 0 && sel); }
-    function sync() { if (ng.btn) ng.btn.disabled = !valid(); }
+    function valid() { return !!(title.value.trim() && val() > 0 && picked); }
+    function sync() { saveB.disabled = !valid(); }
     sync();
     // iOS compact date picker: a gray capsule showing "Jan 12, 2027"; the native input sits on top, invisible
     const dl = $(root, '.deadline'), dlTxt = $(root, '.hm-date-txt');
@@ -1587,16 +1771,16 @@
     dl.addEventListener('click', function () { try { dl.showPicker(); } catch (e) { /* not supported */ } });
     showDate();
     title.addEventListener('input', sync);
-    amount.addEventListener('input', function () { const d = amount.value.replace(/[^\d]/g, ''); amount.value = d ? (+d).toLocaleString('en-US') : ''; sync(); });
-    ng.submit = function () {
+    amount.addEventListener('input', function () { const d = amount.value.replace(/[^\d]/g, '').slice(0, 12); amount.value = d ? (+d).toLocaleString('en-US') : ''; sync(); });
+    saveB.addEventListener('click', function () {
       if (!valid()) return;
-      const list = goals();
-      list.push({ id: 'g' + Date.now(), title: title.value.trim(), target: val(), targetAmount: val(), categoryId: sel.value, deadline: $(root, '.deadline').value });
-      saveGoals(list);
-      App.dismiss({ added: true });
+      const goal = { id: 'g' + Date.now(), title: title.value.trim(), target: val(), targetAmount: val(), categoryId: picked.id, deadline: dl.value, createdAt: new Date().toISOString() };
+      saveGoals(goals().concat(goal));
+      const p = goalProgress(goal);
+      App.dismiss({ added: true, completed: p.done ? goal.title : null });
       // Goals live outside Store, so ping listeners by re-saving a harmless setting.
       try { Store.setSetting('goalsVersion', Date.now()); } catch (e) { /* ignore */ }
-    };
+    });
     return root;
   }
 
@@ -1607,42 +1791,43 @@
     const now = new Date(), ms = monthStart(now), pms = addMonths(ms, -1);
     const all = expenses();
     const curList = all.filter(function (e) { return e.d >= ms && e.d < addMonths(ms, 1); });
-    const prevTotal = sum(all.filter(function (e) { return e.d >= pms && e.d < ms; }));
+    const prevTotal = sum(all.filter(function (e) { return e.d >= pms && e.d < ms; })); // the whole previous month
     const curTotal = sum(curList);
     const daily = curTotal / Math.max(1, now.getDate());
+    const ch = prevTotal > 0 ? (curTotal - prevTotal) / prevTotal * 100 : null;
     const items = [];
     categories().filter(function (c) { return +c.budget > 0; }).forEach(function (c) {
       const spent = sum(curList.filter(function (e) { return e.categoryId === c.id; }));
-      if (spent > c.budget) items.push({ ic: 'exclamation-circle', color: 'var(--red)', title: c.name + ' is over budget', detail: 'Spent ' + money(spent) + ' of your ' + money(+c.budget) + ' limit' });
-      else if (spent > c.budget * 0.8) items.push({ ic: 'exclamation-triangle', color: 'var(--fg)', title: c.name + ' is nearing its limit', detail: money(c.budget - spent) + ' remaining of ' + money(+c.budget) + ' budget' });
+      if (spent > c.budget) items.push({ ic: 'tag', color: 'var(--red)', title: c.name + ' is over budget', detail: 'Spent ' + money(spent) + ' of your ' + money(+c.budget) + ' limit' });
+      else if (spent > c.budget * 0.8) items.push({ ic: 'tag', color: 'var(--orange)', title: c.name + ' is nearing its limit', detail: money(c.budget - spent) + ' remaining of ' + money(+c.budget) + ' budget' });
     });
     const bills = upcomingBills();
     if (bills.length) {
       const tot = sum(bills.map(function (b) { return { amount: +b.amount }; }));
-      items.push({ ic: 'calendar', color: 'var(--fg)', title: 'Bills due this week', detail: bills.slice(0, 2).map(function (b) { return b.title; }).join(', ') + (bills.length > 2 ? ' +' + (bills.length - 2) + ' more' : '') + ' — ' + money(tot) + ' total' });
+      items.push({ ic: 'calendar', color: 'var(--orange)', title: 'Bills due this week', detail: bills.slice(0, 2).map(function (b) { return b.title; }).join(', ') + (bills.length > 2 ? ' +' + (bills.length - 2) + ' more' : '') + ' — ' + money(tot) + ' total' });
     }
-    const ovI = overview(), mcI = monthChange(ovI);
-    if (mcI) {
-      const ch = mcI.ch * 100;
-      if (ch < -10) items.push({ ic: 'arrow-down-circle', color: 'var(--status-green)', title: 'Spending down ' + Math.round(Math.abs(ch)) + '%', detail: 'Less than the same days of ' + mcI.prevName + '.' });
-      else if (ch > 30) items.push({ ic: 'arrow-up-circle', color: 'var(--status-red)', title: 'Spending up ' + Math.round(ch) + '% this month', detail: 'More than the same days of ' + mcI.prevName + '.' });
+    if (ch != null && curTotal > 0) {
+      if (ch < -10) items.push({ ic: 'tag', color: 'var(--red)', title: 'Spending down ' + Math.abs(ch).toFixed(0) + '%', detail: "You're spending significantly less than last month." });
+      else if (ch > 30) items.push({ ic: 'tag', color: 'var(--green)', title: 'Spending up ' + ch.toFixed(0) + '% this month', detail: "You're spending considerably more than last month." });
     }
     const byCat = {};
     curList.forEach(function (e) { byCat[e.categoryId] = (byCat[e.categoryId] || 0) + e.amount; });
     const topId = Object.keys(byCat).sort(function (a, b) { return byCat[b] - byCat[a]; })[0];
-    if (topId) { const c = cat(topId); items.push({ ic: c.icon, color: 'var(--fg)', title: 'Most spent: ' + c.name, detail: money(byCat[topId]) + ' — ' + (curTotal > 0 ? Math.floor(byCat[topId] / curTotal * 100) : 0) + "% of this month's total" }); }
+    if (topId) { const c = cat(topId); items.push({ ic: c.icon, color: colorOf(c), title: 'Most spent: ' + c.name, detail: money(byCat[topId]) + ' — ' + (curTotal > 0 ? Math.floor(byCat[topId] / curTotal * 100) : 0) + "% of this month's total" }); }
     const biggest = curList.slice().sort(function (a, b) { return b.amount - a.amount; })[0];
-    if (biggest) items.push({ ic: 'currency-dollar', color: 'var(--fg)', title: 'Biggest expense: ' + (biggest.title || 'Unnamed expense'), detail: money(biggest.amount) + ' in ' + cat(biggest.categoryId).name + ' · ' + biggest.d.toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) });
-    const pk = ovI.weekdaySampleDays >= 14 ? peakWeekday(ovI) : null;
-    if (pk) { const pn = WEEKDAYS[pk.weekday - 1]; items.push({ ic: 'clock', color: 'var(--accent)', title: pn + 's are your busiest day', detail: 'Average ' + money(pk.average) + ' per ' + pn + ' over the last 12 weeks' }); }
-    if (!items.length) items.push({ ic: 'chart-bar', color: 'var(--fg-3)', title: 'No insights yet', detail: 'Add expenses to get personalized spending insights here' });
-    let summary = '<div class="hm-irow"><span>Spent this month</span><span>' + esc(money(curTotal)) + '</span></div><div class="hm-irow"><span>Daily average</span><span>' + esc(money(daily)) + '</span></div><div class="hm-irow"><span>Transactions</span><span>' + curList.length + '</span></div>';
-    if (mcI) {
-      const ch = mcI.ch * 100, up = ch >= 0;
-      summary += '<div class="hm-irow"><span>vs same days of ' + esc(mcI.prevName) + '</span><span style="color:' + (up ? 'var(--status-red)' : 'var(--status-green)') + ';display:inline-flex;gap:4px;align-items:center;font:var(--t-sub)">' + icon(up ? 'arrow-up-right' : 'arrow-down-right', 15) + Math.round(Math.abs(ch)) + '%</span></div>';
-    }
-    return h('<div class="hm-screen"><div class="hm-ilist"><h6>This month</h6><div class="hm-ig">' + summary + '</div><h6>Insights</h6><div class="hm-ig">' +
-      items.map(function (it) { return '<div class="hm-irow"><span class="hm-row-icon hm-iicon" style="color:' + esc(it.color) + '">' + icon(it.ic, 18) + '</span><div><b>' + esc(it.title) + '</b><small>' + esc(it.detail) + '</small></div></div>'; }).join('') + '</div></div></div>');
+    if (biggest) items.push({ ic: 'banknotes', color: 'var(--systemPurple)', title: 'Biggest expense: ' + (biggest.title || 'Unnamed expense'), detail: money(biggest.amount) + ' in ' + cat(biggest.categoryId).name + ' · ' + biggest.d.toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) });
+    // busiest weekday: the highest average expense over every record, at least 3 of them
+    const days = {};
+    all.forEach(function (e) { (days[e.d.getDay()] = days[e.d.getDay()] || []).push(e.amount); });
+    const avgOf = function (k) { return days[k].reduce(function (a, b) { return a + b; }, 0) / days[k].length; };
+    const pk = Object.keys(days).sort(function (a, b) { return avgOf(b) - avgOf(a); })[0];
+    if (pk != null && days[pk].length >= 3) { const pn = WEEKDAYS[pk]; items.push({ ic: 'calendar', color: 'var(--systemTeal)', title: pn + 's are your busiest day', detail: 'Average ' + money(avgOf(pk)) + ' per ' + pn + ' based on all records' }); }
+    if (!items.length) items.push({ ic: 'chart-bar', color: 'var(--systemGray)', title: 'No insights yet', detail: 'Add expenses to get personalized spending insights here' });
+    const row = function (l, v) { return '<div class="hm-irow"><span>' + esc(l) + '</span><span>' + esc(v) + '</span></div>'; };
+    let summary = row('Spent this month', money(curTotal)) + row('Daily average', money(daily)) + row('Transactions', String(curList.length));
+    if (ch != null) summary += '<div class="hm-irow"><span>vs last month</span><span class="chg" style="color:' + (ch >= 0 ? 'var(--green)' : 'var(--red)') + '">' + icon(ch >= 0 ? 'arrow-up-right' : 'arrow-down-right', 14) + Math.abs(ch).toFixed(1) + '%</span></div>';
+    return h('<div class="hm-screen"><div class="hm-ilist"><h6>This Month</h6><div class="hm-ig">' + summary + '</div><h6>Insights</h6><div class="hm-ig">' +
+      items.map(function (it) { return '<div class="hm-irow ins"><span class="ic" style="color:' + esc(it.color) + '">' + icon(it.ic, 22) + '</span><div><b>' + esc(it.title) + '</b><small>' + esc(it.detail) + '</small></div></div>'; }).join('') + '</div></div></div>');
   }
 
   // =====================================================================
@@ -1667,11 +1852,26 @@
     if (an.tf === 'month') return monthName(iv.start) + ' ' + iv.start.getFullYear();
     return String(iv.start.getFullYear());
   }
+  /** Swift Charts' own domain: the top of the axis is the next round step above the data. */
   function niceMax(v) {
     if (v <= 0) return 1;
-    const raw = v * 1.15, p = Math.pow(10, Math.floor(Math.log10(raw))), n = raw / p;
+    const raw = v / 4, p = Math.pow(10, Math.floor(Math.log10(raw))), n = raw / p;
+    const step = (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p;
+    return Math.ceil(v / step - 1e-9) * step;
+  }
+  function chartMaximum(v) {
+    if (v <= 0) return 1;
+    const p = Math.pow(10, Math.floor(Math.log10(v))), n = v / p;
     return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p;
   }
+  /** Axis marks, about `count` round steps. */
+  function axisTicks(max, count) {
+    const raw = max / count, p = Math.pow(10, Math.floor(Math.log10(raw))), e = raw / p, out = [];
+    const step = (e >= 7.07 ? 10 : e >= 3.16 ? 5 : e >= 1.41 ? 2 : 1) * p;
+    for (let v = 0; v <= max * 1.0001; v += step) out.push(v);
+    return out;
+  }
+  function anPct(v) { return (v >= 100 || Math.round(v) === v ? v.toFixed(0) : v.toFixed(1)) + '%'; }
   function renderAnalytics(params, ctx) {
     const now = new Date();
     const iv = anInterval(an.tf, an.offset), pv = anInterval(an.tf, an.offset + 1);
@@ -1704,12 +1904,17 @@
     const root = h('<div class="hm-screen"><div class="hm-an"></div></div>');
     const page = root.firstChild;
 
+    // AppScreenHeader: "Cenzio" and a glass plus
+    const hd = h('<div class="hm-an-head"><h1>' + esc(t('smartspend')) + '</h1><button class="hm-plain hm-glass-btn" aria-label="' + esc(t('add_expense')) + '">' + icon('plus', 25) + '</button></div>');
+    $(hd, 'button').addEventListener('click', function () { App.present('add-expense', {}, { style: 'cover' }); });
+    page.appendChild(hd);
+
     // controls
     const ctrl = h('<div class="hm-an-card ctrl"></div>');
     ctrl.appendChild(segmented([{ label: t('timeframe_week'), value: 'week' }, { label: t('timeframe_month'), value: 'month' }, { label: t('timeframe_year'), value: 'year' }], an.tf, function (v) {
       an.tf = v; an.offset = 0; an.trendSel = null; an.monthSel = null; ctx.rerender ? ctx.rerender() : null;
     }));
-    const per = h('<div class="hm-an-period"><button class="hm-plain arr back" aria-label="Previous">' + icon('chevron-left', 18) + '</button><button class="hm-plain mid"><b>' + esc(anLabel(iv)) + '</b>' + (an.offset ? '<small>' + esc(t('tap_to_return_today')) + '</small>' : '') + '</button><button class="hm-plain arr fwd" aria-label="Next"' + (an.offset > 0 ? '' : ' disabled') + '>' + icon('chevron-right', 18) + '</button></div>');
+    const per = h('<div class="hm-an-period"><button class="hm-plain arr back" aria-label="Previous period">' + icon('chevron-left', 18) + '</button><button class="hm-plain mid"><b>' + esc(anLabel(iv)) + '</b>' + (an.offset ? '<small>' + esc(t('tap_to_return_today')) + '</small>' : '') + '</button><button class="hm-plain arr fwd" aria-label="Next period"' + (an.offset > 0 ? '' : ' disabled') + '>' + icon('chevron-right', 18) + '</button></div>');
     $(per, '.back').addEventListener('click', function () { an.offset++; an.trendSel = null; ctx.rerender && ctx.rerender(); });
     $(per, '.fwd').addEventListener('click', function () { an.offset = Math.max(an.offset - 1, 0); an.trendSel = null; ctx.rerender && ctx.rerender(); });
     $(per, '.mid').addEventListener('click', function () { if (an.offset) { an.offset = 0; an.trendSel = null; ctx.rerender && ctx.rerender(); } });
@@ -1719,30 +1924,31 @@
     // summary
     let cmp;
     if (prevTotal > 0) {
-      const ch = (total - prevTotal) / prevTotal * 100, inc = ch >= 0, tint = inc ? 'var(--status-red)' : 'var(--status-green)';
-      cmp = '<div class="hm-an-cmp"><span class="ic" style="color:' + tint + ';background:color-mix(in srgb, ' + tint + ' 10%, transparent)">' + icon(inc ? 'arrow-trending-up' : 'arrow-trending-down', 16) + '</span><div><b style="color:' + tint + '">' + Store.pct(Math.abs(ch), { sign: false }) + ' ' + (inc ? 'more' : 'less') + '</b><small>Compared with the previous period</small></div></div>';
-    } else cmp = '<div style="font:var(--t-foot);color:var(--fg-2)">No spending in the previous period</div>';
+      const ch = (total - prevTotal) / prevTotal * 100, inc = ch >= 0, tint = inc ? 'var(--red)' : 'var(--green)';
+      cmp = '<div class="hm-an-cmp"><span class="ic" style="color:' + tint + ';background:color-mix(in srgb, ' + tint + ' 10%, transparent)">' + icon(inc ? 'arrow-trending-up' : 'arrow-trending-down', 16) + '</span><div><b style="color:' + tint + '">' + anPct(Math.abs(ch)) + ' ' + (inc ? 'more' : 'less') + '</b><small>Compared with the previous period</small></div></div>';
+    } else cmp = '<div class="hm-an-none">No spending in the previous period</div>';
     let bm;
-    if (an.tf === 'month' && an.offset === 0 && salary > 0) bm = [money(spendable(total).perDay), 'Spendable today', compact(spendable(total).perDay)];
+    if (an.tf === 'month' && an.offset === 0 && salary > 0) bm = [money(spendable(total).perDay), t('spendable_today')];
     else if (an.tf !== 'month' || !(salary > 0)) bm = [String(catsList.length), t('categories')];
-    else bm = [money(Math.abs(salary - total)), salary - total >= 0 ? 'Remaining' : 'Over income', compact(Math.abs(salary - total))];
-    const sumCard = h('<div class="hm-an-card"><div class="hm-an-title"><h3>' + esc(anLabel(iv)) + '</h3></div><div class="hm-an-total">' + amountHTML(total) + '</div>' + cmp +
-      '<div class="hm-an-metrics"><div><b data-short="' + esc(compact(dailyAvg)) + '">' + esc(money(dailyAvg)) + '</b><small>' + 'Daily average' + '</small></div><div><b>' + curList.length + '</b><small>Transactions</small></div><div><b' + (bm[2] ? ' data-short="' + esc(bm[2]) + '"' : '') + '>' + esc(bm[0]) + '</b><small>' + esc(bm[1]) + '</small></div></div></div>');
+    else bm = [money(Math.abs(salary - total)), salary - total >= 0 ? 'Remaining' : 'Over income'];
+    const metric = function (v, l) { return '<div><b>' + esc(v) + '</b><small>' + esc(l) + '</small></div>'; };
+    const sumCard = h('<div class="hm-an-card sum"><div class="hm-an-title"><h3>' + esc(anLabel(iv)) + '</h3></div><div class="hm-an-stack"><div class="hm-an-total"><span>' + esc(money(total)) + '</span></div>' + cmp +
+      '<div class="hm-an-metrics">' + metric(money(dailyAvg), t('daily_avg')) + metric(String(curList.length), 'Transactions') + metric(bm[0], bm[1]) + '</div></div></div>');
     page.appendChild(sumCard);
-    fit($(sumCard, '.hm-an-total'), null, 0.6);
-    fit($(sumCard, '.hm-an-metrics'), 'b', 0.8);
+    fit($(sumCard, '.hm-an-total'), 'span', 0.46);
+    fit($(sumCard, '.hm-an-metrics'), 'b', 0.55);
 
     if (!curList.length) {
-      page.appendChild(h('<div class="card"><div class="empty-state"><div class="title">No spending in this period</div><div class="text">Choose another period or add an expense to see trends and categories.</div></div></div>'));
+      page.appendChild(h('<div class="hm-an-card empty"><span class="ic">' + icon('chart-bar', 27) + '</span><b>No spending in this period</b><p>Choose another period or add an expense to see trends and categories.</p></div>'));
     } else {
       page.appendChild(lineChartCard(trend, yearly));
-      const cc = h('<div class="hm-an-card"><div class="hm-an-title"><h3>' + 'Category breakdown' + '</h3><small>' + catsList.length + ' categories</small></div><div></div></div>');
+      const cc = h('<div class="hm-an-card"><div class="hm-an-title"><h3>' + esc(t('category_breakdown')) + '</h3><small>' + catsList.length + ' categories</small></div><div></div></div>');
       const box = cc.lastChild;
       catsList.slice(0, 6).forEach(function (x, i) {
         const share = total > 0 ? x.amount / total : 0;
-        box.appendChild(h('<div class="hm-an-cat">' + catIcon(x.c) + '<div class="hm-an-cat-main"><div class="hm-an-cat-top"><span>' + esc(x.c.name) + '</span><span>' + esc(money(x.amount)) + '</span></div><div class="hm-an-bar"><i style="width:max(4px,' + (share * 100).toFixed(2) + '%);background:var(--accent);animation-delay:' + (i * 0.05) + 's"></i></div><small>' + Math.round(share * 100) + '% of this period</small></div></div>'));
+        box.appendChild(h('<div class="hm-an-cat" style="--c:' + esc(colorOf(x.c)) + '"><span class="tile">' + icon(x.c.icon, 20) + '</span><div class="hm-an-cat-main"><div class="hm-an-cat-top"><span>' + esc(x.c.name) + '</span><span>' + esc(money(x.amount)) + '</span></div><div class="hm-an-bar"><i style="width:max(4px,' + (share * 100).toFixed(2) + '%)"></i></div><small>' + esc(anPct(share * 100)) + ' of this period</small></div></div>'));
       });
-      if (catsList.length > 6) box.appendChild(h('<div style="font:var(--t-foot);color:var(--fg-2);text-align:right;padding-top:10px">+' + (catsList.length - 6) + ' more categories</div>'));
+      if (catsList.length > 6) box.appendChild(h('<div class="hm-an-none" style="text-align:right;padding-top:10px">+' + (catsList.length - 6) + ' more categories</div>'));
       page.appendChild(cc);
     }
     if (months.some(function (m) { return m.amount > 0; })) page.appendChild(barChartCard(months));
@@ -1750,16 +1956,16 @@
 
     function readout(label, amount) { return '<div><i></i><span><small>' + esc(label) + '</small><b>' + esc(amount) + '</b></span></div>'; }
     function lineChartCard(pts, yr) {
-      const card = h('<div class="hm-an-card"><div class="hm-an-title"><h3>' + 'Spending trends' + '</h3><small>' + (yr ? 'Monthly totals' : 'Daily totals') + '</small></div><div class="hm-readout"></div><div class="hm-an-chart"></div></div>');
-      const W = 320, H = 220, L0 = 40, pH = 196, maxV = niceMax(Math.max.apply(null, pts.map(function (p) { return p.amount; })));
+      const card = h('<div class="hm-an-card"><div class="hm-an-title"><h3>' + esc(t('spending_trends')) + '</h3><small>' + (yr ? 'Monthly totals' : 'Daily totals') + '</small></div><div class="hm-readout"></div><div class="hm-an-chart"></div></div>');
+      const W = 320, H = 220, L0 = 40, pH = 196, maxV = chartMaximum(Math.max.apply(null, pts.map(function (p) { return p.amount; })));
       const xs = function (i) { return L0 + (pts.length > 1 ? i / (pts.length - 1) : 0.5) * (W - L0 - 6); };
       const ys = function (v) { return pH - v / maxV * pH; };
       let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" height="220">';
-      for (let k = 0; k <= 4; k++) { const v = maxV * k / 4, yy = ys(v); s += '<line x1="' + L0 + '" x2="' + W + '" y1="' + yy + '" y2="' + yy + '" stroke="var(--separator)"/><text x="' + (L0 - 6) + '" y="' + (yy + 4) + '" text-anchor="end" font-size="10" fill="var(--fg-2)">' + esc(compactNumber(v)) + '</text>'; }
+      axisTicks(maxV, 4).forEach(function (v) { const yy = ys(v); s += '<line x1="' + L0 + '" x2="' + W + '" y1="' + yy + '" y2="' + yy + '" stroke="var(--hm-gray5)"/><text x="' + (L0 - 6) + '" y="' + (yy + 4) + '" text-anchor="end" font-size="10" fill="var(--fg-2)">' + esc(compactNumber(v)) + '</text>'; });
       const pp = pts.map(function (p, i) { return [xs(i), ys(p.amount)]; });
       const d = 'M' + pp.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join('L');
-      s += '<path class="hm-fade" d="' + d + 'L' + pp[pp.length - 1][0].toFixed(1) + ',' + pH + 'L' + pp[0][0].toFixed(1) + ',' + pH + 'Z" fill="var(--accent)" fill-opacity=".08"/>';
-      s += '<path class="hm-draw" pathLength="1" d="' + d + '" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>';
+      s += '<path d="' + d + 'L' + pp[pp.length - 1][0].toFixed(1) + ',' + pH + 'L' + pp[0][0].toFixed(1) + ',' + pH + 'Z" fill="var(--accent)" fill-opacity=".08"/>';
+      s += '<path d="' + d + '" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>';
       const want = an.tf === 'week' ? 7 : 6, stepN = Math.max(1, Math.ceil(pts.length / want));
       pts.forEach(function (p, i) {
         if (i % stepN) return;
@@ -1772,7 +1978,7 @@
       function sel(i) {
         an.trendSel = i;
         const p = pts[i];
-        ro.innerHTML = readout(an.tf === 'year' ? monthName(p.date) + ' ' + p.date.getFullYear() : p.date.toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }), full(p.amount));
+        ro.innerHTML = readout(an.tf === 'year' ? monthName(p.date) + ' ' + p.date.getFullYear() : p.date.toLocaleString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }), full(p.amount));
         $$(g, 'line').forEach(function (l) { l.setAttribute('x1', xs(i)); l.setAttribute('x2', xs(i)); });
         $$(g, 'circle').forEach(function (c) { c.setAttribute('cx', xs(i)); c.setAttribute('cy', ys(p.amount)); });
       }
@@ -1781,18 +1987,18 @@
       return card;
     }
     function barChartCard(ms) {
-      const card = h('<div class="hm-an-card"><div class="hm-an-title"><h3>' + 'Monthly history' + '</h3><small>Touch or drag</small></div><div class="hm-readout"></div><div class="hm-an-chart"></div></div>');
-      const W = 320, H = 196, L0 = 40, pH = 176, maxV = niceMax(Math.max.apply(null, ms.map(function (m) { return m.amount; })));
+      const card = h('<div class="hm-an-card"><div class="hm-an-title"><h3>' + esc(t('monthly_history')) + '</h3><small>Touch or drag</small></div><div class="hm-readout teal"></div><div class="hm-an-chart"></div></div>');
+      const W = 320, H = 196, L0 = 40, pH = 176, maxV = chartMaximum(Math.max.apply(null, ms.map(function (m) { return m.amount; })));
       const slot = (W - L0) / ms.length, bw = slot * 0.6;
       const ys = function (v) { return pH - v / maxV * pH; };
       let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" height="196">';
-      for (let k = 0; k <= 3; k++) { const v = maxV * k / 3, yy = ys(v); s += '<line x1="' + L0 + '" x2="' + W + '" y1="' + yy + '" y2="' + yy + '" stroke="var(--separator)"/><text x="' + (L0 - 6) + '" y="' + (yy + 4) + '" text-anchor="end" font-size="10" fill="var(--fg-2)">' + esc(compactNumber(v)) + '</text>'; }
+      axisTicks(maxV, 3).forEach(function (v) { const yy = ys(v); s += '<line x1="' + L0 + '" x2="' + W + '" y1="' + yy + '" y2="' + yy + '" stroke="var(--hm-gray5)"/><text x="' + (L0 - 6) + '" y="' + (yy + 4) + '" text-anchor="end" font-size="10" fill="var(--fg-2)">' + esc(compactNumber(v)) + '</text>'; });
       ms.forEach(function (m, i) {
         const x0 = L0 + i * slot + (slot - bw) / 2, bh = m.amount / maxV * pH;
-        s += '<g class="hm-bar-day" style="animation-delay:' + (i * 0.04) + 's"><rect class="b" data-i="' + i + '" x="' + x0.toFixed(1) + '" y="' + (pH - bh).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + bh.toFixed(1) + '" rx="4" fill="var(--accent)"/></g>';
+        s += '<rect class="b" data-i="' + i + '" x="' + x0.toFixed(1) + '" y="' + (pH - bh).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + bh.toFixed(1) + '" rx="4" fill="var(--systemTeal)"/>';
         if (i % 2 === 0) s += '<text x="' + (L0 + i * slot + slot / 2).toFixed(1) + '" y="' + (H - 4) + '" text-anchor="middle" font-size="10" fill="var(--fg-2)">' + esc(m.date.toLocaleString('en-US', { month: 'short' })) + '</text>';
       });
-      s += '<line class="rule" y1="0" y2="' + pH + '" stroke="var(--accent)" stroke-opacity=".34" stroke-dasharray="4 4"/></svg>';
+      s += '<line class="rule" y1="0" y2="' + pH + '" stroke="var(--systemTeal)" stroke-opacity=".34" stroke-dasharray="4 4"/></svg>';
       const chart = $(card, '.hm-an-chart'); chart.innerHTML = s;
       const ro = $(card, '.hm-readout'), rule = $(chart, '.rule');
       function sel(i) {
@@ -1817,27 +2023,28 @@
   // =====================================================================
   // Achievements (GamificationView)
   // =====================================================================
+  // HeroIcon has no match for most of these SF Symbol names, so the app draws its fallback, the tag
   const ACH = [
-    ['First Steps', 'Add your first expense', 'star', 'Spending', ['total', 1]],
-    ['Getting Started', 'Add 10 expenses', 'star', 'Spending', ['total', 10]],
-    ['Expense Tracker', 'Add 50 expenses', 'star', 'Spending', ['total', 50]],
-    ['Dedicated User', 'Add 100 expenses', 'star', 'Spending', ['total', 100]],
-    ['Power User', 'Add 500 expenses', 'star', 'Spending', ['total', 500]],
-    ['Goal Setter', 'Create your first savings goal', 'flag', 'Saving', ['goals', 1]],
+    ['First Steps', 'Add your first expense', 'tag', 'Spending', ['total', 1]],
+    ['Getting Started', 'Add 10 expenses', 'tag', 'Spending', ['total', 10]],
+    ['Expense Tracker', 'Add 50 expenses', 'tag', 'Spending', ['total', 50]],
+    ['Dedicated User', 'Add 100 expenses', 'tag', 'Spending', ['total', 100]],
+    ['Power User', 'Add 500 expenses', 'tag', 'Spending', ['total', 500]],
+    ['Goal Setter', 'Create your first savings goal', 'tag', 'Saving', ['goals', 1]],
     ['Goal Achiever', 'Reach 3 savings goals', 'flag', 'Saving', ['goals', 3]],
-    ['Savings Master', 'Reach 10 savings goals', 'star', 'Saving', ['goals', 10]],
-    ['Budget Conscious', 'Stay under budget for 1 month', 'shield-check', 'Budgeting', ['budget', 1]],
-    ['Budget Master', 'Stay under budget for 3 months', 'shield-check', 'Budgeting', ['budget', 3]],
-    ['Financial Discipline', 'Stay under budget for 6 months', 'trophy', 'Budgeting', ['budget', 6]],
-    ['Consistent Tracker', 'Track expenses for 7 consecutive days', 'calendar', 'Consistency', ['streak', 7]],
+    ['Savings Master', 'Reach 10 savings goals', 'tag', 'Saving', ['goals', 10]],
+    ['Budget Conscious', 'Stay under budget for 1 month', 'tag', 'Budgeting', ['budget', 1]],
+    ['Budget Master', 'Stay under budget for 3 months', 'tag', 'Budgeting', ['budget', 3]],
+    ['Financial Discipline', 'Stay under budget for 6 months', 'tag', 'Budgeting', ['budget', 6]],
+    ['Consistent Tracker', 'Track expenses for 7 consecutive days', 'calendar-days', 'Consistency', ['streak', 7]],
     ['Habit Former', 'Track expenses for 30 consecutive days', 'fire', 'Consistency', ['streak', 30]],
-    ['Dedication', 'Track expenses for 100 consecutive days', 'sparkles', 'Consistency', ['streak', 100]],
+    ['Dedication', 'Track expenses for 100 consecutive days', 'tag', 'Consistency', ['streak', 100]],
     ['Category Explorer', 'Use 5 different expense categories', 'tag', 'Milestones', ['cats', 5]],
     ['Category Master', 'Use all expense categories', 'tag', 'Milestones', ['cats', 8]],
-    ['Automation Expert', 'Set up 5 recurring expenses', 'arrow-path', 'Milestones', ['recurring', 5]],
-    ['Data Analyst', 'Export your data 3 times', 'chart-bar', 'Milestones', ['export', 3]]
+    ['Automation Expert', 'Set up 5 recurring expenses', 'tag', 'Milestones', ['recurring', 5]],
+    ['Data Analyst', 'Export your data 3 times', 'tag', 'Milestones', ['export', 3]]
   ];
-  const ACH_COLOR = { Spending: 'var(--fg)', Saving: 'var(--fg)', Budgeting: 'var(--fg)', Consistency: 'var(--fg)', Milestones: 'var(--fg)' };
+  const ACH_COLOR = { Spending: 'var(--red)', Saving: 'var(--green)', Budgeting: 'var(--systemBlue)', Consistency: 'var(--orange)', Milestones: 'var(--systemPurple)' };
   const REQ = { total: 'Add %d total expenses', goals: 'Reach %d savings goals', budget: 'Stay under budget for %d months', streak: 'Track expenses for %d consecutive days', cats: 'Use %d different categories', recurring: 'Set up %d recurring expenses', export: 'Export data %d times' };
   function streakInfo() {
     const s = S().streak;
@@ -1848,7 +2055,7 @@
     const last = expenses().reduce(function (m, e) { return !m || e.d > m ? e.d : m; }, null);
     return { current: typeof s === 'number' ? s : cur, best: Math.max(typeof s === 'number' ? s : cur, cur), last: last };
   }
-  const gmState = { filter: null };
+  const gmState = { filter: null, recentGone: false };
   function renderAchievements(params, ctx) {
     const xpReq = function (lv) { return (lv - 1) * 100 + (lv - 1) * (lv - 1) * 25; };
     const totalXP = +S().xp || expenses().length * 10;
@@ -1863,25 +2070,34 @@
     const rel = function (d) { if (!d) return ''; const days = Math.round((sod(new Date()) - sod(new Date(d))) / 864e5); return days <= 0 ? 'today' : days === 1 ? 'yesterday' : days + ' days ago'; };
     const root = h('<div class="hm-screen"><div class="hm-gm"></div></div>');
     const page = root.firstChild;
-    page.appendChild(h('<div class="hm-gm-card"><div class="hm-gm-row"><div><h2>' + esc(t('level_format', level)) + '</h2><small>' + esc(title) + '</small></div><span class="hm-gm-badge">' + icon(level <= 5 ? 'sparkles' : level <= 20 ? 'star' : 'trophy', 40) + '</span></div>' +
-      '<div style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;justify-content:space-between;font:var(--t-foot)"><b style="font-weight:500">' + esc(t('progress_to_level_format', level + 1)) + '</b><small>' + (totalXP - curReq) + ' / ' + (nextReq - curReq) + ' XP</small></div><div class="hm-xpbar"><i style="width:' + (prog * 100).toFixed(1) + '%"></i></div></div>' +
-      '<div style="display:flex;justify-content:space-between"><div><b class="hm-stat">' + totalXP + '</b><br><small>' + esc(t('total_xp')) + '</small></div><div><b class="hm-stat">' + level + '</b><br><small>' + esc(t('current_level')) + '</small></div></div></div>'));
-    page.appendChild(h('<div class="hm-gm-card"><div class="hm-gm-streak">' + icon('fire', 20) + esc(t('expense_streak')) + '</div><div class="hm-gm-row"><div><div class="hm-gm-big">' + st.current + '</div><small>' + esc(t('current_streak')) + '</small></div><div style="text-align:right"><b class="hm-stat">' + st.best + '</b><br><small>' + esc(t('best_streak')) + '</small></div></div>' +
-      (st.last ? '<div style="display:flex;justify-content:space-between"><small>' + esc(t('last_tracked')) + '</small><small>' + esc(rel(st.last)) + '</small></div>' : '') + '</div>'));
-    const head = h('<div style="display:flex;align-items:center"><h2 class="hm-h2" style="flex:1">' + esc(t('achievements_title')) + '</h2><button class="hm-plain hm-gm-filter">' + esc(gmState.filter || t('all')) + icon('chevron-down', 12) + '</button></div>');
-    $(head, 'button').addEventListener('click', function () {
-      App.actionSheet({ title: '', actions: [{ label: t('all_categories'), onTap: function () { gmState.filter = null; ctx.rerender && ctx.rerender(); } }].concat(Object.keys(ACH_COLOR).map(function (k) {
-        return { label: k, onTap: function () { gmState.filter = k; ctx.rerender && ctx.rerender(); } };
-      })).concat([{ label: t('cancel'), style: 'cancel' }]) });
+    const levelIcon = level <= 5 ? 'beaker' : level > 10 && level <= 20 ? 'star' : 'tag';
+    const stat = function (l, v) { return '<div><b class="hm-gm-stat">' + v + '</b><small>' + esc(l) + '</small></div>'; };
+    page.appendChild(h('<div class="hm-gm-card"><div class="hm-gm-row"><div><h2>' + esc(t('level_format', level)) + '</h2><p>' + esc(title) + '</p></div><span style="color:var(--systemYellow)">' + icon(levelIcon, 22) + '</span></div>' +
+      '<div class="hm-gm-prog"><div class="hm-gm-row"><small class="k">' + esc(t('progress_to_level_format', level + 1)) + '</small><small>' + (totalXP - curReq) + ' / ' + (nextReq - curReq) + ' XP</small></div><div class="hm-gm-bar" style="--c:var(--systemBlue)"><i style="width:' + (prog * 100).toFixed(1) + '%"></i></div></div>' +
+      '<div class="hm-gm-row">' + stat(t('total_xp'), totalXP) + stat(t('current_level'), level) + '</div></div>'));
+    page.appendChild(h('<div class="hm-gm-card"><div class="hm-gm-label" style="color:var(--orange)">' + icon('fire', 21) + esc(t('expense_streak')) + '</div><div class="hm-gm-row mid"><div><div class="hm-gm-big">' + st.current + '</div><small>' + esc(t('current_streak')) + '</small></div><div style="text-align:right"><h2 class="sb">' + st.best + '</h2><small>' + esc(t('best_streak')) + '</small></div></div>' +
+      (st.last ? '<div class="hm-gm-row"><small>' + esc(t('last_tracked')) + '</small><small>' + esc(rel(st.last)) + '</small></div>' : '') + '</div>'));
+    const doneOf = function (a) { return counts[a[4][0]] >= a[4][1]; };
+    // unlocked during this launch; params.recent opens the state directly
+    const recent = params && params.recent && !gmState.recentGone ? ACH.filter(doneOf).slice(0, 3) : [];
+    if (recent.length) {
+      const rc = h('<div class="hm-gm-card recent"><div class="hm-gm-row mid"><div class="hm-gm-label" style="color:var(--systemYellow)">' + icon('star', 21) + esc(t('recently_unlocked')) + '</div><button class="hm-plain hm-press" style="font:var(--x12);color:var(--systemBlue)">' + esc(t('dismiss')) + '</button></div>' +
+        recent.map(function (a) { return '<div class="hm-gm-rec"><span class="ic" style="color:' + ACH_COLOR[a[3]] + '">' + icon(a[2], 22) + '</span><div><b>' + esc(a[0]) + '</b><small>' + esc(a[1]) + '</small></div><span style="color:var(--green)">' + icon('check-circle', 22) + '</span></div>'; }).join('') + '</div>');
+      $(rc, 'button').addEventListener('click', function () { gmState.recentGone = true; ctx.rerender && ctx.rerender(); });
+      page.appendChild(rc);
+    }
+    const sec = h('<div class="hm-gm-sec"><div class="hm-gm-row mid"><h2>' + esc(t('achievements_title')) + '</h2><button class="hm-plain hm-gm-filter">' + esc(gmState.filter || t('all')) + icon('tag', 22) + '</button></div><div class="hm-grid2"></div></div>');
+    $(sec, 'button').addEventListener('click', function () {
+      const pick = function (k) { return function () { gmState.filter = k; ctx.rerender && ctx.rerender(); }; };
+      openMenu($(sec, 'button'), [{ label: t('all_categories'), onTap: pick(null) }].concat(Object.keys(ACH_COLOR).map(function (k) { return { label: k, onTap: pick(k) }; })));
     });
-    page.appendChild(head);
-    const grid = h('<div class="hm-grid2"></div>');
-    ACH.filter(function (a) { return !gmState.filter || a[3] === gmState.filter; }).forEach(function (a, i) {
-      const have = counts[a[4][0]], need = a[4][1], done = have >= need, col = ACH_COLOR[a[3]];
-      grid.appendChild(h('<div class="hm-ach' + (done ? '' : ' locked') + '" style="animation-delay:' + (i * 0.03) + 's;' + '' + '"><div class="hm-ach-top"><span style="color:' + (done ? col : 'var(--fg-3)') + '">' + icon(a[2], 24) + '</span>' + (done ? '<span style="color:var(--fg)">' + icon('check', 18) + '</span>' : '') + '</div><div><b>' + esc(a[0]) + '</b><p>' + esc(a[1]) + '</p></div>' +
-        (done ? '' : '<div style="display:flex;flex-direction:column;gap:5px;margin-top:auto"><small class="hm-ach-count">' + Math.min(have, need) + ' / ' + need + '</small><div class="hm-an-bar"><i style="width:' + (Math.min(have / need, 1) * 100).toFixed(1) + '%;background:var(--accent)"></i></div></div>') + '</div>'));
+    const grid = $(sec, '.hm-grid2');
+    ACH.filter(function (a) { return !gmState.filter || a[3] === gmState.filter; }).forEach(function (a) {
+      const have = counts[a[4][0]], need = a[4][1], done = have >= need;
+      grid.appendChild(h('<div class="hm-ach' + (done ? '' : ' locked') + '" style="--c:' + ACH_COLOR[a[3]] + '"><div class="hm-gm-row"><span style="color:' + (done ? 'var(--c)' : 'var(--systemGray)') + '">' + icon(a[2], 22) + '</span>' + (done ? '<span style="color:var(--green)">' + icon('check-circle', 22) + '</span>' : '') + '</div><div class="tx"><b>' + esc(a[0]) + '</b><p>' + esc(a[1]) + '</p>' +
+        (done ? '' : '<div class="rq"><small>' + esc(REQ[a[4][0]].replace('%d', need)) + '</small><div class="hm-gm-bar thin"><i style="width:' + (Math.min(have / need, 1) * 100).toFixed(1) + '%"></i></div></div>') + '</div></div>'));
     });
-    page.appendChild(grid);
+    page.appendChild(sec);
     return root;
   }
 
@@ -1890,17 +2106,17 @@
   // =====================================================================
   function renderSpendingGoals(params, ctx) {
     const list = goals();
-    const root = h('<div class="hm-screen"><div class="hm-card hm-sg"><div style="display:flex;align-items:center;gap:8px"><span style="display:grid;color:var(--fg)">' + icon('flag', 20) + '</span><b style="font:var(--t-body-sb);flex:1">Spending goals</b><button class="hm-plain hm-circle-btn hm-press" aria-label="Add">' + icon('plus', 20) + '</button></div><div class="hm-stack10" style="gap:12px"></div></div></div>');
-    const box = $(root, '.hm-stack10');
+    const root = h('<div class="hm-screen"><div class="hm-sg"><div class="hm-sg-top"><span class="hm-gm-label">' + icon('flag', 21) + 'Spending Goals</span><button class="hm-plain hm-press add" aria-label="Add">' + icon('plus', 22) + '</button></div><div class="hm-sg-list"></div></div></div>');
+    const box = $(root, '.hm-sg-list');
     const open = function () { App.present('budget-settings', {}, { style: 'sheet' }); };
-    $(root, '.hm-circle-btn').addEventListener('click', open);
-    if (!list.length) box.appendChild(h('<div class="hm-foot">' + esc(t('budget_no_goals_message')) + '</div>'));
+    const amt = function (n) { return currency() === 'UZS' ? compact(n) : money(n); };
+    $(root, '.add').addEventListener('click', open);
     list.slice(0, 3).forEach(function (g) {
       const c = cat(g.categoryId), p = goalProgress(g);
-      box.appendChild(h('<div class="hm-sg-row"><div style="display:flex;align-items:center;gap:10px"><span class="hm-row-icon">' + icon(c.icon, 18) + '</span><div style="flex:1;min-width:0"><b style="display:block;font:var(--t-body-md)">' + esc(g.title) + '</b><small class="hm-sec" style="font:var(--t-foot)">' + esc(c.name + ' • Target: ' + compact(g.targetAmount)) + '</small></div><div style="text-align:right"><b style="display:block;font:var(--t-body-sb)">' + esc(compact(p.current)) + '</b><small style="font:var(--t-foot);color:' + (p.done ? 'var(--green)' : 'var(--accent)') + '">' + Math.floor(p.progress * 100) + '%</small></div></div><div class="hm-bar6"><i style="width:' + (p.progress * 100).toFixed(1) + '%;background:' + (p.done ? 'var(--green)' : 'var(--accent)') + '"></i></div></div>'));
+      box.appendChild(h('<div class="hm-sg-row"><div class="in"><span class="ic" style="--c:' + esc(colorOf(c)) + '">' + icon(c.icon, 22) + '</span><div class="m"><b>' + esc(g.title) + '</b><small>' + esc(c.name + ' • Target: ' + amt(g.targetAmount)) + '</small></div><div class="e"><b' + (p.done ? ' style="color:var(--green)"' : '') + '>' + esc(amt(p.current)) + '</b><small style="color:' + (p.done ? 'var(--green)' : 'var(--systemBlue)') + '">' + Math.floor(p.progress * 100) + '%</small></div></div><div class="hm-gm-bar" style="--c:' + (p.done ? 'var(--green)' : 'var(--systemBlue)') + '"><i style="width:' + (p.progress * 100).toFixed(1) + '%"></i></div></div>'));
     });
     if (list.length > 3) {
-      const b = h('<button class="hm-plain hm-cap-btn" style="justify-content:space-between">View all goals (' + list.length + ')' + icon('chevron-right', 14) + '</button>');
+      const b = h('<button class="hm-plain hm-sg-all hm-press"><span>View All Goals (' + list.length + ')</span>' + icon('arrow-right', 22) + '</button>');
       b.addEventListener('click', open);
       box.appendChild(b);
     }
@@ -1912,20 +2128,20 @@
   // =====================================================================
   function renderInfoPopup(params) {
     params = params || {};
-    const secs = params.sections || [{ title: t('budget_info_why_title') === 'budget_info_why_title' ? 'Why set them' : t('budget_info_why_title'), text: t('budget_info_why_body') }];
+    const secs = params.sections || [{ title: t('budget_info_states_title'), text: t('budget_info_why_body') }];
     const el = h('<div class="hm-screen hm-popup" style="background:transparent"><div class="hm-popup-head"><h2>' + esc(params.title || t('budget_info_title')) + '</h2></div><div class="hm-popup-body">' +
       secs.map(function (s, i) { return '<div class="hm-popup-sec" style="animation-delay:' + (0.1 + i * 0.05).toFixed(2) + 's"><h5>' + esc(s.title) + '</h5><p>' + esc(s.text) + '</p></div>'; }).join('') +
-      '</div><button class="hm-plain hm-popup-ok hm-press">' + esc(t('got_it')) + '</button></div>');
+      '</div><button class="btn-primary hm-popup-ok">' + esc(t('got_it')) + '</button></div>');
     $(el, '.hm-popup-ok').addEventListener('click', function () { App.dismiss(); });
     return el;
   }
 
   // ---------- registration ----------
-  /** Long amounts in the budget cards shrink to fit instead of cutting off ("1,250,000,000 so'm left"). */
+  /** DisplayAmount steps down (1 / .86 / .72, then compact) when its card is too narrow; bars tween. */
   function fitAmounts(root) {
     if (!root || !root.querySelectorAll) return root;
-    $$(root, '.hm-big').forEach(function (el) { fit(el, null, 0.72); });
-    $$(root, '.hm-split').forEach(function (el) { fit(el, 'b', 0.75); });
+    $$(root, '.hm-amt, .hm-split > div, .hm-limit-top .tx').forEach(function (el) { const d = $(el, '.hm-da'); if (d) fit(el, null, 1, function () { stepFit(d); }); });
+    tweenBars(root);
     return root;
   }
   function reg(id, def) {
@@ -1936,14 +2152,26 @@
   function boot() {
     if (!window.App || !window.App.register) { setTimeout(boot, 0); return; }
     reg('dashboard', { title: '', largeTitle: false, tab: 0, live: true, render: renderDashboard,
-      onShow: function () { kick(); if (dashState.replay) dashState.replay(); } });
+      onShow: function (el) {
+        kick();
+        if (dashState.replay) dashState.replay();
+        const plot = el && el.querySelector && el.querySelector('.hm-six-plot');
+        if (plot && !plot.classList.contains('on')) whenVisible(plot, function () { dashState.monthsShown = true; plot.classList.add('on'); });
+      },
+      // leaving the tab stops the voice input and puts the street's lights out until it is seen again
+      onHide: function (el) {
+        voice.cancel();
+        dashState.monthsShown = false;
+        const plot = !reduced() && el && el.querySelector && el.querySelector('.hm-six-plot');
+        if (plot) plot.classList.remove('on');
+      } });
     reg('budget-settings', { title: t('budget_goals'), largeTitle: false, live: true, render: renderBudgetSettings, navRight: budgetSettingsNavRight });
     reg('category-budget', { title: '', largeTitle: false, live: true, render: function (p, ctx) {
       const el = renderCategoryBudget(p, ctx || {});
       if (ctx && ctx.setTitle) ctx.setTitle(cat(p && p.id).name);
       return el;
     } });
-    reg('budget-info', { title: t('budget_info_short'), largeTitle: true, live: true, render: renderBudgetInfo });
+    reg('budget-info', { title: t('budget_info_title'), largeTitle: true, live: true, render: renderBudgetInfo });
     reg('monthly-salary', { title: t('monthly_salary_title'), largeTitle: false, render: renderSalary,
       navLeft: function () { return navBtn(t('cancel'), function () { App.dismiss(); }); },
       navRight: function (p, ctx) {
@@ -1959,24 +2187,16 @@
         return b;
       } });
     reg('add-spending-goal', { title: 'New spending goal', largeTitle: false, render: renderAddGoal,
-      navLeft: function () { return navBtn(t('cancel'), function () { App.dismiss(); }); },
-      navRight: function (p, ctx) {
-        const ng = ctx ? (ctx._hmGoal = ctx._hmGoal || {}) : {};
-        const b = navBtn('Add', function () { if (ng.submit) ng.submit(); }, true);
-        b.disabled = true;
-        ng.btn = b;
-        return b;
-      } });
+      navLeft: function () { return navBtn(t('cancel'), function () { App.dismiss(); }); } });
     reg('insights', { title: 'Insights', largeTitle: true, live: true, render: renderInsights,
       navRight: function () { return navBtn(t('done'), function () { App.dismiss(); }, true); } });
-    reg('analytics', { title: 'Analytics', largeTitle: true, live: true, render: renderAnalytics,
-      navRight: function () { const b = UI.navButton({ icon: 'plus', round: true, filled: true, title: t('add_expense') }); b.addEventListener('click', function () { App.present('add-expense', {}, { style: 'cover' }); }); return b; } });
+    reg('analytics', { title: '', largeTitle: false, live: true, render: renderAnalytics });
     reg('achievements', { title: t('achievements_title'), largeTitle: true, live: true, render: renderAchievements });
-    reg('spending-goals', { title: 'Spending goals', largeTitle: false, live: true, render: renderSpendingGoals });
+    reg('spending-goals', { title: 'Spending Goals', largeTitle: false, live: true, render: renderSpendingGoals });
     reg('info-popup', { title: '', render: renderInfoPopup });
   }
   boot();
 
   // exposed for other workers / debugging
-  window.HomeScreens = { overview: overview, weeklyInsights: weeklyInsights, salaryFor: salaryFor, setSalary: setSalary, format: { full: full, compact: compact } };
+  window.HomeScreens = { overview: overview, weeklyInsights: weeklyInsights, salaryFor: salaryFor, setSalary: setSalary, format: { full: full, compact: compact, money: money }, voice: showVoice };
 })();
