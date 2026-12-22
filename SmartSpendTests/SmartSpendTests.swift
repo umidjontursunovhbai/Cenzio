@@ -59,6 +59,13 @@ struct SmartSpendTests {
         #expect(other.colorName == "systemGray")
     }
 
+    @Test("VoiceOver reads a color name, not its localization key")
+    func categoryColorAccessibilityNames() async throws {
+        for color in UserCategory.presetColors {
+            #expect(!UserCategory.colorAccessibilityName(color).hasPrefix("color_"))
+        }
+    }
+
     @Test("Category icon presets are unique Heroicons")
     @MainActor
     func categoryIconPresetsAreUniqueHeroicons() async throws {
