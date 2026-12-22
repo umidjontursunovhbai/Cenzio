@@ -292,3 +292,49 @@ struct ComingBillsTests {
         #expect(ComingBills([], from: date(6, 10), calendar: calendar).next.isEmpty)
     }
 }
+
+@Suite("Sun widget: the last 7 days")
+struct SpendingWeekTests {
+    private var calendar: Calendar {
+        var value = Calendar(identifier: .gregorian)
+        value.timeZone = TimeZone(secondsFromGMT: 5 * 3600)!
+        return value
+    }
+
+    private func date(_ month: Int, _ day: Int, hour: Int = 12, minute: Int = 0) -> Date {
+        calendar.date(from: DateComponents(year: 2026, month: month, day: day, hour: hour, minute: minute))!
+    }
+
+    private func expense(_ amount: Double, _ date: Date) -> Expense {
+        Expense(title: "x", amount: amount, categoryId: UUID(), date: date)
+    }
+
+    @Test("Seven days with today last, also over the end of a month")
+    func days() {
+        let week = SpendingWeek(endingOn: date(3, 2), expenses: [
+            expense(1, date(2, 23, hour: 23, minute: 59)), expense(10, date(2, 24, hour: 0)), expense(5, date(2, 28)),
+            expense(20, date(3, 2, hour: 0)), expense(3, date(3, 2, hour: 23)), expense(7, date(3, 3, hour: 0)),
+        ], withBills: true, calendar: calendar)
+        #expect(week.days.map(\.spent) == [10, 0, 0, 0, 5, 0, 23])
+        #expect(week.today == 23 && week.todayCount == 2)
+        #expect(week.days.first?.date == date(2, 24, hour: 0))
+    }
+
+    @Test("The tallest building is the day with the most spending")
+    func shares() {
+        let week = SpendingWeek(endingOn: date(3, 2), expenses: [expense(50, date(3, 1)), expense(25, date(3, 2))], withBills: true, calendar: calendar)
+        #expect(week.shares == [0, 0, 0, 0, 0, 1, 0.5])
+        #expect(SpendingWeek(endingOn: date(3, 2), expenses: [], withBills: true, calendar: calendar).shares == [0, 0, 0, 0, 0, 0, 0])
+    }
+
+    @Test("A recorded bill is left out when there is a plan, so today agrees with the number")
+    func bills() {
+        let bill = RecurringExpense(title: "Rent", amount: 900, categoryId: UUID(), recurrenceType: .monthly, startDate: date(3, 2, hour: 0))
+        var charge = expense(900, date(3, 2, hour: 0))
+        charge.id = bill.occurrenceExpenseID(for: date(3, 2, hour: 0), calendar: calendar)
+        let all = [charge, expense(40, date(3, 2))]
+        let money = DayMoney(on: date(3, 2), income: 3_000, expenses: all, bills: [bill], calendar: calendar)
+        #expect(SpendingWeek(endingOn: date(3, 2), expenses: all, withBills: false, calendar: calendar).today == money.spent)
+        #expect(SpendingWeek(endingOn: date(3, 2), expenses: all, withBills: true, calendar: calendar).today == 940)
+    }
+}
