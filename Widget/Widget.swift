@@ -30,6 +30,19 @@ private struct WMonthlySalary: Codable {
     let currency: String?
 }
 
+// MARK: - Language
+
+/// The language picked in the app's Settings, or the iPhone's when none is picked.
+private var widgetLanguage: String {
+    UserDefaults(suiteName: appGroupID)?.string(forKey: "appLanguage")
+        ?? Bundle.main.preferredLocalizations.first ?? "en"
+}
+
+private func widgetText(_ key: String) -> String {
+    let bundle = Bundle.main.path(forResource: widgetLanguage, ofType: "lproj").flatMap(Bundle.init(path:)) ?? .main
+    return bundle.localizedString(forKey: key, value: nil, table: nil)
+}
+
 // MARK: - Timeline Entry
 
 struct SmartSpendEntry: TimelineEntry {
@@ -189,7 +202,7 @@ struct SmallWidgetView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            WidgetTopLine(title: "Today", icon: "wallet.pass.fill")
+            WidgetTopLine(title: widgetText("widget_today"), icon: "wallet.pass.fill")
 
             Spacer(minLength: 0)
 
@@ -201,7 +214,7 @@ struct SmallWidgetView: View {
 
             VStack(alignment: .leading, spacing: 6) {
                 WidgetProgressBar(progress: budgetProgress)
-                Text(entry.monthlySalary > 0 ? "\(Int(budgetProgress * 100))% of monthly budget" : "Monthly salary not set")
+                Text(entry.monthlySalary > 0 ? String(format: widgetText("widget_budget_percent"), Int(budgetProgress * 100)) : widgetText("widget_salary_not_set"))
                     .font(.system(size: 11, weight: .medium))
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
@@ -237,15 +250,15 @@ struct MediumWidgetView: View {
             }
 
             HStack(spacing: 12) {
-                WidgetValueBlock(title: "Today", value: widgetAmount(entry.todayTotal, code: entry.currencyCode))
+                WidgetValueBlock(title: widgetText("widget_today"), value: widgetAmount(entry.todayTotal, code: entry.currencyCode))
                 Divider().opacity(0.35)
-                WidgetValueBlock(title: "Month", value: widgetAmount(entry.monthTotal, code: entry.currencyCode))
+                WidgetValueBlock(title: widgetText("widget_month"), value: widgetAmount(entry.monthTotal, code: entry.currencyCode))
             }
 
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 6) {
                     WidgetProgressBar(progress: budgetProgress)
-                    Text(entry.monthlySalary > 0 ? "\(widgetAmount(remaining, code: entry.currencyCode)) left" : "Set monthly salary")
+                    Text(entry.monthlySalary > 0 ? String(format: widgetText("widget_left"), widgetAmount(remaining, code: entry.currencyCode)) : widgetText("widget_set_salary"))
                         .font(.system(size: 11, weight: .medium))
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
@@ -260,6 +273,7 @@ struct MediumWidgetView: View {
                         .background(Color.accentColor, in: Circle())
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel(widgetText("widget_add_expense"))
             }
         }
         .padding(16)
@@ -291,7 +305,7 @@ struct LargeWidgetView: View {
                 }
                 Spacer()
                 Button(intent: OpenAddExpenseIntent()) {
-                    Label("Add", systemImage: "plus")
+                    Label(widgetText("widget_add"), systemImage: "plus")
                         .font(.system(size: 13, weight: .semibold))
                         .labelStyle(.titleAndIcon)
                         .padding(.horizontal, 11)
@@ -303,18 +317,18 @@ struct LargeWidgetView: View {
             }
 
             HStack(spacing: 14) {
-                WidgetValueBlock(title: "Today", value: widgetAmount(entry.todayTotal, code: entry.currencyCode))
+                WidgetValueBlock(title: widgetText("widget_today"), value: widgetAmount(entry.todayTotal, code: entry.currencyCode))
                 Divider().opacity(0.35)
-                WidgetValueBlock(title: "This month", value: widgetAmount(entry.monthTotal, code: entry.currencyCode))
+                WidgetValueBlock(title: widgetText("widget_this_month"), value: widgetAmount(entry.monthTotal, code: entry.currencyCode))
             }
 
             VStack(alignment: .leading, spacing: 7) {
                 HStack {
-                    Text("Budget")
+                    Text(widgetText("widget_budget"))
                         .font(.system(size: 12, weight: .semibold))
                         .foregroundStyle(.secondary)
                     Spacer()
-                    Text(entry.monthlySalary > 0 ? "\(widgetAmount(remaining, code: entry.currencyCode)) left" : "Salary not set")
+                    Text(entry.monthlySalary > 0 ? String(format: widgetText("widget_left"), widgetAmount(remaining, code: entry.currencyCode)) : widgetText("widget_salary_not_set_short"))
                         .font(.system(size: 12, weight: .medium))
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
@@ -324,12 +338,12 @@ struct LargeWidgetView: View {
             }
 
             VStack(alignment: .leading, spacing: 9) {
-                Text("Top categories")
+                Text(widgetText("widget_top_categories"))
                     .font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(.secondary)
 
                 if entry.topCategories.isEmpty {
-                    Text("Add expenses to see trends")
+                    Text(widgetText("widget_no_trends"))
                         .font(.system(size: 13, weight: .medium))
                         .foregroundStyle(.secondary)
                 } else {
@@ -463,7 +477,7 @@ struct AccessoryCircularView: View {
                     Text(compactAmount(entry.todayTotal))
                         .font(.system(size: 11, weight: .bold))
                         .minimumScaleFactor(0.5)
-                    Text("today")
+                    Text(widgetText("widget_today_short"))
                         .font(.system(size: 7))
                 }
             }
@@ -510,7 +524,7 @@ struct AccessoryRectangularView: View {
 
             // Today row
             HStack {
-                Text("Today")
+                Text(widgetText("widget_today"))
                     .font(.system(size: 11))
                     .foregroundStyle(.secondary)
                 Spacer()
@@ -522,7 +536,7 @@ struct AccessoryRectangularView: View {
 
             // Month row
             HStack {
-                Text("Month")
+                Text(widgetText("widget_month"))
                     .font(.system(size: 11))
                     .foregroundStyle(.secondary)
                 Spacer()
@@ -550,7 +564,7 @@ struct AccessoryInlineView: View {
 
     var body: some View {
         Label {
-            Text("Today: \(formatAmount(entry.todayTotal, code: entry.currencyCode))")
+            Text(String(format: widgetText("widget_today_amount"), formatAmount(entry.todayTotal, code: entry.currencyCode)))
         } icon: {
             Image(systemName: "banknote.fill")
         }
@@ -607,14 +621,18 @@ private func currencySymbol(for code: String) -> String {
 
 private func monthYearString() -> String {
     let f = DateFormatter()
-    f.dateFormat = "MMMM yyyy"
-    return f.string(from: Date())
+    f.locale = Locale(identifier: widgetLanguage)
+    f.dateFormat = "LLLL yyyy"
+    let text = f.string(from: Date())
+    return text.prefix(1).uppercased() + text.dropFirst()
 }
 
 private func monthYearShortString() -> String {
     let f = DateFormatter()
-    f.dateFormat = "MMM yyyy"
-    return f.string(from: Date())
+    f.locale = Locale(identifier: widgetLanguage)
+    f.dateFormat = "LLL yyyy"
+    let text = f.string(from: Date())
+    return text.prefix(1).uppercased() + text.dropFirst()
 }
 
 /// The app stores its own icon names; the widget has only SF Symbols.
