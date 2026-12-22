@@ -111,7 +111,7 @@ struct DeletedExpenseRowView: View {
                     .alignmentGuide(.listRowSeparatorLeading) { d in d[.leading] }
                     .font(.body.weight(.medium))
                     .lineLimit(1)
-                Text(category.name + " · " + deletedExpense.date.formatted(date: .abbreviated, time: .omitted))
+                Text(category.name + " · " + deletedExpense.date.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted, locale: .app)))
                     .font(.footnote)
                     .foregroundStyle(NightTheme.secondaryLabel)
                     .lineLimit(1)

@@ -249,7 +249,7 @@ struct RecurringExpenseFormView: View {
         Section {
             if let lastProcessed = stored.lastProcessedDate {
                 LabeledContent("last_processed".localized) {
-                    Text(lastProcessed.formatted(date: .abbreviated, time: .omitted))
+                    Text(lastProcessed.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted, locale: .app)))
                 }
             }
             LabeledContent("next_due".localized) {
@@ -258,7 +258,7 @@ struct RecurringExpenseFormView: View {
                 } else if stored.isExpired {
                     Text("expired".localized)
                 } else {
-                    Text(stored.nextDueDate.formatted(date: .abbreviated, time: .omitted))
+                    Text(stored.nextDueDate.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted, locale: .app)))
                         .foregroundStyle(stored.isOverdue ? RecurringStatusColor.overdue : NightTheme.secondaryLabel)
                 }
             }
@@ -291,7 +291,7 @@ struct RecurringExpenseFormView: View {
             count += 1
             index += 1
         }
-        let since = startDay.formatted(date: .abbreviated, time: .omitted)
+        let since = startDay.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted, locale: .app))
         switch count {
         case 0: return nil
         case 1: return String(format: "recurring_backfill_one_format".localized, since)
@@ -414,7 +414,7 @@ struct RecurrencePreviewView: View {
                         .foregroundStyle(NightTheme.secondaryLabel)
                         .frame(width: 18, alignment: .leading)
 
-                    Text(date.formatted(date: .abbreviated, time: .omitted))
+                    Text(date.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted, locale: .app)))
                         .foregroundStyle(.primary)
 
                     if date == startDay {

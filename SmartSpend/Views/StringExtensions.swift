@@ -654,3 +654,25 @@ extension String {
         String(format: self.localized, locale: Locale(identifier: AppLanguage.current.rawValue), count)
     }
 }
+
+extension Locale {
+    /// The app's language with the iPhone's region and settings. After a language change in the
+    /// app, `Locale.current` keeps the old language until the next launch.
+    static var app: Locale {
+        let current = Locale.current
+        guard current.language.languageCode?.identifier != AppLanguage.current.rawValue else { return current }
+        var parts = Locale.Components(locale: current)
+        parts.languageComponents = Locale.Language.Components(identifier: AppLanguage.current.rawValue)
+        parts.languageComponents.region = current.region
+        return Locale(components: parts)
+    }
+}
+
+extension Calendar {
+    /// Month and weekday names in the app's language.
+    static var app: Calendar {
+        var calendar = Calendar.current
+        calendar.locale = .app
+        return calendar
+    }
+}

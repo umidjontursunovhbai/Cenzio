@@ -189,7 +189,7 @@ struct ExpenseListView: View {
     private var periodTitle: String {
         switch query.period {
         case .all: return "time_period_all".localized
-        case .custom: return ExpenseRangeText.text(from: query.customStart, through: query.customEnd)
+        case .custom: return ExpenseRangeText.text(from: query.customStart, through: query.customEnd, locale: .app)
         default: return query.period.localizedName
         }
     }
@@ -343,7 +343,7 @@ struct ExpenseListView: View {
                     .id(ChipID.period(period.rawValue))
                 }
 
-                chip(query.period == .custom ? ExpenseRangeText.text(from: query.customStart, through: query.customEnd) : "exp_custom_range".localized,
+                chip(query.period == .custom ? ExpenseRangeText.text(from: query.customStart, through: query.customEnd, locale: .app) : "exp_custom_range".localized,
                      systemImage: "calendar",
                      isOn: query.period == .custom) {
                     showingRangePicker = true
@@ -510,7 +510,7 @@ struct ExpenseListView: View {
     /// Big Shoulders day title with the day total.
     private func dayHeader(_ group: ExpenseDayGroup) -> some View {
         HStack(alignment: .lastTextBaseline, spacing: 8) {
-            Text(ExpenseDayGroup.title(for: group.day))
+            Text(ExpenseDayGroup.title(for: group.day, locale: .app))
                 .font(NightTheme.display(21, weight: .semibold, relativeTo: .title3))
                 .foregroundStyle(.primary)
                 .lineLimit(1)
@@ -1088,16 +1088,16 @@ struct CalendarPickerView: View {
     }
     
     private func monthYearString(from date: Date) -> String {
-        date.formatted(.dateTime.month(.wide).year())
+        date.formatted(.dateTime.month(.wide).year().locale(.app))
     }
 
     private func localizedDateString(from date: Date) -> String {
-        date.formatted(date: .abbreviated, time: .omitted)
+        date.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted, locale: .app))
     }
 
     private var weekdaySymbols: [String] {
         let calendar = Calendar.current
-        let symbols = calendar.shortWeekdaySymbols
+        let symbols = Calendar.app.shortWeekdaySymbols
         let firstIndex = max(min(calendar.firstWeekday - 1, symbols.count - 1), 0)
         if firstIndex == 0 { return symbols }
         return Array(symbols[firstIndex...]) + Array(symbols[..<firstIndex])
@@ -1202,7 +1202,7 @@ struct ExpenseFilterSheet: View {
         onPickCustomRange: @escaping (Set<UUID>) -> Void
     ) {
         self.categories = categories
-        self.customRangeText = ExpenseRangeText.text(from: query.customStart, through: query.customEnd)
+        self.customRangeText = ExpenseRangeText.text(from: query.customStart, through: query.customEnd, locale: .app)
         self.onApply = onApply
         self.onPickCustomRange = onPickCustomRange
         self._draftPeriod = State(initialValue: query.period)

@@ -181,7 +181,7 @@ struct BudgetSettingsView: View {
             HStack(spacing: 8) {
                 Text(hasBudgets
                      ? (remaining < 0 ? "budget_over_in_budgets" : "budget_left_in_budgets").localized
-                     : Date().formatted(.dateTime.month(.wide).year()).capitalizedFirst)
+                     : Date().formatted(.dateTime.month(.wide).year().locale(.app)).capitalizedFirst)
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(NightTheme.secondaryLabel)
                     .lineLimit(1)

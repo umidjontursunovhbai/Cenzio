@@ -7,12 +7,6 @@ struct MonthlySalaryView: View {
     @State private var selectedMonth: Int
     @State private var salaryAmount: String = ""
 
-    private static let monthYearFormatter: DateFormatter = {
-        let f = DateFormatter()
-        f.dateFormat = "MMMM yyyy"
-        return f
-    }()
-
     init(year: Int? = nil, month: Int? = nil) {
         let cal = Calendar.current
         let now = Date()
@@ -26,7 +20,7 @@ struct MonthlySalaryView: View {
         var c = DateComponents()
         c.year = selectedYear; c.month = selectedMonth; c.day = 1
         guard let date = Calendar.current.date(from: c) else { return "" }
-        return Self.monthYearFormatter.string(from: date)
+        return date.formatted(.dateTime.month(.wide).year().locale(.app))
     }
 
     private var displayAmount: String {

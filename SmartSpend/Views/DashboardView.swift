@@ -254,7 +254,7 @@ struct DashboardView: View {
 
     private var monthHeader: some View {
         let now = Date()
-        let month = now.formatted(.dateTime.month(.wide))
+        let month = now.formatted(.dateTime.month(.wide).locale(.app))
         let title = month.prefix(1).uppercased() + month.dropFirst()
         let year = String(calendar.component(.year, from: now))
 
@@ -399,7 +399,7 @@ struct DashboardView: View {
         let change = (overview.monthTotal - previous) / previous
         let percent = Int((abs(change) * 100).rounded())
         let lastMonth = calendar.date(byAdding: .month, value: -1, to: Date()) ?? Date()
-        let name = lastMonth.formatted(.dateTime.month(.abbreviated))
+        let name = lastMonth.formatted(.dateTime.month(.abbreviated).locale(.app))
         let text: String
         // more than 5 times last month
         if change > 4 {
@@ -640,7 +640,7 @@ struct DashboardView: View {
                 overview: overview,
                 monthName: monthName(monthStart),
                 previousMonthName: monthName(previousStart),
-                sameDay: sameDate.formatted(.dateTime.day().month(.wide)),
+                sameDay: sameDate.formatted(.dateTime.day().month(.wide).locale(.app)),
                 money: compactMoney,
                 number: compactNumber,
                 categoryName: { dataManager.resolveCategory(id: $0).name }
@@ -787,7 +787,7 @@ struct DashboardView: View {
                             rank: index + 1,
                             icon: category.iconSystemName,
                             title: expense.title,
-                            subtitle: "\(category.name) · \(expense.date.formatted(.dateTime.month(.abbreviated).day()))",
+                            subtitle: "\(category.name) · \(expense.date.formatted(.dateTime.month(.abbreviated).day().locale(.app)))",
                             amount: expense.amount
                         )
                     }
@@ -865,7 +865,7 @@ struct DashboardView: View {
     private var weeklyInsights: [DashboardOverview.WeeklyInsight] {
         overview.weeklyInsights(
             weekdayName: { weekday in
-                let name = calendar.weekdaySymbols[weekday - 1]
+                let name = Calendar.app.weekdaySymbols[weekday - 1]
                 let capitalized = name.prefix(1).uppercased() + name.dropFirst()
                 return String(format: "dash_week_days_format".localized, capitalized)
             },
@@ -949,7 +949,7 @@ struct DashboardView: View {
                 // Sliding text stops at the card's edge and at the bars instead of drawing over them.
                 .mask { Rectangle().padding(.leading, -16).padding(.vertical, -6) }
                 if !typeSize.isAccessibilitySize {
-                    WeekdayBars(bars: weekdayBars(current), lit: current.weekdays, symbols: calendar.veryShortWeekdaySymbols)
+                    WeekdayBars(bars: weekdayBars(current), lit: current.weekdays, symbols: Calendar.app.veryShortWeekdaySymbols)
                         // the bars may reach into the dots' row, so the card keeps its height
                         .frame(height: 36, alignment: .top)
                 }
@@ -1018,7 +1018,7 @@ struct DashboardView: View {
         let projected = max(overview.projectedMonthTotal, spent)
         let forecast = hasMonthSpending && compactNumber(projected) != compactNumber(spent) ? projected : nil
         // as it reads inside a sentence: "December", "dekabr"
-        let month = (history.last?.month ?? Date()).formatted(.dateTime.month(.wide))
+        let month = (history.last?.month ?? Date()).formatted(.dateTime.month(.wide).locale(.app))
         let tail = String(format: (forecast == nil ? "dash_month_in_format" : "dash_month_by_end_format").localized, month)
         let usual = average > 0 ? String(format: "dash_month_usual_format".localized, compactMoney(average)) : ""
         let note = forecast == nil ? usual : "dash_month_pace_note".localized
@@ -1065,8 +1065,8 @@ struct DashboardView: View {
     /// Wide month name, capitalised. `short` gives English "Jun"; other languages keep the wide
     /// name because their short forms read oddly (Uzbek).
     private func monthName(_ date: Date, short: Bool = false) -> String {
-        let abbreviated = short && Locale.current.language.languageCode == .english
-        let name = date.formatted(.dateTime.month(abbreviated ? .abbreviated : .wide))
+        let abbreviated = short && AppLanguage.current == .english
+        let name = date.formatted(.dateTime.month(abbreviated ? .abbreviated : .wide).locale(.app))
         return name.prefix(1).uppercased() + name.dropFirst()
     }
 

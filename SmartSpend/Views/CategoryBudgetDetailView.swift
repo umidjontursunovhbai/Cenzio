@@ -179,7 +179,7 @@ struct CategoryBudgetDetailView: View {
         return VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 12) {
                 IconChip(heroIcon: category.iconSystemName, tint: .primary)
-                Text(Date().formatted(.dateTime.month(.wide)).capitalizedFirst)
+                Text(Date().formatted(.dateTime.month(.wide).locale(.app)).capitalizedFirst)
                     .font(.body.weight(.semibold))
                 Spacer(minLength: 8)
                 if status != .noLimit {
@@ -426,7 +426,7 @@ struct CategoryBudgetDetailView: View {
             .chartYAxis(.hidden)
             .chartXAxis {
                 AxisMarks(values: .stride(by: .month)) { _ in
-                    AxisValueLabel(format: .dateTime.month(.abbreviated), centered: true)
+                    AxisValueLabel(format: .dateTime.month(.abbreviated).locale(.app), centered: true)
                         .foregroundStyle(NightTheme.secondaryLabel)
                 }
             }
@@ -436,7 +436,7 @@ struct CategoryBudgetDetailView: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("budget_last_six_months".localized)
             .accessibilityValue(totals.map {
-                "\($0.month.formatted(.dateTime.month(.wide))): \(CurrencyFormatter.format($0.total, currency: currency))"
+                "\($0.month.formatted(.dateTime.month(.wide).locale(.app))): \(CurrencyFormatter.format($0.total, currency: currency))"
             }.joined(separator: ", "))
         }
     }
