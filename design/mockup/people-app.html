@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cenzio people in the app</title>
+<meta name="claude:search" content="Interactive mockup of new small street people for the Cenzio expense app. One switch changes every place between today's stick figures and the new people: headings, an empty street, the first-run street and the privacy story, in dark and light mode. The people walk, ride, eat and carry bags.">
+<link rel="icon" href="data:,">
+<style>
+@font-face { font-family: Shoulders; src: url("fonts/BigShouldersDisplay.ttf"); font-weight: 100 900; font-display: block; }
+* { box-sizing: border-box; margin: 0; min-width: 0; }
+body { background: #fff; color: #0C2454; font: 400 17px/1.5 -apple-system, system-ui, sans-serif; padding: 48px 24px 88px; -webkit-font-smoothing: antialiased; }
+main { width: 1240px; max-width: 100%; margin: 0 auto; }
+h1, h2 { font-family: Shoulders, sans-serif; } h1 { font-size: 56px; line-height: 1; font-weight: 800; } h2 { font-size: 34px; line-height: 1.1; font-weight: 700; } h3 { font-size: 17px; line-height: 1.3; font-weight: 600; }
+section { margin-top: 72px; scroll-margin-top: 90px; } p { max-width: 62ch; margin-top: 8px; color: #3C4C70; }
+:focus-visible { outline: 3px solid #FF4030; outline-offset: 2px; }
+canvas { display: block; width: 100%; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 20px 0 0; padding: 10px 0; background: #fff; }
+.seg { display: flex; padding: 3px; border-radius: 26px; background: #E3E8F3; } .seg button { min-height: 46px; padding: 0 26px; border: 0; border-radius: 23px; background: none; color: #0C2454; font: 600 18px/1 Shoulders, sans-serif; cursor: pointer; } .seg [aria-pressed="true"] { background: #0C2454; color: #fff; }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 24px; }
+.cast { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 20px; border-radius: 28px; overflow: hidden; } .cast > div { padding: 12px 0 0; } .cast .d { background: #0A0F2C; } .cast .l { background: #E6E7EE; }
+/* pieces of the app, 390 pt wide */
+.app { --bg: #05070D; --card: #171920; --fg: #fff; --soft: #C9D3E0; --line: rgba(238,241,246,.14); --chip: rgba(255,255,255,.09); width: 390px; max-width: 100%; margin: 0 auto; padding: 20px 16px; border-radius: 34px; background: var(--bg); color: var(--fg); overflow: hidden; }
+.app.l { --bg: #E6E7EE; --card: #fff; --fg: #000; --soft: rgba(60,60,67,.8); --line: rgba(0,0,0,.09); --chip: rgba(0,0,0,.05); }
+.app h4 { font: 800 38px/1.1 Shoulders, sans-serif; padding: 0 4px 6px; }
+.head { position: relative; display: flex; align-items: flex-end; gap: 8px; height: 58px; padding: 0 4px 8px; } .head span { font: 600 17px/1.1 Shoulders, sans-serif; color: var(--soft); white-space: nowrap; } .head.big span { font-size: 21px; color: var(--fg); }
+.head canvas { flex: 1; height: 58px; margin: 0 -20px -8px 0; }
+.rows { border-radius: 26px; background: var(--card); } .rows div { display: flex; align-items: center; justify-content: space-between; min-height: 52px; margin: 0 16px; font-size: 17px; } .rows div + div { border-top: 1px solid var(--line); } .rows i { font-style: normal; color: var(--soft); }
+.empty { text-align: center; padding-bottom: 10px; } .empty b { display: block; font: 700 22px/1.2 Shoulders, sans-serif; } .empty canvas { height: 150px; }
+.streets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 24px; margin-top: 24px; } .streets canvas { border-radius: 24px; aspect-ratio: 390 / 210; } .streets h3 { margin-top: 12px; }
+.note { font-size: 15px; }
+@media (max-width: 860px) { body { padding: 28px 16px 64px; } h1 { font-size: 44px; } .two, .streets { grid-template-columns: minmax(0, 1fr); } .cast { grid-template-columns: minmax(0, 1fr); } section { margin-top: 56px; } }
+</style>
+</head>
+<body>
+<main>
+<h1>The same people in the app</h1>
+<p>The app still shows the old stick people. Here they become the people from your new widgets. The switch changes everything on this page.</p>
+<div class="bar"><div class="seg" role="group" aria-label="Which people"><button type="button" data-mode="old" aria-pressed="false">Now</button><button type="button" data-mode="new" aria-pressed="true">New</button></div></div>
+<div class="cast"><div class="d"><canvas data-draw="cast" data-dark height="230" aria-label="Walker, shopper, person with a bun and cyclist in dark mode"></canvas></div><div class="l"><canvas data-draw="cast" height="230" aria-label="The same people in light mode"></canvas></div></div>
+<p class="note">The knees and elbows bend, the arms swing against the legs, and the foot on the ground does not slide. Enlarged about 3 times.</p>
+
+<section><h2>On the headings</h2>
+<p>Each person stays where it is today. They grow from 22 to 30 points, so the hands and bags can be seen. The rows below do not move.</p>
+<div class="two" id="heads"></div></section>
+
+<section><h2>First open</h2>
+<p>The onboarding street is always at night, so the people use their night colors. The city behind them does not change; it is drawn simply here.</p>
+<div class="streets" id="first"></div></section>
+
+<section><h2>Privacy page story</h2>
+<p>The person buys lunch and takes the bag home. The seller is a new person too. The taxi ride, the cloud and the records stay as they are now and are not shown here.</p>
+<div class="two"><canvas data-draw="stall" data-dark style="border-radius:24px;aspect-ratio:2/1" aria-label="Buying lunch at a stall, dark mode"></canvas><canvas data-draw="stall" style="border-radius:24px;aspect-ratio:2/1" aria-label="Buying lunch at a stall, light mode"></canvas></div></section>
+</main>
+<script src="people-cast.js"></script>
+<script>
+{
+const $ = q => [...document.querySelectorAll(q)], C = Cast, calm = matchMedia('(prefers-reduced-motion: reduce)');
+let mode = 'new';
+const lane = (fig, reach, extra = '') => `<canvas data-draw="lane" data-fig="${fig}" data-reach="${reach}" ${extra} aria-hidden="true"></canvas>`;
+const screen = dark => { const d = dark ? 'data-dark' : ''; return `<div><div class="app ${dark ? '' : 'l'}">
+  <h4>Settings</h4>
+  <div class="head"><span>Money</span>${lane('cyclist', .55, d + ' data-lamp')}</div><div class="rows"><div>Currency<i>UZS</i></div><div>Monthly income<i>14 000 000</i></div></div>
+  <div class="head"><span>Your data</span>${lane('snacker', .45, d)}</div><div class="rows"><div>iCloud sync<i>On</i></div><div>Export<i>CSV</i></div></div>
+  <div class="head big"><span>Where it goes</span>${lane('shopper', 0, d)}</div><div class="rows"><div>Food<i>1 240 000</i></div><div>Transport<i>386 000</i></div></div>
+  <div class="head"><span>Expense details</span>${lane('walker', 0, d)}</div><div class="rows"><div>Title<i>Taxi</i></div><div>Amount<i>28 000</i></div></div>
+  <div class="empty"><canvas data-draw="empty" ${d} aria-hidden="true"></canvas><b>No recurring expenses</b></div>
+</div></div>`; };
+document.getElementById('heads').innerHTML = screen(true) + screen(false);
+document.getElementById('first').innerHTML = [['movie', 'Welcome: the viewer with popcorn'], ['ride', 'Add: walking to the taxi'], ['bite', 'Voice: eating on the way'], ['shops', 'Smart: home with two bags']].map(([k, t]) => `<div><canvas data-draw="${k}" data-dark aria-label="${t}"></canvas><h3>${t}</h3></div>`).join('');
+
+// one person or cyclist, feet at x, y; k is the size of a new person, old ones keep their own size
+const put = (g, x, y, k, dir, f) => { g.save(); g.translate(x, y); g.scale(k * dir, k); f(); g.restore(); };
+function figure(g, fig, x, y, o) { // o: k, old (scale), dir, walked in points or null, t, dark
+  const dir = o.dir || 1, c = C.COLORS[o.dark ? 'dark' : 'light'], ink = o.ink || (o.dark ? '#EEF1F6' : '#05070D');
+  if (mode === 'old') return put(g, x, y, o.old, dir, () => { const ph = o.walked == null ? 0 : o.t * 6.5; fig === 'cyclist' ? C.Old.cyclist(g, ink, ph) : C.Old.person(g, ink, { walk: o.walked != null, ph: fig === 'snacker' && o.walked == null ? 3.5 : ph, eat: fig === 'snacker', bags: fig === 'shopper' }); });
+  const walked = o.walked == null ? null : o.walked / o.k;
+  put(g, x, y, o.k, dir, () => fig === 'cyclist' ? C.cyclist(g, c, walked) : C.person(g, c, { walked, t: o.t, eat: fig === 'snacker', bags: fig === 'shopper' ? 2 : 0, coat: fig === 'shopper' }));
+}
+const lamp = (g, x, y, dark, k, old) => put(g, x, y, mode === 'old' ? old : k, 1, () => mode === 'old' ? C.Old.lamp(g, dark ? '#EEF1F6' : '#05070D') : C.lamp(g, C.COLORS[dark ? 'dark' : 'light'].metal));
+/* there and back with short stops; the turn is quick, not a jump. Returns x, direction, points walked or null */
+function pace(t, room, speed, stop = .9) {
+  const leg = room / speed, u = t % (2 * (leg + stop)), back = u >= leg + stop, v = back ? u - leg - stop : u, go = Math.min(1, v / leg), turn = Math.min(1, Math.max(0, (v - leg - stop + .24) / .24)), face = Math.cos(turn * Math.PI);
+  return [back ? room * (1 - go) : room * go, (back ? -1 : 1) * (Math.abs(face) < .15 ? .15 : face), v < leg ? go * room : null];
+}
+/* the city at night, simplified */
+function city(g, w, h, shift = 0) {
+  const sky = g.createLinearGradient(0, 0, 0, h); sky.addColorStop(0, '#0A1024'); sky.addColorStop(1, '#2A2A4E'); g.fillStyle = sky; g.fillRect(0, 0, w, h);
+  const ground = h - 26, hs = [96, 132, 74, 150, 108, 88, 140, 66]; let x = -14 - shift;
+  hs.forEach((b, i) => { const bw = 44 + (i * 17) % 16; g.fillStyle = i % 2 ? '#1A2140' : '#141A33'; g.fillRect(x, ground - b, bw, b); for (let r = 0; r * 15 + 12 < b - 44; r++) for (let c = 0; c < 3; c++) if ((i * 7 + r * 5 + c * 3) % 4) { g.fillStyle = (i * 5 + r * 3 + c) % 3 ? 'rgba(255,200,120,.8)' : 'rgba(120,140,200,.25)'; g.fillRect(x + 8 + c * 12, ground - b + 10 + r * 15, 6, 8); } x += bw + 4; });
+  const glow = g.createLinearGradient(0, ground - 40, 0, ground); glow.addColorStop(0, 'rgba(255,200,120,0)'); glow.addColorStop(1, 'rgba(255,200,120,.2)'); g.fillStyle = glow; g.fillRect(0, ground - 40, w, 40);
+  g.fillStyle = '#070A16'; g.fillRect(0, ground, w, 26); g.fillStyle = 'rgba(238,241,246,.25)'; g.fillRect(0, ground, w, 1); return ground;
+}
+const NIGHT = { dark: true, ink: '#05070D' };
+const DRAW = {
+  cast(g, w, h, t, dark) {
+    const k = Math.min(3.1, w / 190), y = h - 26, at = [.13, .37, .59, .84], old = k * 1.75;
+    g.fillStyle = dark ? 'rgba(238,241,246,.2)' : 'rgba(5,7,13,.2)'; g.fillRect(0, y, w, 1);
+    ['walker', 'shopper', 'snacker', 'cyclist'].forEach((f, i) => figure(g, f, w * at[i], y, { k, old, dark, t, walked: t * (f === 'cyclist' ? 30 : 17) * k }));
+  },
+  lane(g, w, h, t, dark, e) {
+    const fig = e.dataset.fig, y = h - 9, bike = fig === 'cyclist', reach = +e.dataset.reach, isNew = mode === 'new', k = 30 / 49, half = isNew ? (bike ? 19 : 9) * k : bike ? 11 : 7;
+    let end = reach * 390 - (390 - 16 - w - 4);
+    if ('lamp' in e.dataset) lamp(g, end - 6, y, dark, .8, 1);
+    if (!reach) { const s = 1.2, a = calm.matches ? 1 : Math.min(1, t / s), x = 40 * (1 - (1 - a) ** 3); return figure(g, fig, half + x, y, { k, old: 22 / 27, dark, t, walked: a < 1 ? x : null }); }
+    const [x, dir, walked] = pace(t, Math.max(20, end - half * 2 - ('lamp' in e.dataset ? 14 : 0)), bike ? 26 : 14); figure(g, fig, half + x, y, { k, old: 22 / 27, dir: mode === 'old' ? Math.sign(dir) : dir, dark, t, walked });
+  },
+  empty(g, w, h, t, dark) {
+    const x0 = w / 2 - 95, y = 128; g.fillStyle = dark ? '#171C2B' : '#C9CDDA'; g.beginPath(); g.roundRect(x0 + 64, y - 96, 56, 96, [3, 3, 0, 0]); g.fill();
+    g.fillStyle = dark ? '#2A3350' : '#E6E7EE'; for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) g.fillRect(x0 + 74 + c * 14, y - 84 + r * 20, 9, 12);
+    g.fillStyle = dark ? 'rgba(238,241,246,.2)' : 'rgba(5,7,13,.2)'; g.fillRect(x0, y, 190, 1);
+    lamp(g, x0 + 146, y, dark, 1.2, 1.7); const [x, dir, walked] = pace(t, 146, 24, 1.3); figure(g, 'cyclist', x0 + 22 + x, y, { k: 30 / 49, old: 22 / 27, dir: mode === 'old' ? Math.sign(dir) : dir, dark, t, walked });
+  },
+  movie(g, w, h, t) {
+    const s = w / 390, H = h / s; g.scale(s, s); const y = city(g, 390, H), c = [[70, 130, 210], [230, 150, 70], [90, 190, 175], [210, 90, 110]][Math.floor(t / 1.8) % 4];
+    g.fillStyle = '#05070D'; g.fillRect(148, y - 142, 94, 52); g.fillStyle = `rgb(${c})`; g.fillRect(151, y - 139, 88, 46); g.fillStyle = `rgb(${c.map(v => Math.min(255, v * 1.4))})`; g.fillRect(151, y - 112, 88, 19);
+    const l = g.createLinearGradient(0, y - 90, 0, y); l.addColorStop(0, `rgba(${c},.3)`); l.addColorStop(1, `rgba(${c},0)`); g.fillStyle = l; g.beginPath(); g.moveTo(151, y - 90); g.lineTo(239, y - 90); g.lineTo(268, y); g.lineTo(122, y); g.fill();
+    put(g, 194, y, mode === 'old' ? 1.2 : 1.15, 1, () => mode === 'old' ? C.Old.viewer(g, '#05070D') : C.viewer(g, C.COLORS.dark, t));
+  },
+  ride(g, w, h, t) {
+    const s = w / 390; g.scale(s, s); const y = city(g, 390, h / s, 30), L = calm.matches ? 1.2 : t % 6.4; let x = L < 1.6 ? -120 + 250 * (1 - (1 - L / 1.6) ** 3) : 130; if (L > 2.9) { const k = Math.min(1, (L - 2.9) / 1.5); x = 130 + 420 * k * k; }
+    const from = 268, px = Math.max(178, from - 44 * L); g.save(); g.globalAlpha = Math.max(0, Math.min(1, L / .35, 1 - (L - 2.1) / .3)); if (L < 2.4) figure(g, 'walker', px, y, { ...NIGHT, k: .78, old: 1.2, dir: -1, t, walked: px > 178 ? from - px : null }); g.restore();
+    put(g, x, y, 1, 1, () => mode === 'old' ? C.Old.taxi(g) : C.taxi(g, x));
+  },
+  bite(g, w, h, t) { const s = w / 390; g.scale(s, s); const y = city(g, 390, h / s, 14), d = t * 22 + 150; figure(g, 'snacker', d % 450 - 30, y, { ...NIGHT, k: .78, old: 1.2, t, walked: d }); },
+  shops(g, w, h, t) { const s = w / 390; g.scale(s, s); const y = city(g, 390, h / s, 44), d = t * 20 + 160; figure(g, 'shopper', 420 - d % 450, y, { ...NIGHT, k: .78, old: 1.2, dir: -1, t, walked: d }); },
+  stall(g, w, h, t, dark) {
+    const s = w / 260, y = h / s - 18, c = C.COLORS[dark ? 'dark' : 'light'], ink = dark ? '#EEF1F6' : '#05070D', isOld = mode === 'old'; g.scale(s, s);
+    g.fillStyle = dark ? '#0B0F1C' : '#E6E7EE'; g.fillRect(0, 0, 260, y + 18); g.fillStyle = dark ? '#171C2B' : '#C3C8D7'; g.fillRect(24, y - 86, 58, 86); g.fillStyle = '#FFC878'; for (const [a, b] of [[34, 74], [62, 56], [34, 38]]) g.fillRect(a, y - b, 10, 10); g.fillStyle = dark ? '#2A3350' : '#E6E7EE'; for (const [a, b] of [[62, 74], [34, 56], [62, 38]]) g.fillRect(a, y - b, 10, 10); g.fillStyle = dark ? '#060910' : '#3C4358'; g.fillRect(47, y - 20, 13, 20);
+    const L = calm.matches ? 3.6 : t % 9, way = 104, go = k => k < .5 ? 2 * k * k : 1 - 2 * (1 - k) ** 2, a = Math.min(1, L / 3), b = Math.min(1, Math.max(0, (L - 5) / 3)), hand = C.ease(Math.max(0, Math.min(1, (L - 3.1) / .5) - Math.max(0, Math.min(1, (L - 4.300) / .5)))), got = L > 3.9;
+    const pole = dark ? '#8A94A8' : '#5B6379', sx = 196;
+    // the seller, then the stall in front
+    put(g, sx + 2, y, isOld ? 1 : .8, -1, () => isOld ? C.Old.person(g, ink, {}) : C.person(g, c, { t, coat: 1, reach: hand * .95, bags: L > 3.1 && !got ? 1 : 0 }));
+    g.fillStyle = pole; g.fillRect(sx - 20, y - 48, 1.8, 48); g.fillRect(sx + 22, y - 48, 1.8, 48); g.fillStyle = dark ? '#2A3350' : '#5F6880'; g.fillRect(sx - 22, y - 15, 48, 15); g.fillStyle = '#FFC878'; g.fillRect(sx - 14, y - 11, 32, 1.6);
+    for (let i = 0; i < 7; i++) { g.fillStyle = i % 2 ? '#F6EDDD' : '#FF6242'; g.beginPath(); g.roundRect(sx - 24 + i * 7.5, y - 54, 7.5, 9, [0, 0, 3, 3]); g.fill(); }
+    const d = L < 5 ? way * go(a) : way * go(b), x = L < 5 ? 53 + d : 53 + way - d, moving = L < 3 || (L > 5 && L < 8), dir = L > 4.900 ? -1 : 1;
+    g.globalAlpha = Math.max(0, Math.min(1, L / .4, (8.300 - L) / .4));
+    if (isOld) put(g, x, y, 1, dir, () => C.Old.person(g, ink, { walk: moving, ph: d / 3.4, bags: got })); else put(g, x, y, .8, dir, () => C.person(g, c, { walked: moving ? d / .8 : null, t, reach: hand, bags: got ? 1 : 0 }));
+    g.globalAlpha = 1; g.fillStyle = dark ? 'rgba(238,241,246,.22)' : 'rgba(5,7,13,.22)'; g.fillRect(0, y, 260, 1);
+  }
+};
+const seen = new Set(), all = $('canvas[data-draw]'); let t0 = performance.now(), last = 0, frozen = null;
+function paint(e, t) {
+  const w = e.clientWidth, h = e.clientHeight, k = Math.max(2, devicePixelRatio || 1); if (!w) return; if (e.width !== Math.round(w * k)) { e.width = Math.round(w * k); e.height = Math.round(h * k); }
+  const g = e.getContext('2d'); g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, w, h); DRAW[e.dataset.draw](g, w, h, t, 'dark' in e.dataset, e);
+}
+$('canvas[height]').forEach(e => { e.style.height = e.getAttribute('height') + 'px'; });
+const paintAll = () => all.forEach(e => paint(e, frozen ?? (calm.matches ? 0 : (performance.now() - t0) / 1000)));
+function tick(now) { if (frozen == null && !calm.matches && now - last > 30) { last = now; seen.forEach(e => paint(e, Math.max(0, now - t0) / 1000)); } requestAnimationFrame(tick); }
+const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)), { rootMargin: '80px' }); all.forEach(e => io.observe(e));
+const ro = new ResizeObserver(paintAll); ro.observe(document.querySelector('main'));
+$('[data-mode]').forEach(b => b.addEventListener('click', () => { mode = b.dataset.mode; t0 = performance.now(); last = 0; $('[data-mode]').forEach(x => x.setAttribute('aria-pressed', x === b)); paintAll(); }));
+window.shot = (m, t) => { mode = m; frozen = t; paintAll(); }; // for still pictures: stops at t seconds
+requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>

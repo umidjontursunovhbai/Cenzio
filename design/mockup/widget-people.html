@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cenzio widgets</title>
+<meta name="claude:search" content="Interactive mockup of the Cenzio expense tracker widgets for the iPhone Home Screen and Lock Screen, in dark and light mode. Small stick people from the app stand under a sun that goes down as today's money is spent. One tap on a widget tile adds a usual expense.">
+<link rel="icon" href="data:,">
+<style>
+@font-face { font-family: Jost; src: url("ideas/jost.woff2"); font-weight: 100 900; font-display: block; }
+* { box-sizing: border-box; margin: 0; }
+body { background: #fff; color: #0C2454; font: 400 18px/1.45 Jost, system-ui, sans-serif; padding: 56px 24px 88px; -webkit-font-smoothing: antialiased; }
+main { width: 1240px; max-width: 100%; margin: 0 auto; }
+h1 { font-size: 46px; line-height: 1.05; font-weight: 600; letter-spacing: -.02em; }
+h2 { font-size: 30px; line-height: 1.15; font-weight: 600; }
+section { margin-top: 72px; }
+section p, .lead { max-width: 60ch; margin-top: 8px; color: #3C4C70; }
+.panels { display: flex; flex-wrap: wrap; gap: 20px; margin-top: 24px; }
+.panel { flex: 1 1 606px; border-radius: 32px; padding: 28px 24px; display: flex; flex-wrap: wrap; gap: 24px; justify-content: center; align-items: flex-start; }
+.dark { --back: #20222A; --page: #F1F3F8; --sky: #1C2358; --sun: #FF6242; --ground: #0A0F2C; --ink: #F1F3F8; --text: #fff; --soft: #B9C2E0; --tile: #1C2358; --on: #fff; --onfg: #0A0F2C; }
+.light { --back: #E6E8ED; --page: #0C2454; --sky: #FFCDBC; --sun: #FF4030; --ground: #123E8C; --ink: #0C2454; --text: #fff; --soft: #D3DEF6; --tile: #FFCDBC; --on: #fff; --onfg: #123E8C; }
+.hill.dark { --sky: #0A2A1D; --sun: #FF8A3D; --ground: #0A2A1D; --ink: #F0FAF4; --soft: #A9D3BD; --tile: #14513A; --on: #2FB879; --onfg: #06331F; --hill: #2FB879; --next: #14513A; }
+.hill.light { --sky: #D5F1E0; --sun: #E8590C; --ground: #D5F1E0; --ink: #06331F; --text: #06331F; --soft: #28573F; --tile: #A9DDBF; --on: #0E6B45; --onfg: #fff; --hill: #0E6B45; --next: #A9DDBF; }
+.week.dark { --sky: #17130A; --sun: #FF5A3C; --ground: #17130A; --ink: #FFC91F; --soft: #D9C58C; --tile: #3A3013; --on: #FFC91F; --onfg: #17130A; }
+.week.light { --sky: #FFC91F; --sun: #D6261A; --ground: #FFC91F; --ink: #17130A; --text: #17130A; --soft: #4A3B0C; --tile: #17130A; --tileink: #FFC91F; --on: #17130A; --onfg: #FFC91F; }
+.panel, .phone { background: var(--back); }
+
+.w { position: relative; overflow: hidden; border-radius: 24px; background: linear-gradient(var(--sky) 50%, var(--ground) 50%); color: var(--text); font-size: 14px; line-height: 18px; flex: none; text-align: left; }
+.s { width: 170px; height: 170px; } .m { width: 364px; height: 170px; } .l { width: 364px; height: 382px; } .w.l { background: linear-gradient(var(--sky) 30%, var(--ground) 30%); }
+.w svg { display: block; color: var(--ink); }
+.scene { background: var(--sky); } .q { background: var(--ground); }
+.sun { fill: var(--sun); transition: transform .9s cubic-bezier(.2,.8,.2,1); }
+.lamp { transition: opacity .5s; }
+.k { color: var(--soft); white-space: nowrap; }
+.n { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; letter-spacing: -.01em; }
+.n28 { font-size: 28px; line-height: 32px; } .n20 { font-size: 20px; line-height: 24px; } .n36 { font-size: 36px; line-height: 40px; }
+.at { position: absolute; }
+.add { position: absolute; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--on); color: var(--onfg); display: grid; place-items: center; cursor: pointer; }
+.add svg, .tile .plus { width: 20px; height: 20px; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; color: inherit; }
+
+.tiles { align-items: start; position: absolute; left: 16px; right: 16px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.tile { display: flex; flex-direction: column; align-items: stretch; border: 0; padding: 0; background: none; color: var(--text); font: inherit; line-height: 17px; text-align: left; cursor: pointer; }
+.tile .pic { display: grid; place-items: end center; height: 62px; border-radius: 12px; background: var(--tile); overflow: hidden; margin-bottom: 6px; position: relative; } .tile .pic > svg { color: var(--tileink, var(--ink)); }
+.tile .pic.mid { place-items: center; }
+.tile .pic .plus { color: var(--tileink, var(--ink)); width: 26px; height: 26px; }
+.tile span { display: block; white-space: nowrap; } .tile .n { font-size: 15px; }
+.tile .done { position: absolute; inset: 0; display: grid; place-items: center; background: var(--sun); opacity: 0; transition: opacity .25s; }
+.tile .done svg { width: 28px; height: 28px; stroke: #fff; stroke-width: 3; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.tile[aria-pressed="true"] .done { opacity: 1; }
+:focus-visible { outline: 3px solid var(--sun, #FF4030); outline-offset: 2px; }
+
+.phones { display: flex; flex-wrap: wrap; justify-content: center; gap: 40px 72px; margin-top: 40px; }
+.phone { width: 430px; height: 780px; border-radius: 56px; padding: 74px 33px 0; position: relative; color: var(--page); overflow: hidden; }
+.bar { position: absolute; top: 20px; left: 48px; right: 40px; display: flex; justify-content: space-between; align-items: center; font: 600 17px/1 -apple-system, system-ui, sans-serif; }
+.batt { width: 25px; height: 12px; border: 1.5px solid currentColor; border-radius: 4px; padding: 1.5px; } .batt i { display: block; height: 100%; width: 80%; background: currentColor; border-radius: 1.5px; }
+.home { display: grid; grid-template-columns: 170px 170px; gap: 4px 24px; }
+.slot { display: grid; justify-items: center; } .slot.wide { grid-column: 1 / -1; }
+.name { font: 400 12px/24px -apple-system, system-ui, sans-serif; }
+.apps { display: grid; grid-template-columns: 64px 64px; justify-content: space-between; align-content: space-between; height: 170px; padding: 0 9px; }
+.apps.row { grid-column: 1 / -1; grid-template-columns: repeat(4, 64px); height: auto; margin-top: 10px; }
+.apps i { width: 64px; height: 64px; border-radius: 15px; background: currentColor; opacity: .12; }
+figcaption { font-size: 16px; margin-top: 12px; color: #3C4C70; }
+
+.lock { height: 380px; padding-top: 58px; color: #fff; text-align: center; }
+.lock.dark { background: #0A0F2C; } .lock.light { background: #3E63A8; }
+.lock svg { display: block; color: #fff; }
+.inline { display: flex; justify-content: center; align-items: center; gap: 6px; font: 600 17px/26px -apple-system, system-ui, sans-serif; }
+.clock { font: 600 104px/1 -apple-system, system-ui, sans-serif; letter-spacing: -.03em; margin: 2px 0 20px; }
+.acc { display: flex; justify-content: center; gap: 14px; }
+.rect { width: 172px; height: 76px; display: flex; align-items: center; gap: 12px; text-align: left; font-size: 15px; line-height: 18px; }
+.circ { width: 76px; height: 76px; border-radius: 50%; background: rgba(0,0,0,.22); display: grid; justify-items: center; align-content: center; gap: 3px; font-size: 16px; line-height: 17px; }
+.states { display: grid; grid-template-columns: repeat(auto-fill, 170px); gap: 28px 24px; margin-top: 24px; max-width: 970px; } .future { fill: var(--next); } .past { fill: var(--hill); } .day { font-size: 12px; fill: var(--soft); text-anchor: middle; } .now { color: var(--sun); } .grow { transition: transform .7s cubic-bezier(.2,.8,.2,1); }
+.states figcaption { width: 170px; line-height: 20px; }
+@media (max-width: 700px) { body { padding: 32px 0 64px; } main > .lead, h1, h2, section p { margin-left: 16px; margin-right: 16px; } .panel { border-radius: 0; padding: 24px 0; flex-basis: 100%; } .states { justify-content: center; } }
+@media (max-width: 429px) { .phone { zoom: .87; } .panel .w { zoom: .97; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Three widget designs with our people</h1>
+  <p class="lead">Each one is a separate design. Tap Taxi, Lunch or Groceries: one tap saves a usual expense without opening the app, a second tap takes it back. Amounts are sample data.</p>
+  <section><h2>1. The sun</h2><p>How much can I still spend today? The sun is today’s money. It goes down as you spend, and when it is gone, today’s money is gone.</p><div class="phones" data-p="sun"></div></section>
+  <section><h2>2. The hill</h2><p>Will my money last until the month ends? The hill is the money left this month. You walk down it day by day, and the pale part shows where you will be if you keep spending the same way.</p><div class="phones" data-p="hill"></div></section>
+  <section><h2>3. The week</h2><p>Which days cost me the most? Seven people are the last seven days. The more you spent, the taller the person. Today is red and grows when you add an expense.</p><div class="phones" data-p="week"></div></section>
+  <section><h2>The rest of the sun set</h2><p>The other two designs get the same set once you choose. First, the next bills: what is coming and when.</p><div class="panels" data-k="bills"></div></section>
+  <section><h2>Large</h2><p>Today’s money, one tap and the next bill.</p><div class="panels" data-k="large"></div></section>
+  <section><h2>Lock Screen</h2><div class="phones" id="lock"></div></section>
+  <section><h2>How a day goes</h2><div class="states" id="states"></div></section>
+</main>
+<script>
+// Sample: 14 000 000 income, 6 216 000 spent before today, two bills to come, 10 days left with today.
+const LEFT = 14000000 - 6216000, BILLS = [['Internet', 99000, 24, 'in 2 days'], ['Electricity', 120000, 27, 'in 5 days']];
+const PLAN = (LEFT - 219000) / 10, BEFORE = 84000;
+const USUAL = [['Taxi', 28000], ['Lunch', 45000], ['Groceries', 180000]];
+const taps = new Set();
+const num = v => String(Math.round(v)).replace(/\B(?=(\d{3})+$)/g, '\u00A0');
+const spent = () => BEFORE + [...taps].reduce((s, i) => s + USUAL[i][1], 0);
+
+/* ---- the app's own people (StreetCast.swift), same measures */
+const ln = (a, b, c, d, w, col = 'currentColor') => `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`;
+const dot = (x, y, r, f = 'currentColor') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
+function person(o = {}) {
+  const sw = o.walk ? .5 : o.stand ? .16 : 0; let g = '';
+  for (const a of [sw, -sw]) g += ln(0, -10, Math.sin(a) * 10, -10 + Math.cos(a) * 10, 2.6);
+  g += ln(0, -11, 0, -18.5, 4.6) + dot(.6, -22.4, 3);
+  if (o.bags) for (const [x, c] of [[2.5, '#B48A5A'], [-2, '#8F6C45']]) g += ln(0, -17.5, x, -11, 2) + `<rect x="${x - 3}" y="-11" width="6" height="7" fill="${c}"/><path d="M${x - 1.8} -11a1.8 1.8 0 0 1 3.6 0" fill="none" stroke="${c}"/>`;
+  else if (o.eat) g += ln(.5, -17.5, 3.9, -18.6, 2) + `<ellipse cx="5.6" cy="-19.3" rx="2.4" ry="1.6" transform="rotate(-23 5.6 -19.3)" fill="#D99A4A"/>` + ln(0, -17.5, -2.6, -11, 2);
+  else for (const a of [-sw, sw]) g += ln(0, -17.5, Math.sin(a) * 6, -11, 2);
+  return g;
+}
+const cyclist = () => [-7, 7].map(x => `<circle cx="${x}" cy="-4.5" r="4.3" fill="none" stroke="currentColor" stroke-width="1.4"/>`).join('') +
+  [[-7, -4.5, -1, -4.5, 1.4], [-1, -4.5, 4, -11, 1.4], [-1, -4.5, -3, -12, 1.4], [4, -11, 7, -4.5, 1.4], [-4.5, -12, -1.5, -12, 1.6], [-2, -12, 1, -19, 4.4], [.5, -17.5, 5, -12, 2], [-2, -12, 0, -6, 2.4], [0, -6, -1, -4.5, 2.4]].map(f => ln(...f)).join('') + dot(2.2, -22.6, 3);
+const taxi = () => `<rect y="-13" width="46" height="9" rx="3" fill="#F2C230"/><path d="M10 -13L15 -20H31L37 -13Z" fill="#F2C230"/><path d="M13 -13.5L16.5 -18.5H22.5V-13.5ZM24 -13.5V-18.5H30L34 -13.5Z" fill="#1A2440"/><rect x="19" y="-23" width="9" height="3" fill="#FFF1C4"/><rect x="43" y="-11" width="3" height="2.4" fill="#FFF6D8"/><rect y="-11" width="2" height="2.4" fill="#FF5C48"/>` + [10, 36].map(x => `<circle cx="${x}" cy="-3.6" r="3.6" fill="#101833" stroke="#5A678F" stroke-width=".8"/>`).join('');
+const lamp = () => dot(5, -31, 11, 'rgba(255,184,77,.45)') + ln(0, 0, 0, -34, 1.8) + ln(0, -34, 5, -34, 1.6) + '<rect x="2.5" y="-33" width="5" height="2.6" rx="1" fill="#FFB84D"/>';
+const put = (g, x, y, k = 1, flip) => `<g transform="translate(${x} ${y}) scale(${flip ? -k : k} ${k})">${g}</g>`;
+const man = (o, x, y, k) => put(person(o), x, y - 1.3 * k, k), bike = (x, y, k) => put(cyclist(), x, y - .5 * k, k);
+const sign = (day, x, y) => ln(x, y, x, y - 30, 2.4) + `<rect x="${x - 17}" y="${y - 58}" width="34" height="30" rx="6" fill="currentColor"/><text x="${x}" y="${y - 37}" text-anchor="middle" font-size="19" font-weight="600" fill="var(--sky)">${day}</text>`;
+
+/* sky with the sun: share 1 = high, 0 = below the ground line */
+const sunAt = (share, h, r) => (r + 12) + (1 - Math.max(0, Math.min(1, share))) * (h - 12);
+const scene = (w, h, r, sx, inner, share) => `<div class="scene"><svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true">${share === null ? '' : `<circle class="sun" data-h="${h}" data-r="${r}" cx="${sx}" cy="0" r="${r}" style="transform:translateY(${sunAt(share ?? 1, h, r)}px)"/>`}${inner}</svg></div>`;
+const plus = '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 3v14M3 10h14"/></svg>';
+const add = (x, y) => `<button class="add" style="right:${x}px;top:${y}px" aria-label="Add expense">${plus}</button>`;
+const at = (x, y, html) => `<div class="at" style="left:${x}px;top:${y}px">${html}</div>`;
+const label = '<div class="k" data-label></div>', today = c => `<div class="n ${c}" data-left></div>`;
+
+const todayS = () => `<div class="w s">${scene(170, 98, 28, 126, man({ walk: 1 }, 28, 98, 1.9))}${at(16, 108, label + today('n28'))}</div>`;
+const todayM = () => `<div class="w m">${scene(364, 98, 30, 318, man({ walk: 1 }, 28, 98, 1.9) + man({ bags: 1, walk: 1 }, 76, 98, 1.9))}${at(16, 108, label + today('n28'))}${at(168, 108, '<div class="k">Spent today</div><div class="n n28" data-spent></div>')}${add(16, 112)}</div>`;
+
+const PICS = [put(taxi(), 4, 61, 1.5), man({ eat: 1, stand: 1 }, 36, 62, 1.8), man({ bags: 1, stand: 1 }, 38.5, 62, 1.8)];
+const tiles = y => `<div class="tiles" style="top:${y}px">${USUAL.map(([n, v], i) => `<button class="tile" data-tap="${i}" aria-pressed="false" aria-label="Add ${n}, ${v} so’m"><div class="pic"><svg width="77" height="62" viewBox="0 0 77 62" aria-hidden="true">${PICS[i]}</svg><div class="done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div></div><span>${n}</span><span class="n">${num(v)}</span></button>`).join('')}<button class="tile" aria-label="Other expense"><div class="pic mid"><svg class="plus" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 3v14M3 10h14"/></svg></div><span>Other</span></button></div>`;
+const quickM = (head = label + today('n20')) => `<div class="w m q"><div class="at" style="left:16px;right:16px;top:15px;display:flex;justify-content:space-between;align-items:baseline">${head}</div>${tiles(50)}</div>`;
+
+const billS = () => { const [n, v, d, w] = BILLS[0]; return `<div class="w s">${scene(170, 98, 28, 0, bike(38, 98, 1.9) + sign(d, 137, 98), null)}${at(16, 108, `<div class="k">${n}, ${w}</div><div class="n n28">${num(v)}</div>`)}</div>`; };
+const billM = () => `<div class="w m">${scene(364, 84, 28, 0, bike(38, 84, 1.9) + BILLS.map((b, i) => sign(b[2], [150, 266][i], 84)).join(''), null)}${at(16, 94, '<div class="k">Still to pay</div><div class="n n20">219\u00A0000</div>')}${BILLS.map(([n, v, , w], i) => at([133, 249][i], 94, `<div class="k">${n}</div><div class="n n20">${num(v)}</div><div class="k">${w}</div>`)).join('')}</div>`;
+
+const large = () => `<div class="w l">${scene(364, 132, 38, 310, man({ walk: 1 }, 30, 132, 2.2) + man({ bags: 1, walk: 1 }, 86, 132, 2.2))}${at(16, 146, label + today('n36'))}${tiles(224)}<div class="at" style="left:16px;right:16px;top:348px;display:flex;justify-content:space-between"><span class="k">Internet, in 2 days</span><span class="n" style="font-size:15px">99\u00A0000</span></div></div>`;
+
+/* 2. the hill: money left by day, 14 000 000 on the 1st; the pale part keeps the same pace */
+const TODAY = 22, DAYS = 31, INCOME = 14e6;
+const PATH = [14, 13.7, 13.5, 12.6, 11.9, 11.6, 11.4, 11.1, 10.9, 10.7, 10.3, 10, 9.8, 9.6, 9.4, 9.1, 8.8, 8.6, 8.4, 8.2, 7.98].map(v => v * 1e6);
+function hill(w, h, top) {
+  const now = LEFT - spent(), pace = (INCOME - now) / TODAY, v = [...PATH, now];
+  while (v.length < DAYS) v.push(Math.max(0, v[v.length - 1] - pace));
+  const X = i => i / (DAYS - 1) * w, Y = m => h - 6 - m / INCOME * (h - 6 - top), t = TODAY - 1;
+  const avg = v.map((_, i) => { const a = v.slice(Math.max(0, i - 2), i + 3); return a.reduce((s, x) => s + x, 0) / a.length; });
+  const line = (a, b) => avg.slice(a, b + 1).map((m, i) => `L${X(a + i).toFixed(1)} ${Y(m).toFixed(1)}`).join('');
+  const area = (a, b, c) => `<path class="${c}" d="M${X(a)} ${h}${line(a, b)}L${X(b)} ${h}Z"/>`;
+  const fx = w - 22, fy = Y(avg[DAYS - 3]) + 1;
+  return area(t, DAYS - 1, 'future') + area(0, t, 'past') + man({ walk: 1 }, X(t) - 3, Y(avg[t]) + 1, 1.35) +
+    ln(fx, fy, fx, fy - 30, 2) + `<path d="M${fx} ${fy - 31}l14 5.500l-14 5.500z" fill="var(--sun)"/>`;
+}
+const hillSvg = (w, h, top) => `<svg class="at" style="left:0;top:0" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true" data-hill="${w},${h},${top}"></svg>`;
+const month = c => `<div class="n ${c}" data-month></div>`, K = t => `<div class="k">${t}</div>`;
+const hillS = () => `<div class="w s q">${hillSvg(170, 170, 108)}${at(16, 14, K('Left this month') + month('n28'))}</div>`;
+const hillM = () => `<div class="w m q">${hillSvg(364, 170, 108)}${at(16, 14, K('Left this month') + month('n28'))}${at(168, 14, K('Month ends in') + '<div class="n n28">10 days</div>')}${add(16, 16)}</div>`;
+
+/* 3. the week: height of a person = money spent that day */
+const WEEK = [['W', 120e3], ['T', 310e3], ['F', 190e3], ['S', 450e3], ['S', 260e3], ['M', 140e3], ['T', 0]];
+const crowd = (w, x0, step, k) => `<svg class="at" style="left:0;top:0" width="${w}" height="170" viewBox="0 0 ${w} 170" aria-hidden="true">${WEEK.map(([d, v], i) => { const x = x0 + i * step, last = i === 6;
+  return `<g transform="translate(${x} 138)"><g class="grow${last ? ' now' : ''}" ${last ? `data-grow="${k}"` : `style="transform:scale(${tall(v, k)})"`}><g transform="translate(-.3 -1.3)">${person({ stand: 1 })}</g></g></g><text class="day" x="${x}" y="156"${last ? ' style="fill:var(--text);font-weight:600"' : ''}>${d}</text>`; }).join('')}</svg>`;
+const tall = (v, k) => (.95 + v / 450e3 * (k - .95)).toFixed(3);
+const spentBox = c => `<div class="n ${c}" data-spent></div>`;
+const weekS = () => `<div class="w s q">${crowd(170, 23, 20.7, 2.55)}${at(16, 14, K('Spent today') + spentBox('n28'))}</div>`;
+const weekM = () => `<div class="w m q">${crowd(364, 23, 53, 2.55)}${at(16, 14, K('Spent today') + spentBox('n28'))}${at(150, 14, K('Last 7 days') + '<div class="n n28" data-week></div>')}${add(16, 16)}</div>`;
+
+const both = f => ['dark', 'light'].map(f).join('');
+const cap = t => t === 'dark' ? 'Dark mode' : 'Light mode';
+const slot = (w, c = '') => `<div class="slot ${c}">${w}<span class="name">Cenzio</span></div>`;
+const icons = n => '<i></i>'.repeat(n);
+const SETS = {
+  sun: [todayS, todayM, () => quickM()],
+  hill: [hillS, hillM, () => quickM(K('Left this month') + month('n20'))],
+  week: [weekS, weekM, () => quickM(K('Spent today') + spentBox('n20'))],
+};
+document.querySelectorAll('[data-p]').forEach(p => p.innerHTML = both(t => { const [a, b, c] = SETS[p.dataset.p];
+  return `<figure><div class="phone ${p.dataset.p} ${t}"><div class="bar"><span>12:40</span><span class="batt"><i></i></span></div><div class="home">${slot(a())}<div class="apps">${icons(4)}</div>${slot(b(), 'wide')}${slot(c(), 'wide')}<div class="apps row">${icons(4)}</div></div></div><figcaption>${cap(t)}</figcaption></figure>`; }));
+const KINDS = { bills: () => billS() + billM(), large };
+document.querySelectorAll('.panels').forEach(p => p.innerHTML = both(t => `<div class="panel ${t}">${KINDS[p.dataset.k]()}</div>`));
+
+const glyph = (w, h, r) => `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><clipPath id="g${w}"><rect width="${w}" height="${h - 3}"/></clipPath><g clip-path="url(#g${w})"><circle class="sun" data-h="${h - 3}" data-r="${r}" data-tight="1" cx="${w / 2}" cy="0" r="${r}" style="fill:#fff"/></g>${ln(1.5, h - 1.5, w - 1.5, h - 1.5, 2)}</svg>`;
+document.getElementById('lock').innerHTML = both(t => `<figure><div class="phone lock ${t}"><div class="inline">${glyph(20, 16, 6)}<span><span data-left></span> left today</span></div><div class="clock">12:40</div><div class="acc"><div class="rect"><svg width="34" height="54" viewBox="0 0 34 54" aria-hidden="true">${man({ walk: 1 }, 16, 53, 1.95)}</svg><div><div class="n n20" data-left></div>left for today</div></div><div class="circ">${glyph(40, 27, 11)}<b class="n" data-short></b></div></div></div><figcaption>${cap(t)}</figcaption></figure>`);
+
+/* fixed states, not touched by taps */
+const state = (t, share, who, k, v, c) => `<figure><div class="${t}"><div class="w s">${scene(170, 98, 28, 126, who, share)}${at(16, 108, `<div class="k">${k}</div><div class="n n28">${num(v)}</div>`)}</div></div><figcaption>${c}</figcaption></figure>`;
+const walker = man({ walk: 1 }, 28, 98, 1.9), bags = man({ walk: 1, bags: 1 }, 28, 98, 1.9);
+document.getElementById('states').innerHTML = both(t => [
+  [1, walker, 'Left for today', PLAN, 'Morning, nothing spent'],
+  [.5, bags, 'Left for today', PLAN / 2, 'Half of it spent'],
+  [.12, bags, 'Left for today', PLAN * .12, 'Almost gone'],
+  [0, man({ stand: 1 }, 24, 98, 1.9) + put(lamp(), 116, 98, 1.9), 'Over for today by', 64000, 'All spent: the sun is down and the lamp is on'],
+  [null, walker, 'Spent today', BEFORE, 'No income added, so no sun'],
+].map(a => state(t, ...a)).join(''));
+
+function update() {
+  const s = spent(), left = PLAN - s, share = left / PLAN;
+  const all = (q, f) => document.querySelectorAll(q).forEach(f);
+  all('[data-left]', e => e.textContent = num(Math.abs(left)));
+  all('[data-short]', e => e.textContent = Math.round(Math.abs(left) / 1000) + 'K');
+  all('[data-spent]', e => e.textContent = num(s));
+  all('[data-month]', e => e.textContent = num(LEFT - s));
+  all('[data-week]', e => e.textContent = num(WEEK.reduce((a, d) => a + d[1], s)));
+  all('[data-hill]', e => e.innerHTML = hill(...e.dataset.hill.split(',').map(Number)));
+  all('[data-grow]', e => e.style.transform = `scale(${tall(s, +e.dataset.grow)})`);
+  all('[data-label]', e => e.textContent = left < 0 ? 'Over for today by' : 'Left for today');
+  all('[data-tap]', e => e.setAttribute('aria-pressed', taps.has(+e.dataset.tap)));
+  all('.sun[data-h]', e => { if (e.closest('#states')) return; const h = +e.dataset.h, r = +e.dataset.r; e.style.transform = `translateY(${e.dataset.tight ? r + (1 - share) * h : sunAt(share, h, r)}px)`; });
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-tap]'); if (!b) return; const i = +b.dataset.tap; taps.has(i) ? taps.delete(i) : taps.add(i); update(); });
+update();
+</script>
+</body>
+</html>

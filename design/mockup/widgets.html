@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cenzio widgets</title>
+<meta name="claude:search" content="Mockup of the Cenzio expense tracker widgets for the iPhone Home Screen and Lock Screen, in dark and light mode. A round Uzbek bread stands for the month's money: a whole bread is all of it, and the piece still there is what is left.">
+<link rel="icon" href="data:,">
+<style>
+@font-face { font-family: Rubik; src: url("fonts/Rubik.woff2") format("woff2"); font-weight: 300 900; font-display: block; }
+* { box-sizing: border-box; margin: 0; }
+body { background: #fff; color: #06303D; font: 400 17px/1.5 Rubik, system-ui, sans-serif; padding: 56px 32px 88px; -webkit-font-smoothing: antialiased; }
+::selection { background: #8FCBDD; }
+main { width: 924px; max-width: 100%; margin: 0 auto; }
+h1 { font-size: 44px; line-height: 1.08; font-weight: 600; letter-spacing: -.02em; }
+h2 { font-size: 26px; line-height: 1.15; font-weight: 600; margin: 72px 0 20px; }
+.lead { max-width: 52ch; margin-top: 14px; }
+figcaption { font-size: 15px; margin-top: 12px; color: #33606E; }
+.pair { display: flex; flex-wrap: wrap; gap: 64px; }
+
+/* one bread, one cloth; the cloth is the only thing that changes at night */
+.day   { --cloth: #97D0E1; --plate: #B9E2EE; --fg: #06303D; --fg-2: #1D4B59; --btn: #06303D; --btn-fg: #fff; --bad: #8C0A1E; --paper: #E3EAEC; --shade: rgba(6,48,61,.34); }
+.night { --cloth: #0C3848; --plate: #124759; --fg: #F4FAFB; --fg-2: #B4D6E0; --btn: #F4FAFB; --btn-fg: #06303D; --bad: #FFA79F; --paper: #04151C; --shade: rgba(0,12,18,.55); }
+
+.month { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 36px; background: var(--cloth); border-radius: 28px; padding: 28px 24px 24px; }
+.month div { display: grid; justify-items: center; gap: 14px; text-align: center; font-weight: 500; color: var(--fg); }
+.month .non { width: 100%; max-width: 184px; }
+
+.non { position: relative; aspect-ratio: 1; flex: none; }
+.non::before { content: ""; position: absolute; inset: 1%; border-radius: 50%; background: var(--plate); }
+.non.off::before { background: none; border: 2px dashed var(--fg-2); opacity: .6; }
+.non img { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 2px 3px var(--shade)); }
+
+.phone { width: 430px; height: 932px; border-radius: 56px; background: var(--paper); color: var(--fg); padding: 74px 33px 0; position: relative; overflow: hidden; }
+.bar { position: absolute; top: 20px; left: 48px; right: 40px; display: flex; justify-content: space-between; align-items: center; font: 600 17px/1 -apple-system, system-ui, sans-serif; }
+.batt { width: 25px; height: 12px; border: 1.5px solid currentColor; border-radius: 4px; padding: 1.5px; }
+.batt i { display: block; height: 100%; width: 80%; background: currentColor; border-radius: 1.5px; }
+.home { display: grid; grid-template-columns: 170px 170px; gap: 4px 24px; }
+.slot { display: grid; justify-items: center; }
+.slot.wide { grid-column: 1 / -1; }
+.name { font: 400 12px/24px -apple-system, system-ui, sans-serif; }
+.apps { display: grid; grid-template-columns: 64px 64px; justify-content: space-between; align-content: space-between; height: 170px; padding: 0 9px; }
+.apps i { width: 64px; height: 64px; border-radius: 15px; background: currentColor; opacity: .12; }
+
+.w { background: var(--cloth); color: var(--fg); border-radius: 24px; font-size: 14px; line-height: 18px; }
+.n { font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; letter-spacing: -.02em; line-height: 1.15; }
+.n small { font-size: .56em; font-weight: 500; letter-spacing: 0; margin-left: .25em; }
+.k { color: var(--fg-2); white-space: nowrap; }
+.bad .k { color: var(--bad); font-weight: 500; }
+.add { width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--btn); color: var(--btn-fg); display: grid; place-items: center; flex: none; }
+.add svg { width: 20px; height: 20px; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+
+.s { width: 170px; height: 170px; padding: 12px 14px 0; display: grid; justify-items: center; align-content: start; text-align: center; }
+.s .non { width: 100px; }
+.s .fit { width: 100%; margin-top: 5px; }
+.s .n { font-size: 25px; }
+.s .k { font-size: 13px; line-height: 15px; }
+.m { width: 364px; height: 170px; padding: 14px 16px 14px 14px; display: flex; gap: 16px; }
+.m .non { width: 142px; }
+.m .fit { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; }
+.m .n { font-size: 32px; }
+.m .row { display: flex; justify-content: space-between; align-items: flex-end; }
+.m .row b { display: block; font-size: 17px; line-height: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.l { width: 364px; height: 382px; padding: 16px; position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.l .non { width: 218px; }
+.l .add { position: absolute; top: 16px; right: 16px; }
+.l .fit { width: 100%; margin-top: 8px; }
+.l .n { font-size: 40px; }
+.cats { width: 100%; margin-top: auto; display: flex; justify-content: space-between; text-align: left; }
+.cats b { display: block; font-size: 16px; line-height: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* lock screen: iOS draws it in one colour */
+.lock { height: 400px; color: #fff; text-align: center; padding-top: 66px; }
+.lock.day { --paper: #3E7A8D; }
+.inline { font: 600 17px/24px -apple-system, system-ui, sans-serif; }
+.clock { font: 600 104px/1 -apple-system, system-ui, sans-serif; letter-spacing: -.03em; margin: 2px 0 20px; }
+.acc { display: flex; justify-content: center; gap: 14px; }
+.acc svg { display: block; }
+.rect { width: 172px; height: 76px; display: flex; align-items: center; gap: 10px; text-align: left; }
+.rect b { display: block; font-size: 19px; line-height: 23px; font-weight: 600; white-space: nowrap; letter-spacing: -.02em; }
+.rect span { font-size: 14px; line-height: 18px; }
+.circ { width: 76px; height: 76px; border-radius: 50%; background: rgba(0,0,0,.24); display: grid; place-items: center; }
+
+.states { display: flex; flex-wrap: wrap; gap: 32px 64px; }
+.states figure { width: 430px; }
+@media (max-width: 860px) { body { padding: 36px 0 64px; } main > :not(.pair):not(.states) { margin-left: 16px; margin-right: 16px; } .pair, .states { justify-content: center; } .states figure { width: 364px; } .month { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 429px) { .phone { zoom: .87; } .states { zoom: .95; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>A whole bread is your month’s money</h1>
+  <p class="lead">You spend, it gets smaller. What is still there is what you have left. The amounts here are sample data.</p>
+  <div class="month day" id="month"></div>
+  <h2>Home Screen</h2>
+  <div class="pair" id="home"></div>
+  <h2>Lock Screen</h2>
+  <div class="pair" id="lock"></div>
+  <h2>Other cases</h2>
+  <div class="states" id="states"></div>
+</main>
+<script>
+const INCOME = 14000000, SPENT = 6300000, TODAY = 84000;
+const CATS = [['Food', 2184000], ['Shopping', 1490000], ['Transport', 806000]];
+const num = v => String(Math.round(v)).replace(/\B(?=(\d{3})+$)/g, '\u00A0');
+const som = '<small>so\u2019m</small>';
+const plus = '<button class="add" aria-label="Add expense"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 3v14M3 10h14"/></svg></button>';
+const non = left => left === null ? '<div class="non off"></div>' : `<div class="non"><img src="non/non-${left}.webp" alt="${left}% of the bread is left"></div>`;
+
+const base = { left: INCOME - SPENT, bread: 55, today: TODAY, label: 'Left this month' };
+const small = o => `<div class="w s">${non(o.bread)}<div class="fit"><div class="n">${num(o.left)}</div><div class="k">so\u2019m left</div></div></div>`;
+const medium = o => `<div class="w m ${o.bad ? 'bad' : ''}">${non(o.bread)}<div class="fit"><div><div class="k">${o.label}</div><div class="n">${num(o.left)}</div><div>so\u2019m</div></div><div class="row"><div>Today<b>${num(o.today)}</b></div>${plus}</div></div></div>`;
+const large = o => `<div class="w l">${non(o.bread)}${plus}<div class="fit"><div class="n">${num(o.left)}${som}</div><div class="k">left this month, ${num(o.today)} spent today</div></div><div class="cats">${CATS.map(([n, a]) => `<div>${n}<b>${num(a)}</b></div>`).join('')}</div></div>`;
+
+const both = f => ['night', 'day'].map(f).join('');
+const cap = t => t === 'night' ? 'Dark mode' : 'Light mode';
+const bar = '<div class="bar"><span>12:40</span><span class="batt"><i></i></span></div>';
+const slot = (w, c = '') => `<div class="slot ${c}">${w}<span class="name">Cenzio</span></div>`;
+const put = (id, html) => document.getElementById(id).innerHTML = html;
+
+put('month', [[100, 'Nothing spent yet'], [55, 'About half left'], [15, 'Only a little left'], [0, 'All spent']].map(([v, t]) => `<div>${non(v)}${t}</div>`).join(''));
+put('home', both(t => `<figure><div class="phone ${t}">${bar}<div class="home">${slot(small(base))}<div class="apps"><i></i><i></i><i></i><i></i></div>${slot(medium(base), 'wide')}${slot(large(base), 'wide')}</div></div><figcaption>${cap(t)}</figcaption></figure>`));
+
+// One-colour bread: the part left is solid, the part spent is faint.
+function mono(size, left) {
+  const q = 2 * Math.PI * (1 - left / 100), px = 20 + 18 * Math.sin(q), py = 20 - 18 * Math.cos(q);
+  let dots = '';
+  for (let k = 0; k < 12; k++) { const a = Math.PI * 2 * (k + .5) / 12; dots += `<circle cx="${20 + 7.6 * Math.sin(a)}" cy="${20 - 7.6 * Math.cos(a)}" r="1.05"/>`; }
+  return `<svg width="${size}" height="${size}" viewBox="0 0 40 40" role="img" aria-label="${left}% left"><mask id="m${size}"><rect width="40" height="40" fill="#fff"/><g fill="#000">${dots}<circle cx="20" cy="20" r="1.6"/></g><circle cx="20" cy="20" r="10.6" fill="none" stroke="#000" stroke-width="1"/></mask><circle cx="20" cy="20" r="18" fill="#fff" opacity=".28"/><path mask="url(#m${size})" fill="#fff" d="M20 20L${px} ${py}A18 18 0 ${left > 50 ? 1 : 0} 1 20 2Z"/></svg>`;
+}
+put('lock', both(t => `<figure><div class="phone lock ${t}"><div class="inline">Tue 22 \u00B7 7\u00A0700\u00A0000 so\u2019m left</div><div class="clock">12:40</div><div class="acc"><div class="rect">${mono(62, 55)}<div><b>7\u00A0700\u00A0000</b><span>so\u2019m left</span></div></div><div class="circ">${mono(60, 55)}</div></div></div><figcaption>${cap(t)}</figcaption></figure>`));
+
+put('states', [
+  ['Only a little left', { ...base, bread: 15, left: 2100000 }],
+  ['Spent more than the income', { ...base, bread: 0, left: 1120000, label: 'Over your income by', bad: 1 }],
+  ['First day of the month', { ...base, bread: 100, left: INCOME, today: 0 }],
+  ['No income added, so there is no bread to show', { ...base, bread: null, left: SPENT, label: 'Spent this month' }],
+].map(([c, o], i) => `<figure class="${i % 2 ? 'day' : 'night'}">${medium(o)}<figcaption>${c}</figcaption></figure>`).join(''));
+
+// Long amounts shrink to fit.
+document.fonts.ready.then(() => document.querySelectorAll('.w .n').forEach(n => {
+  const max = n.closest('.fit').getBoundingClientRect().width, range = document.createRange();
+  range.selectNodeContents(n);
+  let size = parseFloat(getComputedStyle(n).fontSize);
+  while (range.getBoundingClientRect().width > max && size > 16) n.style.fontSize = (size -= 1) + 'px';
+}));
+</script>
+</body>
+</html>
