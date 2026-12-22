@@ -29,9 +29,6 @@ struct AccountView: View {
     @State private var confirmingDelete = false
     @State private var isDeleting = false
     @State private var deleteError: String?
-    @State private var confirmingRestore = false
-    @State private var isRestoring = false
-    @State private var restoreResult: String?
     @ObservedObject private var dataManager = DataManager.shared
     @State private var showingPhotoPicker = false
     @State private var photoItem: PhotosPickerItem?
@@ -47,24 +44,9 @@ struct AccountView: View {
             Group {
                 if store.account != nil {
                     Section {
-                        Button { confirmingRestore = true } label: {
-                            HStack(spacing: 8) {
-                                Text((isRestoring ? "icloud_restore_running" : "icloud_restore").localized)
-                                if isRestoring { ProgressView() }
-                            }
-                            .frame(maxWidth: .infinity)
-                        }
-                        .disabled(isRestoring || isDeleting)
-                        .accessibilityIdentifier("account.restore")
-                    } footer: {
-                        Text("icloud_restore_footer".localized)
-                    }
-
-                    Section {
                         Button(role: .destructive) { confirmingSignOut = true } label: {
                             Text("account_sign_out".localized).frame(maxWidth: .infinity)
                         }
-                        .disabled(isRestoring)
                         .accessibilityIdentifier("account.signOut")
                     } footer: {
                         Text("account_local_data_footer".localized)
@@ -78,7 +60,7 @@ struct AccountView: View {
                             }
                             .frame(maxWidth: .infinity)
                         }
-                        .disabled(isDeleting || isRestoring)
+                        .disabled(isDeleting)
                         .accessibilityIdentifier("account.delete")
                     } footer: {
                         Text("account_delete_footer".localized)
@@ -123,15 +105,6 @@ struct AccountView: View {
         } message: {
             Text("account_sign_out_confirm_message".localized)
         }
-        .alert("icloud_restore_confirm_title".localized, isPresented: $confirmingRestore) {
-            Button("cancel".localized, role: .cancel) { }
-            Button("icloud_restore_action".localized) { restore() }
-        } message: {
-            Text("icloud_restore_confirm_message".localized)
-        }
-        .alert("icloud_restore".localized, isPresented: Binding(get: { restoreResult != nil }, set: { if !$0 { restoreResult = nil } })) {
-            Button("ok".localized) { restoreResult = nil }
-        } message: { Text(restoreResult ?? "") }
         .alert("account_delete_confirm_title".localized, isPresented: $confirmingDelete) {
             Button("cancel".localized, role: .cancel) { }
             Button("delete".localized, role: .destructive) { authenticateAndDelete() }
@@ -272,19 +245,6 @@ struct AccountView: View {
             }
             .ignoresSafeArea()
             .accessibilityHidden(true)
-        }
-    }
-
-    private func restore() {
-        isRestoring = true
-        Task {
-            let before = dataManager.expenses.count
-            let finished = await CloudSyncController.shared.restoreFromICloud()
-            isRestoring = false
-            let added = max(0, dataManager.expenses.count - before)
-            restoreResult = finished
-                ? String(format: "icloud_restore_done".localized, added)
-                : "icloud_restore_failed".localized
         }
     }
 

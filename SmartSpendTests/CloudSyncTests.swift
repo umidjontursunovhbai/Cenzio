@@ -284,40 +284,6 @@ struct CloudSyncTests {
         #expect(b.uploads == 0)
     }
 
-    @Test("Restore after Clear data brings everything back, keeps new expenses and later deletions")
-    func restoreAfterClear() {
-        let cloud = FakeCloud()
-        let category = UserCategory(name: "Food")
-        var phone = FakeDevice(name: "Phone")
-        phone.data.userCategories = [category]
-        phone.data.expenses = (0..<5).map { Self.expense("E\($0)", Double($0), category: category.id) }
-        phone.sync(cloud)
-
-        // Clear data: local values and metadata go, the place in iCloud's history stays.
-        phone.data.expenses = []
-        phone.data.userCategories = []
-        phone.metadata = CloudSyncMetadata()
-        phone.sync(cloud)
-        #expect(phone.data.expenses.isEmpty)
-
-        phone.data.expenses = [Self.expense("New", 9, category: category.id), Self.expense("Gone", 8, category: category.id)]
-        phone.sync(cloud)
-        phone.data.expenses.removeAll { $0.title == "Gone" }
-        phone.capture() // deleted here, not sent yet
-
-        phone.cursor = 0 // restoreFromICloud() drops the engine state
-        phone.sync(cloud)
-        #expect(Set(phone.data.expenses.map(\.title)) == ["E0", "E1", "E2", "E3", "E4", "New"])
-        #expect(phone.data.expenses.count == 6)
-        #expect(phone.data.userCategories.map(\.id) == [category.id])
-
-        let uploads = phone.uploads
-        phone.cursor = 0 // a second restore changes nothing
-        phone.sync(cloud)
-        #expect(phone.data.expenses.count == 6)
-        #expect(phone.uploads == uploads)
-    }
-
     @Test("First sync of two devices with data merges by id without duplicates or loss")
     func firstSyncMerge() {
         let cloud = FakeCloud()
