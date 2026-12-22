@@ -43,6 +43,7 @@ struct MonthlySalaryView: View {
                     }
                     .buttonStyle(.plain)
                     .foregroundStyle(.tint)
+                    .accessibilityLabel("previous_month".localized)
 
                     Spacer()
 
@@ -59,6 +60,7 @@ struct MonthlySalaryView: View {
                     }
                     .buttonStyle(.plain)
                     .foregroundStyle(.tint)
+                    .accessibilityLabel("next_month".localized)
                 }
                 .padding(.horizontal)
                 .padding(.vertical, 8)

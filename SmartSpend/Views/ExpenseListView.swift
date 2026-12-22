@@ -967,6 +967,7 @@ struct CalendarPickerView: View {
                     .background(NightTheme.glassFill, in: Circle())
                     .overlay(Circle().stroke(NightTheme.glassLine, lineWidth: 1))
             }
+            .accessibilityLabel("previous_month".localized)
             
             Spacer()
             
@@ -984,6 +985,7 @@ struct CalendarPickerView: View {
                     .background(NightTheme.glassFill, in: Circle())
                     .overlay(Circle().stroke(NightTheme.glassLine, lineWidth: 1))
             }
+            .accessibilityLabel("next_month".localized)
         }
     }
     
@@ -1150,6 +1152,8 @@ struct CalendarDayView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityLabel(date.formatted(Date.FormatStyle(date: .complete, time: .omitted, locale: .app)))
+        .accessibilityAddTraits(showsSelection ? .isSelected : [])
         .animation(.snappy(duration: 0.18), value: state)
     }
     
