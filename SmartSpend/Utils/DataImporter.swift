@@ -48,18 +48,7 @@ class DataImporter: ObservableObject {
         }
         
         do {
-            // Try multiple encodings to handle different CSV formats
-            let encodings: [String.Encoding] = [.utf8, .utf16, .ascii, .isoLatin1]
-            var csvContent: String?
-            
-            for encoding in encodings {
-                if let content = try? String(contentsOf: fileURL, encoding: encoding) {
-                    csvContent = content
-                    break
-                }
-            }
-            
-            guard let content = csvContent else {
+            guard let content = readText(from: fileURL) else {
                 return .failure(error: "Failed to read file - unsupported encoding")
             }
             
@@ -190,6 +179,21 @@ class DataImporter: ObservableObject {
         }
     }
     
+    /// UTF-8, UTF-16 with its byte order mark, or a Windows code page (older Excel files).
+    /// Decoding as UTF-16 without the mark "succeeds" on any file and returns garbage.
+    private func readText(from fileURL: URL) -> String? {
+        guard let data = try? Data(contentsOf: fileURL) else { return nil }
+        if let text = String(data: data, encoding: .utf8) { return text }
+        if data.starts(with: [0xFF, 0xFE]) || data.starts(with: [0xFE, 0xFF]) {
+            return String(data: data, encoding: .utf16)
+        }
+        var text: NSString?
+        let codePages = [String.Encoding.windowsCP1251, .windowsCP1252].map(\.rawValue)
+        _ = NSString.stringEncoding(for: data, encodingOptions: [.suggestedEncodingsKey: codePages, .useOnlySuggestedEncodingsKey: true],
+                                    convertedString: &text, usedLossyConversion: nil)
+        return text as String? ?? String(data: data, encoding: .isoLatin1)
+    }
+
     // MARK: - Preview Import
 
     private func isFinancialStoreEmpty(_ manager: DataManager) -> Bool {
@@ -233,18 +237,7 @@ class DataImporter: ObservableObject {
             if accessedResource { fileURL.stopAccessingSecurityScopedResource() }
         }
         
-        // Try multiple encodings to handle different CSV formats
-        let encodings: [String.Encoding] = [.utf8, .utf16, .ascii, .isoLatin1]
-        var csvContent: String?
-        
-        for encoding in encodings {
-            if let content = try? String(contentsOf: fileURL, encoding: encoding) {
-                csvContent = content
-                break
-            }
-        }
-        
-        guard let content = csvContent else {
+        guard let content = readText(from: fileURL) else {
             return nil
         }
         

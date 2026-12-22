@@ -182,6 +182,21 @@ struct ImportExportRegressionTests {
         }
     }
 
+    @Test("CSV files saved by Excel in a Windows code page can be imported",
+          arguments: [(String.Encoding.windowsCP1252, "Crème brûlée"), (.windowsCP1251, "Кофе с молоком")])
+    func windowsEncodings(encoding: String.Encoding, title: String) throws {
+        let suiteName = "SmartSpend.ImportTest.Encoding.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+        let manager = DataManager(defaults: defaults, activityManager: GamificationManager(defaults: defaults))
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("encoding-\(UUID().uuidString).csv")
+        try #require("Date;Title;Amount;Category\n2026-10-10;\(title);12,50;Food\n".data(using: encoding)).write(to: url)
+        defer { try? FileManager.default.removeItem(at: url) }
+        #expect(DataImporter.shared.previewCSVImport(fileURL: url)?.totalRows == 1)
+        _ = DataImporter.shared.importFromCSV(fileURL: url, dataManager: manager)
+        #expect(manager.expenses.map(\.title) == [title])
+    }
+
     @Test("Reports are real multi-page PDFs and include the final record")
     func multiPagePDF() throws {
         let content = (1...200).map { "Expense \($0): 15,800 so'm" }.joined(separator: "\n")
