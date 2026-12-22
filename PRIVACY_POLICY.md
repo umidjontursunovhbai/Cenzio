@@ -34,7 +34,7 @@ If you email support, your email address and message are delivered through your 
 
 ## Retention and deletion
 
-Your records remain on your devices and in your iCloud until you delete them. **Cenzio → Settings → Account → Delete Account** deletes your account and all your records on this device and in iCloud, which also removes them from your other devices. **Settings → Clear All Data** removes records from the current device only; copies in iCloud and on your other devices remain until you delete them there or remove Cenzio's iCloud data. Exported files and support emails are separate copies that you delete where you saved them. Restoring an iOS device backup may restore app data.
+Your records remain on your devices and in your iCloud until you delete them. **Cenzio → Settings → Account → Delete Account** deletes your account and all your records on this device and in iCloud, which also removes them from your other devices. From version 2.0.5, Settings → Clear Data, while you are signed in, also deletes the chosen records from your iCloud; on your other devices, cleared expenses move to Recently deleted. Without an account it clears the current device. In earlier versions it clears the current device only and copies in iCloud remain. Exported files and support emails are separate copies that you delete where you saved them. Restoring an iOS device backup may restore app data.
 
 ## Children
 
