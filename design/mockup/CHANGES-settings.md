@@ -69,3 +69,24 @@
 - Account (signed out) footer - "Cenzio works fully without an account. Signing in only turns on iCloud sync between your devices." (account_sign_in_footer, decision 9) - IMPROVEMENT (port to Swift: en/ru/uz copy)
 - Privacy, Sign in with Apple item - opens with "You can use Cenzio without signing in. Signing in only syncs your expenses through your own iCloud; they stay on your devices." (apple_signin_privacy_note wording, decision 9) - IMPROVEMENT (port to Swift: copy)
 - Privacy map story - loops slowly (16.2 s) like the app again, static under Reduce Motion; replaces "plays once and stops" (decision 2) - SAME AS APP
+
+## 2026-12-22 (match with app 2.0.4, the Swift is the source)
+- Settings - version line "Cenzio 2.0.4"; the amount steps down 1 / .86 / .72 and then to the compact form, its unit keeps size and colour; over income the bar is the status red; Monthly Salary opens at 65 % - SAME AS APP
+- Settings and Account (light) - the drawn day city, still and blurred: a 170 px slice behind the Settings title (35 %), the whole page on Account (55 %) - SAME AS APP
+- Account - white circle with an ink letter in both themes, quiet circle when signed out, name 30/800; new sign-out text, then the welcome screen; Delete Account also ends there; sign-in and delete errors - SAME AS APP
+- Photo crop - no "Move and Scale" title, buttons 28 px from the sides and 58 px from the bottom - SAME AS APP
+- Currency - the check only on the selected row, no "No Results" text, choosing closes the page at once - SAME AS APP
+- Categories - quiet tile with the glyph in the category colour, swipe right for Edit, full swipe asks to delete; editor: 44 px glass tiles, chosen icon outlined in the category colour, colours with a ring and no check mark, night ground - SAME AS APP
+- Export - title "Export Data", icons without tiles, start date one calendar month back, app file name - SAME AS APP
+- Import - no nav title, "Import Expenses" heading, 8 and 12 px boxes, column chips and sample rows as text, 12 px corners on the button, unreadable-file alert (pick broken.csv) - SAME AS APP
+- CSV Format Guide - laid out as InfoPage: monospaced table with "Required", field names as chips, 30 px tip tiles - SAME AS APP
+- Clear data - the error row is orange, "Select all" medium, no toast after deleting; "Currency and preferences" sets US Dollar and keeps the language - SAME AS APP
+- Rate Cenzio - 360 px sheet on the night ground, title 28/800, no star bump, 50 px button - SAME AS APP
+- Privacy - current texts for the voice service (ElevenLabs), AI drafts and Sign in with Apple; the data map is a canvas port of PrivacyDataMap with the same 16.2 s story; row, chip and heading sizes from PrivacyPolicyView; looping snacker beside "Questions" - SAME AS APP
+- Account, Currency, Categories, Export and Clear data use the row sizes measured on the iPhone for Settings (26 px corners, 52 px rows, 20 px insets). They were not measured on their own.
+- mockup only - `?delete=fail` and `?auth=fail` show the Delete Account and Face ID errors
+
+Earlier decisions the app never took over; the mockup follows the app now:
+- Export title "Export"; Import title in the nav bar; bigger import icon; CSV guide without the "Required" key
+- Privacy text that signing in is optional (decision 9); the app says it asks for sign-in when it opens
+- Clear data error in red; filled category tiles and accent selection in the category editor; "Move and Scale" title; faint skyline band behind Settings

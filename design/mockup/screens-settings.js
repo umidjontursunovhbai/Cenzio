@@ -63,17 +63,6 @@
     }
     return root;
   }
-  // SwiftUI minimumScaleFactor: shrink [data-fit="minPx"] text until it, or the label before it, stops truncating.
-  function fitText(root) {
-    requestAnimationFrame(() => root.querySelectorAll('[data-fit]').forEach((el) => {
-      const min = +el.dataset.fit || 12;
-      let fs = parseFloat(getComputedStyle(el).fontSize);
-      const prev = el.previousElementSibling;
-      const over = () => el.scrollWidth > el.clientWidth + 0.5 || (prev && prev.clientWidth > 0 && prev.scrollWidth > prev.clientWidth + 0.5);
-      for (let n = 0; n < 60 && fs > min && over(); n++) { fs -= 0.5; el.style.fontSize = fs + 'px'; }
-    }));
-    return root;
-  }
   function navBtn(label, onTap, opts) {
     const o = opts || {};
     const b = document.createElement('button');
@@ -138,20 +127,26 @@
     });
   }
 
-  // Display amount with the smaller "so'm" unit (tokens .unit).
-  function unitAmount(n) {
-    const t = fmt(n), i = t.lastIndexOf(' ');
-    return i > 0 ? `${esc(t.slice(0, i))}<span class="unit">${esc(t.slice(i + 1))}</span>` : esc(t);
+  // DisplayAmount (NightComponents.swift): the full amount at 1, .86 and .72 of its size, then the compact form.
+  // The "so'm" unit keeps its size and its secondary colour.
+  function displayAmount(n, size) {
+    const full = fmt(n), forms = [[full, 1], [full, .86], [full, .72], [Store.fmtCompact(n), 1]];
+    const html = ([t, k]) => {
+      const cut = t.endsWith(" so'm");
+      return `<b style="font-size:${size * k}px">${esc(cut ? t.slice(0, -5) : t)}</b>${cut ? `<i style="font-size:${size * .68}px;margin-left:${size * .12}px">so'm</i>` : ''}`;
+    };
+    return { html: html(forms[0]), fit: (el) => { for (const f of forms) { el.innerHTML = html(f); if (el.scrollWidth <= el.clientWidth + .5) return; } } };
   }
 
   // Face ID check: a short glyph overlay, then the action.
-  function faceID(from, then) {
+  function faceID(from, then, failed) {
     const phone = phoneEl(from);
     const d = document.createElement('div');
     d.className = 'ss-faceid';
     d.setAttribute('role', 'status');
     d.innerHTML = `${ic('face-id', 64, { sw: 1.2 })}<span class="ss-fl">Face ID</span>`;
     phone.appendChild(d);
+    if (failed && query.get('auth') === 'fail') { setTimeout(() => { d.classList.add('ss-out'); setTimeout(() => d.remove(), 260); failed(); }, 900); return; }
     setTimeout(() => { d.innerHTML = `<span class="ss-ok">${ic('check', 64, { sw: 1.6 })}</span><span class="ss-fl">Face ID</span>`; }, 700);
     setTimeout(() => { d.classList.add('ss-out'); setTimeout(() => d.remove(), 260); then(); }, 1150);
   }
@@ -163,7 +158,15 @@
     wrap.className = 'ss-swipe';
     const acts = document.createElement('div');
     acts.className = 'ss-swipe-acts';
-    acts.innerHTML = actions.map((a, i) => `<button data-i="${i}" style="background:${a.bg}">${esc(a.label)}</button>`).join('');
+    acts.innerHTML = actions.map((a, i) => `<button data-i="${i}" style="background:${a.bg}">${a.icon ? ic(a.icon, 22) : ''}<span>${esc(a.label)}</span></button>`).join('');
+    const lead = o.leading, LW = lead ? 82 : 0;
+    if (lead) {
+      const l = document.createElement('div');
+      l.className = 'ss-swipe-acts ss-lead';
+      l.innerHTML = `<button style="background:${lead.bg}">${ic(lead.icon, 22)}<span>${esc(lead.label)}</span></button>`;
+      l.addEventListener('click', () => { setX(0); lead.onTap(); });
+      wrap.appendChild(l);
+    }
     front.classList.add('ss-swipe-front');
     wrap.appendChild(acts); wrap.appendChild(front);
     const W = actions.length * 82;
@@ -171,6 +174,7 @@
     let hideT = 0;
     const setX = (x) => {
       cur = x; front.style.transform = x ? `translateX(${x}px)` : '';
+      wrap.classList.toggle('ss-from-lead', x > 0);
       clearTimeout(hideT);
       if (x) wrap.classList.add('ss-open'); else hideT = setTimeout(() => { if (!cur) wrap.classList.remove('ss-open'); }, 360);
     };
@@ -181,7 +185,7 @@
       if (!decided && (Math.abs(dx) > 6 || Math.abs(dy) > 6)) { decided = true; horiz = Math.abs(dx) > Math.abs(dy); if (horiz) { wrap.classList.add('ss-dragging'); try { front.setPointerCapture(e.pointerId); } catch (_) { /* ignore */ } } }
       if (!horiz) return;
       moved = true;
-      let x = Math.min(0, base + dx);
+      let x = Math.min(LW, base + dx);
       if (x < -W && !o.fullSwipe) x = -W - (-W - x) * 0.3;
       setX(x);
     });
@@ -189,7 +193,8 @@
       if (!dragging) return;
       dragging = false; wrap.classList.remove('ss-dragging');
       if (!horiz) return;
-      if (o.fullSwipe && cur < -W * 1.6) { setX(0); actions[0].onTap(); return; }
+      if (cur > 0) { setX(cur > LW / 2 ? LW : 0); return; }
+      if (o.fullSwipe && cur < -wrap.clientWidth * .6) { setX(0); actions[0].onTap(); return; }
       setX(cur < -W / 2 ? -W : 0);
     });
     front.addEventListener('click', (e) => { if (moved || cur) { e.stopPropagation(); e.preventDefault(); if (cur && !moved) setX(0); moved = false; } }, true);
@@ -217,7 +222,10 @@
   const cats = () => S().categories || [];
   const limitOf = (c) => +(c && c.budget) || 0;
   const goals = () => (set().spendingGoals || []).map((g) => Object.assign({}, g, { target: g.target || g.targetAmount || 0 }));
-  const catColor = (c) => (c && c.color) || '#8E8E93';
+  // categories store a colour name (UserCategory.colorName); older saved data may hold a hex value
+  const colorCss = (v) => (/^system/.test(v || '') ? `var(--${v})` : v || 'var(--systemGray)');
+  const catColor = (c) => colorCss(c && c.color);
+  const query = new URLSearchParams(location.search); // ?signin=fail, ?delete=fail, ?auth=fail: states a tap cannot reach
   const catIcon = (c) => (c && c.icon) || 'tag';
   // ---------- reference tables ----------
   const LANGS = [['en', 'English'], ['ru', 'Русский'], ['uz', 'O‘zbekcha']];
@@ -232,7 +240,7 @@
   ];
   const CUR_NAMES = { USD: 'US Dollar', EUR: 'Euro', GBP: 'British Pound', JPY: 'Japanese Yen', CNY: 'Chinese Yuan', AUD: 'Australian Dollar', CAD: 'Canadian Dollar', CHF: 'Swiss Franc', INR: 'Indian Rupee', BRL: 'Brazilian Real', UZS: 'Uzbekistani Som', KRW: 'South Korean Won', SGD: 'Singapore Dollar', HKD: 'Hong Kong Dollar', TWD: 'Taiwan Dollar', THB: 'Thai Baht', MYR: 'Malaysian Ringgit', IDR: 'Indonesian Rupiah', PHP: 'Philippine Peso', VND: 'Vietnamese Dong', AED: 'UAE Dirham', SAR: 'Saudi Riyal', ILS: 'Israeli Shekel', TRY: 'Turkish Lira', EGP: 'Egyptian Pound', IRR: 'Iranian Rial', RUB: 'Russian Ruble', PLN: 'Polish Zloty', SEK: 'Swedish Krona', NOK: 'Norwegian Krone', DKK: 'Danish Krone', CZK: 'Czech Koruna', HUF: 'Hungarian Forint', RON: 'Romanian Leu', BGN: 'Bulgarian Lev', ZAR: 'South African Rand', NGN: 'Nigerian Naira', KES: 'Kenyan Shilling', ETB: 'Ethiopian Birr', GHS: 'Ghanaian Cedi', MXN: 'Mexican Peso', ARS: 'Argentine Peso', CLP: 'Chilean Peso', COP: 'Colombian Peso', PEN: 'Peruvian Sol', NZD: 'New Zealand Dollar' };
   const flag = (code) => String.fromCodePoint(...code.slice(0, 2).split('').map((c) => 0x1F1E6 + c.charCodeAt(0) - 65));
-  const PRESET_COLORS = { systemRed: '#FF3B30', systemOrange: '#FF9500', systemYellow: '#FFCC00', systemGreen: '#34C759', systemMint: '#00C7BE', systemTeal: '#30B0C7', systemCyan: '#32ADE6', systemBlue: '#007AFF', systemIndigo: '#5856D6', systemPurple: '#AF52DE', systemPink: '#FF2D55', systemBrown: '#A2845E', systemGray: '#8E8E93' };
+  const PRESET_COLORS = ['systemRed', 'systemOrange', 'systemYellow', 'systemGreen', 'systemMint', 'systemTeal', 'systemCyan', 'systemBlue', 'systemIndigo', 'systemPurple', 'systemPink', 'systemBrown', 'systemGray'];
   const PRESET_ICONS = ['tag', 'shopping-cart', 'shopping-bag', 'credit-card', 'banknotes', 'home', 'truck', 'building-storefront', 'briefcase', 'academic-cap', 'book-open', 'pencil', 'musical-note', 'ticket', 'sparkles', 'heart', 'beaker', 'bolt', 'fire', 'gift', 'cake', 'wrench', 'paint-brush', 'scissors', 'phone', 'envelope', 'wifi', 'flag', 'star', 'calendar'];
 
   // ======================================================================
@@ -305,23 +313,20 @@
   }
   const lanesIn = (root) => { root.querySelectorAll('.ss-lane').forEach(streetLane); return root; };
 
-  // Light mode: the still day city, blurred, behind the Settings list (SettingsView.lightCityBackground).
-  const DAY_CITY = (() => {
-    // a thin day skyline band behind the large title; no sun, no water
-    let towers = '';
-    const hs = [60, 86, 48, 104, 74, 118, 66, 92, 52, 112, 80, 58, 98, 70];
-    let x = -6;
-    hs.forEach((h, i) => { const w = 22 + (i * 7) % 18; towers += `<rect x="${x}" y="${170 - h}" width="${w}" height="${h + 10}" fill="rgb(30,37,52)"/>`; x += w + 4; });
-    return `<svg viewBox="0 0 393 180" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs>
-      <linearGradient id="ssSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgb(78,130,200)"/><stop offset="1" stop-color="rgb(150,185,222)"/></linearGradient></defs>
-      <rect width="393" height="180" fill="url(#ssSky)"/>${towers}</svg>`;
-  })();
-  function cityGround(root) {
+  // Light mode: the drawn day city, still and blurred (NightCityView, page .privacy). Settings shows a 170 pt slice
+  // behind the title, fading out (SettingsView.lightCityBackground); Account fills the whole page (AccountView.cityBackground).
+  function cityGround(root, full) {
     let n = 0;
     const put = () => {
       const page = root.closest('.page');
       if (!page) { if (n++ < 40) setTimeout(put, 50); return; }
-      if (!page.querySelector(':scope > .ss-city')) { const d = document.createElement('div'); d.className = 'ss-city'; d.innerHTML = DAY_CITY; page.insertBefore(d, page.firstChild); }
+      if (page.querySelector(':scope > .ss-city') || !window.NightCity) return;
+      const d = document.createElement('div'), w = page.offsetWidth || 393, h = page.offsetHeight || 852;
+      d.className = 'ss-city' + (full ? ' ss-full' : '');
+      const box = document.createElement('div');
+      box.appendChild(NightCity.still('privacy', full ? Math.max(w, h * 390 / 500) : w));
+      d.appendChild(box);
+      page.insertBefore(d, page.firstChild);
     };
     put();
     return root;
@@ -330,13 +335,16 @@
   // ======================================================================
   // Settings root (tab 3)
   // ======================================================================
-  function avatarHtml(size, fontSize, quietWhenSignedOut) {
-    const u = S().user || {};
-    if (u.photo) return `<span class="ss-avatar" style="width:${size}px;height:${size}px"><img src="${esc(u.photo)}" alt=""></span>`;
-    const src = u.signedIn ? (u.name || u.email || '') : '';
-    const initial = src.trim().charAt(0).toUpperCase();
-    if (!u.signedIn) return `<span class="ss-avatar ss-quiet" style="width:${size}px;height:${size}px">${ic('user', size * 0.42)}</span>`;
-    return `<span class="ss-avatar" style="width:${size}px;height:${size}px;font-size:${fontSize}px">${initial ? esc(initial) : ic('user', size * 0.42)}</span>`;
+  const PERSON = '<path d="M12 11.6a4.7 4.700 0 1 0 0-9.400 4.7 4.700 0 0 0 0 9.400ZM3.200 19.600c0-3.600 3.900-6.100 8.800-6.100s8.800 2.500 8.800 6.100c0 1.500-.9 2.200-2.500 2.200H5.700c-1.600 0-2.500-.7-2.500-2.200Z"/>'; // SF person.fill
+  const person = (size) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${PERSON}</svg>`;
+  // `big`: the Account page (white circle, ink letter, in both themes); otherwise the Settings row.
+  function avatarHtml(big) {
+    const u = S().user || {}, size = big ? 84 : 52, cls = big ? ' ss-big-av' : '', dim = `width:${size}px;height:${size}px`;
+    if (u.photo) return `<span class="ss-avatar" style="${dim}"><img src="${esc(u.photo)}" alt=""></span>`;
+    const glyph = person(big ? 37 : 24);
+    if (!u.signedIn) return `<span class="ss-avatar ss-quiet${cls}" style="${dim}">${glyph}</span>`;
+    const initial = (u.name || u.email || '').trim().charAt(0).toUpperCase();
+    return `<span class="ss-avatar${cls}" style="${dim};font-size:${big ? 42 : 26}px">${initial ? esc(initial) : glyph}</span>`;
   }
   const accountTitle = () => { const u = S().user || {}; return (u.signedIn && ((u.name || '').trim() || (u.email || '').trim())) || 'Apple ID'; };
 
@@ -376,9 +384,10 @@
       const lang = (LANGS.find((l) => l[0] === st.language) || LANGS[0])[1];
       const delCount = (S().deleted || []).length;
       const over = salary > 0 && left < 0;
+      const amount = displayAmount(salary > 0 ? Math.abs(left) : spent, 30);
       const money = `<div class="ss-row ss-money pressable ss-noicon${over ? ' ss-over' : ''}" data-act="salary" role="button">
           <span class="ss-lbl">${salary > 0 ? (over ? 'Over your income' : 'Left this month') : 'Spent this month'}</span>
-          <span class="ss-big" data-fit="22">${unitAmount(salary > 0 ? Math.abs(left) : spent)}</span>
+          <span class="ss-big">${amount.html}</span>
           ${salary > 0
             ? `<div class="ss-bar"><i style="width:${Math.min(100, Math.max(0, (spent / salary) * 100))}%"></i></div>
                <div class="ss-cap"><span>${esc(fmtF('Spent %@', fmt(spent)))}</span><span>${esc(fmtF('Income %@', fmt(salary)))}</span></div>`
@@ -386,7 +395,7 @@
         </div>`;
       const html = `<div class="ss-page ss-root">
         <div class="ss-group" style="margin-top:4px">
-          <div class="ss-row ss-acc ss-tint pressable" data-act="account" role="button">${avatarHtml(52, 26)}<span class="ss-t2"><b>${esc(accountTitle())}</b></span>${sfChev}</div>
+          <div class="ss-row ss-acc ss-tint pressable" data-act="account" role="button">${avatarHtml()}<span class="ss-t2"><b>${esc(accountTitle())}</b></span>${sfChev}</div>
         </div>
 
         <div class="ss-sec-h ss-street"><span>Money</span><span class="ss-lane" data-fig="cyclist" data-reach=".55" data-lamp="1"></span></div>
@@ -421,11 +430,11 @@
           ${rootRow({ link: true, icon: 'star', title: 'Rate Cenzio', act: 'rate' })}
           ${rootRow({ link: true, icon: 'hand', title: 'Privacy Policy', chevron: true, act: 'privacy' })}
         </div>
-        <div class="ss-foot" style="text-align:center;margin-top:22px">Cenzio 2.0</div>
+        <div class="ss-foot" style="text-align:center;margin-top:22px">Cenzio 2.0.4</div>
       </div>`;
-      const root = cityGround(lanesIn(fitText(mount(html, {
+      const root = cityGround(lanesIn(mount(html, {
         account: () => App.push('settings-account'),
-        salary: () => App.present('monthly-salary', {}, { style: 'sheet', detents: ['large'] }),
+        salary: () => App.present('monthly-salary', {}, { style: 'sheet', detents: ['fraction:0.65', 'large'] }),
         budgets: () => App.push('budget-settings'),
         categories: () => App.push('settings-categories'),
         currency: () => { curQuery = ''; App.push('settings-currency'); },
@@ -435,9 +444,16 @@
         deleted: () => App.push('deleted-expenses'),
         clear: () => { clearSel = new Set(); clearErr = null; App.push('settings-clear'); },
         email: () => App.toast('Opens Mail to umidjon.muydinov@icloud.com'),
-        rate: () => App.present('settings-rate', {}, { style: 'sheet', detents: ['medium'] }),
+        rate: () => App.present('settings-rate', {}, { style: 'sheet', detents: ['height:360'] }),
         privacy: () => App.push('settings-privacy'),
-      }))));
+      })));
+      // minimumScaleFactor(0.8) on the two captions, each on its own
+      const fit = () => {
+        const big = root.querySelector('.ss-big'); if (big) amount.fit(big);
+        root.querySelectorAll('.ss-cap > span').forEach((el) => { for (let f = 13; f > 10.4 && el.scrollWidth > el.clientWidth + .5; f -= .2) el.style.fontSize = f + 'px'; });
+      };
+      requestAnimationFrame(fit);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
       const auto = root.querySelector('[data-auto]');
       auto.addEventListener('change', () => { const on = auto.checked; setTimeout(() => setAppearance(on ? 'system' : App.theme()), 220); });
       return root;
@@ -528,51 +544,62 @@
       const u = S().user || {};
       const signed = !!u.signedIn;
       const email = signed && u.email && u.email !== accountTitle() ? u.email : '';
-      const html = `<div class="ss-page">
+      const html = `<div class="ss-page ss-root ss-account">
         <div class="ss-profile">
-          <span style="position:relative;cursor:pointer" data-act="photo" role="button" aria-label="Choose photo">
-            ${avatarHtml(84, 42, true)}
-            <span class="ss-cam">${ic('camera', 14, { sw: 2 })}</span>
+          <span class="ss-photo" data-act="photo" role="button" aria-label="Choose photo">
+            ${avatarHtml(true)}
+            <span class="ss-cam"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M9.300 3.500h5.400c.8 0 1.300.3 1.700 1l.8 1.500h2.500A2.800 2.800 0 0 1 22.500 8.800v8.900a2.800 2.800 0 0 1-2.800 2.800H4.300a2.800 2.800 0 0 1-2.800-2.800V8.800A2.800 2.800 0 0 1 4.300 6h2.500l.8-1.500c.4-.7.9-1 1.700-1ZM12 17.700a4.700 4.700 0 1 0 0-9.400 4.700 4.700 0 0 0 0 9.400Zm0-1.700a3 3 0 1 1 0-6 3 3 0 0 1 0 6Z"/></svg></span>
           </span>
-          <div class="ss-name ss-display">${esc(signed ? accountTitle() : 'Not signed in')}</div>
+          <div class="ss-name">${esc(signed ? accountTitle() : 'Not signed in')}</div>
           ${email ? `<div class="ss-mail">${esc(email)}</div>` : ''}
         </div>
         ${signed ? `
           <div class="ss-group">${row({ title: 'Sign Out', center: true, red: true, act: 'signout' })}</div>
           <div class="ss-foot">Your expenses are stored on this iPhone and in your own iCloud. Signing out doesn't delete them.</div>
-          <div class="ss-group" style="margin-top:34px">${row({ title: 'Delete Account', center: true, red: true, act: 'delete' })}</div>
+          <div class="ss-group ss-next">${row({ title: 'Delete Account', center: true, red: true, act: 'delete' })}</div>
           <div class="ss-foot">Deletes your Cenzio account and all your data on this iPhone and in iCloud, on every device. This can't be undone.</div>
         ` : `
           <div class="ss-apple pressable" data-act="signin" role="button"><svg width="16" height="19" viewBox="0 0 17 20" fill="currentColor" aria-hidden="true"><path d="M14.1 10.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9C3.6 4.8 2 5.8 1.1 7.4c-1.8 3.2-.5 7.9 1.3 10.5.9 1.3 1.9 2.7 3.3 2.6 1.3-.1 1.8-.9 3.4-.9s2 .9 3.4.8c1.4 0 2.3-1.3 3.1-2.6 1-1.5 1.4-2.9 1.4-3-.1 0-2.9-1.1-2.9-4.2zM11.6 3c.7-.9 1.2-2 1.1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.1.1 2.3-.6 3-1.5z"/></svg>Sign in with Apple</div>
-          <div class="ss-foot">Cenzio works fully without an account. Signing in only turns on iCloud sync between your devices.</div>
+          <div class="ss-foot" data-foot>Cenzio works fully without an account. Signing in only turns on iCloud sync between your devices.</div>
         `}
       </div>`;
-      return mount(html, {
+      // back to Settings, then the welcome screen fades in; the app behind it starts again on its first tab
+      const leave = (change) => { App.pop(); change(); App.showOnboarding(); setTimeout(() => App.tab(0), 520); };
+      return cityGround(mount(html, {
         photo: (t) => {
           const items = [{ label: 'Choose photo', icon: 'photo', onTap: () => App.present('settings-crop', {}, { style: 'cover' }) }];
           if (u.photo) items.push({ label: 'Remove photo', icon: 'trash', destructive: true, onTap: () => Store.setUser({ photo: null }) });
           menu(t, items, { center: true });
         },
-        signin: () => Store.setUser({ signedIn: true, name: u.name || 'Aziz Karimov', email: u.email || 'aziz.k@icloud.com' }),
+        signin: (t) => {
+          if (query.get('signin') !== 'fail') { Store.signIn(); return; }
+          const f = t.parentElement.querySelector('[data-foot]');
+          f.textContent = "Sign in with Apple didn't complete. Please try again."; f.classList.add('ss-red');
+        },
         signout: () => App.alert({
           title: 'Sign out of Cenzio?',
-          message: 'Your expenses stay on this iPhone, and you can keep using Cenzio without an account.',
-          actions: [{ label: 'Cancel', style: 'cancel' }, { label: 'Sign Out', style: 'destructive', onTap: () => { App.pop(); setTimeout(() => Store.setUser({ signedIn: false }), 350); } }],
+          message: 'Your data is saved for this account and comes back when you sign in again. This iPhone will show the welcome screen.',
+          actions: [{ label: 'Cancel', style: 'cancel' }, { label: 'Sign Out', style: 'destructive', onTap: () => leave(Store.signOut) }],
         }),
         delete: (t) => App.alert({
           title: 'Delete your account?',
           message: "All expenses, categories, budgets and settings will be deleted from this iPhone and from iCloud on all your devices. This can't be undone.",
           actions: [{ label: 'Cancel', style: 'cancel' }, {
-            label: 'Delete', style: 'destructive', onTap: () => faceID(t, () => {
-              Store.clearAll();
-              cats().slice().forEach((c) => Store.deleteCategory(c.id));
-              Store.setSetting('spendingGoals', []); Store.setSetting('salaries', {}); Store.setSetting('salary', 0);
-              Store.setUser({ signedIn: false, photo: null });
-              App.pop();
-            }),
+            label: 'Delete', style: 'destructive', onTap: () => {
+              t.classList.add('ss-disabled'); t.insertAdjacentHTML('beforeend', '<span class="ss-spin" style="margin-left:-4px"></span>');
+              const idle = () => { t.classList.remove('ss-disabled'); const sp = t.querySelector('.ss-spin'); if (sp) sp.remove(); };
+              faceID(t, () => setTimeout(() => {
+                idle();
+                if (query.get('delete') === 'fail') {
+                  App.alert({ title: 'Delete Account', message: "Your account couldn't be deleted because iCloud is unreachable. Nothing was deleted. Check your connection and try again.", actions: [{ label: 'OK' }] });
+                  return;
+                }
+                leave(Store.deleteAccount);
+              }, 700), idle);
+            },
           }],
         }),
-      });
+      }), true);
     },
   });
 
@@ -595,7 +622,7 @@
     chrome: false,
     statusBar: 'light',
     render(params, ctx) {
-      const root = mount(`<div class="ss-crop"><img src="${SAMPLE_PHOTO}" alt="" draggable="false"><div class="ss-mask"></div><div class="ss-crop-hint">Move and Scale</div>
+      const root = mount(`<div class="ss-crop"><img src="${SAMPLE_PHOTO}" alt="" draggable="false"><div class="ss-mask"></div>
         <div class="ss-crop-bar"><button data-act="cancel">Cancel</button><button data-act="use" class="ss-bold">Choose</button></div></div>`, {
         cancel: () => App.dismiss(),
         use: () => {
@@ -657,29 +684,25 @@
     title: 'Currency',
     render(params, ctx) {
       const sel = set().currency || 'UZS';
-      const curRow = (code) => `<div class="ss-row pressable ss-noicon" data-act="pick" data-id="${code}" role="button">
-          <span class="ss-flag">${flag(code)}</span><span class="ss-t">${esc(CUR_NAMES[code])}</span><span class="ss-d">${code}</span>
-          <span class="ss-check ${code === sel ? '' : 'off'}">${ic('check', 18, { sw: 2.4 })}</span></div>`;
-      const root = mount(`<div class="ss-page">
-        <div class="search-field ss-search">${ic('magnifying-glass', 17)}<input type="search" placeholder="Search currencies" value="${esc(curQuery)}" aria-label="Search currencies"></div>
+      const curRow = (code) => `<div class="ss-row pressable ss-noicon ss-cur" data-act="pick" data-id="${code}" role="button">
+          <span class="ss-flag">${flag(code)}</span><span class="ss-t">${esc(CUR_NAMES[code])}</span><span class="ss-d">${code}</span>${code === sel ? `<span class="ss-check">${ic('check', 22)}</span>` : ''}</div>`;
+      const root = mount(`<div class="ss-page ss-root ss-sys">
+        <div class="search-field ss-search">${ic('magnifying-glass', 17, { sw: 2 })}<input type="search" placeholder="Search currencies" value="${esc(curQuery)}" aria-label="Search currencies"></div>
         <div class="ss-list"></div></div>`, {
-        pick: (t) => {
-          const code = t.dataset.id;
-          root.querySelectorAll('.ss-check').forEach((c) => c.classList.add('off'));
-          const c = t.querySelector('.ss-check'); if (c) c.classList.remove('off');
-          Store.setSetting('currency', code);
-          setTimeout(() => App.pop(), 180);
-        },
+        pick: (t) => { Store.setSetting('currency', t.dataset.id); App.pop(); },
       });
       const list = root.querySelector('.ss-list');
       const input = root.querySelector('input');
+      const group = (codes) => (codes.length ? `<div class="ss-group">${codes.map(curRow).join('')}</div>` : '');
       const paint = () => {
-        const q = curQuery.trim().toLowerCase();
+        const q = curQuery.toLowerCase();
         if (!q) {
-          list.innerHTML = `<div class="ss-sec-h">Selected</div><div class="ss-group">${curRow(sel)}</div>` + REGIONS.map(([name, codes]) => `<div class="ss-sec-h">${name}</div><div class="ss-group">${codes.split(' ').filter((c) => c !== sel).map(curRow).join('')}</div>`).join('');
-        } else {
-          const hits = Object.keys(CUR_NAMES).filter((c) => c.toLowerCase().includes(q) || CUR_NAMES[c].toLowerCase().includes(q));
-          list.innerHTML = hits.length ? `<div class="ss-group" style="margin-top:12px">${hits.map(curRow).join('')}</div>` : `<div class="ss-empty"><b>No Results</b>Check the spelling or try a new search.</div>`;
+          list.innerHTML = '<div class="ss-sec-h">Selected</div>' + group([sel]) + REGIONS.map(([name, all]) => {
+            const codes = all.split(' ').filter((c) => c !== sel);
+            return codes.length ? `<div class="ss-sec-h">${name}</div>${group(codes)}` : '';
+          }).join('');
+        } else { // no match: the list is simply empty
+          list.innerHTML = `<div style="height:16px"></div>` + group(Object.keys(CUR_NAMES).filter((c) => c.toLowerCase().includes(q) || CUR_NAMES[c].toLowerCase().includes(q)));
         }
       };
       input.addEventListener('input', () => { curQuery = input.value; paint(); });
@@ -698,22 +721,21 @@
     navRight: () => UI.navButton({ icon: 'plus', round: true, title: 'Add category', onTap: () => App.present('settings-category-edit', { id: null }, { style: 'sheet', detents: ['large'] }) }),
     render(params, ctx) {
       const list = cats();
-      const root = mount(`<div class="ss-page"><div class="ss-group" style="margin-top:8px"></div></div>`);
+      const root = mount(`<div class="ss-page ss-root ss-sys ss-cats"><div class="ss-group" style="margin-top:8px"></div></div>`);
       const group = root.querySelector('.ss-group');
       if (!list.length) {
         group.innerHTML = '<div class="ss-row ss-static ss-noicon"><span class="ss-t" style="color:var(--fg-2)">No categories yet</span></div>';
         return root;
       }
       list.forEach((c) => {
-        const front = mount(row({ titleHtml: esc(c.name), chevron: true }), null).firstElementChild;
-        front.insertAdjacentHTML('afterbegin', `<span class="ss-ic ss-cat" style="--c:${esc(catColor(c))}">${ic(catIcon(c), 18)}</span>`);
-        front.classList.remove('ss-noicon');
-        front.addEventListener('click', () => App.present('settings-category-edit', { id: c.id }, { style: 'sheet', detents: ['large'] }));
+        const front = mount(`<div class="ss-row pressable" role="button" tabindex="0"><span class="ss-ic ss-cat" style="--c:${esc(catColor(c))}">${ic(catIcon(c), 18)}</span><span class="ss-t">${esc(c.name)}</span><span class="ss-chev">${ic('chevron-right', 22)}</span></div>`).firstElementChild;
+        const edit = () => App.present('settings-category-edit', { id: c.id }, { style: 'sheet', detents: ['large'] });
+        front.addEventListener('click', edit);
         const askDelete = () => App.actionSheet({
           title: c.name,
           actions: [{ label: 'Delete', style: 'destructive', onTap: () => Store.deleteCategory(c.id) }, { label: 'Cancel', style: 'cancel' }],
         });
-        group.appendChild(swipe(front, [{ label: 'Delete', bg: 'var(--red)', onTap: askDelete }], { fullSwipe: true }));
+        group.appendChild(swipe(front, [{ label: 'Delete', icon: 'trash', bg: 'var(--red)', onTap: askDelete }], { fullSwipe: true, leading: { label: 'Edit', icon: 'pencil', bg: 'var(--orange)', onTap: edit } }));
       });
       return root;
     },
@@ -722,8 +744,7 @@
   let catEdit = null; let catSaveBtn = null;
   function catEditInit(id) {
     const c = id ? cats().find((x) => x.id === id) : null;
-    const colorName = c ? (Object.keys(PRESET_COLORS).find((k) => PRESET_COLORS[k].toLowerCase() === String(c.color).toLowerCase()) || null) : 'systemBlue';
-    return { id, name: c ? c.name : '', icon: c ? catIcon(c) : 'tag', color: c ? (colorName ? PRESET_COLORS[colorName] : c.color) : PRESET_COLORS.systemBlue };
+    return { id, name: c ? c.name : '', icon: c ? catIcon(c) : 'tag', color: (c && c.color) || 'systemBlue' };
   }
   App.register('settings-category-edit', {
     title: (params) => (params && params.id ? 'Edit Category' : 'New Category'),
@@ -743,12 +764,12 @@
     render(params, ctx) {
       catEdit = catEdit && catEdit.id === (params && params.id) ? catEdit : catEditInit(params && params.id);
       const e = catEdit;
-      const root = mount(`<div class="ss-page">
-        <div class="ss-group" style="margin-top:12px"><div class="ss-row ss-static ss-catprev"><span class="ss-cicon ss-ptile"></span><input class="ss-input" placeholder="Category name" value="${esc(e.name)}" autocapitalize="words" aria-label="Category name"></div></div>
+      const root = mount(`<div class="ss-page ss-root ss-sys ss-cats ss-edit">
+        <div class="ss-group" style="margin-top:12px"><div class="ss-row ss-static ss-catprev"><span class="ss-ptile"></span><input class="ss-input" placeholder="Category name" value="${esc(e.name)}" autocapitalize="words" aria-label="Category name"></div></div>
         <div class="ss-sec-h">Icon</div>
         <div class="ss-group"><div class="ss-grid">${PRESET_ICONS.map((n) => `<button data-act="icon" data-n="${n}" aria-label="${n.replace(/-/g, ' ')}">${ic(n, 22)}</button>`).join('')}</div></div>
         <div class="ss-sec-h">Color</div>
-        <div class="ss-group"><div class="ss-colors">${Object.entries(PRESET_COLORS).map(([k, v]) => `<button data-act="color" data-c="${v}" style="background:${v}" aria-label="${k.replace('system', '')}"></button>`).join('')}</div></div>
+        <div class="ss-group"><div class="ss-colors">${PRESET_COLORS.map((k) => `<button data-act="color" data-c="${k}" style="--c:var(--${k})" aria-label="${k.replace('system', '')}"><i></i></button>`).join('')}</div></div>
       </div>`, {
         icon: (t) => { e.icon = t.dataset.n; paint(); },
         color: (t) => { e.color = t.dataset.c; paint(); },
@@ -757,9 +778,9 @@
       input.addEventListener('input', () => { e.name = input.value; if (catSaveBtn) catSaveBtn.disabled = !e.name.trim(); });
       const tile = root.querySelector('.ss-ptile');
       function paint() {
-        tile.style.setProperty('--c', e.color); tile.innerHTML = ic(e.icon, 18);
-        root.querySelectorAll('[data-act=icon]').forEach((b) => { b.classList.toggle('on', b.dataset.n === e.icon); });
-        root.querySelectorAll('[data-act=color]').forEach((b) => { const on = b.dataset.c.toLowerCase() === String(e.color).toLowerCase(); b.classList.toggle('on', on); b.style.boxShadow = on ? `0 0 0 2px var(--card), 0 0 0 4px ${b.dataset.c}` : ''; b.innerHTML = on ? ic('check', 16, { sw: 3 }) : ''; });
+        root.firstElementChild.style.setProperty('--c', colorCss(e.color)); tile.innerHTML = ic(e.icon, 20);
+        root.querySelectorAll('[data-act=icon]').forEach((b) => b.classList.toggle('on', b.dataset.n === e.icon));
+        root.querySelectorAll('[data-act=color]').forEach((b) => b.classList.toggle('on', b.dataset.c === e.color));
       }
       paint();
       return root;
@@ -782,12 +803,19 @@
   // ======================================================================
   // Export (+ share sheet)
   // ======================================================================
-  const EXPORT_TYPES = [['expenses', 'Expenses', 'list-bullet'], ['recurring', 'Recurring Expenses', 'arrow-path'], ['budgets', 'Budgets', 'target'], ['goals', 'Spending Goals', 'flag'], ['salaries', 'Monthly Salaries', 'calendar'], ['all', 'All Data', 'document-text']];
-  const FORMATS = [['CSV', 'table-cells'], ['JSON', 'document-text'], ['PDF', 'document-text']];
+  // Icons as HeroIcon.resolvedName gives them: flag.checkered, doc.on.doc, tablecells and doc.richtext have no
+  // match there and fall back to the tag; target becomes the flag.
+  const EXPORT_TYPES = [['expenses', 'Expenses', 'list-bullet'], ['recurring', 'Recurring Expenses', 'arrow-path'], ['budgets', 'Budgets', 'flag'], ['goals', 'Spending Goals', 'tag'], ['salaries', 'Monthly Salaries', 'calendar'], ['all', 'All Data', 'tag']];
+  const FORMATS = [['CSV', 'tag'], ['JSON', 'document-text'], ['PDF', 'tag']];
   let exportState = null; let exportBtn = null;
-  const exportInit = () => ({ types: new Set(['expenses']), format: 'CSV', range: false, start: new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10), end: new Date().toISOString().slice(0, 10), busy: false });
+  const isoDay = (d) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+  function exportInit() {
+    const end = now(), start = now();
+    start.setMonth(start.getMonth() - 1); if (start.getDate() !== end.getDate()) start.setDate(0); // one calendar month back
+    return { types: new Set(['expenses']), format: 'CSV', range: false, start: isoDay(start), end: isoDay(end), busy: false };
+  }
   App.register('settings-export', {
-    title: 'Export',
+    title: 'Export Data',
     navRight: () => {
       exportState = exportState || exportInit();
       exportBtn = navBtn('Export', (b) => {
@@ -796,8 +824,8 @@
         setTimeout(() => {
           s.busy = false; b.disabled = false; b.style.color = ''; const sp = b.querySelector('.ss-spin'); if (sp) sp.remove();
           const n = now();
-          const label = s.types.has('all') ? 'All' : (EXPORT_TYPES.find((t) => s.types.has(t[0])) || [0, 'Expenses'])[1].replace(/ /g, '');
-          App.present('settings-share', { file: `Cenzio-${label}-${n.getFullYear()}-${pad2(n.getMonth() + 1)}-${pad2(n.getDate())}.${s.format.toLowerCase()}`, format: s.format }, { style: 'sheet', detents: ['medium', 'large'] });
+          const stamp = `${isoDay(n).replace(/-/g, '')}_${pad2(n.getHours())}${pad2(n.getMinutes())}${pad2(n.getSeconds())}`;
+          App.present('settings-share', { file: `Cenzio_Export_${stamp}_${(window.crypto && crypto.randomUUID ? crypto.randomUUID() : uid()).toUpperCase()}.${s.format.toLowerCase()}`, format: s.format }, { style: 'sheet', detents: ['medium', 'large'] });
         }, 1200);
       });
       exportBtn.disabled = !exportState.types.size;
@@ -805,12 +833,13 @@
     },
     render(params, ctx) {
       const s = exportState = exportState || exportInit();
-      const root = mount(`<div class="ss-page">
-        <div class="ss-sec-h">Data to export</div>
-        <div class="ss-group">${EXPORT_TYPES.map(([k, l, i]) => `<div class="ss-row pressable" data-act="type" data-id="${k}"><span class="ss-ic">${ic(i, 18)}</span><span class="ss-t">${l}</span><span class="ss-check" data-chk="${k}">${ic('check', 18, { sw: 2.4 })}</span></div>`).join('')}</div>
-        <div class="ss-sec-h">Export format</div>
-        <div class="ss-group">${FORMATS.map(([f, i]) => `<div class="ss-row pressable" data-act="fmt" data-id="${f}"><span class="ss-ic">${ic(i, 18)}</span><span class="ss-t">${f}</span><span class="ss-radio" data-radio="${f}"></span></div>`).join('')}</div>
-        <div class="ss-sec-h">Date range</div>
+      const lead = (i) => `<span class="ss-lead-ic">${ic(i, 22)}</span>`;
+      const root = mount(`<div class="ss-page ss-root ss-sys ss-export">
+        <div class="ss-sec-h">Data to Export</div>
+        <div class="ss-group">${EXPORT_TYPES.map(([k, l, i]) => `<div class="ss-row pressable" data-act="type" data-id="${k}">${lead(i)}<span class="ss-t">${l}</span><span class="ss-check" data-chk="${k}">${ic('check', 22)}</span></div>`).join('')}</div>
+        <div class="ss-sec-h">Export Format</div>
+        <div class="ss-group">${FORMATS.map(([f, i]) => `<div class="ss-row pressable" data-act="fmt" data-id="${f}">${lead(i)}<span class="ss-t">${f}</span><span class="ss-radio" data-radio="${f}"></span></div>`).join('')}</div>
+        <div class="ss-sec-h">Date Range</div>
         <div class="ss-group">
           <div class="ss-row ss-static ss-noicon"><span class="ss-t">Use Date Range</span><input type="checkbox" class="toggle" data-range ${s.range ? 'checked' : ''} aria-label="Use Date Range"></div>
           <div class="ss-dates" style="display:${s.range ? 'block' : 'none'}">
@@ -882,29 +911,30 @@
   ];
   const IMPORT_ROWS = [['Lunch', 45000, 'Food'], ['Taxi', 28000, 'Transport'], ['Korzinka groceries', 186000, 'Groceries'], ['Coffee', 22000, 'Food'], ['Metro', 3000, 'Transport'], ['Pharmacy', 64000, 'Health'], ['Plov with friends', 120000, 'Food'], ['Mobile top-up', 50000, 'Bills'], ['Yandex Go', 34000, 'Transport'], ['Book', 89000, 'Shopping'], ['Somsa', 12000, 'Food'], ['Gym', 250000, 'Health']];
   App.register('settings-import', {
-    title: 'Import',
+    title: '',
     navRight: () => UI.navButton({ icon: 'information-circle', round: true, title: 'CSV Format Guide', onTap: () => App.push('settings-csv-guide') }),
     render(params, ctx) {
       const s = importState = importState || { file: null, busy: false };
-      const html = `<div class="ss-page">
-        <div class="ss-import-head"><span style="color:var(--accent)">${ic('arrow-down-tray', 50, { sw: 1.2 })}</span>
+      const html = `<div class="ss-page ss-import">
+        <div class="ss-import-head">${ic('arrow-down-tray', 22)}
+          <h2>Import Expenses</h2>
           <p>Import your expenses from a CSV file</p>
           <p class="ss-note">CSV import adds expenses. Budgets, goals, and app settings need to be set up separately.</p></div>
         ${s.file ? `
-          <div class="ss-box" style="display:flex;align-items:center;gap:12px"><span class="ss-ic">${ic('document-text', 18)}</span><span style="flex:1;min-width:0"><b class="ss-fname">${esc(s.file)}</b><br><small class="caption">File Selected</small></span><button class="ss-link" data-act="change">Change</button></div>
-          <div class="ss-box"><div style="display:flex;justify-content:space-between;align-items:baseline"><h4>Preview</h4><span class="caption">${esc(fmtF('Total Rows: %d', IMPORT_ROWS.length))}</span></div>
-            <p>Detected Columns</p><div class="ss-chips" style="margin-bottom:12px">${SAMPLE_CSV[0].map((h) => `<span class="ss-chip">${h}</span>`).join('')}</div>
-            <p>Sample Data (First 3 Rows)</p>
-            <div class="ss-prev">${SAMPLE_CSV.slice(1).map((r) => `<div><span><b>${esc(r[1])}</b><small>${esc(r[3])} · ${esc(new Date(r[0] + 'T12:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }))}</small></span><span>${esc(fmt(+r[2]))}</span></div>`).join('')}</div></div>
-          <div class="ss-cta ${s.busy ? 'ss-busy' : ''}" data-act="import">${s.busy ? '<span class="ss-spin"></span>' : ic('arrow-down-tray', 18)}${s.busy ? 'Importing...' : 'Import Expenses'}</div>
+          <div class="ss-box ss-filebox">${ic('document-text', 22)}<span><b>${esc(s.file)}</b><small>File Selected</small></span><button data-act="change">Change</button></div>
+          <div class="ss-box ss-preview"><div class="ss-pv-h">${ic('eye', 22)}<b>Preview</b><small>${esc(fmtF('Total Rows: %d', IMPORT_ROWS.length))}</small></div>
+            <div class="ss-pv-s"><b>Detected Columns</b><div class="ss-chips">${SAMPLE_CSV[0].map((h) => `<span><i>${h}</i></span>`).join('')}</div></div>
+            <div class="ss-pv-s"><b>Sample Data (First 3 Rows)</b>${SAMPLE_CSV.slice(1).map((r, i) => `<div class="ss-pv-r"><small>Row ${i + 1}</small><span>${esc(r.join(', '))}</span></div>`).join('')}</div></div>
+          <div class="ss-cta ${s.busy ? 'ss-busy' : ''}" data-act="import" role="button">${s.busy ? '<span class="ss-spin"></span>' : ic('arrow-down-tray', 22)}<span>${s.busy ? 'Importing...' : 'Import Expenses'}</span></div>
         ` : `
-          <div class="ss-drop" data-act="pick"><span style="color:var(--accent)">${ic('doc-plus', 40, { sw: 1.2 })}</span><b>Select CSV File</b><small>Choose a CSV file containing your expenses</small></div>
-          <div class="ss-box"><h4>How to Import</h4><p>1. Prepare your CSV file with expense data</p><p>2. Tap 'Select CSV File' to choose your file</p><p style="margin:0">3. Review the preview and tap Import</p></div>
+          <div class="ss-drop" data-act="pick" role="button">${ic('arrow-down-tray', 22)}<b>Select CSV File</b><small>Choose a CSV file containing your expenses</small></div>
+          <div class="ss-box ss-how"><b>How to Import</b><div><p>1. Prepare your CSV file with expense data</p><p>2. Tap 'Select CSV File' to choose your file</p><p>3. Review the preview and tap Import</p></div></div>
         `}
       </div>`;
       return mount(html, {
         pick: () => App.actionSheet({ title: 'Choose a file', actions: [
           { label: 'cenzio-expenses.csv', onTap: () => { s.file = 'cenzio-expenses.csv'; ctx.rerender(); } },
+          { label: 'broken.csv', onTap: () => App.alert({ title: 'Import Status', message: "Cannot read file. Please ensure it's a valid CSV file.", actions: [{ label: 'OK' }] }) },
           { label: 'Cancel', style: 'cancel' },
         ] }),
         change: () => { s.file = null; ctx.rerender(); },
@@ -918,7 +948,7 @@
                 const byName = (n) => (cats().find((c) => c.name.toLowerCase() === n.toLowerCase()) || cats()[0] || {}).id;
                 const base = Date.now();
                 IMPORT_ROWS.forEach(([t, a, c], i) => Store.addExpense({ id: uid(), title: t, amount: a, categoryId: byName(c), date: new Date(base - i * 864e5 * 2).toISOString(), note: '', source: 'manual' }));
-                s.busy = false; s.file = null; ctx.rerender();
+                s.busy = false; ctx.rerender();
                 App.alert({ title: 'Import Status', message: fmtF('Successfully imported %d expenses', IMPORT_ROWS.length), actions: [{ label: 'OK', style: 'cancel', onTap: () => App.pop() }] });
               }, 1300);
             },
@@ -932,18 +962,20 @@
     title: 'CSV Format Guide',
     largeTitle: true,
     render() {
-      const fields = [['Title', 'Title, Name, Description'], ['Amount', 'Amount, Price, Cost'], ['Date', 'Date'], ['Category', 'Category, Type']];
-      const tips = [['document-text', 'Column names are case-insensitive'], ['calendar', 'Dates can be in various formats (MM/DD/YYYY, YYYY-MM-DD, etc.)'], ['tag', 'Unknown categories will be auto-assigned'], ['banknotes', 'Currency symbols in amounts will be ignored']];
+      const fields = [['Title', ['Title', 'Name', 'Description']], ['Amount', ['Amount', 'Price', 'Cost']], ['Date', ['Date']], ['Category', ['Category', 'Type']]];
+      const tips = [['document-text', 'Column names are case-insensitive'], ['calendar-days', 'Dates can be in various formats (MM/DD/YYYY, YYYY-MM-DD, etc.)'], ['tag', 'Unknown categories will be auto-assigned'], ['banknotes', 'Currency symbols in amounts will be ignored']];
+      const sample = [['2026-11-24', 'Lunch', '12000', 'Food'], ['2026-11-25', 'Taxi', '28000', 'Transport']];
+      const section = (title, note, body) => `<section><h3>${title}</h3>${note ? `<p class="ss-n">${note}</p>` : ''}${body}</section>`;
       return mount(`<div class="ss-page ss-info">
-        <p>Learn how to format your CSV file for import</p>
-        <div class="ss-sec-h">Cenzio format</div><p>The standard format with exact column names:</p>
-        <table class="ss-sheet-tbl"><tr><td>Date</td><td>Title</td><td>Amount</td><td>Category</td></tr><tr><td>2026-11-24</td><td>Lunch</td><td>12000</td><td>Food</td></tr><tr><td>2026-11-25</td><td>Taxi</td><td>28000</td><td>Transport</td></tr></table>
-        <div class="ss-code">Date,Title,Amount,Category</div>
-        <div class="ss-sec-h">Custom format</div><p>Flexible column names that Cenzio will detect:</p>
-        <div class="ss-group" style="padding:0">${fields.map(([f, n]) => `<div class="ss-row ss-static ss-noicon"><span class="ss-t">${f}</span><span class="ss-d ss-d-sm">${n}</span></div>`).join('')}</div>
-        <div class="ss-code">Description,Price,Date,Type</div>
-        <div class="ss-sec-h">Tips</div>
-        <div class="ss-group" style="padding:0">${tips.map(([i, t]) => `<div class="ss-row ss-static"><span class="ss-ic">${ic(i, 18)}</span><span class="ss-t" style="white-space:normal;padding:8px 0">${t}</span></div>`).join('')}</div>
+        <p class="ss-l">Learn how to format your CSV file for import</p>
+        ${section('Cenzio Format', 'The standard format with exact column names:', `
+          <div class="ss-group ss-sheet"><table><tr>${['Date', 'Title', 'Amount', 'Category'].map((h) => `<th><i></i>${h}</th>`).join('')}</tr>${sample.map((r) => `<tr>${r.map((v) => `<td>${v}</td>`).join('')}</tr>`).join('')}</table></div>
+          <div class="ss-req"><i></i>Required</div>
+          <div class="ss-code">Date,Title,Amount,Category</div>`)}
+        ${section('Custom Format', 'Flexible column names that Cenzio will detect:', `
+          <div class="ss-group">${fields.map(([f, n]) => `<div class="ss-field"><b>${f}</b><span>${n.map((x) => `<i>${x}</i>`).join('')}</span></div>`).join('')}</div>
+          <div class="ss-code" style="margin-top:10px">Description,Price,Date,Type</div>`)}
+        ${section('Tips', '', `<div class="ss-group">${tips.map(([i, t]) => `<div class="ss-tip"><span>${ic(i, 17)}</span><p>${t}</p></div>`).join('')}</div>`)}
       </div>`);
     },
   });
@@ -974,28 +1006,34 @@
     if (parts.has('budgetsAndGoals')) { cats().forEach((c) => limitOf(c) > 0 && Store.updateCategory(c.id, { budget: 0 })); Store.setSetting('spendingGoals', []); }
     if (parts.has('salaries')) { Store.setSetting('salaries', {}); Store.setSetting('salary', 0); }
     if (parts.has('recurring')) (st.recurring || []).slice().forEach((r) => Store.deleteRecurring(r.id));
-    if (parts.has('settings')) { Store.setSetting('currency', 'UZS'); Store.setSetting('language', 'en'); setAppearance('system'); }
+    if (parts.has('settings')) { Store.setSetting('currency', 'USD'); }
   }
   App.register('settings-clear', {
     title: 'Clear data',
     render(params, ctx) {
-      const root = mount(`<div class="ss-page">
-        <div class="ss-group" style="margin-top:12px"><div class="ss-row ss-static ss-noicon"><span class="ss-t">Select all</span><input type="checkbox" class="toggle" data-all aria-label="Select all"></div></div>
+      const root = mount(`<div class="ss-page ss-root ss-sys ss-clear">
+        <div class="ss-group" style="margin-top:12px"><div class="ss-row ss-static ss-noicon"><span class="ss-t ss-md">Select all</span><input type="checkbox" class="toggle" data-all aria-label="Select all"></div></div>
         <div class="ss-sec-h">Choose what to delete</div>
         <div class="ss-group">${PARTS.map(([k, l]) => { const n = partCount(k); return `<div class="ss-row ss-static ss-noicon"><span class="ss-t">${l}</span>${n != null ? `<span class="ss-d">${n}</span>` : ''}<input type="checkbox" class="toggle" data-part="${k}" aria-label="${l}"></div>`; }).join('')}</div>
         <div class="ss-foot">Data already synced to iCloud stays in iCloud and on your other devices.</div>
         <div class="ss-err"></div>
-        <div class="ss-group" style="margin-top:28px"><div class="ss-row ss-center ss-red ss-noicon pressable" data-act="go">Delete selected</div></div>
+        <div class="ss-group ss-next"><div class="ss-row ss-center ss-red ss-noicon pressable" data-act="go">Delete selected</div></div>
       </div>`, {
         go: (t) => App.alert({
           title: 'Delete selected data?',
           message: "This can't be undone on this iPhone. Face ID or your passcode is needed to delete.",
-          actions: [{ label: 'Cancel', style: 'cancel' }, { label: 'Delete', style: 'destructive', onTap: () => faceID(t, () => { const p = new Set(clearSel); clearSel = new Set(); clearParts(p); App.pop(); App.toast('Data deleted'); }) }],
+          actions: [{ label: 'Cancel', style: 'cancel' }, { label: 'Delete', style: 'destructive', onTap: () => {
+            clearErr = null; showErr(); t.classList.add('ss-disabled'); t.insertAdjacentHTML('afterbegin', '<span class="ss-spin"></span>');
+            const idle = () => { t.querySelector('.ss-spin').remove(); t.classList.remove('ss-disabled'); };
+            faceID(t, () => { const p = new Set(clearSel); clearSel = new Set(); clearParts(p); App.pop(); },
+              () => { idle(); clearErr = 'Data was not deleted. Confirm with Face ID or your passcode to delete it.'; showErr(); });
+          } }],
         }),
       });
       const all = root.querySelector('[data-all]'), parts = root.querySelectorAll('[data-part]'), go = root.querySelector('[data-act=go]');
       const err = root.querySelector('.ss-err');
-      if (clearErr) err.innerHTML = `<div class="ss-group" style="margin-top:22px"><div class="ss-row ss-static ss-noicon" style="color:var(--status-red)">${esc(clearErr)}</div></div>`;
+      function showErr() { err.innerHTML = clearErr ? `<div class="ss-group ss-next"><div class="ss-row ss-static ss-noicon ss-errline">${esc(clearErr)}</div></div>` : ''; }
+      showErr();
       const sync = () => {
         parts.forEach((p) => { p.checked = clearSel.has(p.dataset.part); });
         all.checked = clearSel.size === PARTS.length;
@@ -1009,14 +1047,15 @@
   });
 
   // ======================================================================
-  // Rate popup (night theme card, star bump)
+  // Rate popup (RateAppView, 360 pt sheet)
   // ======================================================================
   App.register('settings-rate', {
     title: '',
+    chrome: false,
     render() {
       let stars = 0;
       const root = mount(`<div class="ss-rate">
-        <div><h2 class="ss-display">Enjoying Cenzio?</h2><p>Tap a star to rate the app.</p></div>
+        <div><h2>Enjoying Cenzio?</h2><p>Tap a star to rate the app.</p></div>
         <div class="ss-stars">${[1, 2, 3, 4, 5].map((i) => `<button data-act="star" data-i="${i}" aria-label="${i}">${ic('star', 30, { sw: 1.6 })}</button>`).join('')}</div>
         <div class="ss-submit off" data-act="submit" role="button">Submit</div>
         <button class="ss-notnow" data-act="later">Not now</button>
@@ -1027,9 +1066,7 @@
             const on = +b.dataset.i <= stars;
             b.classList.toggle('on', on);
             b.querySelector('svg').setAttribute('fill', on ? 'currentColor' : 'none');
-            b.classList.remove('ss-bump');
           });
-          void t.offsetWidth; t.classList.add('ss-bump');
           root.querySelector('.ss-submit').classList.toggle('off', !stars);
         },
         submit: () => { App.dismiss(); App.toast(stars >= 4 ? 'Opens the App Store review page' : 'Opens Mail: Cenzio feedback (' + stars + ' stars)'); },
@@ -1043,71 +1080,164 @@
   // Privacy policy (with the data map)
   // ======================================================================
   const LEAVES = [
-    ['Your records', 'Your iCloud', 'solid', "Synced to the private iCloud of the account on this iPhone. Cenzio's developer cannot read it."],
-    ['Voice recordings', 'Never', 'muted', 'Turned into text on this iPhone, then deleted.'],
-    ['Text for AI drafts', 'Only with your OK', 'plain', "The spoken text, category names, currency and date go through Cenzio's server to OpenRouter/OpenAI. The server does not store them."],
-    ['Your Apple name and email', 'Never', 'muted', "Kept in this iPhone's Keychain."],
-    ['Exports', 'When you share', 'plain', 'Made only when you ask. You choose where they go.'],
-    ['Tracking, ads, analytics', 'None', 'muted', 'No third-party ads or analytics. Your data is never sold.'],
+    ["Your records", "Your iCloud", "solid", "Synced to the private iCloud of the account on this iPhone. Cenzio's developer cannot read it."],
+    ["Voice recordings", "Only with your OK", "plain", "Sent through Cenzio's server to ElevenLabs only to turn speech into text, then deleted on this iPhone. Neither Cenzio's server nor the app keeps the audio."],
+    ["Text for AI drafts", "Only with your OK", "plain", "The spoken text, category names, currency and date go through Cenzio's server to OpenRouter/OpenAI. The server does not store them."],
+    ["Your Apple name and email", "Never", "muted", "Kept in this iPhone's Keychain."],
+    ["Exports", "When you share", "plain", "Made only when you ask. You choose where they go."],
+    ["Tracking, ads, analytics", "None", "muted", "No third-party ads or analytics. Your data is never sold."],
   ];
   const POLICY = [
-    ['wallet', 'What Cenzio stores', 'Cenzio stores the expenses, categories, budgets, spending goals, monthly salary values, recurring expenses, archived expenses, learned suggestions, and preferences you add or create in the app.'],
-    ['device-phone-mobile', 'Stored on this iPhone', "Your Cenzio records are saved locally in Apple App Group storage on your device and shared only with Cenzio's own widgets."],
-    ['cloud', 'iCloud sync', "Your records are copied to the private iCloud database of the iCloud account signed in on this iPhone, so your other devices with the same account stay up to date. Apple stores this data under its iCloud terms; Cenzio's developer cannot read it. Remove it in the Settings app under your name > iCloud > Manage Storage."],
-    ['microphone', 'Voice recording', "Recording starts only after you hold and pull the + button, or tap a microphone, and grant permission. Audio is kept in a temporary protected file on this iPhone, transcribed locally after Stop, and deleted after transcription or cancellation. The first use may download an Apple speech model. Recorded audio is not uploaded. Keyboard dictation follows your iPhone's own settings."],
-    ['arrow-up-tray', 'AI expense drafts', "The first time you use AI expense preparation, the app asks permission to send recognized text, current category names and IDs, currency, reference date and timezone through Cenzio's server to OpenRouter/OpenAI. After you agree, stopping a recording automatically sends this context for an AI draft. Past expenses, salary, budgets and audio are not sent. Provider retention policies apply; this is not a zero-retention guarantee. Cenzio's server does not store or log this text. Nothing is saved until you review and tap Save."],
-    ['lock-closed', 'No keys on your iPhone', "The AI provider key stays on Cenzio's server. The app stores no AI credential and sends no account or device identifier with the request."],
-    ['arrow-down-tray', 'Imports and exports', "CSV imports are read and processed on your device. Export files are created in Cenzio's local app storage only when you request an export. You decide if and where an export is shared."],
-    ['user', 'Sign in with Apple', "You can use Cenzio without signing in. Signing in only syncs your expenses through your own iCloud; they stay on your devices. If you sign in, Cenzio keeps only Apple's anonymous user ID and, if you share them, your name and email, stored in this iPhone's Keychain. They are not sent to Cenzio's developer. Stop using your Apple ID with Cenzio in the Settings app under your name > Sign-In & Security."],
-    ['shield-check', 'No tracking or ads', 'Cenzio does not track you across apps or websites, sell your data, show third-party ads, or include third-party analytics in the current build.'],
-    ['trash', 'Delete your data', 'Clear All Data removes Cenzio records from this iPhone and resets app preferences. Copies already in your iCloud and on your other devices stay there, and exports you saved elsewhere are not deleted.', true],
+    ["wallet", "What Cenzio stores", "Cenzio stores the expenses, categories, budgets, spending goals, monthly salary values, recurring expenses, archived expenses, learned suggestions, and preferences you add or create in the app."],
+    ["iphone", "Stored on this iPhone", "Your Cenzio records are saved locally in Apple App Group storage on your device and shared only with Cenzio's own widgets."],
+    ["icloud", "iCloud sync", "Your records are copied to the private iCloud database of the iCloud account signed in on this iPhone, so your other devices with the same account stay up to date. Apple stores this data under its iCloud terms; Cenzio's developer cannot read it. Remove it in the Settings app under your name > iCloud > Manage Storage."],
+    ["mic", "Voice recording", "Recording starts only after you hold and pull the + button, or tap a microphone, and grant permission. Audio is kept in a temporary protected file on this iPhone. After Stop, and only after you agree, it is sent through Cenzio's server to ElevenLabs, which turns the speech into text. The audio is used only to make that text. If ElevenLabs can't be reached, the speech is turned into text on this iPhone instead, which may download an Apple speech model. The file is deleted after transcription or cancellation. Cenzio's server does not store or log audio or text. ElevenLabs' own retention policy applies. Keyboard dictation follows your iPhone's own settings."],
+    ["arrow-up-tray", "AI expense drafts", "The first time you use AI expense preparation, the app asks permission to send your recording to ElevenLabs for speech-to-text, and then the text, current category names and IDs, currency, reference date and timezone through Cenzio's server to OpenRouter/OpenAI. After you agree, stopping a recording automatically sends the recording for text and this context for an AI draft. Past expenses, salary and budgets are not sent, and audio is not sent to OpenRouter/OpenAI. Provider retention policies apply; this is not a zero-retention guarantee. Cenzio's server does not store or log this text. Nothing is saved until you review and tap Save."],
+    ["key", "No keys on your iPhone", "The AI and speech-to-text provider keys stay on Cenzio's server. The app stores no AI credential and sends no account or device identifier with the request."],
+    ["arrow-down-tray", "Imports and exports", "CSV imports are read and processed on your device. Export files are created in Cenzio's local app storage only when you request an export. You decide if and where an export is shared."],
+    ["person.crop.circle", "Sign in with Apple", "Cenzio asks you to sign in with Apple when it opens. It keeps only Apple's anonymous user ID and, if you share them, your name and email, stored in this iPhone's Keychain. They are not sent to Cenzio's developer. Stop using your Apple ID with Cenzio in the Settings app under your name > Sign-In & Security."],
+    ["eye.slash", "No tracking or ads", "Cenzio does not track you across apps or websites, sell your data, show third-party ads, or include third-party analytics in the current build."],
+    ["trash", "Delete your data", "Clear All Data removes Cenzio records from this iPhone and resets app preferences. Copies already in your iCloud and on your other devices stay there, and exports you saved elsewhere are not deleted.", true],
   ];
 
-  // The night street as a map of your data (simplified from PrivacyDataMap: 353 x 236 box, 16.2 s loop).
-  function privacyMap() {
-    const anim = !reduceMotion();
-    const lit = [1, 3, 4, 6, 9, 10, 12, 15, 17, 18, 21, 23, 26, 28, 30];
-    const win = (i) => ({ x: 34 + (i % 4) * 17, y: 62 + Math.floor(i / 4) * 16 });
-    let wins = '';
-    for (let i = 0; i < 32; i++) {
-      const p = win(i);
-      const on = lit.includes(i);
-      const story = i === 13 || i === 19;
-      wins += `<rect x="${p.x}" y="${p.y}" width="10" height="9" rx="1.5" style="fill:${on || (story && !anim) ? 'var(--window)' : 'var(--fill)'}"/>`;
-      if (story && anim) wins += `<rect x="${p.x}" y="${p.y}" width="10" height="9" rx="1.5" style="fill:var(--window)" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;${i === 13 ? '.36;.39;.9' : '.74;.77;.9'};1" dur="16.2s" repeatCount="indefinite"/></rect>`;
+  // Policy icons: Heroicons, or SF Symbols where the app uses them (16 pt, redrawn as lines).
+  const SFP = {
+    iphone: '<rect x="6.2" y="1.8" width="11.6" height="20.400" rx="2.600"/><path d="M10.200 4.400h3.600M10 19.800h4"/>',
+    icloud: '<path d="M6.600 19.200a4.600 4.600 0 0 1-.7-9.100 6.300 6.300 0 0 1 12.200-1.300 5.200 5.200 0 0 1-.8 10.400Z"/>',
+    mic: '<rect x="8.800" y="1.800" width="6.400" height="12.400" rx="3.200"/><path d="M5.200 10.800v.8a6.800 6.800 0 0 0 13.600 0v-.8M12 18.400v3.800M8.400 22.200h7.200"/>',
+    key: '<circle cx="12" cy="7" r="5"/><path d="M12 12v9.800M12 21.800l3-2.600-2-1.900 2-2.100-3-2.200"/><circle cx="12" cy="5.400" r=".8"/>',
+    'person.crop.circle': '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="9.400" r="3.500"/><path d="M5.400 19.400c1.200-2.700 3.700-4.100 6.600-4.100s5.400 1.400 6.600 4.100"/>',
+    'eye.slash': '<path d="M9.200 6.100A11 11 0 0 1 12 5.700c6 0 10 5.100 10 6.500 0 .8-1.300 2.700-3.500 4.300M14.600 18.300a10.500 10.500 0 0 1-2.600.400c-6 0-10-5.100-10-6.500 0-.9 1.400-2.900 3.700-4.500M9 10.800a3.500 3.500 0 0 0 4.500 4.500M4.200 3.800l15.800 16.400"/>',
+  };
+  const policyIcon = (n) => (SFP[n] ? `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SFP[n]}</svg>` : ic(n, 17));
+
+  // The night street as a map of your data (PrivacyDataMap in PrivacyPolicyView.swift, ported to canvas): the lit
+  // tower is your iPhone, the locked cloud is your iCloud, the dark house is Cenzio, which keeps no copy.
+  // 353 x 236 design box, one 16.2 s loop at 30 fps; Reduce Motion: lit and still, with nobody on the street.
+  const DataMap = (() => {
+    const W = 353, H = 236, PERIOD = 16.2, GROUND = 206, DOOR = 69, STALL = 164, SCALE = .9;
+    const LIT = [1, 3, 4, 6, 9, 10, 12, 15, 17, 18, 21, 23, 26, 28, 30];
+    const BILL = 4.4, BAG = 5, BAGS = 5.5, TURN = 8.3;
+    const WALK_OUT = [.2, 4], TAXI_IN = [6.2, 2], GET_IN = [8.5, .4], RIDE = [9.2, 2.2], GET_OUT = [11.6, .3], WALK_IN = [11.8, 1.6], ENTER = [13.2, .4], TAXI_OUT = [13.6, 1.8], LIGHTS_OFF = [14.8, 1.2];
+    const T_FROM = 425, T_STALL = STALL - 23, T_TOWER = 78, T_GONE = -130, OUT_X = T_TOWER + 23;
+    const RECORDS = [{ label: 'Food', x: 192, y: 166, pop: 5.2, window: 13 }, { label: 'Transport', x: OUT_X, y: 172, pop: 11.6, window: 19 }];
+    RECORDS.forEach((r) => { r.lands = r.pop + 1.5; });
+    const WARM = '255,200,120', INK = '5,7,13', FG = '238,241,246';
+    const prog = (t, [from, len]) => Math.min(Math.max((t - from) / len, 0), 1);
+    const smooth = (k) => k * k * (3 - 2 * k);
+    const walk = (w) => { const r = .2; if (w <= 0) return 0; if (w >= 1) return 1; if (w < r) return w * w / (2 * r) / (1 - r); if (w > 1 - r) return 1 - (1 - w) * (1 - w) / (2 * r) / (1 - r); return (r / 2 + (w - r)) / (1 - r); };
+    // whole steps, feet together at both ends, the planted foot never slides
+    function step(d, total) {
+      const leg = 10, natural = 2 * leg * Math.sin(.5), steps = Math.max(1, Math.ceil(total / SCALE / natural)), stride = total / SCALE / steps;
+      const v = (d / SCALE / stride + .5) % 2, tri = v < 1 ? 1 - 2 * v : 2 * (v - 1) - 1, sw = Math.asin(Math.min(1, tri * stride / 2 / leg));
+      return [Math.asin(Math.min(1, Math.max(-1, sw / .5))), leg * (1 - Math.cos(sw))];
     }
-    const chip = (label, x, y, toX, toY, t0) => anim ? `<g opacity="0"><rect x="-26" y="-9" width="52" height="18" rx="9" style="fill:var(--accent)"/><text x="0" y="4" text-anchor="middle" font-size="10" font-weight="600" style="fill:var(--accent-fg)">${label}</text>
-        <animateMotion dur="16.2s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;${t0};${(t0 + 0.05).toFixed(3)};1" calcMode="linear" path="M${x},${y} Q${(x + toX) / 2},${Math.min(y, toY) - 40} ${toX},${toY}"/>
-        <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;${(t0 - 0.02).toFixed(3)};${t0};${(t0 + 0.045).toFixed(3)};${(t0 + 0.06).toFixed(3)};1" dur="16.2s" repeatCount="indefinite"/></g>` : '';
-    const w13 = win(13), w19 = win(19);
-    const tag = (x, y, t, s, tick) => `<g transform="translate(${x},${y})">${tick ? '<rect x="0" y="15" width="14" height="1" style="fill:var(--fg-2)" opacity=".7"/>' : ''}<rect x="${tick ? 22 : 0}" y="0" width="${Math.max(t.length, s.length) * 6.4 + 16}" height="34" rx="8" style="fill:var(--card);stroke:var(--separator)"/><text x="${tick ? 30 : 8}" y="14" font-size="12" font-weight="600" style="fill:var(--fg)">${t}</text><text x="${tick ? 30 : 8}" y="28" font-size="11.5" style="fill:var(--fg-2)">${s}</text></g>`;
-    return `<svg viewBox="0 0 353 236" role="img" aria-label="Your iPhone keeps every record, your iCloud syncs them, Cenzio keeps no copy">
-      <rect x="0" y="206" width="353" height="1.5" style="fill:var(--fg-3)"/>
-      <!-- tower: your iPhone -->
-      <rect x="26" y="50" width="78" height="156" rx="3" style="fill:var(--card-2);stroke:var(--separator)"/>
-      ${wins}
-      <rect x="57" y="188" width="16" height="18" rx="2" style="fill:var(--window)" opacity=".85"/>
-      <!-- cloud with lock: your iCloud -->
-      <g transform="translate(118,10)"><path d="M14 34 a12 12 0 0 1 2-23 a16 16 0 0 1 30-2 a11 11 0 0 1 8 25 Z" style="fill:var(--card-2);stroke:var(--separator)"/>
-        <g transform="translate(26,15)"><rect x="0" y="6" width="12" height="9" rx="2" style="fill:var(--fg)">${anim ? '<animate attributeName="opacity" values="1;1;.2;1;.2;1;1;.2;1;.2;1;1" keyTimes="0;.33;.345;.36;.375;.39;.72;.735;.75;.765;.78;1" dur="16.2s" repeatCount="indefinite"/>' : ''}</rect><path d="M2.5 6 v-2 a3.5 3.5 0 0 1 7 0 v2" style="fill:none;stroke:var(--fg)" stroke-width="1.6"/></g></g>
-      <path d="M90 50 Q110 30 128 40" style="fill:none;stroke:var(--fg-3)" stroke-dasharray="3 3"/>
-      <!-- somsa stall -->
-      <g transform="translate(176,168)"><rect x="0" y="12" width="36" height="26" style="fill:var(--card-2);stroke:var(--separator)"/><path d="M-4 12 L40 12 L34 2 L2 2 Z" style="fill:var(--orange)" opacity=".85"/><circle cx="18" cy="6" r="2" style="fill:var(--window)"/></g>
-      <!-- dark house: Cenzio -->
-      <g transform="translate(268,150)"><path d="M0 22 L30 0 L60 22 Z" style="fill:var(--card-2);stroke:var(--separator)"/><rect x="6" y="22" width="48" height="34" style="fill:var(--card-2);stroke:var(--separator)"/><rect x="24" y="38" width="12" height="18" style="fill:var(--fill)"/><rect x="12" y="30" width="8" height="7" style="fill:var(--fill)"/><rect x="40" y="30" width="8" height="7" style="fill:var(--fill)"/></g>
-      ${anim ? `<!-- taxi -->
-      <g><rect x="0" y="0" width="40" height="13" rx="4" style="fill:var(--taxi)"/><rect x="9" y="-6" width="20" height="8" rx="3" style="fill:var(--taxi)"/><circle cx="9" cy="14" r="3.5" style="fill:var(--fg)"/><circle cx="31" cy="14" r="3.5" style="fill:var(--fg)"/>
-        <animateTransform attributeName="transform" type="translate" dur="16.2s" repeatCount="indefinite" values="380,188;380,188;220,188;220,188;90,188;90,188;-60,188;-60,188" keyTimes="0;.38;.5;.57;.7;.84;.95;1"/></g>
-      <!-- walker -->
-      <g><circle cx="0" cy="-17" r="3.4" style="fill:var(--fg)"/><rect x="-2.6" y="-13" width="5.2" height="10" rx="2.4" style="fill:var(--fg)"/><rect x="-2" y="-3" width="1.6" height="7" style="fill:var(--fg)"/><rect x=".6" y="-3" width="1.6" height="7" style="fill:var(--fg)"/>
-        <animateTransform attributeName="transform" type="translate" dur="16.2s" repeatCount="indefinite" values="65,204;65,204;170,204;170,204;65,204;65,204" keyTimes="0;.012;.26;.57;.82;1"/>
-        <animate attributeName="opacity" values="0;1;1;0;0;1;1;0;0" keyTimes="0;.02;.56;.57;.71;.73;.82;.83;1" dur="16.2s" repeatCount="indefinite"/></g>` : ''}
-      ${chip('Food', 192, 166, w13.x + 5, w13.y + 4, 0.32)}
-      ${chip('Transport', 110, 172, w19.x + 5, w19.y + 4, 0.716)}
-      ${tag(104, 66, 'Your iPhone', 'Every record lives here', true)}
-      ${tag(190, 14, 'Your iCloud', 'Synced to your devices', false)}
-      ${tag(250, 110, 'Cenzio', 'Keeps no copy', false)}
-    </svg>`;
+    function person(t) {
+      if (t < GET_IN[0] + GET_IN[1]) {
+        const total = STALL - DOOR, d = total * walk(prog(t, WALK_OUT)), [ph, drop] = step(d, total);
+        return { x: DOOR + d, dir: t >= TURN ? -1 : 1, alpha: Math.min(prog(t, [0, .5]), 1 - prog(t, GET_IN)), ph, drop };
+      }
+      if (t >= GET_OUT[0] && t < ENTER[0] + ENTER[1]) {
+        const total = OUT_X - DOOR, d = total * walk(prog(t, WALK_IN)), [ph, drop] = step(d, total);
+        return { x: OUT_X - d, dir: -1, alpha: Math.min(prog(t, GET_OUT), 1 - prog(t, ENTER)), ph, drop };
+      }
+      return { alpha: 0 };
+    }
+    function taxi(t) {
+      if (t < TAXI_IN[0] || t >= TAXI_OUT[0] + TAXI_OUT[1]) return null;
+      if (t < RIDE[0]) return T_FROM + (T_STALL - T_FROM) * (1 - Math.pow(1 - prog(t, TAXI_IN), 3));
+      if (t < TAXI_OUT[0]) return T_STALL + (T_TOWER - T_STALL) * smooth(prog(t, RIDE));
+      const k = prog(t, TAXI_OUT); return T_TOWER + (T_GONE - T_TOWER) * k * k;
+    }
+    function draw(g, t, dark) { // t: null when still
+      const c = (d, l) => (dark ? d : l), ink = (a) => `rgba(${INK},${a})`, warm = (a) => `rgba(${WARM},${a})`, fg = (a) => (dark ? `rgba(${FG},${a})` : ink(a));
+      const rect = (x, y, w, h, f) => { g.fillStyle = f; g.fillRect(x, y, w, h); };
+      const circle = (x, y, r, f) => { g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = f; g.fill(); };
+      const poly = (pts, f) => { g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.fillStyle = f; g.fill(); };
+      const round = (x, y, w, h, r, f) => { g.beginPath(); g.roundRect(x, y, w, h, r); g.fillStyle = f; g.fill(); };
+      const glow = (x, y, r, a) => { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, warm(a)); gr.addColorStop(1, warm(0)); return gr; };
+      const pole = c('#2A3142', ink(.45)), house = c('#111724', ink(.55)), cloud = c('#1C2436', ink(.12)), figure = c(`rgb(${FG})`, `rgb(${INK})`);
+
+      [[0, 150, 20, 56], [118, 132, 34, 74], [150, 160, 40, 46], [196, 140, 22, 66], [334, 150, 19, 56]].forEach((r) => rect(...r, c('#0B1019', ink(.1)))); // far skyline
+      rect(20, 58, 100, 148, c('#131A28', ink(.82))); // the tower, its windows and its door
+      rect(20, 58, 100, 1, fg(.22)); rect(69, 44, 2, 14, pole);
+      for (let i = 0; i < 32; i++) {
+        const x = 31 + (i % 4) * 22, y = 70 + Math.floor(i / 4) * 16;
+        rect(x, y, 10, 8, c('#1A2232', 'rgba(255,255,255,.16)'));
+        const r = t == null ? null : RECORDS.find((q) => q.window === i);
+        const on = LIT.includes(i) ? 1 : r ? prog(t, [r.lands, .3]) * (1 - prog(t, LIGHTS_OFF)) : 0;
+        if (on > 0) rect(x, y, 10, 8, warm(on));
+      }
+      if (t != null) rect(DOOR - 6, 190, 12, GROUND - 190, c('#060910', ink(1)));
+
+      const landed = t == null ? null : RECORDS.find((r) => t >= r.lands && t < r.lands + 1.6), run = landed ? t - landed.lands : null; // sync line
+      g.save(); g.beginPath(); g.moveTo(70, 42); g.bezierCurveTo(70, 24, 86, 26, 100, 38); g.setLineDash([3, 4]); g.lineDashOffset = -(run || 0) / 1.6 * 28;
+      g.lineWidth = 1.4; g.strokeStyle = fg(run == null ? .55 : .8); g.stroke(); g.restore();
+      circle(113, 38, 11, cloud); circle(131, 29, 15, cloud); circle(151, 36, 12, cloud); round(102, 36, 61, 13, 6.5, cloud); // iCloud and its lock
+      const blink = run != null && run < .8 ? .5 - .5 * Math.cos(run / .8 * 4 * Math.PI) : 0;
+      if (blink > 0) circle(131.5, 35, 11, glow(131.5, 35, 11, .55 * blink));
+      const lock = blink > .5 ? warm(1) : fg(1);
+      round(126.5, 34, 10, 8, 1.6, lock);
+      g.beginPath(); g.moveTo(128.5, 34); g.lineTo(128.5, 31.4); g.arc(131.5, 31.4, 3, Math.PI, 0); g.lineTo(134.5, 34); g.lineWidth = 1.5; g.strokeStyle = lock; g.stroke();
+
+      rect(262, 126, 68, 80, house); poly([[258, 126], [296, 104], [334, 126]], house); // Cenzio: a dark house
+      [[274, 140], [306, 140], [274, 162], [306, 162]].forEach(([x, y]) => rect(x, y, 12, 10, c('rgba(255,255,255,.05)', 'rgba(255,255,255,.18)')));
+      rect(289, 184, 14, 22, c('#060910', ink(.8)));
+      poly([[200, 154], [270, 154], [256, 206], [214, 206]], glow(235, 154, 60, dark ? .32 : .22)); // street lamp
+      rect(234, 150, 2, 56, pole); poly([[229, 150], [241, 150], [239, 154], [231, 154]], pole); circle(235, 154, 1.8, warm(1));
+
+      if (t != null) { // somsa stall with its seller
+        const s = .85, sx = 195, sy = 204 - .4 * Math.sin(t / PERIOD * 2 * Math.PI * 8), awning = c('#8A94A8', ink(.45));
+        StreetCast.person(g, sx, sy, { dir: -1, scale: s }, figure, true);
+        const reach = Math.max(Math.sin(prog(t, [BILL + .2, .7]) * Math.PI), Math.sin(prog(t, [BAG - .3, .7]) * Math.PI));
+        if (reach > 0) { const y0 = sy - 17.5 * s; g.beginPath(); g.moveTo(sx, y0); g.lineTo(sx - 3 - 7 * reach, y0 + 6 - 3 * reach); g.lineWidth = 2 * s; g.lineCap = 'round'; g.strokeStyle = figure; g.stroke(); g.lineCap = 'butt'; }
+        rect(176, 176, 34, 5, awning);
+        g.save(); g.globalAlpha = .6; for (let x = 176; x < 210; x += 7) rect(x, 181, 3.5, 2, awning); g.restore();
+        rect(178, 183, 2, 10, pole); rect(206, 183, 2, 10, pole); rect(175, 193, 36, 13, c('#2A3350', ink(.7))); rect(182, 196, 22, 2, warm(1));
+      }
+      rect(0, GROUND, W, 1, fg(.22));
+      if (t == null) return;
+
+      const tx = taxi(t);
+      if (tx != null) { g.save(); g.translate(2 * tx + 46, 0); g.scale(-1, 1); StreetCast.taxi(g, tx, GROUND, `rgb(${INK})`, dark); g.restore(); }
+      const p = person(t);
+      if (p.alpha > 0) StreetCast.person(g, p.x, GROUND + p.drop * SCALE, { walk: true, ph: p.ph, dir: p.dir, alpha: p.alpha, bags: t >= BAGS, scale: SCALE }, figure, false);
+      const bill = prog(t, [BILL, .5]); if (bill > 0 && bill < 1) round(STALL + 4 + 16 * smooth(bill), 193, 5, 3, .5, warm(Math.min(1, (1 - bill) * 4)));
+      const bag = prog(t, [BAG, .5]); if (bag > 0 && t < BAGS) round(188 - 18 * smooth(bag), 190, 5, 6, 1, warm(1));
+      RECORDS.forEach((r) => { // a record pops up and flies into its window
+        const pop = prog(t, [r.pop, .3]), fly = smooth(prog(t, [r.pop + .5, 1])); if (pop <= 0 || fly >= 1) return;
+        const to = [36 + (r.window % 4) * 22, 74 + Math.floor(r.window / 4) * 16], fy = r.y - 8 * smooth(pop), cx = to[0] + (r.x - to[0]) * .3, cy = Math.max(fy, to[1]) + 6, a = 1 - fly, k = 1 - .65 * fly;
+        g.save(); g.globalAlpha = smooth(pop) * (fly < .75 ? 1 : 1 - (fly - .75) / .25);
+        g.translate(a * a * r.x + 2 * a * fly * cx + fly * fly * to[0], a * a * fy + 2 * a * fly * cy + fly * fly * to[1]); g.scale(k, k);
+        g.font = '600 10px -apple-system, BlinkMacSystemFont, system-ui, sans-serif'; const w = g.measureText(r.label).width + 14;
+        g.beginPath(); g.roundRect(-w / 2, -8.5, w, 17, 8.5); g.fillStyle = c('rgba(28,36,54,.96)', 'rgba(255,255,255,.96)'); g.fill(); g.lineWidth = 1; g.strokeStyle = warm(dark ? .55 : .9); g.stroke();
+        g.fillStyle = c(warm(1), ink(1)); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(r.label, 0, .5); g.restore();
+      });
+    }
+    return { W, H, PERIOD, draw };
+  })();
+
+  function privacyMap(host) {
+    const tag = (x, y, t, s, tick) => `<div class="ss-tag" style="left:${x}px;top:${y}px">${tick ? '<i></i>' : ''}<span><b>${t}</b>${s}</span></div>`;
+    host.setAttribute('role', 'img');
+    host.setAttribute('aria-label', 'Your records live on your iPhone and sync to your private iCloud. Cenzio keeps no copy.');
+    host.innerHTML = `<div class="ss-map-in"><canvas></canvas>${tag(120, 96, 'Your iPhone', 'Every record lives here', true)}${tag(164, 14, 'Your iCloud', 'Synced to your devices', true)}${tag(250, 62, 'Cenzio', 'Keeps no copy', false)}</div>`;
+    const inner = host.firstElementChild, cv = inner.firstElementChild, g = cv.getContext('2d'), dpr = Math.min(3, window.devicePixelRatio || 1) * 1.1;
+    cv.width = DataMap.W * dpr; cv.height = DataMap.H * dpr;
+    let t = 0, last = 0, seen = false, tries = 0;
+    const frame = (ts) => {
+      if (!host.isConnected) { if (!seen && tries++ < 120) requestAnimationFrame(frame); return; }
+      if (!seen) { seen = true; const k = Math.min(1.2, host.clientWidth / DataMap.W); inner.style.transform = `scale(${k})`; }
+      const still = reduceMotion();
+      if (still || ts - last >= 32) {
+        const dt = (ts - last) / 1000; if (last && dt < .5) t = (t + dt) % DataMap.PERIOD; // resumes where it stopped
+        last = ts;
+        g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, DataMap.W, DataMap.H);
+        DataMap.draw(g, still ? null : t, phoneEl(host).dataset.theme !== 'light');
+      }
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
   }
 
   App.register('settings-privacy', {
@@ -1116,20 +1246,22 @@
     render() {
       const html = `<div class="ss-page ss-priv">
         <p class="ss-lead">Your spending stays on your iPhone and in your own iCloud. Here is exactly what leaves, and when.</p>
-        <div class="ss-map">${privacyMap()}</div>
-        <div class="ss-sec-h ss-h">What leaves your iPhone</div>
-        <div class="ss-group">${LEAVES.map(([t, s, st, d]) => `<div class="ss-leave"><div class="ss-r1"><b>${esc(t)}</b><span class="ss-status ${st}">${esc(s)}</span></div><p>${esc(d)}</p></div>`).join('')}</div>
-        <div class="ss-sec-h ss-h">The full policy</div>
-        <div class="ss-group">${POLICY.map(([i, t, x, destr], n) => `<div class="ss-pol ${destr ? 'ss-destr' : ''}"><div class="ss-pol-h" data-act="tog" role="button" aria-expanded="false"><span class="ss-pi">${ic(i, 18)}</span><span class="ss-t">${esc(t)}</span><span class="ss-rot">${ic('chevron-right', 13)}</span></div><div class="ss-pol-b"><div><p>${esc(x)}</p></div></div></div>`).join('')}</div>
-        <div class="ss-sec-h ss-h">Questions</div>
-        <p class="ss-foot ss-qtext">Write to Cenzio support about this policy or your data. Your email provider handles the message; it is used only to answer you.</p>
-        <div class="ss-mailbtn pressable" data-act="mail">${ic('envelope', 18)}<span>umidjon.muydinov@icloud.com</span></div>
+        <div class="ss-map"></div>
+        <h3>What leaves your iPhone</h3>
+        <div class="ss-group ss-leaves">${LEAVES.map(([t, s, st, d]) => `<div class="ss-leave"><div class="ss-r1"><b>${esc(t)}</b><span class="ss-status ${st}">${esc(s)}</span></div><p>${esc(d)}</p></div>`).join('')}</div>
+        <h3>The full policy</h3>
+        <div class="ss-group">${POLICY.map(([i, t, x, destr]) => `<div class="ss-pol ${destr ? 'ss-destr' : ''}"><div class="ss-pol-h" data-act="tog" role="button" aria-expanded="false"><span class="ss-pi">${policyIcon(i)}</span><span class="ss-t">${esc(t)}</span><span class="ss-rot">${ic('chevron-right', 13)}</span></div><div class="ss-pol-b"><div><p>${esc(x)}</p></div></div></div>`).join('')}</div>
+        <h3 class="ss-street"><span>Questions</span><span class="ss-lane" data-fig="snacker" data-reach="1"></span></h3>
+        <p class="ss-qtext">Write to Cenzio support about this policy or your data. Your email provider handles the message; it is used only to answer you.</p>
+        <div class="ss-mailbtn" data-act="mail" role="button">${ic('envelope', 19)}<span>umidjon.muydinov@icloud.com</span></div>
         <div class="ss-eff">Effective Oct 27, 2026. Covers the current version of Cenzio.</div>
       </div>`;
-      return mount(html, {
+      const root = mount(html, {
         tog: (t) => { const p = t.parentElement; p.classList.toggle('open'); t.setAttribute('aria-expanded', p.classList.contains('open')); },
         mail: () => App.toast('Opens Mail to umidjon.muydinov@icloud.com'),
       });
+      privacyMap(root.querySelector('.ss-map'));
+      return lanesIn(root);
     },
   });
 
@@ -1158,7 +1290,7 @@
       return mount(html, {
         export: () => App.present('settings-share', { file: 'Cenzio-MCP-snapshot.json', format: 'JSON' }, { style: 'sheet', detents: ['medium'] }),
         review: () => { mcpPlan = ex.map((e, i) => ({ kind: i ? 'Archive' : 'Update', title: e.title, amount: e.amount })); ctx.rerender(); },
-        apply: () => App.actionSheet({ title: 'Apply the reviewed AI changes?', actions: [{ label: 'Apply changes', onTap: () => { const n = mcpPlan.length; mcpPlan = null; ctx.rerender(); App.alert({ title: 'AI file exchange', message: `Applied ${n} changes. Export a fresh snapshot to acknowledge them to your MCP server.`, actions: [{ label: 'OK', style: 'cancel' }] }); } }, { label: 'Cancel', style: 'cancel' }] }),
+        apply: () => App.actionSheet({ title: 'Apply the reviewed AI changes?', message: 'Cenzio will check the current records again. A conflict stops the entire batch; archived expenses remain in Deleted Expenses.', actions: [{ label: 'Apply changes', onTap: () => { const n = mcpPlan.length; mcpPlan = null; ctx.rerender(); App.alert({ title: 'AI file exchange', message: `Applied ${n} changes. Export a fresh snapshot to acknowledge them to your MCP server.`, actions: [{ label: 'OK', style: 'cancel' }] }); } }, { label: 'Cancel', style: 'cancel' }] }),
       });
     },
   });
