@@ -797,7 +797,7 @@ class DataManager: ObservableObject {
             )
             
             // Add all other expenses to the pattern
-            for expense in expensesForTitle.dropFirst() {
+            for expense in expensesForTitle where expense.id != mostRecentExpense.id {
                 pattern.addCombination(price: expense.amount, categoryId: expense.categoryId)
             }
             

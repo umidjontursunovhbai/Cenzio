@@ -178,6 +178,22 @@ struct AddExpenseTests {
         }
     }
 
+    @Test("The suggested price counts every past expense once")
+    @MainActor
+    func suggestedPriceCountsEachExpenseOnce() throws {
+        try withManager { manager, _ in
+            let food = UserCategory(name: "Food")
+            manager.userCategories = [food]
+            let now = Date()
+            manager.addExpensesBatch([
+                Expense(title: "Coffee", amount: 10, categoryId: food.id, date: now.addingTimeInterval(-3 * 86_400)),
+                Expense(title: "Coffee", amount: 10, categoryId: food.id, date: now.addingTimeInterval(-2 * 86_400)),
+                Expense(title: "Coffee", amount: 20, categoryId: food.id, date: now.addingTimeInterval(-86_400)),
+            ])
+            #expect(manager.suggestedPrice(forExactTitle: "Coffee") == 10)
+        }
+    }
+
     @Test("Merging similar patterns keeps real prices instead of suggesting 0")
     @MainActor
     func mergeKeepsPrices() throws {
