@@ -42,18 +42,6 @@ enum RecurrenceType: String, CaseIterable, Codable {
         return calendar.date(byAdding: component, value: index * interval, to: anchor) ?? anchor
     }
 
-    /// Localized frequency label for UI; `rawValue` stays the stable storage/export value.
-    var localizedName: String {
-        switch self {
-        case .daily: return "recurrence_daily".localized
-        case .weekly: return "recurrence_weekly".localized
-        case .biweekly: return "recurrence_biweekly".localized
-        case .monthly: return "recurrence_monthly".localized
-        case .quarterly: return "recurrence_quarterly".localized
-        case .yearly: return "recurrence_yearly".localized
-        }
-    }
-
     /// Average charges per calendar month, used to show a comparable monthly cost.
     var occurrencesPerMonth: Double {
         switch self {
@@ -207,6 +195,11 @@ extension RecurringExpense {
         return UUID(uuid: (bytes[0], bytes[1], bytes[2], bytes[3], bytes[4], bytes[5], bytes[6], bytes[7],
                            bytes[8], bytes[9], bytes[10], bytes[11], bytes[12], bytes[13], bytes[14], bytes[15]))
     }
+}
+
+extension UUID {
+    /// True for a charge a recurring bill recorded by itself (see `occurrenceExpenseID`).
+    var isBillCharge: Bool { uuid.6 >> 4 == 5 }
 }
 
 // MARK: - Recurring Expense Notification

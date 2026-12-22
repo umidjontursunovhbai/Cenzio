@@ -58,7 +58,7 @@ struct ProfileStore {
 
     /// A swap parked the active slot but could not load the other one. The normal keys are
     /// not the active slot's data then, so they must never be saved over its parked copy.
-    private var isActiveSlotParked: Bool {
+    var isActiveSlotParked: Bool {
         standardDefaults.string(forKey: Keys.swapTarget) != nil
             && standardDefaults.string(forKey: Keys.swapPhase) == Phase.loading
     }
@@ -227,6 +227,7 @@ final class ProfileSwitcher {
     /// a profile that does not match the stored Apple ID (a crash between the two writes).
     func prepareAtLaunch(userID: String?) {
         let target = ProfileStore.slot(forUserID: userID)
+        drainWidgetInbox()
         var changed = store.finishInterruptedSwap()
         store.migrateIfNeeded(currentSlot: target)
         changed = activate(target) || changed
@@ -240,6 +241,7 @@ final class ProfileSwitcher {
         let task = Task { @MainActor in
             await previous?.value
             await CloudSyncController.shared.stop()
+            self.drainWidgetInbox()
             if self.activate(ProfileStore.slot(forUserID: userID)) { self.reloadAll() }
         }
         lastSwitch = task
@@ -249,6 +251,13 @@ final class ProfileSwitcher {
     /// Account deletion: the deleted account's parked data is removed too.
     func removeSavedProfile(userID: String) {
         store.removeSavedSlot(ProfileStore.slot(forUserID: userID))
+    }
+
+    /// Expenses added from the widget belong to the profile shown now, so they are taken before
+    /// a swap. While another profile is still loading they wait in the inbox.
+    func drainWidgetInbox() {
+        guard !store.isActiveSlotParked else { return }
+        DataManager.shared.drainWidgetInbox()
     }
 
     private func activate(_ target: String) -> Bool {

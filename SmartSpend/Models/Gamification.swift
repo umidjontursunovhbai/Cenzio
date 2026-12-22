@@ -182,8 +182,8 @@ struct ExpenseStreak: Codable {
             if daysBetween == 1 {
                 // Consecutive day
                 currentStreak += 1
-            } else if daysBetween == 0 {
-                // Same calendar day, no change to streak
+            } else if daysBetween <= 0 {
+                // Same or an earlier calendar day, no change to streak
                 return
             } else {
                 // Streak broken
@@ -341,8 +341,8 @@ class GamificationManager: ObservableObject {
     
     // MARK: - Progress Tracking
     
-    func recordExpense() {
-        expenseStreak.recordExpense()
+    func recordExpense(on date: Date = Date()) {
+        expenseStreak.recordExpense(on: date)
         saveExpenseStreak()
         
         userLevel.addXP(10) // 10 XP per expense
