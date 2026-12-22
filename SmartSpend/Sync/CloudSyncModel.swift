@@ -49,6 +49,12 @@ struct CloudSyncItem {
     let isArchived: Bool
 
     var hash: String { CloudSyncCoding.hash(payload) }
+    var scheduleHash: String? { CloudSyncCoding.scheduleHash(kind, payload) }
+    /// True for a charge a recurring bill recorded by itself (see `occurrenceExpenseID`).
+    var isGeneratedCharge: Bool {
+        guard kind == .expense, let id = UUID(uuidString: recordName) else { return false }
+        return id.uuid.6 >> 4 == 5
+    }
 }
 
 enum CloudSyncCoding {
@@ -64,6 +70,13 @@ enum CloudSyncCoding {
 
     static func hash(_ data: Data) -> String {
         SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+    }
+
+    /// Hash of a recurring bill without its occurrence cursor; nil for every other kind.
+    static func scheduleHash(_ kind: CloudSyncRecordKind, _ payload: Data) -> String? {
+        guard kind == .recurring, var bill = try? decode(RecurringExpense.self, from: payload) else { return nil }
+        bill.lastProcessedDate = nil
+        return (try? encode(bill)).map(hash)
     }
 
     static func uuidKey(_ id: UUID) -> String { id.uuidString.lowercased() }
@@ -239,6 +252,9 @@ struct CloudSyncEntry: Codable, Equatable {
     var archived: Bool
     /// Encoded CKRecord system fields (change tag) of the last known server version.
     var systemFields: Data?
+    /// Recurring bills only: hash of the payload without the occurrence cursor, so recording a
+    /// due charge is not mistaken for an edit (absent in older metadata).
+    var scheduleHash: String?
 
     var isTombstone: Bool { hash == nil }
 }
@@ -272,16 +288,27 @@ enum CloudSyncTracker {
         for (name, item) in items {
             let hash = item.hash
             if var entry = metadata.entries[name] {
-                guard entry.hash != hash else { continue }
+                guard entry.hash != hash else {
+                    if entry.scheduleHash == nil { metadata.entries[name]?.scheduleHash = item.scheduleHash }
+                    continue
+                }
                 if item.kind == .expense, entry.archived || entry.isTombstone, !item.isArchived {
                     entry.restoredAt = now
                 }
+                // A bill whose cursor alone moved was not edited: keep its time, so an edit or
+                // pause made on another device still wins.
+                let scheduleHash = item.scheduleHash
+                let onlyCursorMoved = !entry.isTombstone && scheduleHash != nil && scheduleHash == entry.scheduleHash
                 entry.hash = hash
+                entry.scheduleHash = scheduleHash
                 entry.archived = item.isArchived
-                entry.modifiedAt = max(now, entry.modifiedAt)
+                if !onlyCursorMoved { entry.modifiedAt = max(now, entry.modifiedAt) }
                 metadata.entries[name] = entry
             } else {
-                metadata.entries[name] = CloudSyncEntry(hash: hash, modifiedAt: baseline, archived: item.isArchived)
+                // Same for a charge this device recorded by itself: another device may already
+                // have uploaded it, corrected by the owner.
+                metadata.entries[name] = CloudSyncEntry(hash: hash, modifiedAt: item.isGeneratedCharge ? .distantPast : baseline,
+                                                        archived: item.isArchived, scheduleHash: item.scheduleHash)
             }
             changes.saves.insert(name)
         }
@@ -357,13 +384,15 @@ enum CloudSyncMerge {
                 known.modifiedAt = max(known.modifiedAt, remote.modifiedAt)
                 known.restoredAt = [known.restoredAt, remote.restoredAt].compactMap { $0 }.max()
                 known.systemFields = remote.systemFields
+                known.scheduleHash = CloudSyncCoding.scheduleHash(remote.kind, remote.payload)
                 metadata.entries[remote.recordName] = known
                 result.settled.insert(remote.recordName)
             case .applyRemote:
                 guard (try? dataset.upsert(kind: remote.kind, payload: remote.payload)) != nil else { continue }
                 metadata.entries[remote.recordName] = CloudSyncEntry(
                     hash: remote.hash, modifiedAt: remote.modifiedAt, restoredAt: remote.restoredAt,
-                    archived: remote.isArchived, systemFields: remote.systemFields)
+                    archived: remote.isArchived, systemFields: remote.systemFields,
+                    scheduleHash: CloudSyncCoding.scheduleHash(remote.kind, remote.payload))
                 result.dataChanged = true
                 result.settled.insert(remote.recordName)
             case .keepLocal:
