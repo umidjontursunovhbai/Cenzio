@@ -36,7 +36,7 @@ enum ExpenseCSVDocument {
     }
 
     static func escape(_ field: String) -> String {
-        if field.contains(",") || field.contains("\"") || field.contains("\n") || field.contains("\r") {
+        if field.contains(",") || field.contains("\"") || field.contains(where: \.isNewline) {
             return "\"" + field.replacingOccurrences(of: "\"", with: "\"\"") + "\""
         }
         return field

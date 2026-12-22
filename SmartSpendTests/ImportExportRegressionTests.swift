@@ -245,6 +245,12 @@ struct ImportExportRegressionTests {
         }
     }
 
+    @Test("A title with a Windows line break stays in one exported field")
+    func escapesWindowsLineBreak() throws {
+        let csv = "Date,Title,Amount,Category\n2026-10-10,\(ExpenseCSVDocument.escape("Coffee\r\nlarge")),5,Food"
+        #expect(try ExpenseCSVDocument.parse(csv).rows == [["2026-10-10", "Coffee\nlarge", "5", "Food"]])
+    }
+
     @Test("Reports are real multi-page PDFs and include the final record")
     func multiPagePDF() throws {
         let content = (1...200).map { "Expense \($0): 15,800 so'm" }.joined(separator: "\n")
