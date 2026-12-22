@@ -147,13 +147,13 @@ struct BudgetSettingsView: View {
             } message: {
                 Text("budget_reset_message".localized)
             }
-            .alert("Goal completed", isPresented: Binding(
+            .alert("goal_completed_title".localized, isPresented: Binding(
                 get: { completedGoalTitle != nil },
                 set: { if !$0 { completedGoalTitle = nil } }
             )) {
                 Button("ok".localized) { }
             } message: {
-                Text("You reached your goal: \(completedGoalTitle ?? "")")
+                Text("goal_completed_message".localized(with: completedGoalTitle ?? ""))
             }
             .onAppear {
                 // Silent: a goal that completed while the page was closed shows green, no alert.
@@ -599,7 +599,7 @@ struct SpendingGoalRow: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Delete \(goal.title)")
+                .accessibilityLabel("goal_delete_format".localized(with: goal.title))
             }
         }
         .padding(.leading, 12)
@@ -658,7 +658,7 @@ struct AddSpendingGoalView: View {
                         Button(action: saveGoal) {
                             HStack(spacing: 8) {
                                 HeroIcon("plus", size: 18)
-                                Text("Add goal")
+                                Text("budget_add_goal".localized)
                                     .fontWeight(.semibold)
                             }
                             .frame(maxWidth: .infinity)
@@ -672,7 +672,7 @@ struct AddSpendingGoalView: View {
                 }
                 .scrollIndicators(.hidden)
             }
-            .navigationTitle("New spending goal")
+            .navigationTitle("goal_new_title".localized)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
@@ -692,15 +692,15 @@ struct AddSpendingGoalView: View {
 
     private var goalDetails: some View {
         VStack(spacing: 0) {
-            goalField(label: "Goal name") {
-                TextField("e.g. Dining limit", text: $title)
+            goalField(label: "goal_name".localized) {
+                TextField("goal_name_example".localized, text: $title)
                     .textInputAutocapitalization(.words)
                     .multilineTextAlignment(.trailing)
             }
 
             Divider().overlay(NightTheme.hair).padding(.leading, 16)
 
-            goalField(label: "Target amount") {
+            goalField(label: "goal_target_amount".localized) {
                 HStack(spacing: 8) {
                     TextField("0", text: $targetAmount)
                         .keyboardType(.decimalPad)
@@ -715,16 +715,16 @@ struct AddSpendingGoalView: View {
 
             Divider().overlay(NightTheme.hair).padding(.leading, 16)
 
-            goalField(label: "Deadline") {
+            goalField(label: "goal_deadline".localized) {
                 DatePicker("", selection: $deadline, in: Date()..., displayedComponents: .date)
                     .labelsHidden()
             }
 
             Divider().overlay(NightTheme.hair).padding(.leading, 16)
 
-            goalField(label: "Category") {
+            goalField(label: "category".localized) {
                 if dataManager.userCategories.isEmpty {
-                    Text("No categories")
+                    Text("goal_no_categories".localized)
                         .foregroundStyle(NightTheme.secondaryLabel)
                 } else {
                     Menu {
@@ -744,7 +744,7 @@ struct AddSpendingGoalView: View {
                                     .foregroundStyle(.primary)
                                     .lineLimit(1)
                             } else {
-                                Text("Select category")
+                                Text("goal_select_category".localized)
                                     .foregroundStyle(NightTheme.secondaryLabel)
                             }
                             HeroIcon("chevron-right", size: 14)
