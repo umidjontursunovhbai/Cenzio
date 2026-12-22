@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cenzio widgets, new look</title>
+<meta name="claude:search" content="Interactive mockup of a richer look for the Cenzio expense widgets on the iPhone Home Screen and Lock Screen. The sun follows a path down to the horizon as today's money is spent, the last seven days stand as buildings, and each expense lights a window.">
+<link rel="icon" href="data:,">
+<style>
+@font-face { font-family: Shoulders; src: url("fonts/BigShouldersDisplay.ttf"); font-weight: 100 900; font-display: block; }
+* { box-sizing: border-box; margin: 0; }
+body { background: #fff; color: #0C2454; font: 400 17px/1.5 -apple-system, system-ui, sans-serif; padding: 56px 24px 88px; -webkit-font-smoothing: antialiased; }
+main { width: 1240px; max-width: 100%; margin: 0 auto; }
+h1, h2, .play { font-family: Shoulders, sans-serif; }
+h1 { font-size: 60px; line-height: 1; font-weight: 800; } h2 { font-size: 36px; line-height: 1.1; font-weight: 700; } h3 { font-size: 18px; line-height: 1.3; font-weight: 600; }
+section { margin-top: 80px; } section > p, .lead { max-width: 62ch; margin-top: 10px; color: #3C4C70; }
+::selection { background: #FFCDBC; color: #0C2454; }
+:focus-visible { outline: 3px solid #FF4030; outline-offset: 2px; }
+
+.dark { --back: #20222A; --page: #F1F3F8; --ground: #0A0F2C; --ink: #F1F3F8; --soft: #B9C2E0; --tile: #1C2358; --tileink: #F1F3F8; --sun: #FF6242; --city: #3E478C; --now: #F1F3F8; --win: #FF8A3D; --onfg: #0A0F2C; --kerb: #4A549E; }
+.light { --back: #E6E8ED; --page: #0C2454; --ground: #123E8C; --ink: #0C2454; --soft: #D3DEF6; --tile: #FFCDBC; --tileink: #0C2454; --sun: #FF4030; --city: #DE9A9A; --now: #0C2454; --win: #FFC878; --onfg: #123E8C; --kerb: #7FA0DC; }
+/* the cast */
+.dark, .light [data-mood="night"] { --skin: #E2A781; --hair: #8A5644; --coat1: #A9B6F5; --coat1far: #7F8FDC; --coat2: #F2D7BE; --coat2far: #D2AD90; --pants: #F1F3F8; --far: #B4BDDD; --shoe: #7F8FDC; --metal: #DCE2F5; }
+.light, .light .w .tile { --skin: #C07F5C; --hair: #33202B; --coat1: #2A62BF; --coat1far: #1D4A99; --coat2: #A23F5C; --coat2far: #7E2C47; --pants: #0C2454; --far: #3D5286; --shoe: #081736; --metal: #0C2454; }
+.dark { --sun1: #FFB03A; --ray: #FF9A3D; --front1: #5560AE; --front2: #38417F; --side: #29306A; --dim: #7480CB; --roof: #7480CB; --lit1: #FFFFFF; --lit2: #CDD5F2; --litside: #9DA8D6; }
+.light { --sun1: #FF9A2E; --ray: #FF7A4D; --front1: #EFB0A8; --front2: #DC9099; --side: #BF7585; --dim: #FBD3C8; --roof: #C98190; --lit1: #1E4796; --lit2: #0C2454; --litside: #081736; }
+.light [data-mood="dusk"] { --front1: #DE8488; --front2: #BE6276; --side: #9C4A63; --dim: #F5AFA0; --roof: #9C4A63; }
+.light [data-mood="night"] { --front1: #8F92D6; --front2: #6E70B8; --side: #55569B; --dim: #B5B6EA; --roof: #A9ABE2; --lit1: #FFFFFF; --lit2: #CDD5F2; --litside: #9DA8D6; }
+.lock { --skin: #fff !important; --hair: #fff !important; --coat1: #fff !important; --coat1far: rgba(255,255,255,.72) !important; --pants: #fff !important; --far: rgba(255,255,255,.72) !important; --shoe: #fff !important; }
+.j { transform: rotate(var(--p)); transition: transform .9s cubic-bezier(.3,.7,.2,1); } [data-step="1"] .j { transform: rotate(var(--q)); }
+/* four skies, one on top of the other; only their opacity changes */
+.dark { --day1: #1C2358; --day2: #343C86; --gold1: #1C2358; --gold2: #5B4488; --dusk1: #1A1B4B; --dusk2: #94456F; --night1: #0D1230; --night2: #1C2358; }
+.light { --day1: #FFCDBC; --day2: #FFE2D3; --gold1: #FFC1A0; --gold2: #FFDDB4; --dusk1: #F29C92; --dusk2: #FFC7A0; --night1: #27356F; --night2: #6A66A6; }
+.light [data-mood="dusk"] { --city: #C96F7C; }
+.light [data-mood="night"] { --ink: #F1F3F8; --city: #8F8BC9; --now: #F1F3F8; --win: #FF8A3D; }
+
+.w { position: relative; overflow: hidden; border-radius: 24px; background: linear-gradient(var(--day2) var(--cut), var(--ground) var(--cut)); color: #fff; font-size: 14px; line-height: 18px; flex: none; text-align: left; }
+.s { width: 170px; height: 170px; } .m { width: 364px; height: 170px; } .l { width: 364px; height: 382px; }
+.w svg { display: block; color: var(--ink); }
+.at { position: absolute; } .k { color: var(--soft); white-space: nowrap; }
+.n { font-family: Shoulders, sans-serif; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; letter-spacing: .005em; line-height: 1; }
+.v { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.row { display: flex; justify-content: space-between; gap: 8px; }
+.add { width: 44px; height: 44px; border: 0; border-radius: 50%; background: #fff; color: var(--onfg); display: grid; place-items: center; cursor: pointer; }
+.plus { width: 20px; height: 20px; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; fill: none; }
+.w .add svg { color: inherit; }
+.sky { transition: opacity .9s; opacity: 0; }
+[data-mood="day"] .day, [data-mood="gold"] .gold, [data-mood="dusk"] .dusk, [data-mood="night"] .night { opacity: 1; }
+.sun, .moon { transition: transform .9s cubic-bezier(.2,.8,.2,1); }
+[data-mood="night"] .sun { opacity: 0; }
+.today { transition: transform .9s cubic-bezier(.2,.8,.2,1); }
+.who, .path { transition: opacity .5s; } [data-off] { opacity: 0; }
+.still *, .still { transition: none !important; }
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.tile { display: flex; flex-direction: column; border: 0; padding: 0; background: none; color: #fff; font: inherit; line-height: 17px; text-align: left; cursor: pointer; }
+.pic { height: 60px; border-radius: 12px; background: var(--tile); overflow: hidden; margin-bottom: 6px; position: relative; } .w .pic svg { color: var(--tileink); }
+.pic.mid { display: grid; place-items: center; } .pic.mid .plus { width: 26px; height: 26px; }
+.done { position: absolute; inset: 0; display: grid; place-items: center; background: var(--sun); opacity: 0; transition: opacity .25s; }
+.w .done svg { width: 28px; height: 28px; stroke: #fff; stroke-width: 3; fill: none; stroke-linecap: round; stroke-linejoin: round; } .tile[aria-pressed="true"] .done { opacity: 1; }
+
+.panels, .phones { display: flex; flex-wrap: wrap; gap: 24px; margin-top: 28px; }
+.panel { flex: 1 1 560px; border-radius: 32px; padding: 28px 24px; display: flex; flex-wrap: wrap; gap: 24px; justify-content: center; background: var(--back); }
+.phones { gap: 40px 72px; } .phone { background: var(--back); width: 430px; height: 780px; border-radius: 56px; padding: 74px 33px 0; position: relative; color: var(--page); overflow: hidden; }
+.bar { position: absolute; top: 20px; left: 48px; right: 40px; display: flex; justify-content: space-between; align-items: center; font: 600 17px/1 -apple-system, system-ui, sans-serif; }
+.batt { width: 25px; height: 12px; border: 1.5px solid currentColor; border-radius: 4px; padding: 1.5px; } .batt i { display: block; height: 100%; width: 80%; background: currentColor; border-radius: 1.5px; }
+.home { display: grid; grid-template-columns: 170px 170px; gap: 4px 24px; } .slot { display: grid; justify-items: center; } .slot.wide { grid-column: 1 / -1; } .name { font-size: 12px; line-height: 24px; }
+.apps { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 64px); justify-content: space-between; padding: 0 9px; margin-top: 10px; } .apps i { width: 64px; height: 64px; border-radius: 15px; background: currentColor; opacity: .12; }
+figcaption { margin-top: 12px; color: #3C4C70; }
+.lock { height: 360px; padding-top: 58px; color: #fff; text-align: center; } .lock.dark { background: #0A0F2C; } .lock.light { background: #3E63A8; } .lock svg { display: block; color: #fff; }
+.inline { display: flex; justify-content: center; align-items: center; gap: 6px; font: 600 17px/26px -apple-system, system-ui, sans-serif; }
+.clock { font: 600 100px/1 -apple-system, system-ui, sans-serif; letter-spacing: -.03em; margin: 2px 0 20px; }
+.acc { display: flex; justify-content: center; gap: 14px; } .rect { width: 172px; height: 76px; display: flex; align-items: center; gap: 12px; text-align: left; font-size: 14px; line-height: 17px; }
+.rect .t { flex: 1; } .track { height: 5px; border-radius: 3px; background: rgba(255,255,255,.3); margin-top: 6px; overflow: hidden; } .track i { display: block; height: 100%; border-radius: 3px; background: #fff; transform-origin: left; transition: transform .9s; }
+.circ { width: 76px; height: 76px; border-radius: 50%; background: rgba(0,0,0,.22); position: relative; } .circ .n { position: absolute; left: 0; right: 0; top: 35px; font-size: 22px; }
+.play { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 24px 0 18px; border: 0; border-radius: 24px; background: #0C2454; color: #fff; font-size: 21px; font-weight: 700; cursor: pointer; } .play svg { width: 16px; height: 16px; fill: currentColor; } .play:hover { background: #1B3A78; }
+.control { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 24px; min-height: 48px; }
+.reads { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 24px 48px; margin-top: 28px; } .reads p, .state p { color: #3C4C70; margin-top: 4px; }
+.states { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 404px), 1fr)); gap: 40px 24px; margin-top: 28px; }
+.state > div { background: var(--back); padding: 20px; display: flex; justify-content: center; } .state > div:first-child { border-radius: 28px 28px 0 0; padding-bottom: 10px; } .state > div:nth-child(2) { border-radius: 0 0 28px 28px; padding-top: 10px; background: var(--back); } .state h3 { margin-top: 14px; }
+.panel img { width: 364px; height: 170px; border-radius: 25px; } .vs { display: grid; gap: 8px; justify-items: start; color: var(--page); }
+.d { display: inline-block; position: relative; } .d i { font-style: normal; display: inline-block; }
+.d .out { position: absolute; left: 0; top: 0; animation: out .5s both; } .d .in { animation: in .5s both; }
+.down .out { --to: 60%; } .down .in { --from: -60%; } .up .out { --to: -60%; } .up .in { --from: 60%; }
+@keyframes out { to { transform: translateY(var(--to)); opacity: 0; filter: blur(3px); } }
+@keyframes in { from { transform: translateY(var(--from)); opacity: 0; filter: blur(3px); } }
+
+@media (max-width: 700px) { body { padding: 32px 0 64px; } h1, h2, section > p, .lead, .control, .reads, .state h3, .state p { margin-left: 16px; margin-right: 16px; } h1 { font-size: 48px; } .panel { border-radius: 0; padding: 24px 0; flex-basis: 100%; } .phones { justify-content: center; } .state > div { border-radius: 0 !important; } }
+@media (max-width: 429px) { .phone { zoom: .87; } .w, .panel img { zoom: .97; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } .d .out { display: none; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>The sun widget, new look</h1>
+  <p class="lead">The empty sky now shows your week, and the sun shows how far through today’s money you are. Amounts are sample data.</p>
+  <section><h2>On the Home Screen</h2><p>Tap Taxi, Lunch or Groceries: the sun goes down, today’s building grows, and the people take a step.</p>
+    <div class="control"><button class="play" data-day><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.500v13l11-6.500z"/></svg> Play a day</button><span id="now" role="status"></span></div><div class="phones" id="home"></div></section>
+  <section><h2>How to read it</h2><div class="reads">
+    <div><h3>The sun</h3><p>Money left for today. It moves along the dotted path and sets when the money is gone.</p></div>
+    <div><h3>The buildings</h3><p>What you spent on each of the last 7 days. Taller means more. Today is the bright one.</p></div>
+    <div><h3>The sky</h3><p>Clear in the morning, golden after half, night and a moon when you are over.</p></div></div></section>
+  <section><h2>The drawings, up close</h2><p>Press Play a day above and they walk here too.</p><div class="panels" id="close"></div></section>
+  <section><h2>Now and new</h2><p>The top one is on your phone today.</p><div class="panels" id="vs"></div></section>
+  <section><h2>A day, step by step</h2><div class="states" id="states"></div></section>
+  <section><h2>Large</h2><p>The week with day names, one-tap tiles and the next bill.</p><div class="panels" data-k="large"></div></section>
+  <section><h2>Next bills</h2><p>The road is the next 30 days. The further the sign, the later the bill.</p><div class="panels" data-k="bills"></div></section>
+  <section><h2>Lock Screen</h2><p>The ring and the line show how much of today’s money is left.</p><div class="phones" id="lock"></div></section>
+</main>
+<script>
+// Sample: 14 000 000 income, 6 216 000 spent before today, two bills to come this month, 10 days left with today.
+const PLAN = (14000000 - 6216000 - 219000) / 10, START = 84000;
+const USUAL = [['Taxi', 28000], ['Lunch', 45000], ['Groceries', 180000]];
+const WEEK = [['W', 420000], ['T', 310000], ['F', 690000], ['S', 880000], ['S', 240000], ['M', 512000]];
+const BILLS = [['Internet', 99000, 24, 2], ['Electricity', 120000, 27, 5], ['Gym', 180000, 9, 18]];
+const num = v => String(Math.round(v)).replace(/\B(?=(\d{3})+$)/g, '\u00A0');
+const PLAY = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.500v13l11-6.500z"/></svg>';
+
+let uid = 0;
+/* ---- the cast. Units are points at scale 1, feet at y 0, facing right. Only simple paths, so SwiftUI Canvas can draw the same. */
+const ln = (a, b, c, d, w, col = 'currentColor') => `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`;
+const dot = (x, y, r, f = 'currentColor') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
+const shape = (d, f) => `<path d="${d}" fill="${f}"/>`, wire = (d, w, c) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const put = (g, x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})">${g}</g>`;
+/* a joint: turns by p, or by q after the next step */
+const joint = (x, y, [p, q = p], g) => `<g transform="translate(${x} ${y})"><g class="j" style="--p:${p}deg;--q:${q}deg">${g}</g></g>`;
+const leg = (hip, knee, col, shoe) => joint(0, -21, hip, shape('M-2.500 -1L2.700 -1L2.100 11Q0 12.300 -1.900 11Z', col) + joint(0, 10.300, knee, shape('M-1.950 -.500Q0 -1.800 2.100 -.500L1.500 8.600L-1.300 8.600Z', col) + shape('M-1.700 7.900L1.500 7.900Q4.700 8.600 5.200 10.400Q5.200 10.900 4.700 10.900L-1.700 10.900Q-2.200 9.400 -1.700 7.900Z', shoe)));
+const arm = (x, up, fore, col, held = '') => joint(x, -33.600, up, shape('M-1.900 .200Q0 -2.200 1.900 .200L1.500 7.600Q0 8.700 -1.500 7.600Z', col) + joint(0, 7, fore, shape('M-1.500 -.300Q0 -1.500 1.500 -.300L1.150 5.900L-1.150 5.900Z', col) + dot(.1, 7.100, 1.550, 'var(--skin)') + held));
+/* paper bag: front, folded side, top edge, two handles, a round label. Hangs from 0,0 */
+const bag = (w, h, front, side, mark) => wire(`M${-w * .28} 4.600Q${-w * .26} .300 0 .300Q${w * .26} .300 ${w * .28} 4.600`, .9, side) + shape(`M${-w / 2} 4.400H${w / 2 - 1.800}V${4.400 + h}H${-w / 2 + .400}Z`, front) + shape(`M${w / 2 - 1.800} 4.400L${w / 2 + .600} 5.200V${3.600 + h}L${w / 2 - 1.800} ${4.400 + h}Z`, side) + `<rect x="${-w / 2}" y="4.400" width="${w - 1.800}" height="1.300" fill="#fff" opacity=".35"/>` + dot(-.8, 4.900 + h * .54, w * .15, mark);
+const KRAFT = ['#E0AC6B', '#A9733B', '#A9733B'], CREAM = ['#F6EDDD', '#C9B697', '#FF6242'];
+const head = bun => shape('M-1.500 -39.500H1.700L1.900 -35.500H-1.700Z', 'var(--skin)') + `<path d="M-1.500 -38.900H1.700L1.750 -37.900Q.200 -37.500 -1.550 -38.300Z" fill="#0A0F2C" opacity=".2"/>` +
+  shape('M-3.300 -43.200Q-3.100 -47.200 .700 -47.200Q4.300 -47.100 4.400 -43.400L5.200 -42.100Q5.200 -41.600 4.400 -41.500Q4.200 -38.500 1.700 -38.500Q-2.700 -38.700 -3.300 -43.200Z', 'var(--skin)') +
+  (bun ? dot(-4.300, -46.300, 2.200, 'var(--hair)') + shape('M4.500 -44.400Q4.400 -48.900 .300 -48.900Q-4.300 -48.700 -4.300 -44.100Q-4.300 -40.900 -2.400 -39.600Q-1 -41 -.900 -43.300Q2.400 -43.500 3 -45.600Q3.500 -44.700 4.500 -44.400Z', 'var(--hair)')
+       : shape('M4.700 -44.800Q4.900 -49 .400 -49Q-4.200 -48.900 -4.100 -44Q-4 -41.800 -2.700 -40.600L-1.700 -40.900Q-1.600 -42.300 -.900 -43.300Q-.300 -45 1.600 -45Q3.400 -44.900 4.700 -44.800Z', 'var(--hair)'));
+const shadow = w => `<ellipse cx="0" cy="-.200" rx="${w}" ry="1.100" fill="#0A0F2C" opacity=".22"/>`;
+const jacket = shape('M-3.600 -36.200Q0 -37.500 3.400 -36.200Q5.100 -35.300 5 -31.500L4.900 -19.600Q0 -18.300 -4.900 -19.600L-5 -31.500Q-5.100 -35.300 -3.600 -36.200Z', 'var(--coat1)') + `<path d="M-3.600 -36.200Q-5.100 -35.300 -5 -31.500L-4.900 -19.600Q-3.300 -19.100 -1.700 -19Q-2.900 -27 -1.400 -36.800Z" fill="#0A0F2C" opacity=".2"/>` + wire('M2.700 -36.200L3 -19.200', .6, 'rgba(10,15,44,.3)');
+const longcoat = shape('M-3.300 -36.200Q0 -37.500 3.100 -36.200Q4.800 -35.300 4.500 -30.500Q4.300 -27.800 4.700 -25L6.500 -11.900Q0 -10.200 -6.300 -11.900L-4.700 -25Q-4.200 -27.800 -4.500 -30.500Q-4.800 -35.300 -3.300 -36.200Z', 'var(--coat2)') + `<path d="M-3.300 -36.200Q-4.800 -35.300 -4.500 -30.500Q-4.200 -27.800 -4.700 -25L-6.300 -11.900Q-4.400 -11.300 -2.200 -11.100Q-3 -24 -1.300 -36.800Z" fill="#0A0F2C" opacity=".18"/>` + wire('M-4.500 -26.600Q0 -25.500 4.600 -26.600', 1.100, 'rgba(10,15,44,.35)');
+const FWD = [-27, 13], BACK = [13, -27];   // hip: forward, back; and the other way round after a step
+const legs = (still) => still ? [leg([5], [2], 'var(--far)', 'var(--shoe)'), leg([-4], [3], 'var(--pants)', 'var(--shoe)')] : [leg(BACK, [24, 9], 'var(--far)', 'var(--shoe)'), leg(FWD, [9, 24], 'var(--pants)', 'var(--shoe)')];
+function person(o = {}) {
+  const [far, near] = legs(o.stand), coat = o.bags ? 'var(--coat2)' : 'var(--coat1)', dark = o.bags ? 'var(--coat2far)' : 'var(--coat1far)';
+  if (o.eat) return shadow(8) + far + near + jacket + head() + arm(.4, [-38], [-112], 'var(--coat1far)', put(shape('M-3.400 2.400Q-3 -2.300 .800 -2.300Q4.300 -2 4.200 2Q.500 3.700 -3.400 2.400Z', '#E9A94F') + shape('M-3.300 1.700Q.500 2.900 4.200 1.400L4.200 2.300Q.500 3.900 -3.400 2.500Z', '#B8722C') + dot(-.6, -.5, .45, '#FFF1C4') + dot(1.500, -.7, .45, '#FFF1C4'), 0, 9.800, 1).replace('scale(1)', 'scale(1) rotate(150)'));
+  if (o.bags) { const hang = (a, b, k) => joint(.1, 7.600, [-(a[0] + b[0]), -(a[1] + b[1])], k), A = [[14, -10], [-8, -8]], B = [[-13, 11], [-9, -7]];
+    return shadow(10) + arm(1.200, B[0], B[1], dark, hang(...B, bag(8.600, 9.500, ...CREAM))) + far + near + longcoat + head(true) + arm(-.6, A[0], A[1], dark, hang(...A, bag(9.600, 10.500, ...KRAFT))); }
+  if (o.stand) return shadow(8) + arm(1.800, [-9], [-8], dark) + far + near + jacket + head() + arm(-.8, [12], [-34], dark);
+  return shadow(10) + arm(1.200, [-30, 24], [-34, -16], dark) + far + near + jacket + head() + arm(-.6, [26, -28], [-16, -34], dark);
+}
+/* the same person on a bicycle, facing right */
+const wheel = x => `<circle cx="${x}" cy="-8" r="7.200" fill="none" stroke="var(--metal)" stroke-width="1.500"/>` + [0, 60, 120].map(a => { const c = Math.cos(a * Math.PI / 180) * 6.500, s = Math.sin(a * Math.PI / 180) * 6.500; return `<line x1="${x - c}" y1="${-8 - s}" x2="${x + c}" y2="${-8 + s}" stroke="var(--metal)" stroke-width=".450" opacity=".6"/>`; }).join('') + dot(x, -8, 1.200, 'var(--metal)');
+const cyclist = () => `<ellipse cx="0" cy="-.200" rx="19" ry="1.100" fill="#0A0F2C" opacity=".22"/>` + wheel(-11.500) + wheel(11.500) +
+  shape('M-7.400 -24.500L-3.500 -26L-.500 -14.500L-2.200 -6.200L-4.200 -6.800L-3.400 -14.200Z', 'var(--far)') +
+  wire('M-11.500 -8L-6 -20.500L7.600 -20.500L-.800 -8ZM-.800 -8L-7 -23M11.500 -8L7 -23.500L10.600 -24.800', 1.500, '#F2C230') + ln(-9.700, -23.300, -4.300, -23.300, 2, 'var(--metal)') +
+  shape('M-8.300 -26.500Q-7.500 -27.500 -5 -26.800L4.200 -19.700Q5.200 -18.600 4.500 -17.300L1.800 -6L-.600 -6.500L.700 -16.600L-6.700 -22Z', 'var(--pants)') + shape('M-.900 -7L1.900 -6.700Q4.400 -5.800 4.700 -4.200H-1.200Z', 'var(--shoe)') +
+  shape('M-8.700 -24.200Q-7.800 -32.500 -.300 -37.500Q3.300 -38.300 4.400 -35.700Q4.700 -33.700 2.700 -31.700Q-1.700 -27.300 -2.300 -22.600Q-6 -21.600 -8.700 -24.200Z', 'var(--coat1)') + '<path d="M-8.700 -24.200Q-7.800 -32.500 -.300 -37.500Q-4 -31 -5.300 -22.500Q-7.300 -22.800 -8.700 -24.200Z" fill="#0A0F2C" opacity=".2"/>' +
+  put(head(), 4.200, 1.600) + wire('M1.900 -34L5 -28.200L9.500 -25.900', 3, 'var(--coat1far)') + dot(10.500, -25.400, 1.500, 'var(--skin)');
+/* taxi, 46 long */
+const taxi = () => `<ellipse cx="23" cy="-.200" rx="23" ry="1.200" fill="#0A0F2C" opacity=".25"/>` + shape('M1.500 -4Q0 -4.500 0 -7.500Q.200 -12.300 3.200 -13L10 -14L14.800 -20Q15.600 -21 17 -21H29.500Q31 -21 32 -20L37 -14L43.500 -12.700Q46 -12 46 -8V-6Q46 -4 44.500 -4Z', '#F5C637') + shape('M.100 -8.400H46V-6Q46 -4 44.500 -4H1.500Q0 -4.500 .100 -8.400Z', '#D49A1B') +
+  shape('M13 -14L16.500 -18.600Q16.900 -19.100 17.600 -19.100H22.600V-14ZM24.200 -14V-19.100H29.300Q30 -19.100 30.500 -18.600L34 -14Z', '#1A2440') + shape('M15.700 -14L19.300 -19.100H21L17.400 -14ZM27 -14L30.200 -18.700L31.300 -17.500L28.900 -14Z', 'rgba(255,255,255,.28)') +
+  `<rect x="18.500" y="-24.200" width="10" height="3.400" rx="1.200" fill="#FFF1C4"/>` + [14, 18, 22, 26, 30].map(x => `<rect x="${x}" y="-10.800" width="2" height="1.600" fill="#1A2440"/>`).join('') + `<rect x="43.600" y="-11.400" width="2.400" height="2.600" rx=".8" fill="#FFF6D8"/><rect x="0" y="-11.400" width="1.900" height="2.600" rx=".6" fill="#FF5C48"/>` + [10.500, 35.500].map(x => dot(x, -4, 4, '#101833') + dot(x, -4, 1.900, '#A9B3D6')).join('');
+/* street lamp, 52 tall: base, ringed pole, curved arm, hanging lantern; its light falls on the ground */
+const lamp = () => { const id = 'l' + ++uid; return `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFC45C" stop-opacity=".62"/><stop offset="1" stop-color="#FFC45C" stop-opacity=".06"/></linearGradient>` +
+  shape('M9.300 -36.500H14.700L24 0H0Z', `url(#${id})`) + `<ellipse cx="12" cy="-.700" rx="12" ry="1.300" fill="#FFD58A" opacity=".75"/>` +
+  shape('M-3.600 0V-1.800H-2.600L-1.900 -6.500H1.900L2.600 -1.800H3.600V0Z', 'var(--metal)') + shape('M-1.200 -6L-.700 -44H.700L1.200 -6Z', 'var(--metal)') + [-7.500, -26, -43].map(y => `<rect x="-1.900" y="${y}" width="3.800" height="1.300" rx=".600" fill="var(--metal)"/>`).join('') +
+  wire('M0 -43Q.300 -50.500 6.500 -50.500Q11.500 -50.500 12 -45.600', 1.400, 'var(--metal)') + wire('M.300 -40Q4.200 -41 4.600 -45.300Q4.500 -47.400 2.900 -47', .9, 'var(--metal)') +
+  shape('M8.600 -43.400L10.400 -45.800H13.600L15.400 -43.400Z', 'var(--metal)') + shape('M9 -43.400H15L14.200 -36.900H9.800Z', '#FFE3A1') + shape('M10.800 -42.500H13.200L12.900 -37.800H11.100Z', '#FFB53D') + wire('M9 -43.400L9.800 -36.900H14.200L15 -43.400', .7, 'var(--metal)') + dot(12, -36, .9, 'var(--metal)'); };
+/* sun: soft glow, one pale ring, a disc lit from above. r is the disc */
+const sunArt = r => { const a = 'u' + ++uid; return `<radialGradient id="${a}g"><stop offset=".45" style="stop-color:var(--ray)" stop-opacity=".5"/><stop offset="1" style="stop-color:var(--ray)" stop-opacity="0"/></radialGradient><linearGradient id="${a}d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sun1)"/><stop offset="1" style="stop-color:var(--sun)"/></linearGradient><circle r="${r * 1.900}" fill="url(#${a}g)"/><circle r="${r * 1.28}" style="fill:var(--ray)" opacity=".28"/><circle r="${r}" fill="url(#${a}d)"/>`; };
+/* moon for the night, when the money is over */
+const moonArt = r => { const a = 'n' + ++uid; return `<radialGradient id="${a}"><stop offset=".4" stop-color="#FFF3CF" stop-opacity=".38"/><stop offset="1" stop-color="#FFF3CF" stop-opacity="0"/></radialGradient><circle r="${r * 2}" fill="url(#${a})"/><path d="M${-r * .07} ${-r * .998}A${r} ${r} 0 1 0 ${r * .83} ${r * .56}A${r * .92} ${r * .92} 0 0 1 ${-r * .07} ${-r * .998}Z" fill="#FFF0C9"/>` + [[-.62, .2, .12], [-.35, .66, .14], [-.68, -.28, .07], [.08, .8, .07]].map(([x, y, q]) => dot(x * r, y * r, q * r, '#E4CF9C')).join(''); };
+const man = (o, x, y, k) => put(person(o), x, y, k);
+
+const skies = (w, h) => ['day', 'gold', 'dusk', 'night'].map(m => { const id = 'g' + ++uid; return `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset=".25" style="stop-color:var(--${m}1)"/><stop offset="1" style="stop-color:var(--${m}2)"/></linearGradient><rect class="sky ${m}" width="${w + 2}" height="${h}" fill="url(#${id})"/>`; }).join('');
+const stars = pts => `<g class="who" data-who="over" data-off>${pts.map(([x, y, r]) => dot(x, y, r, '#F1F3F8')).join('')}</g>`;
+const lampAt = (x, y, k) => `<g class="who" data-who="over" data-off>${put(lamp(), x, y, k)}</g>`;
+/* sun path: a quarter arc from the top (all money) to just under the ground (none) */
+const arc = o => share => { const a = (1 - Math.max(0, Math.min(1, share))) * Math.PI / 2; return [o.x0 + Math.sin(a) * (o.x1 - o.x0), o.h + o.r - Math.cos(a) * (o.h + o.r - o.top - o.r)]; };
+const path = o => { const f = arc(o); let g = ''; for (let i = 0; i <= o.dots; i++) { const [x, y] = f(1 - i / o.dots); if (y < o.h - 3) g += dot(x, y, 1.3); } return `<g class="path" opacity=".45">${g}</g>`; };
+/* last 7 days; today grows from the ground with its lit windows */
+const FULL = 900000;
+function city(o) {
+  const step = (o.to - o.from + o.gap) / 7, w = step - o.gap, sw = w * .24, fw = w - sw, ids = 'b' + ++uid, big = w > 15;
+  const grad = (id, a, b) => `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(${a})"/><stop offset="1" style="stop-color:var(${b})"/></linearGradient>`;
+  /* front in the light, narrow side in the shade, windows in even rows */
+  const block = (x, h, fill, side, win, deep) => { const top = o.h - h, ww = fw * .2, wh = ww * 1.3, pitch = wh + ww * .95; let g = `<rect x="${x}" y="${top}" width="${fw}" height="${deep}" fill="${fill}"/><path d="M${x + fw} ${top}L${x + w} ${top + sw * .55}V${top + deep}H${x + fw}Z" fill="${side}"/>`;
+    for (let y = top + ww * 1.5; y + wh < top + deep - 1.5; y += pitch) for (const c of [.18, .6]) g += `<rect x="${x + fw * c}" y="${y}" width="${ww}" height="${wh}" rx=".4" fill="${win}"/>`; return g; };
+  const roofs = [  // small, so they do not change how tall a day looks
+    x => `<rect x="${x - .6}" y="-1.4" width="${fw + .6}" height="1.6" fill="var(--roof)"/>`,
+    x => `<path d="M${x + fw * .16} 0a${fw * .34} ${fw * .34} 0 0 1 ${fw * .68} 0z" fill="var(--roof)"/>`,
+    x => `<rect x="${x + fw * .15}" y="-3" width="${fw * .42}" height="3.2" fill="var(--roof)"/>`,
+    x => ln(x + fw * .35, 0, x + fw * .35, -6, .9, 'var(--roof)') + `<rect x="${x - .6}" y="-1.2" width="${fw + .6}" height="1.4" fill="var(--roof)"/>`];
+  let g = grad(ids, '--front1', '--front2') + grad(ids + 't', '--lit1', '--lit2');
+  WEEK.forEach(([, v], i) => { const h = Math.max(3, v / FULL * o.tall), x = o.from + i * step; g += `<g transform="translate(0 ${o.h - h})">${roofs[i % 4](x)}</g>` + block(x, h, `url(#${ids})`, 'var(--side)', 'var(--dim)', h); });
+  const x = o.from + 6 * step;
+  return g + `<clipPath id="${ids}c"><rect x="${x - 2}" y="0" width="${w + 4}" height="${o.h}"/></clipPath><g clip-path="url(#${ids}c)"><g class="today" data-tall="${o.tall}"><rect x="${x - .8}" y="${o.h - 1.4}" width="${fw + .8}" height="1.6" fill="var(--litside)"/>${block(x, 0, `url(#${ids}t)`, 'var(--litside)', 'var(--win)', o.tall * 1.15)}</g></g>`;
+}
+const letters = (o, y) => { const step = (o.to - o.from + o.gap) / 7, w = step - o.gap; return [...WEEK.map(d => d[0]), 'T'].map((t, i) => `<span class="at" style="left:${o.from + i * step}px;width:${w}px;top:${y}px;text-align:center;font-size:11px;line-height:14px;${i === 6 ? 'font-weight:700' : 'color:var(--soft)'}">${t}</span>`).join(''); };
+const SUNS = [];
+function scene(W, o, people, extra = '') {
+  const id = SUNS.push(arc(o)) - 1, clip = 's' + ++uid;
+  return `<svg width="${W}" height="${o.h}" viewBox="0 0 ${W} ${o.h}" aria-hidden="true">${skies(W, o.h)}${extra}${o.moon ? who('over', put(moonArt(o.r * .82), ...o.moon)) : ''}<g data-plan>${path(o)}<g class="sun" data-sun="${id}">${sunArt(o.r)}</g></g>${o.city ? city({ ...o.city, h: o.h }) : ''}<rect y="${o.h - 1.2}" width="${W}" height="1.2" fill="var(--kerb)"/>${people}</svg>`;
+}
+const at = (style, html) => `<div class="at" style="${style}">${html}</div>`;
+const plus = '<svg class="plus" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v14M3 10h14"/></svg>';
+const label = '<div class="k" data-label></div>', main = (px, mt = 2) => `<div class="n" data-main style="font-size:${px}px;margin-top:${mt}px"></div>`;
+const who = (when, g) => `<g class="who" data-who="${when}" data-off>${g}</g>`;
+
+const S = { h: 96, r: 17, top: 10, x0: 78, x1: 64, dots: 9, moon: [72, 28], city: { from: 90, to: 154, gap: 2, tall: 52 } };
+const M = { h: 92, r: 21, top: 9, x0: 176, x1: 128, dots: 12, moon: [214, 26], city: { from: 168, to: 348, gap: 6, tall: 58 } };
+const L = { h: 142, r: 28, top: 14, x0: 196, x1: 134, dots: 15, moon: [232, 38], city: { from: 172, to: 348, gap: 7, tall: 92 } };
+const small = () => `<div class="w s" style="--cut:95px">${scene(170, S, who('walk', man({ walk: 1 }, 28, 96, 1)) + who('bags', man({ walk: 1, bags: 1 }, 28, 96, 1)) + who('over', man({ stand: 1 }, 28, 96, 1)), stars([[58, 18, 1.1], [92, 30, .9], [132, 14, 1.2], [20, 28, .9]]))}${at('left:16px;top:106px', label + main(36))}</div>`;
+const add = '<button class="add" aria-label="Add expense in the app">' + plus + '</button>';
+const medium = () => `<div class="w m" style="--cut:91px">${scene(364, M, man({ walk: 1 }, 30, 92, 1) + man({ walk: 1, bags: 1 }, 76, 92, 1) + lampAt(118, 92, 1.2), stars([[40, 20, 1.2], [96, 14, .9], [186, 18, 1.2], [246, 28, .9], [318, 12, 1.1]]))}${letters(M.city, 95)}${at('left:16px;top:101px', label + main(38))}${at('left:168px;top:117px', '<div class="k">Spent today</div><div class="v" style="font-size:17px;line-height:22px" data-spent></div>')}${at('right:16px;top:114px', add)}</div>`;
+const PICS = [put(taxi(), 6, 57, 1.42), man({ eat: 1, stand: 1 }, 36, 59, 1.08), man({ bags: 1, stand: 1 }, 38.5, 59, 1.08)];
+const tiles = () => `<div class="tiles">${USUAL.map(([n, v], i) => `<button class="tile" data-tap="${i}" aria-pressed="false"><div class="pic"><svg width="77" height="60" viewBox="0 0 77 60" aria-hidden="true">${PICS[i]}</svg><div class="done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></div></div><span data-name>${n}</span><span class="v">${num(v)}</span></button>`).join('')}<button class="tile" aria-label="Other expense, in the app"><div class="pic mid">${plus}</div><span>Other</span></button></div>`;
+const Q = { h: 48, r: 15, top: 6, x0: 236, x1: 330, dots: 14, moon: [318, 24] };
+const quick = () => `<div class="w m" style="--cut:47px">${scene(364, Q, '')}${at('left:16px;top:8px;display:flex;align-items:baseline;gap:8px;color:var(--ink)', '<div class="n" data-main style="font-size:32px"></div><div data-short-label></div>')}${at('left:16px;right:16px;top:60px', tiles())}</div>`;
+const large = () => `<div class="w l" style="--cut:141px">${scene(364, L, man({ walk: 1 }, 34, 142, 1.35) + man({ walk: 1, bags: 1 }, 92, 142, 1.35) + lampAt(132, 142, 1.75), stars([[30, 34, 1.3], [84, 20, 1], [150, 44, 1], [214, 22, 1.3], [330, 26, 1.1]]))}${letters(L.city, 146)}${at('left:16px;top:154px', label + main(52, 3))}${at('right:16px;top:172px;text-align:right', '<div class="k">Spent today</div><div class="v" style="font-size:20px;line-height:26px" data-spent></div>')}${at('left:16px;right:16px;top:236px', tiles())}${at('left:16px;right:16px;bottom:13px', '<div class="row"><span class="k">Internet, in 2 days</span><span class="v">' + num(99000) + '</span></div>')}</div>`;
+
+/* the road: signs stand as far as the bill is, 30 days wide; near ones keep 40 between them */
+const sign = (day, x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})">${ln(0, 0, 0, -26, 2.2)}<rect x="-16" y="-52" width="32" height="28" rx="6" fill="currentColor"/><text x="0" y="-32" text-anchor="middle" font-size="18" font-weight="700" fill="var(--day1)">${day}</text></g>`;
+function road(W, h, bills, from, to) {
+  let last = -99; const spots = bills.map(b => last = Math.max(from + b[3] / 30 * (to - from), last + 38));
+  const weeks = [7, 14, 21, 28].map(d => from + d / 30 * (to - from));
+  return `<svg width="${W}" height="${h}" viewBox="0 0 ${W} ${h}" aria-hidden="true">${skies(W, h)}${put(sunArt(W > 200 ? 22 : 15), W - (W > 200 ? 46 : 32), h)}${put(cyclist(), 37, h - .6, 1.08)}${bills.map((b, i) => sign(b[2], spots[i], h)).join('')}</svg>` + weeks.map(x => `<i class="at" style="left:${x - 1}px;top:${h}px;width:2px;height:5px;background:var(--soft);opacity:.7"></i>`).join('');
+}
+const billS = () => `<div class="w s" data-mood="day" style="--cut:91px">${road(170, 92, BILLS.slice(0, 1), 80, 150)}${at('left:16px;top:102px', `<div class="k">Internet, in 2 days</div><div class="n" style="font-size:36px;margin-top:4px">${num(99000)}</div>`)}</div>`;
+const billM = () => `<div class="w m" data-mood="day" style="--cut:81px">${road(364, 82, BILLS, 72, 348)}${at('left:16px;top:94px', `<div class="k">Next 30 days</div><div class="n" style="font-size:36px;margin-top:4px">${num(399000)}</div>`)}${at('left:168px;right:16px;top:94px', BILLS.map(b => `<div class="row" style="line-height:21px"><span class="k">${b[0]}</span><span class="v">${num(b[1])}</span></div>`).join(''))}</div>`;
+
+const both = f => ['dark', 'light'].map(f).join(''), $ = id => document.getElementById(id), cap = t => t === 'dark' ? 'Dark mode' : 'Light mode';
+const slot = w => `<div class="slot wide">${w}<span class="name">Cenzio</span></div>`;
+$('home').innerHTML = both(t => `<figure><div class="phone ${t}"><div class="bar"><span>12:40</span><span class="batt"><i></i></span></div><div class="home"><div class="slot">${small()}<span class="name">Cenzio</span></div><div class="slot">${billS()}<span class="name">Cenzio</span></div>${slot(medium())}${slot(quick())}<div class="apps">${'<i></i>'.repeat(4)}</div></div></div><figcaption>${cap(t)}</figcaption></figure>`);
+const CLOSE = () => `<svg width="560" height="250" viewBox="0 0 224 100" style="max-width:100%;height:auto" aria-hidden="true">${put(sunArt(11), 200, 22)}${put(moonArt(9), 164, 22)}${man({ walk: 1 }, 18, 92, 1.3)}${man({ walk: 1, bags: 1 }, 56, 92, 1.3)}${man({ stand: 1 }, 88, 92, 1.3)}${man({ stand: 1, eat: 1 }, 112, 92, 1.3)}${put(lamp(), 134, 92, 1.3)}${put(cyclist(), 190, 92, 1.1)}</svg>`;
+$('close').innerHTML = both(t => `<div class="panel ${t}" style="background:var(--day1)">${CLOSE()}</div>`);
+$('vs').innerHTML = both(t => `<div class="panel ${t}"><div class="vs"><img src="now-${t}.png" alt="The medium widget as it is now"><span>Now</span></div><div class="vs">${medium()}<span>New</span></div></div>`);
+const KINDS = { bills: () => billS() + billM(), large };
+document.querySelectorAll('.panels[data-k]').forEach(p => p.innerHTML = both(t => `<div class="panel ${t}">${KINDS[p.dataset.k]()}</div>`));
+const ring = () => { const R = 31, a = Math.PI * 1.5, len = R * a, p = (t, r = R) => { const g = Math.PI * .75 + a * t; return [38 + Math.cos(g) * r, 38 + Math.sin(g) * r]; }, [x0, y0] = p(0), [x1, y1] = p(1), d = `M${x0} ${y0}A${R} ${R} 0 1 1 ${x1} ${y1}`; return `<svg width="76" height="76" viewBox="0 0 76 76" aria-hidden="true"><path d="${d}" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="5" stroke-linecap="round"/><path data-ring="${len}" d="${d}" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" style="transition:stroke-dashoffset .9s" stroke-dasharray="${len} 400"/><path d="M31 31a7 7 0 0 1 14 0z" fill="#fff"/>${ln(27, 31, 49, 31, 1.6)}</svg>`; };
+const glyph = '<svg width="20" height="13" viewBox="0 0 20 13" aria-hidden="true"><path d="M4 11a6 6 0 0 1 12 0z" fill="#fff"/><path d="M1 12h18" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>';
+$('lock').innerHTML = both(t => `<figure><div class="phone lock ${t}"><div class="inline">${glyph}<span><span data-main></span> <span data-word></span> today</span></div><div class="clock">12:40</div><div class="acc"><div class="rect"><svg width="30" height="54" viewBox="0 0 30 54" aria-hidden="true">${man({ walk: 1 }, 14, 53, 1.06)}</svg><div class="t"><div class="n" data-main style="font-size:27px"></div><span data-word></span> for today<div class="track"><i data-track></i></div></div></div><div class="circ">${ring()}<b class="n" data-short></b></div></div></div><figcaption>${cap(t)}</figcaption></figure>`);
+
+const MOVES = [['Morning', 'All of today’s money, and the sun is high.', 0], ['After lunch', 'The sun is one step lower, and today has its first floor.', 73000], ['Half is spent', 'The sky turns golden.', PLAN / 2], ['Almost gone', 'Only the top of the sun is left.', PLAN * .88], ['Over for today', 'Night, the lamp is on, and the number is how much you are over.', PLAN + 64000], ['No income added', 'No sun without a plan, but the week still works.', 129000, true]];
+$('states').innerHTML = MOVES.map(([h, p], i) => `<div class="state" data-i="${i}">${both(t => `<div class="${t}">${medium()}</div>`)}<h3>${h}</h3><p>${p}</p></div>`).join('');
+
+/* digits that changed roll, the rest stay, like .contentTransition(.numericText()) */
+function roll(e, text, still) {
+  const old = e.dataset.v ?? ''; if (old === text) return;
+  e.dataset.v = text;
+  if (still || !old) { e.textContent = text; return; }
+  const n = s => +s.replace(/\D/g, ''), dir = n(text) < n(old) ? 'down' : 'up', shift = text.length - old.length;
+  e.innerHTML = [...text].map((c, i) => { const o = old[i - shift]; return c === o || !/\d/.test(c) ? c : `<span class="d ${dir}"><i class="in">${c}</i>${/\d/.test(o ?? '') ? `<i class="out" aria-hidden="true">${o}</i>` : ''}</span>`; }).join('');
+  clearTimeout(e.t); e.t = setTimeout(() => e.textContent = text, 600);
+}
+
+function show(root, spent, { still, plain } = {}) {
+  const left = PLAN - spent, share = Math.max(0, left / PLAN), over = left < 0 && !plain, all = (q, f) => root.querySelectorAll(q).forEach(f);
+  root.classList.toggle('still', !!still);
+  if (!still) root.dataset.step = root.dataset.step === '1' ? '0' : '1';
+  const mood = plain ? 'day' : over ? 'night' : share > .5 ? 'day' : share > .2 ? 'gold' : 'dusk';
+  all('.w', e => { if (!e.querySelector('[data-main]')) return; e.dataset.mood = mood; });
+  all('[data-main]', e => roll(e, num(plain ? spent : Math.abs(left)), still));
+  all('[data-spent]', e => { roll(e, num(spent), still); e.parentElement.style.visibility = plain ? 'hidden' : ''; });
+  all('[data-short]', e => roll(e, (over ? '-' : '') + Math.round(Math.abs(left) / 1000) + 'K', still));
+  all('[data-word]', e => e.textContent = over ? 'over' : 'left');
+  all('[data-label]', e => e.textContent = plain ? 'Spent today' : over ? 'Over for today by' : 'Left for today');
+  all('[data-short-label]', e => e.textContent = over ? 'over for today' : 'left for today');
+  const w = over ? 'over' : !plain && share <= .5 ? 'bags' : 'walk';
+  all('[data-who]', e => e.toggleAttribute('data-off', e.dataset.who !== w));
+  all('[data-plan]', e => e.style.display = plain ? 'none' : '');
+  all('.path', e => e.toggleAttribute('data-off', over));
+  all('[data-sun]', e => { const [x, y] = SUNS[e.dataset.sun](share); e.style.transform = `translate(${x}px, ${y}px)`; });
+  all('.today', e => e.style.transform = `translateY(${-Math.min(1.08, Math.max(.05, spent / FULL)) * e.dataset.tall}px)`);
+  all('[data-ring]', e => e.style.strokeDashoffset = e.dataset.ring * (1 - share)); all('[data-ring]', e => e.style.opacity = share ? 1 : 0);
+  all('[data-track]', e => e.style.transform = `scaleX(${share})`);
+  if (still) { root.getBoundingClientRect(); root.classList.remove('still'); }
+}
+
+const LIVE = [$('home'), $('close'), $('vs'), document.querySelector('[data-k="large"]'), $('lock')];
+let spent = START, day = [];
+const undo = new Map(), live = still => LIVE.forEach(r => show(r, spent, { still }));
+const mark = () => document.querySelectorAll('[data-tap]').forEach(b => { const i = +b.dataset.tap, on = undo.has(i); b.setAttribute('aria-pressed', on); b.querySelector('[data-name]').textContent = on ? 'Undo' : USUAL[i][0]; });
+const say = t => $('now').textContent = t;
+function clear(i) { clearTimeout(undo.get(i)); undo.delete(i); mark(); }
+function save(i) { spent += USUAL[i][1]; undo.set(i, setTimeout(() => clear(i), 5000)); mark(); live(); }
+function stop() { day.forEach(clearTimeout); day = []; }
+document.addEventListener('click', e => {
+  const tile = e.target.closest('[data-tap]'); if (!tile) return;
+  stop(); const i = +tile.dataset.tap;
+  if (undo.has(i)) { spent -= USUAL[i][1]; clear(i); live(); say(USUAL[i][0] + ' taken back'); } else { save(i); say(`${USUAL[i][0]}, ${num(USUAL[i][1])} saved`); }
+});
+document.querySelector('[data-day]').addEventListener('click', () => {
+  stop(); [...undo.keys()].forEach(clear); spent = 0; live(true); say('Morning, nothing spent');
+  const more = v => () => { spent += v; live(); };
+  const steps = [['Taxi, one tap', () => save(0)], ['Lunch, one tap', () => save(1)], ['Groceries, one tap', () => save(2)], ['Shoes, 400\u00A0000', more(400000)], ['Dinner, 95\u00A0000', more(95000)], ['Cinema, 60\u00A0000: over for today', more(60000)], ['Midnight, a new day', () => { [...undo.keys()].forEach(clear); spent = 0; live(); }]];
+  day = steps.map(([t, f], i) => setTimeout(() => { say(t); f(); }, 1500 + i * 2200));
+});
+live(true); mark();
+document.querySelectorAll('.state').forEach(r => { const [, , a, plain] = MOVES[r.dataset.i]; show(r, a, { still: true, plain }); });
+</script>
+</body>
+</html>
