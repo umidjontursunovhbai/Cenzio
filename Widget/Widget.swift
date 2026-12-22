@@ -27,6 +27,7 @@ private struct WMonthlySalary: Codable {
     let month: Int
     let year: Int
     let amount: Double
+    let currency: String?
 }
 
 // MARK: - Timeline Entry
@@ -74,8 +75,11 @@ struct SmartSpendProvider: TimelineProvider {
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<SmartSpendEntry>) -> Void) {
         let entry = loadEntry()
-        let nextUpdate = Calendar.current.date(byAdding: .hour, value: 1, to: .now)!
-        completion(Timeline(entries: [entry], policy: .after(nextUpdate)))
+        // Hourly, and right after midnight so "Today" starts from zero.
+        let calendar = Calendar.current
+        let inOneHour = entry.date.addingTimeInterval(3600)
+        let midnight = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: entry.date)) ?? inOneHour
+        completion(Timeline(entries: [entry], policy: .after(min(inOneHour, midnight))))
     }
 
     private func loadEntry() -> SmartSpendEntry {
@@ -111,26 +115,29 @@ struct SmartSpendProvider: TimelineProvider {
         let nowComponents = calendar.dateComponents([.year, .month], from: now)
         let startOfMonth = calendar.date(from: nowComponents)!
 
-        let todayTotal = expenses
+        // Expenses dated later than now are not spent yet; the Dashboard leaves them out too.
+        let spent = expenses.filter { $0.date <= now }
+
+        let todayTotal = spent
             .filter { calendar.isDateInToday($0.date) }
             .reduce(0) { $0 + $1.amount }
 
-        let monthTotal = expenses
+        let monthTotal = spent
             .filter { $0.date >= startOfMonth }
             .reduce(0) { $0 + $1.amount }
 
+        // A salary saved in another currency is not comparable, same as on the Dashboard.
         let monthlySalary = salaries
-            .first { $0.month == nowComponents.month! && $0.year == nowComponents.year! }?.amount ?? 0
+            .first { $0.month == nowComponents.month! && $0.year == nowComponents.year! && $0.currency == currencyCode }?.amount ?? 0
 
-        let categoryDict = Dictionary(uniqueKeysWithValues: categories.map { ($0.id, $0) })
+        let categoryDict = Dictionary(categories.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         var catTotals: [UUID: Double] = [:]
-        for expense in expenses where expense.date >= startOfMonth {
+        for expense in spent where expense.date >= startOfMonth {
             catTotals[expense.categoryId, default: 0] += expense.amount
         }
 
         let topCategories = catTotals
             .sorted { $0.value > $1.value }
-            .prefix(3)
             .compactMap { catId, amount -> SmartSpendEntry.CategoryRow? in
                 guard let cat = categoryDict[catId] else { return nil }
                 return SmartSpendEntry.CategoryRow(
@@ -138,6 +145,7 @@ struct SmartSpendProvider: TimelineProvider {
                     icon: cat.iconSystemName, colorName: cat.colorName, amount: amount
                 )
             }
+            .prefix(3)
 
         return SmartSpendEntry(
             date: now,
@@ -145,7 +153,7 @@ struct SmartSpendProvider: TimelineProvider {
             monthTotal: monthTotal,
             monthlySalary: monthlySalary,
             currencyCode: currencyCode,
-            topCategories: topCategories
+            topCategories: Array(topCategories)
         )
     }
 }
