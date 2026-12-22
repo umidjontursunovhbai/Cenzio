@@ -31,8 +31,13 @@
     edit: 'Edit', add_again: 'Add Again Today', selected: '%d selected', select_all: 'Select All', deselect_all: 'Deselect All',
     no_categories: 'No categories yet', date_from: 'Date From', date_to: 'Date To',
     instr1: 'Select a start date', instr2: 'Select an end date',
-    no_results: 'No results for “%@”', no_results_body: 'Check the spelling or try a new search.',
-    listening: 'Listening', preparing: 'Preparing expense…', loading_more: 'Loading more…',
+    no_results: 'No results for “%@”', no_results_body: 'Check the spelling or try another word.',
+    del_no_results: 'No Results for “%@”', del_no_results_body: 'Check the spelling or try a new search.', loading_more: 'Loading more…',
+    // voice (InlineVoiceExpenseController, ExpenseSpeechRecorder)
+    v_title: 'Voice expense', v_retry_title: 'Try once more', v_retry: "Couldn't prepare this expense. Try again.", v_again: 'Try again',
+    v_mic: 'Allow Microphone access for Cenzio in iPhone Settings, then try recording again.',
+    v_silent: 'No speech heard. Try again.', v_none: 'No expense found. Try again.', v_currency: 'Only %@ expenses can be added by voice for now.',
+    v_person: "Expenses with a person or account can't be added by voice yet.",
     // recurring
     recurring: 'Recurring', active: 'Active', inactive: 'Inactive', g_week: 'This week', g_later: 'Later', g_paused: 'Paused',
     monthly_fmt: '%@ a month', active_count: '%d active', bills: '%d bills', bill_one: '1 bill', rdel_title: 'Delete recurring expense?',
@@ -40,11 +45,11 @@
     pause: 'Pause', resume: 'Resume', paused: 'Paused', ended: 'Ended %@', overdue1: 'Overdue by 1 day',
     overdue_n: 'Overdue by %d days', due_today: 'Due today', due_tomorrow: 'Due tomorrow', due_in: 'Due in %d days',
     no_recurring: 'No recurring expenses',
-    setup_recurring: 'Set up expenses that repeat automatically, like rent, subscriptions or bills.',
+    setup_recurring: 'Set up expenses that repeat automatically like rent, subscriptions, or bills',
     add_recurring: 'Add Recurring Expense', edit_recurring: 'Edit Recurring Expense',
     empty_active_t: 'Nothing active', empty_active_m: 'Resume a paused expense or add a new one.',
     empty_inactive_t: 'Nothing paused or ended', empty_inactive_m: 'Paused and ended recurring expenses show up here.',
-    recurring_expenses: 'Recurring Expenses', upcoming_bills: 'Upcoming Bills', and_more: '%@ and %d more', record: 'Record',
+    recurring_expenses: 'Recurring Expenses', upcoming_bills: 'Upcoming bills', and_more: '%@ and %d more', record: 'Record',
     status: 'Status', active_footer: "Paused expenses don't record charges. Resuming continues from today.",
     upcoming: 'Upcoming Occurrences', rdel_button: 'Delete Recurring Expense', title: 'Title', amount: 'Amount',
     start_date: 'Start Date', set_end: 'Set End Date', end_date: 'End Date', recurrence: 'Recurrence',
@@ -55,7 +60,7 @@
     then_every: { daily: 'Then every day.', weekly: 'Then every week.', biweekly: 'Then every 2 weeks.', monthly: 'Then every month.', quarterly: 'Then every 3 months.', yearly: 'Then every year.' }
   };
   const FREQS = [
-    ['daily', 'Daily', 365 / 12], ['weekly', 'Weekly', 52 / 12], ['biweekly', 'Bi-weekly', 26 / 12],
+    ['daily', 'Daily', 365 / 12], ['weekly', 'Weekly', 52 / 12], ['biweekly', 'Every 2 weeks', 26 / 12],
     ['monthly', 'Monthly', 1], ['quarterly', 'Quarterly', 1 / 3], ['yearly', 'Yearly', 1 / 12]
   ];
   const freqName = f => (FREQS.find(x => x[0] === f) || FREQS[3])[1];
@@ -64,12 +69,14 @@
 
   // ---------- helpers ----------
   const fmt = (s, ...a) => { let i = 0; return s.replace(/%[@d]/g, () => a[i++]); };
-  const plural = (n, one, many) => n === 1 ? one : fmt(many, n);
-  const longAmt = v => String(Math.round(Math.abs(v || 0))).length > 9; // more than "999,999,999": 15 pt (minimumScaleFactor)
+  const count = n => Number(n).toLocaleString('en-US');
+  const plural = (n, one, many) => n === 1 ? one : many.replace('%d', count(n));
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const h = html => { const t = document.createElement('template'); t.innerHTML = String(html).trim(); return t.content.firstElementChild; };
   // Icons missing from core's set, drawn in the same heroicons outline style.
-  const EXTRA_ICONS = { 'squares-2x2': '<path d="M3.75 6A2.25 2.25 0 0 1 6 3.75h2.25A2.25 2.25 0 0 1 10.5 6v2.25a2.25 2.25 0 0 1-2.25 2.25H6a2.25 2.25 0 0 1-2.25-2.25V6ZM3.75 15.75A2.25 2.25 0 0 1 6 13.5h2.25a2.25 2.25 0 0 1 2.25 2.25V18a2.25 2.25 0 0 1-2.25 2.25H6A2.25 2.25 0 0 1 3.75 18v-2.25ZM13.5 6a2.25 2.25 0 0 1 2.25-2.25H18A2.25 2.25 0 0 1 20.25 6v2.25A2.25 2.25 0 0 1 18 10.5h-2.25a2.25 2.25 0 0 1-2.25-2.25V6ZM13.5 15.75a2.25 2.25 0 0 1 2.25-2.25H18a2.25 2.25 0 0 1 2.25 2.25V18A2.25 2.25 0 0 1 18 20.25h-2.25A2.25 2.25 0 0 1 13.5 18v-2.25Z"/>', 'exclamation-triangle': '<path d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z"/>' };
+  const EXTRA_ICONS = { 'pause-circle': '<path d="M14.25 9v6m-4.5 0V9M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/>', 'play-circle': '<path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/><path d="M15.91 11.672a.375.375 0 0 1 0 .656l-5.603 3.113a.375.375 0 0 1-.557-.328V8.887c0-.286.307-.466.557-.327l5.603 3.112Z"/>',
+    'plus-on-square': '<rect x="3.2" y="7.4" width="13.4" height="13.4" rx="2.6"/><path d="M7.4 4.9A2.6 2.6 0 0 1 9.9 3.2h8.3a2.6 2.6 0 0 1 2.6 2.6v8.3a2.6 2.6 0 0 1-1.7 2.5M9.9 11v6.2M6.8 14.1H13"/>', 'plus-circle': '<path d="M12 9v6m3-3H9m12 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/>',
+    'squares-2x2': '<path d="M3.75 6A2.25 2.25 0 0 1 6 3.75h2.25A2.25 2.25 0 0 1 10.5 6v2.25a2.25 2.25 0 0 1-2.25 2.25H6a2.25 2.25 0 0 1-2.25-2.25V6ZM3.75 15.75A2.25 2.25 0 0 1 6 13.5h2.25a2.25 2.25 0 0 1 2.25 2.25V18a2.25 2.25 0 0 1-2.25 2.25H6A2.25 2.25 0 0 1 3.75 18v-2.25ZM13.5 6a2.25 2.25 0 0 1 2.25-2.25H18A2.25 2.25 0 0 1 20.25 6v2.25A2.25 2.25 0 0 1 18 10.5h-2.25a2.25 2.25 0 0 1-2.25-2.25V6ZM13.5 15.75a2.25 2.25 0 0 1 2.25-2.25H18a2.25 2.25 0 0 1 2.25 2.25V18A2.25 2.25 0 0 1 18 20.25h-2.25A2.25 2.25 0 0 1 13.5 18v-2.25Z"/>', 'exclamation-triangle': '<path d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z"/>' };
   const ic = (name, size, fallback) => {
     let s = '';
     if (EXTRA_ICONS[name]) return `<svg class="hi" width="${size || 22}" height="${size || 22}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${EXTRA_ICONS[name]}</svg>`;
@@ -79,7 +86,11 @@
     return s || '';
   };
   const st = () => Store.state;
-  const money = v => Store.fmt(v);
+  // CurrencyFormatter.format: the short form ("250K so'm", "$12.5K") from a threshold per currency, the full
+  // number below it. Lists, headers and chips use it; the save strip and the voice total show the full number.
+  const COMPACT_FROM = { UZS: 1e5, IRR: 1e5, IDR: 1e5, VND: 1e5, KRW: 1e5, JPY: 1e6, CLP: 1e6, COP: 1e6, HUF: 1e6 };
+  const money = v => Math.abs(v || 0) >= (COMPACT_FROM[sym()] || 1e4) ? Store.fmtCompact(v) : Store.fmt(v || 0);
+  const moneyFull = v => Store.fmt(v || 0);
   const sym = () => (st().settings && st().settings.currency) || 'UZS';
   const cat = id => (id && Store.cat(id)) || null;
   const catOr = id => cat(id) || { id: null, name: 'Other', icon: 'tag' };
@@ -158,18 +169,6 @@
     });
   }
 
-  // Make a screen root at least as tall as the visible scroll area, so the bottom dock / save bar sits at the bottom.
-  function fillHeight(root) {
-    requestAnimationFrame(() => {
-      const sc = root.closest('.scroller'); if (!sc) return;
-      const cs = getComputedStyle(sc);
-      const above = root.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop - parseFloat(cs.paddingTop);
-      const scale = sc.getBoundingClientRect().height / (sc.offsetHeight || 1) || 1;
-      const pb = parseFloat(cs.paddingBottom) || 0;
-      root.style.minHeight = Math.max(0, sc.clientHeight - parseFloat(cs.paddingTop) - pb - above / scale) + 'px';
-    });
-  }
-
   // ---------- small UI pieces ----------
   function navText(label, onTap, opts) {
     const b = h(`<button class="xp-textbtn${opts && opts.medium ? ' medium' : ''}">${esc(label)}</button>`);
@@ -181,7 +180,7 @@
   // iOS context menu / Menu popover anchored to an element.
   function openMenu(anchor, items) {
     const phone = anchor.closest('.phone');
-    const host = phone || document.body;
+    const host = (phone && phone.querySelector('.screen')) || phone || document.body;
     const fixed = !phone || getComputedStyle(host).position === 'static';
     const hr = fixed ? { top: 0, left: 0, width: innerWidth } : host.getBoundingClientRect();
     const W = fixed ? innerWidth : host.offsetWidth, H = fixed ? innerHeight : host.offsetHeight;
@@ -206,7 +205,7 @@
   function menuItems(m, items, close) {
     items.forEach(it => {
       if (it.divider) { m.appendChild(h('<hr>')); return; }
-      const b = h(`<button role="menuitem"><span class="ck">${it.checked ? ic('check', 18) : ''}</span><span class="lb">${esc(it.label)}${it.sub ? `<small>${esc(it.sub)}</small>` : ''}</span>${it.icon ? `<span class="ic">${ic(it.icon, 18)}</span>` : ''}</button>`);
+      const b = h(`<button role="menuitem"><span class="ck">${it.checked ? ic('check', 18) : ''}</span><span class="lb">${esc(it.label)}${it.sub ? `<small>${esc(it.sub)}</small>` : ''}</span>${it.icon ? `<span class="ic">${ic(it.icon, 20)}</span>` : ''}</button>`);
       if (it.noCheckCol) b.querySelector('.ck').remove();
       if (it.destructive) b.style.color = 'var(--red)';
       b.addEventListener('click', e => { e.stopPropagation(); close(); setTimeout(() => it.onTap && it.onTap(), 160); });
@@ -219,7 +218,7 @@
   // neither fits), so the menu never covers the row it belongs to.
   function contextMenu(row, items) {
     const phone = row.closest('.phone');
-    const host = phone || document.body;
+    const host = (phone && phone.querySelector('.screen')) || phone || document.body;
     const fixed = !phone || getComputedStyle(host).position === 'static';
     const hr = fixed ? { top: 0, left: 0, width: innerWidth } : host.getBoundingClientRect();
     const W = fixed ? innerWidth : host.offsetWidth, H = fixed ? innerHeight : host.offsetHeight;
@@ -314,10 +313,10 @@
     g += ln(0, -11, 0, -18.5, 4.6) + '<circle cx="0.6" cy="-22.4" r="3" stroke="none"/>';
     if (kind === 'snacker') {
       const p = walking ? ph : 3.5, k = (Math.sin(p * 0.45) + 1) / 2, hx = 3.2 + k * 0.8, hy = -12 - k * 8, bx = (hx + 1.6).toFixed(2), by = (hy - 0.5).toFixed(2);
-      g += ln(0.5, -17.5, hx, hy, 2) + `<ellipse cx="${bx}" cy="${by}" rx="2.4" ry="1.6" transform="rotate(-23 ${bx} ${by})" fill="var(--window)" stroke="none"/>`;
+      g += ln(0.5, -17.5, hx, hy, 2) + `<ellipse cx="${bx}" cy="${by}" rx="2.4" ry="1.6" transform="rotate(-23 ${bx} ${by})" fill="#D99A4A" stroke="none"/>`;
       g += ln(0, -17.5, -Math.sin(sw) * 6, -11, 2);
     } else if (kind === 'shopper') {
-      [[2.5, 'var(--window)'], [-2, 'var(--taxi)']].forEach(([bx, c]) => {
+      [[2.5, '#B48A5A'], [-2, '#8F6C45']].forEach(([bx, c]) => {
         g += ln(0, -17.5, bx, -11, 2) + `<rect x="${bx - 3}" y="-11" width="6" height="7" fill="${c}" stroke="none"/><path d="M${bx - 1.8} -11 A1.8 1.8 0 0 1 ${bx + 1.8} -11" fill="none" stroke="${c}" stroke-width="1"/>`;
       });
     } else [-sw, sw].forEach(a => { g += ln(0, -17.5, Math.sin(a) * 6, -11, 2); });
@@ -372,17 +371,14 @@
 
   // Empty street (EmptyStreetView): one unlit building, a lamp and a figure. Walker walks in and rests at
   // x 34; the cyclist rides from x 22 past the lamp and back, forever (paceDistance 136).
-  let glowN = 0;
   function streetEl(kind) {
     const wins = [];
     for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) wins.push(`<rect class="xp-st-win" x="${80 + c * 14}" y="${26 + r * 20}" width="9" height="12" rx="1.5"/>`);
-    const gid = 'xpglow' + (++glowN);
     const el = h(`<div class="xp-streetbox" aria-hidden="true"><svg class="xp-street" viewBox="0 0 190 120">
-      <defs><radialGradient id="${gid}"><stop offset="0" stop-color="var(--window)" stop-opacity=".45"/><stop offset=".7" stop-color="var(--window)" stop-opacity="0"/></radialGradient></defs>
       <rect class="xp-st-bld" x="70" y="14" width="56" height="96" rx="3"/>${wins.join('')}
       <line x1="6" y1="110.5" x2="184" y2="110.5" stroke="var(--separator)"/>
-      <path d="M150 110 L150 52 Q150 46 156 46 L162 46" stroke="var(--fg)" stroke-width="2" fill="none"/>
-      <circle cx="163" cy="48" r="22" fill="url(#${gid})"/><rect x="160" y="45" width="7" height="4" rx="1" fill="var(--window)"/></svg></div>`);
+      <path d="M150 110 L150 52 Q150 46 156 46 L162 46" stroke="var(--accent)" stroke-width="2" fill="none"/>
+      <circle cx="163" cy="48" r="10" fill="var(--window)" fill-opacity=".16"/><rect x="160" y="45" width="7" height="4" rx="1" fill="var(--window)"/></svg></div>`);
     const f = kind === 'cyclist' ? figure('cyclist', { paces: true, pace: 136 }) : figure('walker');
     f.style.left = (kind === 'cyclist' ? 22 + 136 : 34) + 'px'; f.style.top = '88px';
     el.appendChild(f);
@@ -390,411 +386,400 @@
   }
 
   // =====================================================================
-  // Save area (Round 7): "Living street", a night scene with depth; Save is a taxi-yellow pill on the road.
-  // Rules: the bar is a bottom safe-area inset (data-kb-ride) that the shell keyboard lifts in the
-  // same frame; .focused (keyboard up) switches each area with transform/opacity only, on the keyboard's
-  // own curve (250 ms, .38,.7,.125,1), so nothing reflows while the keyboard moves. The scene height is a
-  // CSS variable measured from the free space under the form, so there is no dead gap at 393x852 or 375x667.
+  // Save area (StreetSaveArea.swift, StreetDrawing.swift). Keyboard down: a night street (dusk in light mode)
+  // fills the space under the fields and Save sits on its road. Keyboard up: only a 52 pt strip, the amount
+  // and a compact Save, rides on the keyboard. The street never moves with the keyboard: it stays at the
+  // bottom of the screen, fades and slides 24 pt on the keyboard's own curve.
+  // The city is a line-by-line port of the app's drawing: same seed, same order of random numbers, so the
+  // mockup shows the same street as the phone does this month.
   // =====================================================================
   const clampN = (v, a, b) => Math.max(a, Math.min(b, v));
-  const seeded = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
-  const monthInfo = () => {
-    const now = new Date(), y = now.getFullYear(), m = now.getMonth();
-    const lit = new Set(st().expenses.filter(e => { const d = new Date(e.date); return d.getMonth() === m && d.getFullYear() === y; }).map(e => new Date(e.date).getDate()));
-    return { lit, y, m, today: now.getDate(), n: new Date(y, m + 1, 0).getDate(), offset: (new Date(y, m, 1).getDay() + 6) % 7,
-      name: now.toLocaleString('en-US', { month: 'long' }), key: y * 12 + m + 1 };
+  const rgba = (hex, a) => `rgba(${hex >> 16 & 255},${hex >> 8 & 255},${hex & 255},${a == null ? 1 : a})`;
+  const fade0 = c => c.replace(/[\d.]+\)$/, '0)');
+  const mulA = (c, k) => c.replace(/([\d.]+)\)$/, (m, a) => (a * k).toFixed(4) + ')');
+  const PAL = dark => dark ? {
+    dark, ground: '#05070D', sky: [[0, rgba(0x0D1A3E, 0)], [0.5, rgba(0x0D1A3E, 0.52)], [1, rgba(0x223A76, 0.66)]], horizon: rgba(0xFFBE78, 0.13),
+    farBack: rgba(0x1B2853), farFront: rgba(0x121C3F), farWindow: rgba(0x96ACE8, 0.16), mist: rgba(0x26386C, 0.5), near: rgba(0x070A14),
+    darkWindow: rgba(0x26345C, 0.7), rim: rgba(0xC4D2F5, 0.22), lattice: rgba(0x1A2238), tree: rgba(0x0B1311), lampPost: rgba(0x2C3857),
+    road: rgba(0x0C0F19), kerb: rgba(0xEEF1F6, 0.16), lane: rgba(0xEEF1F6, 0.2)
+  } : {
+    dark, ground: '#E6E7EE', sky: [[0, rgba(0xBAB0DE, 0)], [0.4, rgba(0xBAAEE0, 0.44)], [0.74, rgba(0xEEB2B0, 0.66)], [1, rgba(0xFFC696, 0.9)]], horizon: rgba(0xFFA868, 0.32),
+    farBack: rgba(0xCBBBD8), farFront: rgba(0xA898C0), farWindow: rgba(0xFFF4E8, 0.34), mist: rgba(0xFCD4C0, 0.6), near: rgba(0x3A3352),
+    darkWindow: rgba(0xFFE8D6, 0.1), rim: rgba(0xFFB888, 0.6), lattice: rgba(0x4A4264), tree: rgba(0x2C2840), lampPost: rgba(0x2C2840),
+    road: rgba(0x5E5674), kerb: rgba(0xFFE4D2, 0.45), lane: 'rgba(255,255,255,0.6)'
   };
-  const SV_CHECK = '<svg class="xp-sv-check" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
-  let svN = 0;
+  const LIT = ['#FFC878', '#FFB15A', '#FFE1A6'], LAMP = 0xFFC878, WINDOW = 0xFFC878;
+  const FAR_W = 900, FAR_H = 210, NEAR_W = 800, NEAR_H = 84, LAMPS = [252, 470, 690], TOWER_X = 356;
+  const ROAD = 86, SCENE_BOTTOM = 76, TAXI_Y = 79; // from the bottom: the kerb, the end of the sky, the wheels
 
-  // The Save pill. One object in both states: a three-part capsule (two caps + a middle that
-  // scales) morphs from the full-width 52 pt pill to the compact 36 pt pill at the trailing edge, so the
-  // corners never distort and no width is animated. The real <button> lies on top, transparent.
-  function savePill(btn) {
-    const el = h(`<div class="xp-pill"><span class="xp-pill-bg" aria-hidden="true"><i class="l"></i><i class="m"></i><i class="r"></i></span>
-      <span class="xp-pill-lbl" aria-hidden="true"><span class="t"></span>${SV_CHECK}</span><span class="xp-pill-meas" aria-hidden="true"></span></div>`);
-    el.appendChild(btn);
-    const t = el.querySelector('.t'), meas = el.querySelector('.xp-pill-meas');
-    return { el, w2: 78,
-      label(s) { t.textContent = s; meas.textContent = s; },
-      layout() {
-        const W = el.offsetWidth; if (!W) return this.w2;
-        const s = 36 / 52, w2 = Math.max(72, Math.ceil(meas.offsetWidth) + 36);
-        el.style.setProperty('--pl-shift', (W - w2 / s).toFixed(2) + 'px');
-        el.style.setProperty('--pl-sx', ((w2 / s - 50) / (W - 50)).toFixed(5));
-        el.style.setProperty('--pl-lx', ((W - w2) / 2).toFixed(2) + 'px');
-        el.style.setProperty('--pl-bx', (w2 / W).toFixed(5));
-        return (this.w2 = w2);
-      } };
-  }
-  const svAmount = () => h('<span class="xp-sv-amt empty" aria-hidden="true"></span>');
-  const svSetAmount = (el, v) => { el.textContent = money(v || 0); el.classList.toggle('empty', !v); };
-
-  // ---- A. Living street
-  // Layers, back to front: sky (stars, shooting star, moon; dusk sky and low sun in light mode), far city in
-  // two hazy rows with the Tashkent TV tower, a haze band, the near street (varied roofs, a lattice-facade
-  // slab, a low dome, trees, three lamps, moon rim light), the taxi lane with the taxi driving right to left,
-  // then the road (lane dashes, wet reflections, lamp pools) with the Save pill on it.
-  function saveAreaA(c) {
-    const { sv, btn, root } = c, mi = monthInfo(), rnd = seeded(mi.key * 31 + 7);
-    const NW = 800, NH = 84, FW = 900, FH = 210, TX = 356, LAMPS = [252, 470, 690];
-    const R = (a, b) => a + Math.round(rnd() * (b - a)), f1 = v => +v.toFixed(1);
-    const gid = 'xpsv' + (++svN);
-
-    // far city: back row plain and lightest, front row with window grids (one pattern, aligned per building)
-    const fr = (cls, x, y, w, hh) => `<rect class="${cls}" x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(hh)}"/>`;
-    const farBld = (cls, x, w, hh, rich) => {
-      const top = FH - hh, k = rnd();
-      let s = fr(cls, x, top, w, hh + 1);
-      if (k < 0.3) { const w2 = Math.round(w * 0.62), h2 = R(8, 18); s += fr(cls, x + (w - w2) / 2, top - h2, w2, h2 + 1); if (rnd() < 0.5) { const w3 = Math.round(w2 * 0.5), h3 = R(5, 10); s += fr(cls, x + (w - w3) / 2, top - h2 - h3, w3, h3 + 1); } }
-      else if (k < 0.48) s += `<path class="${cls}" d="M${x} ${top + 1} V${top} L${x + w} ${top - R(9, 20)} V${top + 1} Z"/>`;
-      else if (k < 0.62) s += fr(cls, x + Math.round(w * 0.62), top - R(12, 22), 1.4, 23);
-      else if (k < 0.76) s += fr(cls, x + 4, top - 4, Math.min(12, w - 8), 5);
-      if (rich && w > 18 && hh > 30) {
-        const X = Math.ceil((x + 4) / 6) * 6, Y = Math.ceil((top + 6) / 8) * 8, n = Math.floor((x + w - 4 - X + 4) / 6), m = Math.floor((FH - 10 - Y) / 8);
-        if (n > 0 && m > 0) {
-          s += `<rect fill="url(#${gid}${rich === 'b' ? 'fq' : 'fp'})" x="${X}" y="${Y}" width="${n * 6 - 4}" height="${m * 8 - 5}"/>`;
-          for (let i = 0, lit = rich === 'b' ? 0 : rnd() < 0.6 ? R(1, 2) : 0; i < lit; i++) s += fr('xp-a-fw', X + 6 * R(0, n - 1), Y + 8 * R(0, m - 1), 2, 3);
-        }
-      }
-      return s;
+  // StreetCity: everything that stands still, in design coordinates.
+  function buildCity(monthKey) {
+    let state = monthKey * 31 + 7;
+    const next = () => (state = (state * 16807) % 2147483647) / 2147483647;
+    const whole = (a, b) => a + Math.floor(next() * (b - a) + 0.5);
+    const c = { center: [], flanks: [], stars: [], streaks: [] };
+    ['farBack', 'farBackWin', 'tower', 'towerRim', 'farFront', 'farFrontWin', 'farLit', 'near', 'rim', 'lattice', 'trees'].forEach(k => { c[k] = new Path2D(); });
+    const dome = (p, cx, base, r) => { const d = new Path2D(); d.arc(cx, base, r, Math.PI, 2 * Math.PI); d.closePath(); p.addPath(d); };
+    const farBuilding = (body, win, lit, x, w, hh, litRooms) => {
+      const top = FAR_H - hh, roof = next();
+      body.rect(x, top, w, hh + 1);
+      if (roof < 0.3) { // one or two stepped tiers
+        const w2 = Math.round(w * 0.62), h2 = whole(8, 18);
+        body.rect(x + (w - w2) / 2, top - h2, w2, h2 + 1);
+        if (next() < 0.5) { const w3 = Math.round(w2 * 0.5), h3 = whole(5, 10); body.rect(x + (w - w3) / 2, top - h2 - h3, w3, h3 + 1); }
+      } else if (roof < 0.48) { // slanted roof
+        body.moveTo(x, top + 1); body.lineTo(x, top); body.lineTo(x + w, top - whole(9, 20)); body.lineTo(x + w, top + 1); body.closePath();
+      } else if (roof < 0.62) body.rect(x + Math.round(w * 0.62), top - whole(12, 22), 1.4, 23); // antenna
+      else if (roof < 0.76) body.rect(x + 4, top - 4, Math.min(12, w - 8), 5); // roof box
+      if (!(w > 18 && hh > 30)) return;
+      const gx = Math.ceil((x + 4) / 6) * 6, gy = Math.ceil((top + 6) / 8) * 8;
+      const cols = Math.floor((x + w - gx) / 6), rows = Math.floor((FAR_H - 10 - gy) / 8);
+      if (cols <= 0 || rows <= 0) return;
+      for (let r = 0; r < rows; r++) for (let k = 0; k < cols; k++) win.rect(gx + k * 6, gy + r * 8, 2, 3);
+      if (!litRooms || !(next() < 0.6)) return;
+      for (let i = 0, n = whole(1, 2); i < n; i++) { const lx = gx + 6 * whole(0, cols - 1); lit.rect(lx, gy + 8 * whole(0, rows - 1), 2, 3); }
     };
-    let far = '', x;
-    for (x = -10; x < FW;) { const w = R(30, 58); far += farBld('xp-a-fb0', x, w, R(70, 150), 'b'); x += w + R(-4, 6); }
-    // the TV tower: three splayed legs, a tapering shaft, the main pod above the legs, a small upper deck, the spire
-    const ft = d => `<path class="xp-a-ft" d="${d}"/>`;
-    const tower = ft(`M${TX - 18} ${FH} L${TX - 3} 124 L${TX - 1} 124 L${TX - 14.6} ${FH} Z`) + ft(`M${TX + 18} ${FH} L${TX + 3} 124 L${TX + 1} 124 L${TX + 14.6} ${FH} Z`)
-      + fr('xp-a-ft', TX - .8, 124, 1.6, FH - 124) + ft(`M${TX - 3.2} 128 L${TX - 1.9} 50 H${TX + 1.9} L${TX + 3.2} 128 Z`)
-      + `<rect class="xp-a-ft" x="${TX - 12}" y="103" width="24" height="11" rx="5"/><rect class="xp-a-ft" x="${TX - 8}" y="113" width="16" height="4.5" rx="2"/>`
-      + `<rect class="xp-a-fw" x="${TX - 9.5}" y="107.2" width="19" height="1.6" rx=".8"/>`
-      + `<rect class="xp-a-ft" x="${TX - 5.5}" y="49" width="11" height="5" rx="2.5"/>` + ft(`M${TX - 1} 52 L${TX - .35} 5 H${TX + .35} L${TX + 1} 52 Z`)
-      + `<path class="xp-a-rim" d="M${TX + 1.9} 54 L${TX + 3.2} 103 M${TX + 11.5} 106 V111"/><circle class="xp-a-beacon" cx="${TX}" cy="5" r="1.5"/>`;
-    far += tower;
-    for (x = -6; x < FW;) {
-      const w = R(26, 50), near = x + w > TX - 20 && x < TX + 20;
+    // far city: back row, the Tashkent TV tower, front row
+    let x = -10;
+    while (x < FAR_W) { const w = whole(30, 58), hh = whole(70, 150); farBuilding(c.farBack, c.farBackWin, null, x, w, hh, false); x += w + whole(-4, 6); }
+    const shape = pts => { pts.forEach(([dx, y], i) => c.tower[i ? 'lineTo' : 'moveTo'](TOWER_X + dx, y)); c.tower.closePath(); };
+    const pod = (dx, y, w, hh, r) => c.tower.roundRect(TOWER_X + dx, y, w, hh, r);
+    shape([[-18, FAR_H], [-3, 124], [-1, 124], [-14.6, FAR_H]]); shape([[14.6, FAR_H], [1, 124], [3, 124], [18, FAR_H]]);
+    shape([[-0.8, 124], [0.8, 124], [0.8, FAR_H], [-0.8, FAR_H]]); shape([[-3.2, 128], [-1.9, 50], [1.9, 50], [3.2, 128]]);
+    pod(-12, 103, 24, 11, 5); pod(-8, 113, 16, 4.5, 2); pod(-5.5, 49, 11, 5, 2.5);
+    shape([[-1, 52], [-0.35, 5], [0.35, 5], [1, 52]]);
+    c.towerRim.moveTo(TOWER_X + 1.9, 54); c.towerRim.lineTo(TOWER_X + 3.2, 103); c.towerRim.moveTo(TOWER_X + 11.5, 106); c.towerRim.lineTo(TOWER_X + 11.5, 111);
+    x = -6;
+    while (x < FAR_W) {
+      const w = whole(26, 50), byTower = x + w > TOWER_X - 20 && x < TOWER_X + 20;
       if (x > 512 && x < 560) { // a low dome on the far street
-        far += fr('xp-a-fb', x, FH - 26, 38, 27) + `<path class="xp-a-fb" d="M${x + 6} ${FH - 25} a13 13 0 0 1 26 0 Z"/>` + fr('xp-a-fb', x + 18.4, FH - 44, 1.2, 6);
+        c.farFront.rect(x, FAR_H - 26, 38, 27); dome(c.farFront, x + 19, FAR_H - 25, 13); c.farFront.rect(x + 18.4, FAR_H - 44, 1.2, 6);
         x += 40; continue;
       }
-      far += farBld('xp-a-fb', x, w, near ? R(34, 54) : R(44, 118), true);
-      x += w + (rnd() < 0.3 ? R(2, 12) : -2);
+      const hh = byTower ? whole(34, 54) : whole(44, 118);
+      farBuilding(c.farFront, c.farFrontWin, c.farLit, x, w, hh, true);
+      x += w + (next() < 0.3 ? whole(2, 12) : -2);
     }
-
-    // near street: per-building window grids (lit = days with spending), varied roofs, moon rim light
-    const STY = [[4, 5, 8, 10], [3, 6, 6, 10], [6, 4, 9, 9]];
-    const nb = (x, y, w, hh, rx) => `<rect class="xp-a-nb" x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(hh)}"${rx ? ` rx="${rx}"` : ''}/>`;
-    const rim = (x, y, w, hh) => `<path class="xp-a-rim" d="M${f1(x)} ${f1(y + .5)} H${f1(x + w - .5)} V${f1(y + hh)}"/>`;
-    const zone = (x, w) => x >= 212 && x + w <= 588 ? 'c' : 'f';
-    const win = (z, x, y, w, hh, rx) => `<rect class="xp-a-w" data-z="${z}" data-t="${Math.floor(rnd() * 3)}" x="${f1(x)}" y="${f1(y)}" width="${w}" height="${hh}"${rx ? ` rx="${rx}"` : ''}/>`;
-    const grid = (z, x, top, w, hh, st) => {
-      const [ww, wh, px, py] = st, cols = Math.floor((w - 6 + px - ww) / px), rows = Math.floor((hh - 12 + py - wh) / py);
-      if (cols < 1 || rows < 1) return '';
-      const gx = x + (w - (cols * px - (px - ww))) / 2; let s = '';
-      for (let r = 0; r < rows; r++) for (let k = 0; k < cols; k++) s += win(z, gx + k * px, top + 6 + r * py, ww, wh);
-      return s;
+    // near street: per-building window grids, varied roofs, a rim of moonlight
+    const GRIDS = [[4, 5, 8, 10], [3, 6, 6, 10], [6, 4, 9, 9]];
+    const central = (bx, w) => bx >= 212 && bx + w <= 588;
+    const addWin = (wx, wy, w, hh, r, mid) => { (mid ? c.center : c.flanks).push({ x: wx, y: wy, w, h: hh, r, tone: Math.floor(next() * 3) }); };
+    const addGrid = (bx, top, w, hh, g, mid) => {
+      const [gw, gh, dx, dy] = g, cols = Math.floor((w - 6 + dx - gw) / dx), rows = Math.floor((hh - 12 + dy - gh) / dy);
+      if (cols <= 0 || rows <= 0) return;
+      const left = bx + (w - (cols * dx - (dx - gw))) / 2;
+      for (let r = 0; r < rows; r++) for (let k = 0; k < cols; k++) addWin(left + k * dx, top + 6 + r * dy, gw, gh, 0, mid);
     };
-    let near = '', grid1 = false, dome1 = false, lat = '';
-    for (x = -6; x < NW;) {
-      let kind = rnd() < 0.2 ? 'tall' : rnd() < 0.5 ? 'step' : 'block', w, hh, top, s = '';
-      if (!grid1 && x >= 262) { kind = 'grid'; grid1 = true; } else if (!dome1 && x >= 432) { kind = 'dome'; dome1 = true; }
-      if (kind === 'grid') { // modernist slab with a concrete lattice over the windows
-        w = 56; hh = 78; top = NH - hh; const z = zone(x, w), gx = x + 3, gy = top + 4;
-        s += nb(x, top, w, hh + 1) + nb(x - 2, top - 3, w + 4, 3);
-        for (let r = 0; r < 8; r++) for (let k = 0; k < 7; k++) s += win(z, gx + k * 7.2 + 1.6, gy + r * 8.6 + 1.6, 4, 5.4);
-        lat = `<pattern id="${gid}lt" patternUnits="userSpaceOnUse" x="${gx}" y="${gy}" width="7.2" height="8.6"><path class="xp-a-lat" d="M0 0 H7.2 M0 0 V8.6"/></pattern>`;
-        s += `<rect fill="url(#${gid}lt)" x="${gx}" y="${gy}" width="${7 * 7.2 + .6}" height="${8 * 8.6 + .6}"/>` + rim(x - 2, top - 3, w + 4, hh + 3);
+    const addRim = (bx, y, w, hh) => { c.rim.moveTo(bx, y + 0.5); c.rim.lineTo(bx + w - 0.5, y + 0.5); c.rim.lineTo(bx + w - 0.5, y + hh); };
+    let hasSlab = false, hasDome = false;
+    x = -6;
+    while (x < NEAR_W) {
+      let kind = next() < 0.2 ? 'tall' : next() < 0.5 ? 'step' : 'block', w;
+      if (!hasSlab && x >= 262) { kind = 'slab'; hasSlab = true; } else if (!hasDome && x >= 432) { kind = 'dome'; hasDome = true; }
+      const near = c.near;
+      if (kind === 'slab') { // modernist slab with a concrete lattice over the windows
+        w = 56; const top = NEAR_H - 78, gx = x + 3, gy = top + 4;
+        near.rect(x, top, w, 79); near.rect(x - 2, top - 3, w + 4, 3);
+        for (let r = 0; r < 8; r++) for (let k = 0; k < 7; k++) addWin(gx + k * 7.2 + 1.6, gy + r * 8.6 + 1.6, 4, 5.4, 0, central(x, w));
+        for (let k = 0; k <= 7; k++) c.lattice.rect(gx + k * 7.2, gy, 0.75, 8 * 8.6 + 0.6);
+        for (let r = 0; r <= 8; r++) c.lattice.rect(gx, gy + r * 8.6, 7 * 7.2 + 0.6, 0.75);
+        addRim(x - 2, top - 3, w + 4, 81);
       } else if (kind === 'dome') { // low domed hall with arched windows
-        w = 46; hh = 26; top = NH - hh; const z = zone(x, w);
-        s += nb(x, top, w, hh + 1) + nb(x + 8, top - 3, 30, 4) + `<path class="xp-a-nb" d="M${x + 8} ${top - 2.5} a15 15 0 0 1 30 0 Z"/>` + nb(x + 22.4, top - 23, 1.2, 6);
-        for (let k = 0; k < 4; k++) s += win(z, x + 7 + k * 9.5, top + 8, 4, 10, 2);
-        s += `<path class="xp-a-rim" d="M${x + 25} ${top - 17.4} a15 15 0 0 1 13 14.9"/>` + rim(x, top, w, hh);
+        w = 46; const top = NEAR_H - 26;
+        near.rect(x, top, w, 27); near.rect(x + 8, top - 3, 30, 4); dome(near, x + 23, top - 2.5, 15); near.rect(x + 22.4, top - 23, 1.2, 6);
+        for (let k = 0; k < 4; k++) addWin(x + 7 + k * 9.5, top + 8, 4, 10, 2, central(x, w));
+        c.rim.moveTo(x + 23 + 15 * Math.cos(-82 * Math.PI / 180), top - 2.5 + 15 * Math.sin(-82 * Math.PI / 180));
+        c.rim.arc(x + 23, top - 2.5, 15, -82 * Math.PI / 180, 0);
+        addRim(x, top, w, 26);
       } else if (kind === 'tall') {
-        w = R(22, 30); hh = R(64, 80); top = NH - hh; const z = zone(x, w);
-        s += nb(x, top, w, hh + 1) + nb(x + w / 2 - .6, top - 15, 1.2, 15) + nb(x + w / 2 - 3, top - 10, 6, 1) + grid(z, x, top, w, hh, STY[R(0, 2)]) + rim(x, top, w, hh);
+        w = whole(22, 30); const hh = whole(64, 80), top = NEAR_H - hh;
+        near.rect(x, top, w, hh + 1); near.rect(x + w / 2 - 0.6, top - 15, 1.2, 15); near.rect(x + w / 2 - 3, top - 10, 6, 1);
+        addGrid(x, top, w, hh, GRIDS[whole(0, 2)], central(x, w)); addRim(x, top, w, hh);
       } else if (kind === 'step') {
-        w = R(34, 48); hh = R(40, 66); top = NH - hh; const z = zone(x, w), w2 = Math.round(w * 0.6), h2 = R(9, 15), st = STY[R(0, 2)];
-        s += nb(x, top, w, hh + 1) + nb(x + (w - w2) / 2, top - h2, w2, h2 + 1) + grid(z, x, top, w, hh, st) + grid(z, x + (w - w2) / 2, top - h2 - 2, w2, h2 + 8, st)
-          + rim(x + (w - w2) / 2, top - h2, w2, h2) + rim(x, top, w, hh);
+        w = whole(34, 48); const hh = whole(40, 66), top = NEAR_H - hh, w2 = Math.round(w * 0.6), h2 = whole(9, 15), g = GRIDS[whole(0, 2)];
+        near.rect(x, top, w, hh + 1); near.rect(x + (w - w2) / 2, top - h2, w2, h2 + 1);
+        addGrid(x, top, w, hh, g, central(x, w)); addGrid(x + (w - w2) / 2, top - h2 - 2, w2, h2 + 8, g, central(x, w));
+        addRim(x + (w - w2) / 2, top - h2, w2, h2); addRim(x, top, w, hh);
       } else {
-        w = R(26, 44); hh = R(28, 56); top = NH - hh; const z = zone(x, w), k = rnd();
-        s += nb(x, top, w, hh + 1);
-        if (k < 0.34) s += nb(x + 5, top - 8, 10, 5, 1) + nb(x + 6, top - 3, 1, 3) + nb(x + 13, top - 3, 1, 3); // water tank on legs
-        else if (k < 0.56) s += nb(x + w - 8, top - 11, 1.2, 11) + nb(x + w - 10.5, top - 8, 6, .9); // antenna
-        else if (k < 0.74) s += nb(x + 4, top - 4, Math.min(12, w - 8), 5); // roof box
-        s += grid(z, x, top, w, hh, STY[R(0, 2)]) + rim(x, top, w, hh);
+        w = whole(26, 44); const hh = whole(28, 56), top = NEAR_H - hh, roof = next();
+        near.rect(x, top, w, hh + 1);
+        if (roof < 0.34) { near.roundRect(x + 5, top - 8, 10, 5, 1); near.rect(x + 6, top - 3, 1, 3); near.rect(x + 13, top - 3, 1, 3); } // water tank
+        else if (roof < 0.56) { near.rect(x + w - 8, top - 11, 1.2, 11); near.rect(x + w - 10.5, top - 8, 6, 0.9); } // antenna
+        else if (roof < 0.74) near.rect(x + 4, top - 4, Math.min(12, w - 8), 5); // roof box
+        addGrid(x, top, w, hh, GRIDS[whole(0, 2)], central(x, w)); addRim(x, top, w, hh);
       }
-      near += s;
-      x += w + (rnd() < 0.3 ? R(3, 9) : 0);
+      x += w + (next() < 0.3 ? whole(3, 9) : 0);
     }
     // trees along the pavement, kept clear of the lamps
-    let trees = '';
-    for (x = 10; x < NW; x += R(30, 58)) {
-      if (LAMPS.some(l => Math.abs(l - 6 - x) < 16)) continue;
-      const r1 = 4.5 + rnd() * 2.5, side = rnd() < 0.5 ? -1 : 1;
-      trees += `<rect class="xp-a-tree" x="${x - .6}" y="${NH - 6}" width="1.2" height="6"/><circle class="xp-a-tree" cx="${x}" cy="${f1(NH - 6 - r1)}" r="${f1(r1)}"/>`
-        + `<circle class="xp-a-tree" cx="${f1(x + side * r1 * .7)}" cy="${f1(NH - 4 - r1 * .6)}" r="${f1(r1 * .7)}"/>`;
+    x = 10;
+    while (x < NEAR_W) {
+      if (!LAMPS.some(l => Math.abs(l - 6 - x) < 16)) {
+        const r = 4.5 + next() * 2.5, side = next() < 0.5 ? -1 : 1;
+        const crown = (cx, cy, cr) => { c.trees.moveTo(cx + cr, cy); c.trees.arc(cx, cy, cr, 0, 2 * Math.PI); };
+        c.trees.rect(x - 0.6, NEAR_H - 6, 1.2, 6);
+        crown(x, NEAR_H - 6 - r, r); crown(x + side * r * 0.7, NEAR_H - 4 - r * 0.6, r * 0.7);
+      }
+      x += whole(30, 58);
     }
-    let lamps = '', glows = '';
-    LAMPS.forEach(lx => {
-      glows += `<circle class="xp-a-lampglow" cx="${lx - 7.5}" cy="${NH - 36}" r="26" fill="url(#${gid})"/>`;
-      lamps += `<path class="xp-a-lamppost" d="M${lx} ${NH} V${NH - 32} q0 -5 -5 -5 h-3"/><rect class="xp-a-lamphead" x="${lx - 11}" y="${NH - 38.6}" width="7" height="2.6" rx="1"/>`;
+    for (let i = 0; i < 14; i++) {
+      const sx = (4 + next() * 92) / 100, sy = (6 + next() * 78) / 100 * 0.66, period = 3.4 + next() * 3, phase = next() * 6;
+      c.stars.push({ x: sx, y: sy, size: next() < 0.35 ? 1 : 2, period, phase });
+    }
+    [-150, -62, 34, 128].forEach(d => c.streaks.push(d + whole(-10, 10)));
+    const shuffled = n => { const o = Array.from({ length: n }, (_, i) => i); for (let i = n - 1; i > 0; i--) { const j = Math.floor(next() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; } return o; };
+    c.centerOrder = shuffled(c.center.length); c.flankOrder = shuffled(c.flanks.length);
+    return c;
+  }
+  let cityKey = 0, cityNow = null;
+  function currentCity() {
+    const now = new Date(), key = now.getFullYear() * 12 + now.getMonth() + 1;
+    if (key !== cityKey) { cityNow = buildCity(key); cityKey = key; }
+    return cityNow;
+  }
+  // lit windows = days of this month with an expense (plus today once saved)
+  function litDays(saved) {
+    const now = new Date(), days = new Set();
+    st().expenses.forEach(e => { const d = new Date(e.date); if (d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear()) days.add(d.getDate()); });
+    if (saved) days.add(now.getDate());
+    return days.size;
+  }
+  const farT = (w, hh) => { const scene = hh - SCENE_BOTTOM, k = clampN((scene - 50) / 250, 0.42, 1.06); return { k, x: w / 2 - FAR_W / 2 * k, y: scene - FAR_H * k }; };
+  const nearT = (w, hh) => ({ x: Math.round((w - NEAR_W) / 2), y: hh - ROAD - NEAR_H });
+  const lampXs = w => LAMPS.map(l => l - 7.5 + Math.round((w - NEAR_W) / 2));
+  function glow(g, cx, cy, rx, ry, color, alpha, clip) { // a soft oval of light
+    g.save();
+    if (clip) { g.beginPath(); g.rect(...clip); g.clip(); }
+    g.globalAlpha *= alpha == null ? 1 : alpha;
+    g.translate(cx, cy); g.scale(1, ry / rx);
+    const f = g.createRadialGradient(0, 0, 0, 0, 0, rx); f.addColorStop(0, color); f.addColorStop(1, fade0(color));
+    g.fillStyle = f; g.beginPath(); g.arc(0, 0, rx, 0, 2 * Math.PI); g.fill(); g.restore();
+  }
+  function drawCity(g, w, hh, p, c, lit) {
+    const bottom = hh - SCENE_BOTTOM, fill = (path, color) => { g.fillStyle = color; g.fill(path); };
+    g.fillStyle = p.ground; g.fillRect(0, 0, w, hh);
+    const sky = g.createLinearGradient(0, 0, 0, bottom); p.sky.forEach(([o, col]) => sky.addColorStop(o, col));
+    g.fillStyle = sky; g.fillRect(0, 0, w, bottom);
+    glow(g, w / 2, bottom, w * 0.7, 90, p.horizon, 1, [0, 0, w, bottom]);
+    if (bottom >= 220) { // the crescent moon at night, the low sun at dusk, both behind the city
+      if (p.dark) {
+        const mx = w * 0.85 - 10, my = bottom * 0.15 + 10;
+        glow(g, mx, my, 44, 44, rgba(0xDCE4F5, 0.15));
+        g.save(); g.translate(mx, my); g.rotate(-16 * Math.PI / 180);
+        const cut = new Path2D(); cut.rect(-40, -40, 80, 80); cut.moveTo(4, 3); cut.arc(-6, 3, 10, 0, 2 * Math.PI); g.clip(cut, 'evenodd');
+        g.fillStyle = '#E8ECF6'; g.beginPath(); g.arc(0, 0, 10, 0, 2 * Math.PI); g.fill(); g.restore();
+      } else {
+        const sx = w * 0.8 - 13, sy = bottom * 0.76 - 13;
+        glow(g, sx, sy, 77, 77, rgba(0xFFB878, 0.55));
+        g.fillStyle = '#FFE2B0'; g.beginPath(); g.arc(sx, sy, 13, 0, 2 * Math.PI); g.fill();
+      }
+    }
+    const f = farT(w, hh), n = nearT(w, hh), warm = rgba(WINDOW, 0.6);
+    g.save(); g.translate(f.x, f.y); g.scale(f.k, f.k); g.lineWidth = 1;
+    fill(c.farBack, p.farBack); fill(c.farBackWin, mulA(p.farWindow, 0.45)); fill(c.tower, p.farFront);
+    const deck = new Path2D(); deck.roundRect(TOWER_X - 9.5, 107.2, 19, 1.6, 0.8); fill(deck, warm);
+    g.strokeStyle = p.rim; g.stroke(c.towerRim);
+    fill(c.farFront, p.farFront); fill(c.farFrontWin, p.farWindow); fill(c.farLit, warm); g.restore();
+    // mist between the far city and the street, then the road and its kerb
+    const mt = bottom * 0.38, mist = g.createLinearGradient(0, mt, 0, bottom); mist.addColorStop(0, fade0(p.mist)); mist.addColorStop(0.72, p.mist); mist.addColorStop(1, p.mist);
+    g.fillStyle = mist; g.fillRect(0, mt, w, bottom - mt);
+    g.fillStyle = p.road; g.fillRect(0, hh - ROAD, w, ROAD); g.fillStyle = p.kerb; g.fillRect(0, hh - ROAD, w, 1);
+    // near street
+    g.save(); g.translate(n.x, n.y); g.lineWidth = 1;
+    fill(c.near, p.near);
+    const windows = (list, order, count) => {
+      const off = new Path2D(), on = [new Path2D(), new Path2D(), new Path2D()];
+      order.forEach((idx, place) => { const q = list[idx]; (place < count ? on[q.tone] : off).roundRect(q.x, q.y, q.w, q.h, q.r); });
+      fill(off, p.darkWindow); on.forEach((path, i) => fill(path, LIT[i]));
+    };
+    windows(c.center, c.centerOrder, Math.min(lit, Math.max(c.center.length - 6, 0)));
+    windows(c.flanks, c.flankOrder, Math.round(lit * c.flanks.length / Math.max(c.center.length, 1)));
+    fill(c.lattice, p.lattice); g.strokeStyle = p.rim; g.stroke(c.rim); fill(c.trees, p.tree); g.restore();
+    // lane, lamp light on the kerb, wet streaks
+    g.fillStyle = p.lane; for (let x = 0; x < w; x += 28) g.fillRect(x, bottom + 4, 12, 1.5);
+    const wet = p.dark ? 1 : 0.6, below = [0, bottom, w, SCENE_BOTTOM];
+    lampXs(w).forEach(x => { glow(g, x, bottom, 60, 15, rgba(LAMP, 0.26), wet); glow(g, x, bottom, 6, 48, rgba(LAMP, 0.3), wet, below); });
+    c.streaks.forEach(d => glow(g, w / 2 + d, bottom, 2, 26, rgba(LAMP, 0.3), 0.55 * wet, below));
+  }
+  // Everything that moves: stars, a shooting star, the tower beacon, lamp light and the taxi.
+  function drawLive(g, w, hh, p, c, t, headlight, driveOff, still) {
+    const bottom = hh - SCENE_BOTTOM, f = farT(w, hh);
+    g.clearRect(0, 0, w, hh);
+    if (p.dark) {
+      c.stars.forEach(s => {
+        const ax = s.x * w, ay = s.y * bottom, fx = (ax - f.x) / f.k, fy = (ay - f.y) / f.k;
+        g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
+        const hidden = g.isPointInPath(c.farBack, fx, fy) || g.isPointInPath(c.farFront, fx, fy); g.restore(); // behind the city
+        if (hidden || Math.hypot(ax - (w * 0.85 - 10), ay - (bottom * 0.15 + 10)) < 16) return; // or behind the moon
+        const a = still ? 0.5 : 0.5 + 0.35 * Math.sin(Math.PI * t / s.period + s.phase);
+        g.fillStyle = `rgba(255,255,255,${a.toFixed(3)})`; g.fillRect(ax, ay, s.size, s.size);
+      });
+      if (!still) { // one short streak every 5.5 s
+        const cycle = Math.floor(t / 5.5), k = (t - cycle * 5.5) / 0.8;
+        if (k < 1) {
+          let q = cycle % 1000000 + 99; const nx = () => (q = (q * 16807) % 2147483647) / 2147483647; nx();
+          const hx = w * (0.35 + 0.65 * nx()) - 100 * k, hy = bottom * (0.04 + 0.22 * nx()) + 36 * k;
+          const l = g.createLinearGradient(hx, hy, hx + 40, hy - 14.4); l.addColorStop(0, `rgba(255,255,255,${Math.sin(Math.PI * k).toFixed(3)})`); l.addColorStop(1, 'rgba(255,255,255,0)');
+          g.strokeStyle = l; g.lineWidth = 1.5; g.beginPath(); g.moveTo(hx, hy); g.lineTo(hx + 40, hy - 14.4); g.stroke();
+        }
+      }
+    }
+    const beat = (t / 3) % 1, flash = still ? 0.7 : beat < 0.06 ? 0.2 + 0.8 * beat / 0.06 : Math.max(0.2, 1 - 0.8 * (beat - 0.06) / 0.24);
+    g.fillStyle = rgba(0xFF6B5C, flash.toFixed(3)); g.beginPath(); g.arc(TOWER_X * f.k + f.x, 5 * f.k + f.y, 1.6, 0, 2 * Math.PI); g.fill();
+    // street lamps: the light breathes, the posts stand in front of it
+    const wave = still ? 1 : 0.5 + 0.5 * Math.sin(Math.PI * t / 4.6), light = p.dark ? 0.78 + 0.22 * wave : 0.4 + 0.15 * wave, n = nearT(w, hh);
+    lampXs(w).forEach(x => glow(g, x, n.y + NEAR_H - 36, 26, 26, rgba(LAMP, 0.5), light));
+    g.save(); g.translate(n.x, n.y); g.strokeStyle = p.lampPost; g.lineWidth = 2; g.beginPath();
+    LAMPS.forEach(x => { g.moveTo(x, NEAR_H); g.lineTo(x, NEAR_H - 32); g.quadraticCurveTo(x, NEAR_H - 37, x - 5, NEAR_H - 37); g.lineTo(x - 8, NEAR_H - 37); }); g.stroke();
+    g.fillStyle = rgba(WINDOW); g.beginPath(); LAMPS.forEach(x => g.roundRect(x - 11, NEAR_H - 38.6, 7, 2.6, 1)); g.fill(); g.restore();
+    // taxi: right to left at 60 pt/s with a 1.5 s pause; drives off fast after a save
+    const span = w + 120, loop = span / 60 + 1.5, baseX = time => w + 40 - Math.min(time % loop, span / 60) * 60;
+    let x = still ? (driveOff != null ? -100 : w * 0.6) : driveOff != null ? baseX(t - driveOff) - 520 * driveOff * driveOff - 120 * driveOff : baseX(t);
+    drawTaxi(g, x, hh - TAXI_Y + (still ? 0 : Math.sin(t * 9) * 0.6), headlight, still ? 0 : t);
+  }
+  function drawTaxi(g, x, y, headlight, t) { // 44 pt, facing left
+    const R = (a, b, w, hh, col) => { g.fillStyle = col; g.fillRect(a, b, w, hh); };
+    const beam = g.createLinearGradient(x, 0, x - 70, 0); beam.addColorStop(0, `rgba(255,242,191,${0.45 * headlight})`); beam.addColorStop(1, 'rgba(255,242,191,0)');
+    g.fillStyle = beam; g.beginPath(); g.moveTo(x + 2, y - 9); g.lineTo(x - 70, y - 16); g.lineTo(x - 70, y + 2); g.closePath(); g.fill();
+    g.fillStyle = '#F2C230'; g.beginPath(); g.roundRect(x, y - 14, 44, 10, 3); g.roundRect(x + 10, y - 22, 24, 9, 4); g.fill();
+    R(x + 13, y - 20, 8, 6, '#262626'); R(x + 23, y - 20, 8, 6, '#262626'); R(x + 18, y - 25, 8, 3, '#F2F2F2');
+    R(x + 2, y - 10, 40, 1.5, 'rgba(26,26,26,.6)');
+    g.fillStyle = `rgba(255,242,191,${0.4 + 0.6 * headlight})`; g.beginPath(); g.ellipse(x + 1, y - 10.5, 2, 1.5, 0, 0, 2 * Math.PI); g.fill();
+    R(x + 42, y - 12, 2, 3, 'rgba(255,66,69,.8)');
+    [x + 10, x + 34].forEach(wx => {
+      g.fillStyle = '#141414'; g.beginPath(); g.arc(wx, y - 3.5, 4.5, 0, 2 * Math.PI); g.fill();
+      const a = -t * 12; g.strokeStyle = '#808080'; g.lineWidth = 1; g.beginPath();
+      g.moveTo(wx - 3 * Math.cos(a), y - 3.5 - 3 * Math.sin(a)); g.lineTo(wx + 3 * Math.cos(a), y - 3.5 + 3 * Math.sin(a)); g.stroke();
     });
-    lamps = `<g class="xp-a-glows">${glows}</g>` + lamps;
-    let stars = '';
-    for (let i = 0; i < 14; i++) stars += `<i style="left:${(4 + rnd() * 92).toFixed(1)}%;top:${(6 + rnd() * 78).toFixed(1)}%;--d:${(3.4 + rnd() * 3).toFixed(1)}s;--dl:-${(rnd() * 6).toFixed(1)}s${rnd() < 0.35 ? ';--s:1px' : ''}"></i>`;
-    // the taxi faces left (mirrored); wheels carry spokes so their turning reads
-    const wheel = cx => `<g transform="translate(${cx} -3.3)"><circle class="xp-a-wheel" r="3.9"/><g class="xp-a-spin"><path class="xp-a-spoke" d="M-2.5 0 H2.5 M0 -2.5 V2.5"/></g><circle class="xp-a-hub" r="1"/></g>`;
-    const scene = h(`<div class="xp-a-scene" aria-hidden="true"><div class="xp-a-sky"></div><div class="xp-a-stars">${stars}<b class="xp-a-shoot"></b></div><div class="xp-a-orb"></div>
-      <div class="xp-a-far"><svg width="${FW}" height="${FH}" viewBox="0 0 ${FW} ${FH}" overflow="visible"><defs><pattern id="${gid}fp" patternUnits="userSpaceOnUse" width="6" height="8"><rect class="xp-a-fpw" width="2" height="3"/></pattern><pattern id="${gid}fq" patternUnits="userSpaceOnUse" width="6" height="8"><rect class="xp-a-fpw0" width="2" height="3"/></pattern></defs>${far}</svg></div>
-      <div class="xp-a-haze"></div><div class="xp-a-street"></div>
-      <div class="xp-a-near"><svg width="${NW}" height="${NH}" viewBox="0 0 ${NW} ${NH}" overflow="visible">
-        <defs><radialGradient id="${gid}"><stop offset="0" stop-color="#FFC878" stop-opacity=".5"/><stop offset="1" stop-color="#FFC878" stop-opacity="0"/></radialGradient>${lat}</defs>${near}${trees}${lamps}</svg></div>
-      <div class="xp-a-cab"><div class="xp-a-cabdrive"><div class="xp-a-cabidle"><svg class="xp-a-taxi" width="92" height="27.2" viewBox="0 -33 115 34" overflow="visible">
-        <defs><linearGradient id="${gid}b" gradientUnits="userSpaceOnUse" x1="44" y1="0" x2="112" y2="0"><stop offset="0" stop-color="#FFDC96" stop-opacity=".5"/><stop offset="1" stop-color="#FFDC96" stop-opacity="0"/></linearGradient></defs>
-        <g transform="matrix(-1 0 0 1 46 0)">
-        <path class="xp-a-beam" d="M44 -9.5 L112 -17 L112 0 L44 -5 Z" fill="url(#${gid}b)"/>
-        <g class="xp-a-puff"><circle cx="-3" cy="-5" r="2"/><circle cx="-3" cy="-5" r="2"/></g>
-        <g class="xp-a-receipt"><rect x="18.5" y="-32.5" width="9" height="11" rx="1"/><path d="M20.5 -29.5 h5 M20.5 -27 h5 M20.5 -24.5 h3"/></g>
-        <rect class="xp-a-body" x="0" y="-13" width="46" height="9" rx="3"/><path class="xp-a-body" d="M10 -13 L15 -20 L31 -20 L36 -13 Z"/>
-        <path class="xp-a-glass" d="M13.4 -13.6 L16.5 -18.3 L22 -18.3 L22 -13.6 Z M24 -13.6 L24 -18.3 L29.5 -18.3 L32.6 -13.6 Z"/>
-        <rect class="xp-a-sign" x="20" y="-23" width="6" height="3.2" rx="1"/><rect class="xp-a-head" x="44.4" y="-11.6" width="1.9" height="3.6" rx=".9"/>
-        <rect class="xp-a-tail" x="-.2" y="-11.4" width="1.5" height="3" rx=".7"/>${wheel(10)}${wheel(36)}</g></svg></div></div></div></div>`);
-    // road: lane dashes, lamp pools on the kerb and their wet streaks, faint window streaks
-    let wet = '';
-    LAMPS.forEach(lx => { const d = lx - 7.5 - NW / 2; wet += `<i class="xp-a-pool" style="--x:${d}px"></i><i class="xp-a-refl" style="--x:${d}px"></i>`; });
-    [-150, -62, 34, 128].forEach(d => { wet += `<i class="xp-a-refl w" style="--x:${d + R(-10, 10)}px"></i>`; });
-    // keyboard up: no scene, only a 52 pt save row in the keyboard's own material, joined to it
-    const road = h(`<div class="xp-a-road"><div class="xp-a-asphalt" aria-hidden="true"><i class="xp-a-lane"></i>${wet}</div><i class="xp-a-kbrow" aria-hidden="true"></i></div>`);
-    const pill = savePill(btn), amt = svAmount();
-    // the pill's own life: warm light on the road under it (in step with the lamps) and a sheen sweep
-    pill.el.insertAdjacentHTML('afterbegin', '<span class="xp-a-pglow" aria-hidden="true"></span>');
-    pill.el.querySelector('.xp-pill-bg').insertAdjacentHTML('afterend', '<span class="xp-a-sheen" aria-hidden="true"><i></i></span>');
-    road.append(pill.el, amt);
-    sv.append(scene, road);
-    // lit windows: as many as days with spending this month in the part of the street that is always in
-    // view; the flanks (seen only in the slim street) get the same density
-    const pick = (list, n) => { const a = list.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a.slice(0, n); };
-    const cen = [...scene.querySelectorAll('.xp-a-w[data-z="c"]')], fl = [...scene.querySelectorAll('.xp-a-w[data-z="f"]')];
-    const nLit = clampN(mi.lit.size, 0, Math.max(0, cen.length - 6));
-    pick(cen, nLit).forEach(w => w.classList.add('lit'));
-    pick(fl, Math.round(nLit * fl.length / Math.max(1, cen.length))).forEach(w => w.classList.add('lit'));
-
-    // ---- motion: the taxi loop (keyboard down), shooting stars, window swaps. Reduce Motion: none of it.
-    const drive = scene.querySelector('.xp-a-cabdrive'), starsEl = scene.querySelector('.xp-a-stars'), shoot = scene.querySelector('.xp-a-shoot');
-    const KB = 'cubic-bezier(.38,.7,.125,1)', SPEED = 60, PAUSE = 1500, CAB0 = 30;
-    let loop = null, roadW = 0, shootT = 0;
-    const live = () => !document.hidden && !reduceMotion() && !root.classList.contains('sv-done') && !root.closest('.page.covered');
-    const curX = () => { const t = getComputedStyle(drive).transform; return t && t !== 'none' ? new DOMMatrix(t).m41 : 0; };
-    const ends = () => [roadW - CAB0 + 34, -CAB0 - 84];
-    // enter at the right edge (beam first), leave past the left edge, short pause, again; x is where to start
-    const startLoop = x0 => {
-      if (loop) loop.cancel();
-      loop = null;
-      if (reduceMotion() || !roadW || !drive.animate) return;
-      const [a, b] = ends(), cross = (a - b) / SPEED * 1000;
-      loop = drive.animate([{ transform: `translateX(${a}px)` }, { transform: `translateX(${b}px)`, offset: cross / (cross + PAUSE) }, { transform: `translateX(${b}px)` }],
-        { duration: cross + PAUSE, iterations: Infinity });
-      loop.currentTime = clampN((a - x0) / (a - b), 0, 1) * cross;
+  }
+  // StreetScene: the still city on one canvas, the moving bits on a second one at 30 fps. It holds while the
+  // keyboard is up, while the tab is hidden and under Reduce Motion.
+  function streetScene(host) {
+    const cv = [document.createElement('canvas'), document.createElement('canvas')], g = cv.map(x => x.getContext('2d'));
+    host.prepend(...cv);
+    const s = { active: true, enabled: false, saved: false, savedAt: null };
+    let w = 0, hh = 0, raf = 0, last = 0, seen = false;
+    const pal = () => PAL((host.closest('.phone') || document.documentElement).getAttribute('data-theme') !== 'light');
+    const now = () => Date.now() / 1000 - 978307200;
+    const live = () => { if (w) drawLive(g[1], w, hh, pal(), currentCity(), reduceMotion() ? 0 : now(), s.enabled ? 1 : 0.35, s.savedAt == null ? null : now() - s.savedAt, reduceMotion()); };
+    const city = () => { if (w) drawCity(g[0], w, hh, pal(), currentCity(), litDays(s.saved)); live(); };
+    const tick = ts => {
+      raf = 0;
+      if (!host.isConnected) { if (seen) { mo.disconnect(); return; } } else seen = true;
+      if (s.active && !document.hidden && !reduceMotion() && ts - last >= 32) { last = ts; live(); }
+      raf = requestAnimationFrame(tick);
     };
-    const stopLoop = () => { const x = loop ? curX() : 0; if (loop) loop.cancel(); loop = null; return x; };
-    const onRoad = x => CAB0 + x > -30 && CAB0 + x < roadW - 24;
-    const fire = () => {
-      shootT = setTimeout(fire, 4000 + Math.random() * 3000);
-      if (!root.isConnected) { if (root._svSeen) clearTimeout(shootT); return; }
-      if (!live() || root.classList.contains('focused') || !starsEl.offsetWidth || !shoot.animate) return;
-      const W = starsEl.offsetWidth, H = starsEl.offsetHeight, a = -(16 + Math.random() * 22), L = 90 + Math.random() * 60;
-      const p = `translate(${Math.round(W * (0.3 + Math.random() * 0.62))}px, ${Math.round(H * (0.04 + Math.random() * 0.4))}px) rotate(${a.toFixed(1)}deg)`;
-      shoot.animate([{ transform: `${p} translateX(0) scaleX(.3)`, opacity: 0 }, { transform: `${p} translateX(${-L * 0.22}px) scaleX(1)`, opacity: 1, offset: 0.22 },
-        { transform: `${p} translateX(${-L}px) scaleX(.5)`, opacity: 0 }], { duration: 820, easing: 'cubic-bezier(.3,.2,.6,1)' });
-    };
-    shootT = setTimeout(fire, 1800 + Math.random() * 2000);
-    // idle life: every few seconds one lit window goes dark and another lights (the count stays);
-    // the same tick parks the taxi loop while the sheet is covered
-    const swap = setInterval(() => {
-      if (!root.isConnected) { if (root._svSeen) { clearInterval(swap); stopLoop(); } return; }
-      if (loop) { if (root.closest('.page.covered') || document.hidden) loop.pause(); else loop.play(); }
-      if (!live() || root.classList.contains('focused')) return;
-      const z = Math.random() < 0.65 ? cen : fl, on = z.filter(w => w.classList.contains('lit')), off = z.filter(w => !w.classList.contains('lit'));
-      if (!on.length || !off.length) return;
-      on[Math.floor(Math.random() * on.length)].classList.remove('lit');
-      off[Math.floor(Math.random() * off.length)].classList.add('lit');
-    }, 2600);
+    const mo = new MutationObserver(city);
+    requestAnimationFrame(() => { const ph = host.closest('.phone'); if (ph) mo.observe(ph, { attributes: true, attributeFilter: ['data-theme'] }); });
+    raf = requestAnimationFrame(tick);
     return {
-      rideH: 52, acc: 'kb-acc-on',
-      label: s => pill.label(s),
-      preview: v => svSetAmount(amt, v),
-      layout(free, W) {
-        const H = Math.round(clampN(free - 76, 92, 330));
-        sv.style.setProperty('--sv-h', H + 'px');
-        sv.style.setProperty('--far-k', clampN((H - 50) / 250, 0.42, 1.06).toFixed(3));
-        sv.classList.toggle('tall', H >= 220);
-        const w2 = pill.layout();
-        pill.el.style.setProperty('--pl-w2h', (w2 / 2).toFixed(1) + 'px');
-        if (W && W !== roadW) {
-          const x = loop ? curX() : 0; roadW = W;
-          if (!root.classList.contains('focused') && !root.classList.contains('sv-done')) startLoop(x);
-        }
+      size(nw, nh) {
+        if (nw === w && nh === hh) return;
+        w = nw; hh = nh; const k = Math.max(2, window.devicePixelRatio || 1);
+        cv.forEach((x, i) => { x.width = Math.round(w * k); x.height = Math.round(hh * k); x.style.height = hh + 'px'; g[i].setTransform(k, 0, 0, k, 0, 0); });
+        city();
       },
-      // keyboard up: the scene fades out and every loop holds; keyboard down: it all carries on from there
-      onFocus(on) {
-        if (root.classList.contains('sv-done')) return;
-        if (on) { if (loop) loop.pause(); return; }
-        if (loop) loop.play(); else startLoop(0);
-      },
-      success() {
-        const off = cen.filter(w => !w.classList.contains('lit'));
-        if (off.length) off[Math.floor(Math.random() * off.length)].classList.add('lit', 'glow');
-        clearTimeout(shootT);
-        if (root.classList.contains('focused')) { stopLoop(); return reduceMotion() ? 320 : 560; } // scene hidden: the check in Save is the moment
-        const x = stopLoop();
-        if (reduceMotion() || !drive.animate) { drive.animate && drive.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, delay: 100, fill: 'forwards' }); return 320; }
-        // drive off to the left
-        const end = -Math.round(sv.offsetWidth + 220);
-        if (onRoad(x)) {
-          drive.animate([{ transform: `translateX(${x}px)` }, { transform: `translateX(${x + 3}px)`, offset: 0.14, easing: 'cubic-bezier(.55,0,.85,.36)' }, { transform: `translateX(${end}px)` }],
-            { duration: 660, delay: 170, fill: 'forwards', easing: 'ease-out' });
-        } else { // between passes: it sweeps through from the right so the moment is still seen
-          drive.animate([{ transform: `translateX(${roadW - CAB0 + 34}px)` }, { transform: `translateX(${end}px)` }], { duration: 720, delay: 60, fill: 'forwards', easing: 'cubic-bezier(.3,.1,.5,1)' });
-        }
-        return 840;
-      },
-      destroy() { clearInterval(swap); clearTimeout(shootT); stopLoop(); }
+      set(patch) { const lit = patch.saved && !s.saved; if (lit && !reduceMotion()) s.savedAt = now(); Object.assign(s, patch); if (lit) city(); else live(); }
     };
   }
 
-  // Save success: each area plays its own moment and says how long the cover should wait before closing.
-  function saveSuccess(root) { root.classList.add('sv-done'); return root._svSuccess ? root._svSuccess() : 0; }
-
-  // Form shell: scrolling body + sticky save bar (bottom safe-area inset, data-kb-ride). The bar holds the
-  // current save area; screens keep using `btn` (disabled, textContent), `preview(amount)` and `day(ymd)`.
-  function formShell(saveLabel, onSave, extraTop) {
-    const root = h(`<div class="xp-form sv-off"><div class="xp-form-body"></div><div class="xp-savebar" data-kb-ride><div class="xp-savebg"></div>${extraTop ? `<div class="xp-savetop">${extraTop}</div>` : ''}<div class="xp-sv"></div></div></div>`);
-    const body = root.querySelector('.xp-form-body'), bar = root.querySelector('.xp-savebar'), sv = root.querySelector('.xp-sv'), top = root.querySelector('.xp-savetop');
-    const btn = h(`<button class="xp-savebtn" disabled>${esc(saveLabel)}</button>`);
-    btn.addEventListener('click', () => { if (!btn.disabled) onSave(); });
-    const state = { amount: 0, day: new Date().getDate() };
-    let area = null, raf = 0, focused = false, fT = 0;
-    // free height under the form content: what the scene may fill
-    const contentH = () => {
-      let last = body.lastElementChild; while (last && !last.offsetHeight) last = last.previousElementSibling;
-      return last ? last.offsetTop + last.offsetHeight - body.offsetTop + 16 : 0;
+  const SV_CHECK = '<svg class="xp-sv-check" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.8 4.4 4.7L19 6.5"/></svg>';
+  // Form shell (streetSaveArea): the scrolling fields, the street with the full Save pinned to the bottom of
+  // the screen, and the strip that rides on the keyboard. o: { ctx, label, onSave, caption, street, done }.
+  // `done` puts the keyboard's Done toolbar under the strip (every form except Add Expense has it).
+  function formShell(o) {
+    const page = o.ctx.el, street = o.street !== false, H34 = 34, rideH = o.done ? 96 : 52;
+    const root = h('<div class="xp-form"><div class="xp-form-body"></div><div class="xp-save-room"></div></div>');
+    const body = root.firstElementChild, room = root.lastElementChild;
+    const pill = cls => h(`<button class="xp-save ${cls}" disabled><span class="xp-sheen" aria-hidden="true"><i></i></span><span class="lb">${SV_CHECK}<span class="t"></span></span></button>`);
+    const full = pill('full'), compact = pill('compact');
+    const area = h(`<div class="xp-street-area${street ? '' : ' plain'}">${o.caption ? `<div class="xp-totalrow"><span>${esc(o.caption)}</span><b></b></div>` : ''}<div class="xp-scene"></div></div>`);
+    const strip = h('<div class="xp-kbstrip" data-kb-ride><div class="in"><span class="amt"></span></div></div>');
+    page.querySelectorAll(':scope > .xp-street-area, :scope > .xp-kbstrip').forEach(x => x.remove());
+    strip.setAttribute('data-kb-ride-h', rideH);
+    const sceneEl = area.querySelector('.xp-scene'), scene = street ? streetScene(sceneEl) : null;
+    sceneEl.appendChild(full); strip.firstChild.appendChild(compact);
+    if (o.done) {
+      const tool = h(`<div class="tool"><button>${esc(L.done)}</button></div>`);
+      tool.firstChild.addEventListener('pointerdown', e => e.preventDefault());
+      tool.firstChild.addEventListener('click', () => UI.keyboard.hide());
+      strip.classList.add('has-tool'); strip.appendChild(tool);
+    }
+    page.append(area, strip);
+    [full, compact].forEach(b => { b.addEventListener('pointerdown', e => e.preventDefault()); b.addEventListener('click', () => { if (!b.disabled && !s.saved) o.onSave(); }); });
+    const s = { enabled: false, saved: false, up: false, amount: 0, label: o.label };
+    let raf = 0;
+    const place = () => {
+      raf = 0;
+      const sc = root.closest('.scroller'); if (!sc || !page.isConnected) return;
+      const cs = getComputedStyle(sc), pad = parseFloat(cs.paddingBottom) || 0;
+      if (s.up) { room.style.height = rideH + 'px'; return; }
+      let areaH;
+      if (street) {
+        // the space under the fields, less the home indicator: 170 to 460 pt
+        const target = Math.round(clampN(sc.clientHeight - parseFloat(cs.paddingTop) - body.offsetHeight - H34, 170, 460));
+        const sceneH = Math.max(target - (o.caption ? 38 : 0), 170);
+        sceneEl.style.height = sceneH + 'px'; scene.size(page.clientWidth, sceneH);
+        areaH = sceneH + (o.caption ? 34 : 0);
+      } else areaH = 76;
+      room.style.height = Math.max(0, areaH + H34 - pad) + 'px';
     };
-    const free = () => (parseFloat(root.style.minHeight) || root.clientHeight) - contentH() - (top ? top.offsetHeight : 0);
-    // Non-scrolling form, as on the iPhone: while the fields and the save area fit the screen the page
-    // does not scroll or rubber-band (.xp-noscroll on the scroller; data-no-drag keeps the shell's mouse
-    // drag-scroll off). Taller content (small phone with the keyboard up, large text) falls back to
-    // scrolling the fields; the save bar stays sticky at the bottom.
-    let fixedOn = null;
-    const fit = () => {
-      const sc = root.closest('.scroller'), minH = parseFloat(root.style.minHeight) || 0;
-      if (!sc || !minH || !root.isConnected) return;
-      const sp = root.querySelector('.kb-spacer'), spH = sp ? sp.offsetHeight : 0;
-      const fits = focused
-        ? contentH() + (top ? top.offsetHeight : 0) + (spH || 325) + (+bar.getAttribute('data-kb-ride-h') || bar.offsetHeight) <= minH + 1
-        : root.offsetHeight - spH <= minH + 1;
-      if (fits !== fixedOn) { fixedOn = fits; sc.classList.toggle('xp-noscroll', fits); root.toggleAttribute('data-no-drag', fits); }
-      if (fits && sc.scrollTop) sc.scrollTop = 0;
+    const later = () => { if (!raf) raf = requestAnimationFrame(place); };
+    const ro = new ResizeObserver(later); ro.observe(body); ro.observe(page);
+    const paint = () => {
+      [full, compact].forEach(b => { b.disabled = !s.enabled && !s.saved; b.classList.toggle('done', s.saved); b.querySelector('.t').textContent = s.label; b.setAttribute('aria-label', s.label); });
+      const amt = strip.querySelector('.amt'), txt = moneyFull(s.amount);
+      if (amt.textContent !== txt) { amt.textContent = txt; fitText(amt, 0.6); }
+      amt.classList.toggle('off', !s.enabled && !s.saved);
+      if (o.caption) area.querySelector('b').textContent = txt;
     };
-    const layout = () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; if (area && root.isConnected) { root._svSeen = true; area.layout(free(), bar.offsetWidth); fit(); } }); };
-    const sync = () => { root.classList.toggle('sv-off', btn.disabled); if (area) { area.label(btn.textContent); layout(); } };
-    new MutationObserver(sync).observe(btn, { attributes: true, attributeFilter: ['disabled'], childList: true, characterData: true, subtree: true });
-    const preview = v => { state.amount = v || 0; if (area) area.preview(state.amount); };
-    const setAcc = on => { root.classList.remove('kb-acc-on'); if (on && area) root.classList.add(area.acc); };
-    const build = () => {
-      if (area && area.destroy) area.destroy();
-      sv.innerHTML = ''; sv.className = 'xp-sv xp-a'; sv.removeAttribute('style'); root.dataset.sv = 'a';
-      area = saveAreaA({ root, bar, sv, btn, state });
-      bar.setAttribute('data-kb-ride-h', area.rideH);
-      if (focused) setAcc(true);
-      sync(); area.preview(state.amount); layout();
+    const keyboard = up => {
+      if (up === s.up) return;
+      s.up = up; clearTimeout(root._accT);
+      page.classList.toggle('xp-kb', up); if (scene) scene.set({ active: !up });
+      // the strip owns the rounded top of the keyboard until the keyboard is gone
+      if (up) { root.classList.add('kb-acc-on'); place(); requestAnimationFrame(() => fitText(strip.querySelector('.amt'), 0.6)); }
+      else root._accT = setTimeout(() => { root.classList.remove('kb-acc-on'); place(); }, 260);
     };
-    root._svSuccess = () => area.success();
-    const ro = new ResizeObserver(layout);
-    ro.observe(root);
-    new MutationObserver(ms => { ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1) ro.observe(n); })); layout(); }).observe(body, { childList: true });
-    // keyboard up: .focused. The keyboard drops its own toolbar (and, for a joined strip, its rounded top)
-    // while the save area rides on it, and keeps that until it is down.
-    const apply = on => {
-      root.classList.toggle('focused', on);
-      clearTimeout(root._accT);
-      if (on) setAcc(true); else root._accT = setTimeout(() => setAcc(false), 260);
-      if (area.onFocus) area.onFocus(on);
-    };
-    // Reduce Motion: the shell fades the riding bar out and back in (200 ms) and moves it at 90 ms; the
-    // area switches at the same moment with no movement, so the change reads as one cross-fade.
-    const setFocused = on => { if (on === focused) return; focused = on; clearTimeout(fT); if (reduceMotion()) fT = setTimeout(() => apply(on), 90); else apply(on); requestAnimationFrame(fit); };
-    // On a cover that holds still, a downward drag moves the cover with the finger and lets go like a
-    // sheet: far or fast enough dismisses (App.dismiss, the same as Cancel), otherwise it springs back.
-    // An upward or sideways drag does nothing. Keyboard up: no drag (the keyboard owns the gesture).
-    root.addEventListener('pointerdown', e => {
-      if (!fixedOn || focused || e.button > 0 || e.target.closest('input, textarea, select, [contenteditable]')) return;
-      const pres = root.closest('.pres-cover');
-      if (!pres) return;
-      const x0 = e.clientX, y0 = e.clientY, k = pres.getBoundingClientRect().height / (pres.offsetHeight || 1) || 1, hist = [];
-      let on = false, dy = 0;
-      const end = () => { window.removeEventListener('pointermove', move, true); window.removeEventListener('pointerup', up, true); window.removeEventListener('pointercancel', up, true); };
-      const move = ev => {
-        if (ev.pointerId !== e.pointerId) return;
-        const d = (ev.clientY - y0) / k, dx = (ev.clientX - x0) / k;
-        if (!on) {
-          if (Math.abs(d) < 7 && Math.abs(dx) < 7) return;
-          if (d <= 0 || Math.abs(dx) > Math.abs(d)) { end(); return; }
-          on = true; pres.style.transition = 'none'; root.classList.add('xp-dragging');
-          try { window.getSelection().removeAllRanges(); root.setPointerCapture(e.pointerId); } catch (err) { /* */ }
-        }
-        dy = Math.max(0, d);
-        pres.style.transform = `translateY(${dy.toFixed(1)}px)`;
-        hist.push([performance.now(), dy]); if (hist.length > 6) hist.shift();
-        ev.preventDefault();
-      };
-      const up = ev => {
-        if (ev.pointerId !== e.pointerId) return;
-        end();
-        if (!on) return;
-        root.classList.remove('xp-dragging');
-        const eat = ce => { ce.stopPropagation(); ce.preventDefault(); };
-        root.addEventListener('click', eat, true); setTimeout(() => root.removeEventListener('click', eat, true), 0);
-        const a = hist[0] || [0, 0], b = hist[hist.length - 1] || a, v = (b[1] - a[1]) / Math.max(16, b[0] - a[0]);
-        if (dy > 140 || (v > 0.5 && dy > 24)) { App.dismiss(); return; }
-        pres.style.transition = `transform ${reduceMotion() ? 200 : 420}ms cubic-bezier(.32,.72,0,1)`;
-        pres.style.transform = 'translateY(0px)';
-      };
-      window.addEventListener('pointermove', move, true); window.addEventListener('pointerup', up, true); window.addEventListener('pointercancel', up, true);
-    });
-    root.addEventListener('focusin', e => { if (e.target.matches('input[type=text],textarea')) setFocused(true); });
-    root.addEventListener('focusout', () => setTimeout(() => { if (!root.contains(document.activeElement)) setFocused(false); }, 0));
-    root.addEventListener('kb:show', () => setFocused(true));
-    root.addEventListener('kb:hide', () => { if (!root.contains(document.activeElement)) setFocused(false); });
-    build();
-    // day(ymd): the date the expense will be saved on; C marks that day's window (this month only)
-    const day = v => { const d = fromYmd(v), now = new Date(); const n = d && d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear() ? d.getDate() : 0; state.day = n; if (area.day) area.day(n); };
-    return { root, body, btn, preview, day };
+    page.classList.remove('xp-kb');
+    root.addEventListener('kb:show', () => keyboard(true)); root.addEventListener('kb:hide', () => keyboard(false));
+    page.addEventListener('kb:hide', () => keyboard(false));
+    paint(); later();
+    return { root, body,
+      set(patch) { Object.assign(s, patch); if (scene && 'enabled' in patch) scene.set({ enabled: s.enabled }); paint(); },
+      // one more window lights, the taxi drives off, then the page closes
+      success() { s.saved = true; if (scene) scene.set({ saved: true }); paint(); return reduceMotion() ? 300 : 700; } };
+  }
+  // minimumScaleFactor: shrink one line of text to fit its box, down to `min` of its size
+  function fitText(el, min) {
+    el.style.fontSize = '';
+    const base = parseFloat(getComputedStyle(el).fontSize); let k = 1;
+    while (el.clientWidth && el.scrollWidth > el.clientWidth + 0.5 && k > min) { k = Math.max(min, k - 0.04); el.style.fontSize = (base * k).toFixed(2) + 'px'; }
   }
   // StreetSectionHeader: label, then the figure 8 pt after the text, feet 1 pt under the baseline.
   const sectionHdr = (title, kind) => { const el = h(`<div class="xp-shdr"><span>${esc(title)}</span></div>`); if (kind) el.appendChild(figure(kind)); return el; };
 
   // Category Menu row (CategoryMenuRow).
   function categoryRow(getId, setId) {
-    const row = h(`<div class="xp-frow btn" role="button"><span class="xp-lbl">${L.category}</span><span class="xp-val"></span><span class="xp-updown">⌃<br>⌄</span></div>`);
-    row.querySelector('.xp-updown').innerHTML = '<svg width="9" height="14" viewBox="0 0 9 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 5 L4.5 1.5 L8 5 M1 9 L4.5 12.5 L8 9"/></svg>';
+    const row = h(`<div class="xp-frow btn cat" role="button"><span class="xp-lbl">${L.category}</span><span class="xp-val"></span><svg class="xp-updown" width="9" height="14" viewBox="0 0 9 14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 5 L4.5 1.5 L8 5 M1 9 L4.5 12.5 L8 9"/></svg></div>`);
     const paint = () => {
       const c = cat(getId());
-      row.querySelector('.xp-val').innerHTML = c ? `<span style="color:var(--fg);display:grid">${ic(c.icon || 'tag', 18)}</span>${esc(c.name)}` : esc(L.select_category);
+      row.querySelector('.xp-val').innerHTML = c ? `<span class="ci">${ic(c.icon || 'tag', 22)}</span><span class="nm">${esc(c.name)}</span>` : esc(L.select_category);
     };
     row.addEventListener('click', () => {
       const items = st().categories.map(c => ({ label: c.name, icon: c.icon || 'tag', checked: c.id === getId(), onTap: () => { setId(c.id); paint(); } }));
-      if (!items.length) items.push({ label: L.no_categories, onTap: () => {} });
-      items.push({ divider: true }, { label: L.create_category, icon: 'plus', noCheckCol: false, onTap: createCategory });
+      if (items.length) items.push({ divider: true });
+      items.push({ label: L.create_category, icon: 'plus-circle', onTap: () => createCategory(id => { setId(id); paint(); }) });
       openMenu(row, items);
     });
     paint();
     row._paint = paint;
     return row;
   }
-  function createCategory() {
-    // Category management belongs to the Settings worker; open it if registered, else explain.
-    try { if (App.has && App.has('categories')) { App.present('categories', {}, { style: 'sheet' }); return; } } catch (e) { /* */ }
-    App.toast(L.create_category);
+  // CategoryManagementView belongs to the Settings screens. A category made there is picked in this form.
+  function createCategory(pick) {
+    const had = new Set(st().categories.map(c => c.id));
+    const p = App.present('settings-categories', {}, { style: 'sheet' });
+    if (p && p.then) p.then(() => { const made = st().categories.filter(c => !had.has(c.id)).pop(); if (made) pick(made.id); });
   }
 
   function datePill(value, opts) {
@@ -815,27 +800,25 @@
     p._input = inp;
     return p;
   }
-  // Amount: first row of every expense form (Add, Edit, voice result, recurring). Currency label leading,
-  // display-font value trailing; the value steps down to fit long numbers.
-  // Title field grows with the text up to 3 lines, then scrolls.
-  function growTA(ta) { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, 3 * 22 + 2) + 'px'; ta.style.overflowY = ta.scrollHeight > 3 * 22 + 2 ? 'auto' : 'hidden'; }
+  // A wrapping title field: Add grows with the text, Edit stops at 3 lines and scrolls.
+  function growTA(ta, max) {
+    const lim = max ? max * 22 : Infinity;
+    ta.style.height = 'auto'; const full = ta.scrollHeight;
+    ta.style.height = Math.min(full, lim) + 'px'; ta.style.overflowY = full > lim ? 'auto' : 'hidden';
+  }
+  // AmountFieldRow: currency code leading, a 30 pt display value trailing that shrinks to half to fit.
   function amountRow(initial, onChange) {
-    const row = h(`<label class="xp-frow xp-amtrow"><span class="xp-amtcur">${esc(sym())}</span><input class="xp-amt" type="text" placeholder="0" aria-label="${esc(L.amount)}" autocomplete="off" enterkeyhint="done"></label>`);
+    const row = h(`<label class="xp-frow xp-amtrow"><span class="xp-amtcur">${esc(sym())}</span><input class="xp-amt" type="text" placeholder="0" aria-label="${esc(L.amount)}, ${esc(sym())}" autocomplete="off" enterkeyhint="done"></label>`);
     const inp = row.querySelector('input'); inp.value = initial || '';
-    // Decision 5: title comes first, so the amount is the last text field; Return closes the keyboard
     inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); inp.blur(); } });
-    const fit = () => {
-      // --d-amount (30 px); shrinks only this display amount, floor .72 (22 px)
-      inp.style.fontSize = ''; let size = 30;
-      while (inp.clientWidth && inp.scrollWidth > inp.clientWidth && size > 22) { size -= 2; inp.style.fontSize = size + 'px'; }
-    };
+    const fit = () => fitText(inp, 0.5);
     bindAmount(inp, v => { fit(); onChange(v); });
     requestAnimationFrame(fit);
     row._input = inp; row._fit = fit;
     return row;
   }
   function toggle(checked, onChange) {
-    const t = h(`<input type="checkbox" class="xp-toggle" ${checked ? 'checked' : ''}>`);
+    const t = h(`<input type="checkbox" class="toggle xp-toggle" ${checked ? 'checked' : ''}>`);
     t.addEventListener('change', () => onChange(t.checked));
     return t;
   }
@@ -886,11 +869,11 @@
   const guessCategoryId = text => { const s = suggestCategories(text).cats[0]; return s ? s.c.id : null; };
 
   // =====================================================================
-  // Expenses tab
+  // Expenses tab (ExpenseListView). The app hides the navigation bar: the header, the search field and the
+  // chips stay in place and only the list under them scrolls.
   // =====================================================================
   const XQ = { search: '', period: 'all', cats: [], start: new Date(), end: new Date() };
-  const X = { selecting: false, sel: new Set(), undo: null, undoTimer: null, toast: null, limit: 40, dom: null, nav: null, justAdded: new Set() };
-  const voice = { state: 'idle', t1: null, t2: null, items: null };
+  const X = { selecting: false, sel: new Set(), undo: null, undoTimer: null, toast: null, limit: 40, dom: null, justAdded: new Set() };
 
   const periodTitle = () => XQ.period === 'all' ? L.all_time : XQ.period === 'custom' ? rangeText(XQ.start, XQ.end) : (QUICK.find(q => q[0] === XQ.period) || [, ''])[1];
   const hasFilters = () => XQ.period !== 'all' || XQ.cats.length > 0;
@@ -940,131 +923,143 @@
   function undo() {
     if (!X.undo) return;
     const ids = X.undo.ids; X.undo = null; clearTimeout(X.undoTimer);
-    ids.forEach(id => X.justAdded.add(id)); // restored rows play the insert
+    ids.forEach(id => X.justAdded.add(id)); // restored rows open up in the list
     ids.forEach(id => Store.restoreExpense(id));
     xPaintDock();
   }
-  const voiceBusy = () => voice.state !== 'idle';
   const mounted = () => !!X.dom && (X.dom.building || X.dom.root.isConnected);
+
+  // ---------- parts shared by the two list tabs (Expenses, Recurring) ----------
+  // Header: 46 pt title, summary line, round buttons at the bottom right.
+  function tabHead(title) {
+    const head = h(`<header class="xp-head"><div class="xp-headtext"><h1 class="xp-title"><span>${esc(title)}</span></h1><div class="xp-sub"></div></div><div class="xp-navbtns"></div></header>`);
+    return { head, title: head.querySelector('.xp-title'), sub: head.querySelector('.xp-sub'), nav: head.querySelector('.xp-navbtns') };
+  }
+  const circleBtn = (label, html, onTap, filled) => {
+    const b = h(`<button class="xp-circle${filled ? ' filled' : ''}" aria-label="${esc(label)}">${html}</button>`);
+    b.addEventListener('click', () => onTap(b)); return b;
+  };
+  const headText = (label, onTap, cls) => { const b = h(`<button class="xp-headbtn${cls ? ' ' + cls : ''}">${esc(label)}</button>`); b.addEventListener('click', () => { if (!b.disabled) onTap(); }); return b; };
+  const selMark = (on, enter) => `<span class="xp-selmark${on ? ' on' : ''}${enter ? ' ' + enter : ''}">${on ? ic('check', 12) : ''}</span>`;
+  const DOTS = '<svg width="22" height="22" viewBox="0 0 22 22" fill="currentColor" aria-hidden="true"><circle cx="4" cy="11" r="2.05"/><circle cx="11" cy="11" r="2.05"/><circle cx="18" cy="11" r="2.05"/></svg>';
+  const MIC = '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.1" y="2.2" width="7.8" height="13" rx="3.9" fill="currentColor"/><path d="M4.9 10.6v1.1a7.1 7.1 0 0 0 14.2 0v-1.1M12 18.9v2.7M8.2 21.7h7.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+  const emptyBlock = (title, message, action, onTap) => {
+    const e = h(`<div class="xp-empty"><h2>${esc(title)}</h2>${message ? `<p>${esc(message)}</p>` : ''}${action ? `<button class="xp-pillbtn">${esc(action)}</button>` : ''}</div>`);
+    if (action) e.querySelector('button').addEventListener('click', onTap);
+    return e;
+  };
+  // Keep the list where it was when the page is drawn again.
+  const keepScroll = (el, y) => { if (y) Promise.resolve().then(() => { el.scrollTop = y; }); };
 
   function xPaint() {
     if (!mounted()) return;
     const empty = !st().expenses.length;
     if (empty !== X.dom.empty) { X.dom.ctx && X.dom.ctx.rerender(); return; }
     X.dom.results = empty ? [] : results();
-    xPaintNav();
-    if (empty) { xPaintDock(); return; }
-    xPaintSub(); xPaintChips(); xPaintList(); xPaintDock(); titleFigure();
+    // rows hidden by a filter must not stay selected
+    if (X.sel.size) { const vis = new Set(X.dom.results.map(e => e.id)); [...X.sel].forEach(id => { if (!vis.has(id)) X.sel.delete(id); }); }
+    xPaintNav(); xPaintSub();
+    if (!empty) { xPaintChips(); xPaintList(); }
+    xPaintDock();
   }
-  // capFigure(.shopper) on the "Expenses" large title, centered on the line. Paces 40 pt like the Today figure
-  // (20 pt/s, rests 1.6 s right / 1.0 s left, faces its walk); rest spot 20 + 40 pt after the text so the walk
-  // keeps 20 pt clear of the word. One element per session, re-attached after re-renders so the walk-in
-  // (first leg, fading in) plays once; static under Reduce Motion, removed while selecting.
+  // A new query starts at the top of the list, without an animation.
+  function xQuery() { X.limit = 40; xPaint(); if (X.dom && X.dom.scroll) X.dom.scroll.scrollTop = 0; }
+
+  // The shopper beside the title: paces a 40 pt lane, 20 pt clear of the word. One element per session, so the
+  // walk-in plays once; gone while selecting and when it does not fit before the buttons.
   function titleFigure() {
-    requestAnimationFrame(() => {
-      if (!X.dom || !X.dom.root.isConnected) return;
-      const page = X.dom.root.closest('.page'), lt = page && page.querySelector('.large-title');
-      if (!lt) return;
-      const show = !X.selecting;
-      const cur = lt.querySelector('.xp-fig');
-      if (!show) { if (cur) cur.remove(); return; }
-      if (cur) return;
-      const fresh = !X.titleFig;
-      if (fresh) X.titleFig = figure('shopper', { paces: true, pace: 40, walkIn: true });
-      X.titleFig.classList.add('xp-titlefig');
-      lt.appendChild(X.titleFig);
-      // the ticker drops detached figures; put it back so it keeps pacing after a re-render or selection
-      if (!fresh && !reduceMotion() && X.titleFig._fig) { FIGS.add(X.titleFig._fig); figKick(); }
-    });
+    const box = X.dom.title, cur = box.querySelector('.xp-fig');
+    if (X.selecting) { if (cur) cur.remove(); return; }
+    if (cur) return;
+    const fresh = !X.titleFig;
+    if (fresh) X.titleFig = figure('shopper', { paces: true, pace: 40, walkIn: true });
+    X.titleFig.classList.add('xp-titlefig');
+    box.appendChild(X.titleFig);
+    if (!fresh && !reduceMotion() && X.titleFig._fig) { FIGS.add(X.titleFig._fig); figKick(); }
   }
   function xPaintSub() {
-    const r = X.dom.results || results();
-    const total = r.reduce((s, e) => s + e.amount, 0);
-    X.dom.sub.innerHTML = X.selecting ? esc(fmt(L.selected, X.sel.size))
-      : `${esc(periodTitle())} · ${esc(plural(r.length, L.item_one, L.items))} · <b>${esc(money(total))}</b>`;
+    const r = X.dom.results || [], sub = X.dom.sub;
+    if (X.selecting) sub.textContent = fmt(L.selected, X.sel.size);
+    else if (!st().expenses.length) sub.textContent = '';
+    else sub.textContent = `${periodTitle()} · ${plural(r.length, L.item_one, L.items)} · ${money(r.reduce((s, e) => s + e.amount, 0))}`;
+    sub.hidden = !sub.textContent;
+    requestAnimationFrame(() => fitText(sub, 0.8));
   }
   function xPaintNav() {
-    const box = X.nav; if (!box) return;
-    box.innerHTML = '';
+    const box = X.dom.nav; box.innerHTML = '';
+    titleFigure();
     if (X.selecting) {
-      const r = X.dom ? (X.dom.results || results()) : [];
-      const all = r.length && r.every(e => X.sel.has(e.id));
-      const sa = navText(all ? L.deselect_all : L.select_all, () => {
-        if (all) X.sel.clear(); else r.forEach(e => X.sel.add(e.id));
-        xPaint();
-      }, { medium: true });
+      const r = X.dom.results || [], all = r.length > 0 && r.length === X.sel.size;
+      const sa = headText(all ? L.deselect_all : L.select_all, () => { if (all) X.sel.clear(); else r.forEach(e => X.sel.add(e.id)); xPaint(); }, 'medium');
       sa.disabled = !r.length;
-      box.append(sa, navText(L.done, endSelection));
+      box.append(sa, headText(L.done, endSelection, 'last'));
       return;
     }
-    if (st().expenses.length) {
-      const f = h(`<button class="xp-circle" aria-label="${L.filter}">${ic('funnel', 22)}${hasFilters() ? '<span class="xp-dot"></span>' : ''}</button>`);
-      f.addEventListener('click', () => App.present('expense-filter', {}, { style: 'sheet', detents: ['medium', 'large'] }));
-      box.appendChild(f);
-    }
-    const m = h(`<button class="xp-circle" aria-label="${L.more}">${ic('ellipsis-horizontal', 22)}</button>`);
-    m.addEventListener('click', () => {
+    if (st().expenses.length) box.appendChild(circleBtn(L.filter, ic('funnel', 22) + (hasFilters() ? '<span class="xp-dot"></span>' : ''),
+      () => App.present('expense-filter', {}, { style: 'sheet', detents: ['medium', 'large'] })));
+    box.appendChild(circleBtn(L.more, DOTS, b => {
       const items = [];
-      if (X.dom && (X.dom.results || []).length) items.push({ label: L.select, icon: 'check-circle', noCheckCol: true, onTap: () => { X.selecting = true; X.selEnter = true; X.sel.clear(); xPaint(); X.selEnter = false; } });
+      if ((X.dom.results || []).length) items.push({ label: L.select, icon: 'check-circle', noCheckCol: true, onTap: () => { X.selecting = true; X.selEnter = true; X.sel.clear(); xPaint(); X.selEnter = false; } });
       const n = (st().deleted || []).length;
       items.push({ label: L.deleted_expenses, sub: n ? plural(n, L.item_one, L.items) : '', icon: 'trash', noCheckCol: true, onTap: () => App.push('deleted-expenses') });
-      openMenu(m, items);
-    });
-    box.appendChild(m);
+      openMenu(b, items);
+    }));
   }
   function endSelection() { X.selecting = false; X.sel.clear(); xPaint(); }
 
+  function scrollChip(box, chip, trailing) {
+    if (!chip) return;
+    const l = chip.offsetLeft, w = chip.offsetWidth, view = box.clientWidth;
+    box.scrollTo({ left: Math.max(0, trailing ? l + w - view : l + w / 2 - view / 2), behavior: reduceMotion() ? 'auto' : 'smooth' });
+  }
   function xPaintChips() {
-    const box = X.dom.chips; box.innerHTML = '';
+    const box = X.dom.chips, was = box._was || {}; box.innerHTML = '';
     box.classList.toggle('disabled', X.selecting);
     QUICK.forEach(([k, label]) => {
-      const c = h(`<button class="xp-chip${XQ.period === k ? ' on' : ''}">${esc(label)}</button>`);
-      c.addEventListener('click', () => { XQ.period = k; X.limit = 40; X.chipSmooth = true; xPaint(); X.dom.scrollTop(); });
+      const c = h(`<button class="xp-chip${XQ.period === k ? ' on' : ''}"><i>${esc(label)}</i></button>`);
+      c.addEventListener('click', () => { XQ.period = k; xQuery(); });
       box.appendChild(c);
     });
-    const cu = h(`<button class="xp-chip${XQ.period === 'custom' ? ' on' : ''}">${ic('calendar', 13)}<span>${esc(XQ.period === 'custom' ? rangeText(XQ.start, XQ.end) : L.custom_range)}</span></button>`);
-    cu.addEventListener('click', () => App.present('expense-range', {}, { style: 'sheet' }));
+    const cu = h(`<button class="xp-chip${XQ.period === 'custom' ? ' on' : ''}"><i>${ic('calendar', 14)}<span>${esc(XQ.period === 'custom' ? rangeText(XQ.start, XQ.end) : L.custom_range)}</span></i></button>`);
+    cu.addEventListener('click', () => App.present('expense-range', {}, { style: 'sheet', detents: ['fraction:0.85'] }));
     box.appendChild(cu);
+    let cc = null;
     if (XQ.cats.length) {
       const names = st().categories.filter(c => XQ.cats.includes(c.id)).map(c => c.name);
-      const cc = h(`<button class="xp-chip on"><span>${esc(names.length === 1 ? names[0] : fmt(L.cats_count, names.length))}</span>${ic('x-mark', 13)}</button>`);
+      cc = h(`<button class="xp-chip on"><i><span>${esc(names.length === 1 ? names[0] : fmt(L.cats_count, names.length))}</span><svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M1.2 1.2l7.6 7.6M8.8 1.2 1.2 8.8"/></svg></i></button>`);
       cc.addEventListener('click', () => {
-        cc.classList.add('xp-chip-out');
-        setTimeout(() => { XQ.cats = []; xPaint(); }, reduceMotion() ? 0 : 250);
+        cc.classList.add('out');
+        setTimeout(() => { XQ.cats = []; xQuery(); }, reduceMotion() ? 0 : 250);
       });
       box.appendChild(cc);
     }
-    requestAnimationFrame(() => {
-      const on = [...box.querySelectorAll('.xp-chip.on')].pop();
-      if (!on || on === box.firstElementChild) { if (box.scrollLeft) box.scrollTo({ left: 0, behavior: X.chipSmooth && !reduceMotion() ? 'smooth' : 'auto' }); X.chipSmooth = false; return; }
-      const l = on.offsetLeft, r = l + on.offsetWidth, view = box.clientWidth;
-      let to = null;
-      if (r > box.scrollLeft + view - 36) to = r - view + 40;
-      else if (l < box.scrollLeft + 14) to = l - 20;
-      if (to != null) box.scrollTo({ left: Math.max(0, to), behavior: X.chipSmooth && !reduceMotion() ? 'smooth' : 'auto' });
-      X.chipSmooth = false;
-    });
+    // the chosen period moves to the middle, a new category chip into view at the end
+    const key = XQ.period, has = !!XQ.cats.length;
+    if (was.key !== undefined && (was.key !== key || (has && !was.has))) requestAnimationFrame(() => scrollChip(box, has && !was.has ? cc : box.querySelector('.xp-chip.on'), has && !was.has));
+    box._was = { key, has };
   }
 
   function expenseRow(e) {
     const c = catOr(e.categoryId), d = new Date(e.date);
-    const timed = d.getHours() !== 0 || d.getMinutes() !== 0;
-    const selMark = X.selecting ? `<span class="xp-selmark${X.sel.has(e.id) ? ' on' : ''}${X.selEnter ? ' enter' : ''}">${X.sel.has(e.id) ? ic('check', 13) : ''}</span>` : '';
+    const timed = d.getHours() !== 0 || d.getMinutes() !== 0, on = X.sel.has(e.id);
     const inserted = X.justAdded.delete(e.id); // play the insert once
-    const row = h(`<div class="xp-row${X.selecting && X.sel.has(e.id) ? ' selected' : ''}${inserted ? ' xp-row-in' : ''}" data-id="${esc(e.id)}" role="button">
-      ${selMark}<span class="xp-ricon">${ic(c.icon || 'tag', 18)}</span>
+    const row = h(`<div class="xp-row${X.selecting && on ? ' selected' : ''}${inserted ? ' xp-row-in' : ''}" data-id="${esc(e.id)}" role="button">
+      ${X.selecting ? selMark(on, X.selEnter ? 'enter' : '') : ''}<span class="xp-ricon">${ic(c.icon || 'tag', 18)}</span>
       <span class="xp-rtext"><div class="xp-rtitle">${esc((e.title || '').trim() || L.untitled)}</div><div class="xp-rsub">${esc(c.name)}${timed ? ' · ' + esc(fmtTime(d)) : ''}</div></span>
-      <span class="xp-ramt${longAmt(e.amount) ? ' long' : ''}">${esc(money(e.amount))}</span></div>`);
+      <span class="xp-ramt">${esc(money(e.amount))}</span></div>`);
     guardTap(row, () => {
       if (voiceBusy()) return;
-      if (X.selecting) { X.sel.has(e.id) ? X.sel.delete(e.id) : X.sel.add(e.id); xPaint(); return; }
+      if (X.selecting) { on ? X.sel.delete(e.id) : X.sel.add(e.id); xPaint(); return; }
       App.present('edit-expense', { id: e.id }, { style: 'cover' });
     });
     onLongPress(row, () => {
       if (X.selecting) return;
       contextMenu(row, [
-        { label: L.edit, icon: 'pencil', noCheckCol: true, onTap: () => App.present('edit-expense', { id: e.id }, { style: 'cover' }) },
-        { label: L.add_again, icon: 'plus', noCheckCol: true, onTap: () => { const n = Store.addExpense({ title: e.title, amount: e.amount, categoryId: e.categoryId, date: new Date().toISOString(), note: '', source: 'manual' }); if (n && n.id) X.justAdded.add(n.id); } },
+        { label: L.edit, icon: 'pencil', noCheckCol: true, onTap: () => { if (!voiceBusy()) App.present('edit-expense', { id: e.id }, { style: 'cover' }); } },
+        { label: L.add_again, icon: 'plus-on-square', noCheckCol: true, onTap: () => {
+          const had = new Set(st().expenses.map(x => x.id));
+          X.expectNew = had; Store.addExpense({ title: e.title, amount: e.amount, categoryId: e.categoryId, date: new Date().toISOString(), note: '', source: 'manual' });
+        } },
         { divider: true },
         { label: L.del, icon: 'trash', noCheckCol: true, destructive: true, onTap: () => { const w = row.closest('.swipe-wrap') || row; w.classList.add('xp-row-out'); setTimeout(() => archive([e.id]), reduceMotion() ? 0 : 300); } }
       ]);
@@ -1073,27 +1068,23 @@
   }
 
   function xPaintList() {
-    const box = X.dom.list; box.innerHTML = '';
+    const box = X.dom.list, sc = X.dom.scroll, y = sc.scrollTop; box.innerHTML = '';
     const r = X.dom.results;
+    // "Add Again Today": the copy opens up in the list
+    if (X.expectNew) { r.forEach(e => { if (!X.expectNew.has(e.id)) X.justAdded.add(e.id); }); X.expectNew = null; }
+    X.dom.root.classList.toggle('no-results', !r.length);
     if (!r.length) {
-      const q = XQ.search.trim();
-      if (q && !hasFilters()) {
-        box.appendChild(h(`<div class="xp-empty"><span class="xp-sysicon">${ic('magnifying-glass', 48)}</span><h3>${esc(fmt(L.no_results, q))}</h3><p>${esc(L.no_results_body)}</p></div>`));
-      } else {
-        const e = h(`<div class="xp-empty"><h3>${esc(L.no_found)}</h3><p>${esc(q ? fmt(L.no_matches_in, q, periodTitle()) : fmt(L.nothing_in, periodTitle()))}</p><button class="xp-pillbtn">${esc(L.clear_filters)}</button></div>`);
-        e.querySelector('button').addEventListener('click', () => { XQ.period = 'all'; XQ.cats = []; XQ.search = ''; X.dom.searchInput.value = ''; X.dom.searchBox.classList.remove('has-text'); xPaint(); });
-        box.appendChild(e);
-      }
+      const q = XQ.search.trim(), only = q && !hasFilters();
+      box.appendChild(emptyBlock(q ? fmt(L.no_results, q) : L.no_found, only ? L.no_results_body : q ? fmt(L.no_matches_in, q, periodTitle()) : fmt(L.nothing_in, periodTitle()),
+        only ? null : L.clear_filters, () => { XQ.period = 'all'; XQ.cats = []; XQ.search = ''; X.dom.searchInput.value = ''; X.dom.searchBox.classList.remove('has-text'); xQuery(); }));
       return;
     }
-    const gs = groupsOf(r, X.limit);
-    gs.forEach(g => {
+    groupsOf(r, X.limit).forEach(g => {
       const sec = h(`<section class="xp-group"><div class="xp-dayhdr"><span class="xp-daytitle">${esc(dayTitle(g.day))}</span><span class="xp-daytotal">${esc(money(g.total))}</span></div><div class="xp-card"></div></section>`);
       const card = sec.querySelector('.xp-card');
       g.items.forEach(e => {
         const row = expenseRow(e);
-        if (X.selecting) card.appendChild(row);
-        else card.appendChild(swipeRow(row, [{ label: L.del, icon: 'trash', onTap: () => archive([e.id]) }], { full: 'remove', enabled: () => !X.selecting && !voiceBusy() }));
+        card.appendChild(X.selecting ? row : swipeRow(row, [{ label: L.del, icon: 'trash', onTap: () => archive([e.id]) }], { full: 'remove', enabled: () => !X.selecting }));
       });
       box.appendChild(sec);
     });
@@ -1103,28 +1094,33 @@
       const io = new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)) { io.disconnect(); X.limit += 60; xPaintList(); } });
       io.observe(more);
     }
+    if (sc.scrollTop !== y) sc.scrollTop = y;
+    requestAnimationFrame(() => box.querySelectorAll('.xp-ramt').forEach(a => { if (a.scrollWidth > a.clientWidth) fitText(a, 0.7); }));
   }
 
+  const selectionBar = (n, small, onDelete) => {
+    const bar = h(`<div class="xp-glassbar"><div class="xp-gtext">${esc(fmt(L.selected, n))}${small ? `<small>${esc(small)}</small>` : ''}</div>
+      <button class="xp-redpill" ${n ? '' : 'disabled'}>${ic('trash', 18)}${esc(L.del)}</button></div>`);
+    bar.querySelector('button').addEventListener('click', onDelete);
+    return bar;
+  };
   function xPaintDock() {
     if (!mounted()) return;
-    const dock = X.dom.dock; dock.innerHTML = '';
+    const dock = X.dom.dock, hadBar = !!dock.querySelector('.xp-glassbar:not(.xp-undobar)'); dock.innerHTML = '';
     if (X.selecting) {
-      if (X.toast) { X.toast.remove(); X.toast = null; } // the selection bar replaces the toast; it rises again afterwards
+      if (X.toast) { X.toast.remove(); X.toast = null; }
       const sel = (X.dom.results || []).filter(e => X.sel.has(e.id));
-      const total = sel.reduce((s, e) => s + e.amount, 0);
-      const bar = h(`<div class="xp-glassbar"><div class="xp-gtext">${esc(fmt(L.selected, sel.length))}${sel.length ? `<small>${esc(money(total))}</small>` : ''}</div>
-        <button class="xp-redpill" ${sel.length ? '' : 'disabled'}>${ic('trash', 18)}${esc(L.del)}</button></div>`);
-      bar.querySelector('button').addEventListener('click', () => {
+      const bar = selectionBar(sel.length, sel.length ? money(sel.reduce((s, e) => s + e.amount, 0)) : '', () => {
         const ids = sel.map(e => e.id);
         X.selecting = false; X.sel.clear(); archive(ids); xPaint();
       });
+      if (!hadBar) bar.classList.add('rise');
       dock.appendChild(bar);
       return;
     }
-    // Undo toast (ExpenseListView.undoToast). The page re-renders on every store change, so the toast is one
-    // element kept across renders (X.toast): a repaint or a new batch only updates its text (SwiftUI keeps the
-    // same view while undoBatch changes). Enter/exit run as Web Animations, which survive the re-append:
-    // .move(edge: .bottom) + .opacity on .snappy; Reduce Motion = opacity only.
+    // Undo toast (ExpenseListView.undoToast). The page is drawn again on every store change, so the toast is one
+    // element kept across renders (X.toast): a repaint or a new batch only updates its text. Enter and exit run
+    // as Web Animations, which survive the re-append: .move(edge: .bottom) + .opacity; Reduce Motion = opacity.
     let t = X.toast;
     const rm = reduceMotion();
     const away = rm ? { opacity: 0 } : { opacity: 0, transform: 'translateY(180px)' };
@@ -1132,14 +1128,13 @@
     if (X.undo) {
       if (!t || t._leaving) {
         if (t) t.remove();
-        t = h(`<div class="xp-glassbar xp-undobar"><span class="xp-muted" style="display:grid">${ic('trash', 18)}</span><div class="xp-gtext"></div><button class="xp-textbtn xp-undo">${esc(L.undo)}</button></div>`);
+        t = h(`<div class="xp-glassbar xp-undobar">${ic('trash', 18)}<div class="xp-gtext"></div><button class="xp-undo">${esc(L.undo)}</button></div>`);
         t.querySelector('button').addEventListener('click', undo);
         X.toast = t;
-        // start once it is in the document (an animation made on a detached node never starts)
         t.style.opacity = '0';
         requestAnimationFrame(() => {
           t.style.opacity = '';
-          if (t.animate && t.isConnected) t.animate([away, here], { duration: rm ? 200 : 450, easing: rm ? 'ease' : 'cubic-bezier(.32,.72,0,1)', fill: 'backwards' });
+          if (t.animate && t.isConnected) t.animate([away, here], { duration: rm ? 200 : 500, easing: rm ? 'ease-in-out' : 'cubic-bezier(.32,.72,0,1)', fill: 'backwards' });
         });
       }
       t.querySelector('.xp-gtext').textContent = fmt(L.moved, X.undo.ids.length);
@@ -1149,50 +1144,78 @@
         t._leaving = true;
         t.style.pointerEvents = 'none';
         const done = () => { t.remove(); if (X.toast === t) X.toast = null; };
-        if (t.animate) t.animate([here, away], { duration: rm ? 200 : 300, easing: rm ? 'ease' : 'cubic-bezier(.32,.72,0,1)', fill: 'forwards' }).finished.then(done, done);
+        if (t.animate) t.animate([here, away], { duration: rm ? 200 : 500, easing: rm ? 'ease-in-out' : 'cubic-bezier(.32,.72,0,1)', fill: 'forwards' }).finished.then(done, done);
         else done();
       }
       if (t.isConnected || X.toast === t) dock.appendChild(t);
     }
-    const busy = voiceBusy();
-    const entry = h(`<div class="xp-entry"><button class="xp-addbtn" ${busy ? 'disabled' : ''}>${ic('plus', 18)}<span>${esc(L.add_expense)}</span></button>
-      <button class="xp-mic${voice.state === 'rec' ? ' rec' : ''}" ${voice.state === 'proc' ? 'disabled' : ''} aria-label="${voice.state === 'rec' ? 'Stop recording' : 'Add expense by voice'}">${voice.state === 'rec' ? '<span class="xp-stop"></span>' : voice.state === 'proc' ? '<span class="xp-spinner"></span>' : ic('microphone', 18)}</button></div>`);
+    // Entry bar (ExpenseEntryBar, compact): while the voice runs the Add pill is off; the mic is the one stop control
+    const busy = voiceBusy(), rec = voice.state === 'rec', proc = voice.state === 'proc';
+    const entry = h(`<div class="xp-entry"><button class="xp-addbtn" ${busy ? 'disabled' : ''}>${ic('plus', 16)}<span>${esc(L.add_expense)}</span></button>
+      <button class="xp-mic${rec ? ' rec' : ''}" ${proc ? 'disabled' : ''} aria-label="${rec ? 'Stop recording' : proc ? 'Preparing expense' : 'Add expense by voice'}">${rec ? '<span class="xp-stop"></span>' : proc ? '<span class="xp-spinner"></span>' : MIC}</button></div>`);
     entry.querySelector('.xp-addbtn').addEventListener('click', () => App.present('add-expense', {}, { style: 'cover' }));
-    entry.querySelector('.xp-mic').addEventListener('click', () => {
-      if (voice.state === 'idle') voiceStart(); else if (voice.state === 'rec') voiceStop();
-    });
+    entry.querySelector('.xp-mic').addEventListener('click', () => { if (voice.state === 'idle') voiceStart(); else if (rec) voiceStop(); });
     dock.appendChild(entry);
   }
 
-  // Voice: record ~2s with a live waveform, prepare ~1s, then the review page.
+  // ---------- inline voice (InlineVoiceExpenseController) ----------
+  // Recording and preparing show only on the mic. A card at the top appears when it needs an answer (no
+  // microphone access, a failed request with Try again); a short line that needs none is a pill that hides
+  // itself after 3 s. The header fades away behind either one. `outcome` picks how the next voice input ends:
+  // ExpenseScreens.voice('mic' | 'silent' | 'none' | 'currency' | 'person' | 'retry'), or ?voice=... in the URL.
+  const voice = { state: 'idle', t: 0, nt: 0, card: null, notice: null, items: null, outcome: null };
+  const voiceBusy = () => voice.state !== 'idle';
+  const voiceSet = patch => { Object.assign(voice, patch); xPaintVoice(); xPaintDock(); };
   function xPaintVoice() {
     if (!mounted()) return;
-    const a = X.dom.voice; a.innerHTML = '';
-    clearInterval(voice.wave);
-    X.dom.root.classList.toggle('xp-voicing', voice.state !== 'idle');
-    if (voice.state === 'idle') return;
-    const card = h(`<div class="xp-voicecard">${voice.state === 'rec' ? '<span class="xp-wave"><i></i><i></i><i></i><i></i><i></i></span>' : '<span class="xp-wave"><span class="xp-spinner"></span></span>'}
-      <span class="xp-vt">${esc(voice.state === 'rec' ? L.listening : L.preparing)}</span>
-      <button class="xp-vclose" aria-label="Cancel voice entry">${ic('x-mark', 13)}</button></div>`);
-    card.querySelector('.xp-vclose').addEventListener('click', voiceCancel);
-    a.appendChild(card);
-    if (voice.state === 'rec') {
-      const bars = [...card.querySelectorAll('.xp-wave i')];
-      const level = () => bars.forEach((b, i) => { const mid = 1 - Math.abs(i - 2) * 0.22; b.style.transform = `scaleY(${(0.18 + Math.random() * 0.82 * mid).toFixed(2)})`; });
-      level();
-      if (!reduceMotion()) voice.wave = setInterval(() => { if (!card.isConnected) { clearInterval(voice.wave); return; } level(); }, 100);
+    const a = X.dom.voice, want = voice.state !== 'idle' ? null : voice.card ? 'card:' + voice.card : voice.notice ? 'pill:' + voice.notice : null;
+    X.dom.root.classList.toggle('xp-covered', !!want);
+    const cur = a.querySelector(':scope > :not(.leaving)');
+    if (cur && cur._key === want) return;
+    if (cur) { cur.classList.add('leaving'); setTimeout(() => cur.remove(), reduceMotion() ? 0 : 250); }
+    if (!want) return;
+    let el;
+    if (voice.card) {
+      const retry = voice.card === 'retry';
+      el = h(`<div class="xp-voicecard"><div class="hd"><span class="xp-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><b>${esc(retry ? L.v_retry_title : L.v_title)}</b>
+        <button class="xp-vclose" aria-label="Cancel voice entry"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M1.2 1.2l9.6 9.6M10.8 1.2 1.2 10.8"/></svg></button></div>
+        <div class="bd"><p>${esc(retry ? L.v_retry : L.v_mic)}</p>${retry ? `<button class="again">${esc(L.v_again)}</button>` : ''}</div></div>`);
+      el.querySelector('.xp-vclose').addEventListener('click', voiceCancel);
+      if (retry) el.querySelector('.again').addEventListener('click', () => { voice.outcome = null; voiceSet({ card: null, state: 'proc' }); voice.t = setTimeout(voiceEnd, 1000); });
+    } else {
+      el = h(`<div class="xp-notice" role="status">${esc(voice.notice)}</div>`);
+      el.addEventListener('click', () => { clearTimeout(voice.nt); voiceSet({ notice: null }); });
     }
+    el._key = want;
+    a.appendChild(el);
   }
-  function voiceStart() { voice.state = 'rec'; xPaintVoice(); xPaintDock(); voice.t1 = setTimeout(voiceStop, 2300); }
+  function voiceNotice(text) {
+    clearTimeout(voice.nt);
+    voiceSet({ state: 'idle', notice: text });
+    voice.nt = setTimeout(() => voiceSet({ notice: null }), 3000);
+  }
+  function voiceStart() {
+    clearTimeout(voice.nt);
+    if (voice.outcome === 'mic') { voice.outcome = null; voiceSet({ notice: null, card: 'mic' }); return; }
+    voiceSet({ state: 'rec', card: null, notice: null });
+    voice.t = setTimeout(voiceStop, 2300);
+  }
   function voiceStop() {
-    clearTimeout(voice.t1); if (voice.state !== 'rec') return;
-    voice.state = 'proc'; xPaintVoice(); xPaintDock();
-    voice.t2 = setTimeout(() => {
-      voice.state = 'idle'; xPaintVoice(); xPaintDock();
-      openVoiceResult(sampleVoiceItems());
-    }, 1000);
+    clearTimeout(voice.t); if (voice.state !== 'rec') return;
+    voiceSet({ state: 'proc' });
+    voice.t = setTimeout(voiceEnd, 1000);
   }
-  function voiceCancel() { clearTimeout(voice.t1); clearTimeout(voice.t2); voice.state = 'idle'; xPaintVoice(); xPaintDock(); }
+  function voiceEnd() {
+    const how = voice.outcome; voice.outcome = null;
+    if (how === 'silent') return voiceNotice(L.v_silent);
+    if (how === 'none') return voiceNotice(L.v_none);
+    if (how === 'currency') return voiceNotice(fmt(L.v_currency, sym()));
+    if (how === 'person') return voiceNotice(L.v_person);
+    if (how === 'retry') return voiceSet({ state: 'idle', card: 'retry' });
+    voiceSet({ state: 'idle' });
+    openVoiceResult(sampleVoiceItems());
+  }
+  function voiceCancel() { clearTimeout(voice.t); clearTimeout(voice.nt); voiceSet({ state: 'idle', card: null, notice: null }); }
   function sampleVoiceItems() {
     // "Taxi twenty five thousand, lunch with the team eighty five thousand, and coffee eighteen thousand yesterday"
     const y = addDays(new Date(), -1);
@@ -1203,123 +1226,119 @@
     ];
   }
   function openVoiceResult(items) { voice.items = items; App.present('voice-result', { items }, { style: 'cover' }); }
+  try { voice.outcome = new URLSearchParams(location.search).get('voice'); } catch (e) { /* */ }
+  window.ExpenseScreens = { voice: how => { voice.outcome = how || null; voiceStart(); if (voice.state === 'rec') voiceStop(); } };
 
   App.register('expenses', {
-    title: L.expenses, largeTitle: true, tab: 1, live: true,
-    navRight() { X.nav = h('<div class="xp-navbtns"></div>'); xPaintNav(); return X.nav; },
+    title: '', chrome: false, tab: 1, live: true,
     render(params, ctx) {
-      const root = h('<div class="xp-screen"><div class="xp-voice-anchor"></div></div>');
-      const empty = !st().expenses.length;
-      X.dom = { root, ctx, empty, building: true, voice: root.querySelector('.xp-voice-anchor') };
+      const empty = !st().expenses.length, old = X.dom && !X.dom.empty && !empty ? X.dom : null;
+      const y = old ? old.scroll.scrollTop : 0, cx = old ? old.chips.scrollLeft : 0;
+      const root = h('<div class="xp-tab"></div>'), hd = tabHead(L.expenses);
+      X.dom = { root, ctx, empty, building: true, title: hd.title, sub: hd.sub, nav: hd.nav };
+      root.appendChild(hd.head);
       if (empty) {
-        X.selecting = false;
-        const em = h(`<div class="xp-empty xp-grow"><h2>${esc(L.empty_title)}</h2><p>${esc(L.empty_body)}</p></div>`);
-        em.prepend(streetEl('walker'));
+        X.selecting = false; X.sel.clear();
+        const em = h('<div class="xp-emptytop"></div>');
+        em.append(streetEl('walker'), emptyBlock(L.empty_title, L.empty_body));
         root.appendChild(em);
       } else {
-        const sub = h('<div class="xp-sub"></div>');
-        const search = h(`<label class="xp-search${XQ.search ? ' has-text' : ''}">${ic('magnifying-glass', 18)}<input type="search" placeholder="${esc(L.search_expenses)}" enterkeyhint="search"><button class="xp-clear" aria-label="Clear">${ic('x-mark', 11)}</button></label>`);
+        const search = h(`<label class="xp-gsearch${XQ.search ? ' has-text' : ''}">${ic('magnifying-glass', 19)}<input type="search" placeholder="${esc(L.search_expenses)}" autocapitalize="none" enterkeyhint="search"><button class="xp-clear" aria-label="Clear">${ic('x-mark', 18)}</button></label>`);
         const input = search.querySelector('input'); input.value = XQ.search;
-        input.addEventListener('input', () => {
-          XQ.search = input.value; X.limit = 40; search.classList.toggle('has-text', !!input.value);
-          X.dom.results = results(); xPaintSub(); xPaintList(); xPaintNav();
-        });
-        search.querySelector('.xp-clear').addEventListener('click', e => { e.preventDefault(); input.value = ''; input.dispatchEvent(new Event('input')); input.focus(); });
+        input.addEventListener('input', () => { XQ.search = input.value; search.classList.toggle('has-text', !!input.value); xQuery(); });
+        input.addEventListener('keydown', e => { if (e.key === 'Enter') input.blur(); });
+        search.querySelector('.xp-clear').addEventListener('click', e => { e.preventDefault(); input.value = ''; input.dispatchEvent(new Event('input')); });
         const chips = h('<div class="xp-chips"></div>');
-        const list = h('<div class="xp-list xp-grow"></div>');
-        root.append(sub, search, chips, list);
-        Object.assign(X.dom, { sub, chips, list, searchInput: input, searchBox: search });
+        const wrap = h('<div class="xp-lwrap"><div class="scroller"><div class="scroll-inner"><div class="xp-list"></div></div></div></div>');
+        root.append(search, chips, wrap);
+        const scroll = wrap.firstElementChild;
+        if (old) chips._was = old.chips._was;
+        scroll.addEventListener('scroll', () => { if (UI.keyboard && UI.keyboard.isShown() && document.activeElement === input) UI.keyboard.hide(); }, { passive: true });
+        Object.assign(X.dom, { chips, scroll, list: wrap.querySelector('.xp-list'), searchInput: input, searchBox: search });
       }
-      const dock = h('<div class="xp-dock"></div>');
-      root.appendChild(dock);
-      X.dom.dock = dock;
-      X.dom.scrollTop = () => { const sc = root.closest('[data-scroll]') || root.parentElement; if (sc && sc.scrollTop > 120) sc.scrollTop = 0; };
-      X.dom.results = empty ? [] : results();
-      if (!empty) { xPaintSub(); xPaintChips(); xPaintList(); }
-      xPaintDock(); xPaintVoice(); xPaintNav(); titleFigure();
+      const dock = h('<div class="xp-dock"></div>'), va = h('<div class="xp-voice-anchor"></div>');
+      root.append(dock, va);
+      X.dom.dock = dock; X.dom.voice = va;
+      xPaint(); xPaintVoice();
+      if (old) { keepScroll(X.dom.scroll, y); if (cx) Promise.resolve().then(() => { X.dom.chips.scrollLeft = cx; }); }
       X.dom.building = false;
-      fillHeight(root); return root;
+      return root;
     },
     onShow() { xPaint(); },
     onHide() { voiceCancel(); }
   });
 
-  // ---------- Filter sheet ----------
+  // ---------- Filter sheet (ExpenseFilterSheet) ----------
   let fDraft = null, fReset = null;
   function fPaintReset() { if (fReset && fDraft) fReset.disabled = !(fDraft.period !== 'all' || fDraft.cats.length); }
   App.register('expense-filter', {
     title: L.filter, largeTitle: false,
     navLeft() { fReset = navText(L.reset, () => { fDraft.period = 'all'; fDraft.cats = []; fDraft.paint(); }, { medium: true }); fPaintReset(); return fReset; },
-    navRight() { return navText(L.done, () => { XQ.period = fDraft.period; XQ.cats = fDraft.cats.slice(); X.limit = 40; App.dismiss(); xPaint(); }); },
-    render() {
+    navRight() { return navText(L.done, () => { XQ.period = fDraft.period; XQ.cats = fDraft.cats.slice(); App.dismiss(); xQuery(); }); },
+    render(params, ctx) {
+      ctx.el.classList.add('xp-ground');
       fDraft = { period: XQ.period, cats: XQ.cats.slice() };
-      const root = h('<div class="xp-form-body" style="padding-bottom:32px"></div>');
-      const checkRow = (labelHtml, on, onTap) => {
-        const r = h(`<div class="xp-frow btn${/xp-lbl/.test(labelHtml) ? ' ico' : ''}">${labelHtml}<span class="xp-check">${on ? ic('check', 18) : ''}</span></div>`);
+      const root = h('<div class="xp-form-body"></div>');
+      const lead = (icon, label) => `<span class="li">${ic(icon, 20)}</span><span class="xp-lbl">${esc(label)}</span>`;
+      const checkRow = (html, on, onTap, ico) => {
+        const r = h(`<div class="xp-frow btn${ico ? ' ico' : ''}" role="button">${html}${on ? '<svg class="xp-check" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2.2 8.8 3.7 4.3L13.6 2.9"/></svg>' : ''}</div>`);
         r.addEventListener('click', onTap); return r;
       };
+      const head = t => { const e = sectionHdr(t); e.classList.add('silver'); return e; };
       fDraft.paint = () => {
         root.innerHTML = '';
-        root.appendChild(sectionHdr(L.time_period));
         const c1 = h('<div class="xp-fcard"></div>');
-        QUICK.forEach(([k, label]) => c1.appendChild(checkRow(`<span>${esc(label)}</span>`, fDraft.period === k, () => { fDraft.period = k; fDraft.paint(); })));
-        const cr = h(`<div class="xp-frow btn ico"><span style="display:grid;color:var(--accent)">${ic('calendar', 18)}</span><span class="xp-lbl">${esc(L.custom_date_range)}</span>${fDraft.period === 'custom' ? `<span class="xp-val">${esc(rangeText(XQ.start, XQ.end))}</span>` : ''}<span class="xp-muted" style="display:grid">${ic('chevron-right', 14)}</span></div>`);
-        cr.addEventListener('click', () => { XQ.cats = fDraft.cats.slice(); App.dismiss(); setTimeout(() => App.present('expense-range', {}, { style: 'sheet' }), 380); });
+        QUICK.forEach(([k, label]) => c1.appendChild(checkRow(`<span class="xp-lbl">${esc(label)}</span>`, fDraft.period === k, () => { fDraft.period = k; fDraft.paint(); })));
+        const cr = h(`<div class="xp-frow btn ico" role="button">${lead('calendar-days', L.custom_date_range)}${fDraft.period === 'custom' ? `<span class="xp-val silver">${esc(rangeText(XQ.start, XQ.end))}</span>` : ''}<svg class="xp-chev" width="8" height="13" viewBox="0 0 8 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m1.4 1.4 5 5.1-5 5.1"/></svg></div>`);
+        cr.addEventListener('click', () => { XQ.cats = fDraft.cats.slice(); Promise.resolve(App.dismiss()).then(() => { xQuery(); App.present('expense-range', {}, { style: 'sheet', detents: ['fraction:0.85'] }); }); });
         c1.appendChild(cr);
-        root.appendChild(c1);
-        root.appendChild(sectionHdr(L.category));
         const c2 = h('<div class="xp-fcard"></div>');
         const cats = st().categories.slice().sort((a, b) => a.name.localeCompare(b.name));
-        if (!cats.length) c2.appendChild(h(`<div class="xp-frow xp-muted">${esc(L.no_categories)}</div>`));
+        if (!cats.length) c2.appendChild(h(`<div class="xp-frow"><span class="xp-val">${esc(L.no_categories)}</span></div>`));
         else {
-          c2.appendChild(checkRow(`<span style="display:grid;color:var(--accent)">${ic('squares-2x2', 18)}</span><span class="xp-lbl">${esc(L.all_categories)}</span>`, !fDraft.cats.length, () => { fDraft.cats = []; fDraft.paint(); }));
-          cats.forEach(c => c2.appendChild(checkRow(`<span style="display:grid;color:var(--accent)">${ic(c.icon || 'tag', 18)}</span><span class="xp-lbl">${esc(c.name)}</span>`, fDraft.cats.includes(c.id), () => {
+          c2.appendChild(checkRow(`<span class="xp-lbl">${esc(L.all_categories)}</span>`, !fDraft.cats.length, () => { fDraft.cats = []; fDraft.paint(); }));
+          cats.forEach(c => c2.appendChild(checkRow(lead(c.icon || 'tag', c.name), fDraft.cats.includes(c.id), () => {
             const i = fDraft.cats.indexOf(c.id); i < 0 ? fDraft.cats.push(c.id) : fDraft.cats.splice(i, 1); fDraft.paint();
-          })));
+          }, true)));
         }
-        root.appendChild(c2);
-        root.appendChild(h(`<div class="xp-ffoot">${esc(L.filter_hint)}</div>`));
+        root.append(head(L.time_period), c1, head(L.category), c2, h(`<div class="xp-ffoot silver">${esc(L.filter_hint)}</div>`));
         fPaintReset();
       };
       fDraft.paint();
-      fillHeight(root); return root;
+      return root;
     }
   });
 
   // ---------- Custom date range sheet (CalendarPickerView) ----------
-  let rDraft = null, rDone = null;
+  let rDraft = null;
   App.register('expense-range', {
     title: L.custom_date_range, largeTitle: false,
     navLeft() { return cancelNav(); },
-    navRight() { rDone = navText(L.done, () => { XQ.start = rDraft.a; XQ.end = rDraft.b; XQ.period = 'custom'; X.limit = 40; App.dismiss(); xPaint(); }); return rDone; },
-    render() {
+    navRight() { return navText(L.done, () => { XQ.start = rDraft.a; XQ.end = rDraft.b; XQ.period = 'custom'; App.dismiss(); xQuery(); }); },
+    render(params, ctx) {
+      ctx.el.classList.add('xp-ground');
       rDraft = { a: sod(XQ.start), b: sod(XQ.end), step: 'start', month: new Date(XQ.start.getFullYear(), XQ.start.getMonth(), 1) };
       const root = h('<div class="xp-cal"></div>');
+      const card = (which, label, d) => `<button class="xp-cal-card${rDraft.step === which ? ' on' : ''}" data-s="${which}"><small><i></i>${esc(label)}</small><b>${esc(fmtShort(d))}</b></button>`;
       const paint = () => {
-        const { a, b, step, month } = rDraft;
-        const days = dayDiff(a, b) + 1;
-        let html = `<div class="xp-cal-instr"><span style="display:grid;color:var(--accent)">${ic('calendar', 18)}</span>${esc(step === 'start' ? L.instr1 : L.instr2)}</div>
-          <div class="xp-cal-cards"><button class="xp-cal-card${step === 'start' ? ' on' : ''}" data-s="start"><small><i></i>${esc(L.date_from)}</small><b>${esc(fmtShort(a))}</b></button>
-          <span class="xp-muted" style="display:grid">${ic('arrow-right', 18)}</span>
-          <button class="xp-cal-card${step === 'end' ? ' on' : ''}" data-s="end"><small><i></i>${esc(L.date_to)}</small><b>${esc(fmtShort(b))}</b></button></div>
-          <div class="xp-cal-len"><span style="display:inline-flex;align-items:center;gap:6px">${ic('arrows-right-left', 13)}${Math.max(days, 1)} ${Math.max(days, 1) === 1 ? 'day' : 'days'}</span><button data-reset>${ic('arrow-path', 14)}${esc(L.reset)}</button></div>
-          <div class="xp-cal-grid"><div class="xp-cal-nav"><button class="xp-circle" data-m="-1">${ic('chevron-left', 13)}</button>
+        const { a, b, step, month } = rDraft, days = Math.max(dayDiff(a, b), 0) + 1, first = weekStartsMonday() ? 1 : 0;
+        let html = `<div class="xp-cal-instr">${ic('calendar-days', 18)}<span>${esc(step === 'start' ? L.instr1 : L.instr2)}</span></div>
+          <div class="xp-cal-cards">${card('start', L.date_from, a)}<span class="ar">${ic('arrow-right', 15)}</span>${card('end', L.date_to, b)}</div>
+          <div class="xp-cal-len">${ic('arrows-right-left', 18)}<span>${days} ${days === 1 ? 'day' : 'days'}</span><button data-reset>${ic('arrow-path', 14)}${esc(L.reset)}</button></div>
+          <div class="xp-cal-grid"><div class="xp-cal-nav"><button class="xp-circle" data-m="-1" aria-label="Previous month">${ic('chevron-left', 22)}</button>
           <span>${esc(month.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }))}</span>
-          <button class="xp-circle" data-m="1">${ic('chevron-right', 13)}</button></div><div class="xp-cal-week">`;
+          <button class="xp-circle" data-m="1" aria-label="Next month">${ic('chevron-right', 22)}</button></div><div class="xp-cal-week">`;
         const names = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-        const first = weekStartsMonday() ? 1 : 0;
         for (let i = 0; i < 7; i++) html += `<span>${names[(i + first) % 7]}</span>`;
         html += '</div><div class="xp-cal-days">';
-        const lead = (month.getDay() - first + 7) % 7;
-        for (let i = 0; i < lead; i++) html += '<span></span>';
-        const n = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
-        for (let d = 1; d <= n; d++) {
+        // 41 slots, so the grid always has six rows
+        const lead = (month.getDay() - first + 7) % 7, n = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
+        for (let i = 0; i < 41; i++) {
+          const d = i - lead + 1;
+          if (d < 1 || d > n) { html += '<span></span>'; continue; }
           const dt = new Date(month.getFullYear(), month.getMonth(), d);
-          const sel = sameDay(dt, a) || sameDay(dt, b), inR = dt > a && dt < b;
-          // one continuous band: caps on the start/end days, rounded at row ends
-          const multi = !sameDay(a, b), col = (lead + d - 1) % 7;
-          const band = inR ? ' range' : multi && sameDay(dt, a) ? ' rs' : multi && sameDay(dt, b) ? ' re' : '';
-          html += `<button data-d="${ymd(dt)}" class="${sel ? 'sel' : ''}${band}${band && col === 0 ? ' c0' : ''}${band && col === 6 ? ' c6' : ''}${sameDay(dt, new Date()) ? ' today' : ''}"><span>${d}</span></button>`;
+          const sel = sameDay(dt, a) || sameDay(dt, b), inR = !sel && dt > a && dt < b;
+          html += `<button data-d="${ymd(dt)}" class="${sel ? 'sel' : ''}${inR ? 'range' : ''}${sameDay(dt, new Date()) ? ' today' : ''}"><span>${d}</span></button>`;
         }
         root.innerHTML = html + '</div></div>';
         root.querySelectorAll('[data-s]').forEach(x => x.addEventListener('click', () => { rDraft.step = x.dataset.s; paint(); }));
@@ -1332,10 +1351,9 @@
           else { rDraft.b = d; rDraft.step = 'start'; }
           paint();
         }));
-        if (rDone) rDone.disabled = rDraft.b < rDraft.a;
       };
       paint();
-      fillHeight(root); return root;
+      return root;
     }
   });
 
@@ -1345,12 +1363,12 @@
   App.register('add-expense', {
     title: L.add_expense, largeTitle: false,
     navLeft() { return cancelNav(); },
-    render(params) {
+    render(params, ctx) {
       params = params || {};
       const s = { title: '', amount: '', catId: params.categoryId || (st().categories[0] && st().categories[0].id) || null,
         chose: false, date: ymd(new Date()), sugg: { cats: [], price: null }, usedCat: false, usedPrice: false, saved: false };
-      const shell = formShell(L.save, save);
-      const { root, body, btn } = shell;
+      const shell = formShell({ ctx, label: L.save, onSave: save });
+      const { root, body } = shell;
       body.appendChild(sectionHdr(L.details, 'cyclist'));
       const aRow = amountRow('', v => { s.amount = v; check(); });
       const amt = aRow._input;
@@ -1359,24 +1377,24 @@
       const ta = tRow.querySelector('textarea'), sugWrap = tRow.querySelector('.xp-sugwrap');
       const cRow = categoryRow(() => s.catId, id => { s.catId = id; s.chose = true; check(); });
       const dRow = h(`<div class="xp-frow"><span class="xp-lbl">${esc(L.date)}</span></div>`);
-      dRow.appendChild(datePill(s.date, { max: ymd(new Date()), onChange: v => { s.date = v; shell.day(v); } }));
+      dRow.appendChild(datePill(s.date, { max: ymd(new Date()), onChange: v => { s.date = v; } }));
       card.append(tRow, aRow, cRow, dRow);
       body.appendChild(card);
 
       // While saving (window lights) the button keeps its enabled look; repeat taps are ignored.
-      const check = () => { btn.disabled = !s.saved && !(s.title.trim() && validAmt(s.amount) && cat(s.catId)); shell.preview(validAmt(s.amount)); };
+      const check = () => { shell.set({ enabled: s.saved || !!(s.title.trim() && validAmt(s.amount) && cat(s.catId)), amount: validAmt(s.amount) || 0 }); };
       const paintSugg = () => {
         const cats = s.usedCat ? [] : s.sugg.cats, price = s.usedPrice ? null : s.sugg.price;
         sugWrap.innerHTML = '';
-        if (!s.sugg.cats.length || (!cats.length && price == null)) return;
-        const bar = h(`<div class="xp-sugg"><span class="xp-spark">${ic('sparkles', 13)}</span></div>`);
+        if (!cats.length && price == null) return;
+        const bar = h(`<div class="xp-sugg"><span class="xp-spark">${ic('sparkles', 11)}</span></div>`);
         if (price != null) {
           const p = h(`<button class="xp-schip">${esc(money(price))}</button>`);
           p.addEventListener('click', () => { amt.value = formatValue(price); aRow._fit(); s.amount = amt.value; s.usedPrice = true; paintSugg(); check(); });
           bar.appendChild(p);
         }
         cats.forEach(x => {
-          const b = h(`<button class="xp-schip"><span style="color:var(--fg-2);display:grid">${ic(x.c.icon || 'tag', 13)}</span>${esc(x.c.name)}</button>`);
+          const b = h(`<button class="xp-schip">${ic(x.c.icon || 'tag', 13)}${esc(x.c.name)}</button>`);
           b.addEventListener('click', () => { s.catId = x.c.id; s.chose = true; s.usedCat = true; cRow._paint(); paintSugg(); check(); });
           bar.appendChild(b);
         });
@@ -1404,15 +1422,14 @@
         const v = validAmt(s.amount); if (!v || !cat(s.catId) || !s.title.trim()) return;
         const now = new Date(), d = fromYmd(s.date); d.setHours(now.getHours(), now.getMinutes(), now.getSeconds());
         const draft = { title: s.title.replace(/\s+/g, ' ').trim(), amount: v, categoryId: s.catId, date: (d > now ? now : d).toISOString(), note: '', source: 'manual' };
-        s.saved = true; check(); document.activeElement && document.activeElement.blur();
-        // Stored once the cover is gone, so the new row's insert animation is seen (and plays once).
-        setTimeout(() => Promise.resolve(App.dismiss()).then(() => { const e = Store.addExpense(draft); if (e && e.id) X.justAdded.add(e.id); }), saveSuccess(root));
+        // stored at once; the page closes after the success moment
+        s.saved = true; Store.addExpense(draft); check(); document.activeElement && document.activeElement.blur();
+        setTimeout(() => App.dismiss(), shell.success());
       }
       check();
-      // Keyboard follows the sheet: focus when the sheet is ~70% up (110 ms into its 500 ms slide on the
-      // shell's .32,.72,0,1 curve), so the 250 ms keyboard rise reads as one motion with the presentation.
-      setTimeout(() => { if (root.isConnected && !document.activeElement.matches('input,textarea')) ta.focus({ preventScroll: true }); }, reduceMotion() ? 120 : 110);
-      fillHeight(root); return root;
+      // the title takes the keyboard 350 ms after the page opens
+      setTimeout(() => { if (root.isConnected && !document.activeElement.matches('input,textarea')) ta.focus({ preventScroll: true }); }, 350);
+      return root;
     }
   });
 
@@ -1422,12 +1439,12 @@
   App.register('edit-expense', {
     title: L.edit_expense, largeTitle: false,
     navLeft() { return cancelNav(); },
-    render(params) {
+    render(params, ctx) {
       const e = st().expenses.find(x => x.id === (params && params.id));
-      if (!e) return h(`<div class="xp-empty"><h3>${esc(L.no_found)}</h3></div>`);
+      if (!e) return emptyBlock(L.no_found);
       const d0 = new Date(e.date);
       const s = { title: e.title, amount: formatValue(e.amount), catId: cat(e.categoryId) ? e.categoryId : null, date: ymd(d0), time: hm(d0) };
-      const { root, body, btn, preview } = formShell(L.save, save);
+      const shell = formShell({ ctx, label: L.save, onSave: save, done: true }), { root, body } = shell;
       body.appendChild(sectionHdr(L.details, 'cyclist'));
       const aRow = amountRow(s.amount, v => { s.amount = v; check(); });
       const err = h(`<div class="xp-ffoot red" hidden>${esc(L.amount_positive)}</div>`);
@@ -1440,23 +1457,22 @@
       dRow.querySelector('.xp-datepills').append(datePill(s.date, { max: maxDay, onChange: v => { s.date = v; } }), datePill(s.time, { time: true, onChange: v => { s.time = v; } }));
       card.append(tRow, aRow, cRow, dRow);
       body.append(card, err);
-      requestAnimationFrame(() => growTA(ta));
-      body.appendChild(h('<div style="height:18px"></div>'));
-      const delCard = h(`<div class="xp-fcard"><div class="xp-frow destructive">${ic('trash', 18)}<span>${esc(L.delete_expense)}</span></div></div>`);
+      requestAnimationFrame(() => growTA(ta, 3));
+      const delCard = h(`<div class="xp-fcard gap"><div class="xp-frow destructive">${ic('trash', 18)}<span>${esc(L.delete_expense)}</span></div></div>`);
       delCard.firstElementChild.addEventListener('click', () => {
-        App.actionSheet({ actions: [
-          { label: L.delete_expense, style: 'destructive', onTap: () => { App.dismiss(); setTimeout(() => archive([e.id]), 50); } },
+        App.actionSheet({ title: L.delete_expense, message: L.delete_footer, actions: [
+          { label: L.del, style: 'destructive', onTap: () => { App.dismiss(); setTimeout(() => archive([e.id]), 50); } },
           { label: L.cancel, style: 'cancel' }
         ] });
       });
-      body.append(delCard, h(`<div class="xp-ffoot">${esc(L.delete_footer)}</div>`));
+      body.append(delCard, h(`<div class="xp-ffoot silver">${esc(L.delete_footer)}</div>`));
 
       function check() {
         const ok = s.title.trim() && validAmt(s.amount);
-        btn.disabled = !ok; preview(validAmt(s.amount));
+        shell.set({ enabled: !!ok, amount: validAmt(s.amount) || 0 });
         err.hidden = !(s.amount && !validAmt(s.amount));
       }
-      ta.addEventListener('input', () => { if (/\n/.test(ta.value)) ta.value = ta.value.replace(/\n+/g, ' '); growTA(ta); s.title = ta.value; check(); });
+      ta.addEventListener('input', () => { if (/\n/.test(ta.value)) ta.value = ta.value.replace(/\n+/g, ' '); growTA(ta, 3); s.title = ta.value; check(); });
       ta.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); aRow._input.focus(); } });
       function save() {
         const v = validAmt(s.amount); if (!v || !s.title.trim()) return;
@@ -1466,7 +1482,7 @@
         App.dismiss();
       }
       check();
-      fillHeight(root); return root;
+      return root;
     }
   });
 
@@ -1482,10 +1498,10 @@
       let rows = src.map((p, i) => ({ id: 'v' + i + Date.now(), title: p.title || '', amount: p.amount ? formatValue(p.amount) : '',
         catId: cat(p.categoryId) ? p.categoryId : null, date: ymd(p.date || new Date()), dateExpression: p.dateExpression || null, needsDate: !!p.needsDateConfirmation }));
       let saved = false;
-      const totalRow = `<div class="xp-totalrow"><span>${esc(L.vr_total)}</span><b class="xp-vtotal"></b></div>`;
-      const { root, body, btn, preview } = formShell('', saveAll, totalRow);
+      const shell = formShell({ ctx, label: '', onSave: saveAll, caption: L.vr_total, done: true }), { root, body } = shell;
+      root.classList.add('xp-voiceform');
       body.appendChild(sectionHdr(L.vr_header, 'cyclist'));
-      const list = h('<div></div>'); body.appendChild(list);
+      const list = h('<div class="xp-vlist"></div>'); body.appendChild(list);
       body.appendChild(h(`<div class="xp-vnote">${esc(L.vr_note)}</div>`));
       const problem = r => (!r.title.trim() || !validAmt(r.amount)) ? L.vr_need_title : !cat(r.catId) ? L.vr_need_cat : null;
       const setTitle = () => {
@@ -1494,9 +1510,7 @@
       };
       const refresh = () => {
         const total = rows.reduce((a, r) => a + (validAmt(r.amount) || 0), 0);
-        root.querySelector('.xp-vtotal').textContent = money(total); preview(total);
-        btn.textContent = fmt(L.vr_save_all, rows.length);
-        btn.disabled = !saved && (!rows.length || rows.some(problem));
+        shell.set({ enabled: saved || (rows.length > 0 && !rows.some(problem)), amount: total, label: fmt(L.vr_save_all, rows.length) });
         list.querySelectorAll('.xp-vcard').forEach((c, i) => {
           const r = rows[i]; if (!r) return;
           const p = problem(r);
@@ -1537,13 +1551,12 @@
           const d = fromYmd(r.date); d.setHours(now.getHours(), now.getMinutes(), now.getSeconds());
           return { title: r.title.replace(/\s+/g, ' ').trim(), amount: validAmt(r.amount), categoryId: r.catId, date: (d > now ? now : d).toISOString(), note: '', source: 'voice' };
         });
+        drafts.forEach(dr => Store.addExpense(dr));
         refresh();
-        setTimeout(() => Promise.resolve(App.dismiss()).then(() => {
-          drafts.forEach(dr => { const e = Store.addExpense(dr); if (e && e.id) X.justAdded.add(e.id); });
-        }), saveSuccess(root));
+        setTimeout(() => App.dismiss(), shell.success());
       }
       refresh();
-      fillHeight(root); return root;
+      return root;
     }
   });
 
@@ -1551,11 +1564,12 @@
   // Deleted expenses (pushed from the Expenses "More" menu)
   // =====================================================================
   let delSearch = '';
+  const SYS_LENS = n => `<svg width="${n}" height="${n}" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="${n > 30 ? 1.5 : 1.8}" stroke-linecap="round" aria-hidden="true"><circle cx="8.4" cy="8.4" r="6.2"/><path d="m13 13 5.2 5.2"/></svg>`;
   App.register('deleted-expenses', {
     title: L.deleted_expenses, largeTitle: true, live: true,
     render() {
       const root = h('<div class="xp-screen"></div>');
-      const search = h(`<label class="xp-search${delSearch ? ' has-text' : ''}">${ic('magnifying-glass', 18)}<input type="search" placeholder="${esc(L.search_deleted)}"><button class="xp-clear" aria-label="Clear">${ic('x-mark', 11)}</button></label>`);
+      const search = h(`<label class="xp-syssearch${delSearch ? ' has-text' : ''}">${SYS_LENS(17)}<input type="search" placeholder="${esc(L.search_deleted)}"><button class="xp-clear" aria-label="Clear">${ic('x-mark', 11)}</button></label>`);
       const input = search.querySelector('input'); input.value = delSearch;
       const list = h('<div class="xp-list"></div>');
       root.append(search, list);
@@ -1566,17 +1580,15 @@
         const items = (st().deleted || []).slice().sort((a, b) => new Date(b.deletedAt || 0) - new Date(a.deletedAt || 0))
           .filter(x => !q || norm(x.title).includes(q));
         if (!items.length) {
-          list.appendChild(q
-            ? h(`<div class="xp-empty"><span class="xp-sysicon">${ic('magnifying-glass', 48)}</span><h3>${esc(fmt(L.no_results, delSearch.trim()))}</h3><p>${esc(L.no_results_body)}</p></div>`)
-            : h(`<div class="xp-empty"><span class="xp-sysicon">${ic('archive-box', 48, 'trash')}</span><h3>${esc(L.no_deleted)}</h3><p>${esc(L.deleted_empty_body)}</p></div>`));
+          list.appendChild(h(`<div class="xp-sysempty">${q ? SYS_LENS(48) : ic('archive-box', 52, 'trash')}<h3>${esc(q ? fmt(L.del_no_results, delSearch.trim()) : L.no_deleted)}</h3><p>${esc(q ? L.del_no_results_body : L.deleted_empty_body)}</p></div>`));
           return;
         }
-        const card = h('<div class="xp-card" style="margin-top:var(--gap-heading)"></div>');
+        const card = h('<div class="xp-card xp-delcard"></div>');
         items.forEach(x => {
           const c = catOr(x.categoryId), dl = daysLeft(x);
           const row = h(`<div class="xp-row"><span class="xp-ricon dim">${ic(c.icon || 'tag', 18)}</span>
             <span class="xp-rtext"><div class="xp-rtitle">${esc(x.title || L.untitled)}</div><div class="xp-rsub">${esc(c.name)} · ${esc(fmtShort(x.date))}</div></span>
-            <span class="xp-ramt xp-muted${longAmt(x.amount) ? ' long' : ''}">${esc(money(x.amount))}<small class="${dl <= 7 ? 'red' : ''}">${esc(dl > 0 ? plural(dl, L.day_left, L.days_left) : L.expired)}</small></span></div>`);
+            <span class="xp-ramt xp-muted">${esc(money(x.amount))}<small class="${dl <= 7 ? 'red' : ''}">${esc(dl > 0 ? plural(dl, L.day_left, L.days_left) : L.expired)}</small></span></div>`);
           const restore = () => Store.restoreExpense(x.id);
           const purge = () => App.actionSheet({ title: L.forever_title, message: L.forever_msg, actions: [
             { label: L.delete_perm, style: 'destructive', onTap: () => Store.purgeDeleted(x.id) },
@@ -1598,7 +1610,7 @@
       input.addEventListener('input', () => { delSearch = input.value; search.classList.toggle('has-text', !!input.value); paint(); });
       search.querySelector('.xp-clear').addEventListener('click', e => { e.preventDefault(); input.value = ''; input.dispatchEvent(new Event('input')); });
       paint();
-      fillHeight(root); return root;
+      return root;
     },
     onHide() { /* keep search like .searchable keeps text while on screen */ }
   });
@@ -1606,7 +1618,7 @@
   // =====================================================================
   // Recurring tab
   // =====================================================================
-  const R = { filter: 'all', selecting: false, sel: new Set(), nav: null, ctx: null };
+  const R = { filter: 'all', selecting: false, sel: new Set(), nav: null, ctx: null, scroll: null };
   function occurrence(freq, start, i) {
     switch (freq) {
       case 'daily': return addDays(start, i);
@@ -1638,8 +1650,7 @@
       let i = 0; while (occurrence(r.frequency, start, i) < next && i < 20000) i++;
       while (next <= today && (!end || next <= end)) {
         const d = new Date(next); d.setHours(9, 0, 0, 0);
-        const e = Store.addExpense({ title: r.title, amount: r.amount, categoryId: r.categoryId, date: d.toISOString(), note: '', source: 'manual' });
-        if (e && e.id) X.justAdded.add(e.id);
+        Store.addExpense({ title: r.title, amount: r.amount, categoryId: r.categoryId, date: d.toISOString(), note: '', source: 'manual' });
         i++; next = occurrence(r.frequency, start, i);
       }
       Store.updateRecurring(r.id, { nextDate: next.toISOString(), lastProcessed: new Date().toISOString() });
@@ -1652,59 +1663,49 @@
     ] });
   };
   const openRecurringForm = id => { R.editId = id || null; App.present('add-recurring', id ? { id } : {}, { style: 'cover' }); };
-  function rRepaint() { if (R.ctx) R.ctx.rerender(); rPaintNav(); }
-  function rPaintNav() {
-    const box = R.nav; if (!box) return; box.innerHTML = '';
-    if (R.selecting) { box.appendChild(navText(L.cancel, () => { R.selecting = false; R.sel.clear(); rRepaint(); })); return; }
-    if (st().recurring.length) {
-      const s = h(`<button class="xp-circle" aria-label="${L.select}">${ic('check-circle', 22, 'check')}</button>`);
-      s.addEventListener('click', () => { R.selecting = true; R.selEnter = true; R.sel.clear(); rRepaint(); R.selEnter = false; });
-      box.appendChild(s);
-    }
-    const p = h(`<button class="xp-circle filled" aria-label="${L.add_recurring}">${ic('plus', 22)}</button>`);
-    p.addEventListener('click', () => openRecurringForm(null));
-    box.appendChild(p);
-  }
+  function rRepaint() { if (R.ctx) R.ctx.rerender(); }
 
   App.register('recurring', {
-    title: L.recurring, largeTitle: true, tab: 2, live: true,
-    navRight() { R.nav = h('<div class="xp-navbtns"></div>'); rPaintNav(); return R.nav; },
+    title: '', chrome: false, tab: 2, live: true,
     render(params, ctx) {
-      R.ctx = ctx;
-      const root = h('<div class="xp-screen"></div>');
-      const all = st().recurring;
+      const y = R.y || 0;
+      R.ctx = ctx; R.scroll = null;
+      const root = h('<div class="xp-tab xp-rtab"></div>'), hd = tabHead(L.recurring);
+      root.appendChild(hd.head);
+      const all = st().recurring, running = all.filter(rRunning);
+      if (!all.length) R.selecting = false;
+      // header: the monthly cost of the running bills, or the number selected
+      if (R.selecting) hd.sub.textContent = fmt(L.selected, R.sel.size);
+      else if (running.length) hd.sub.textContent = `${fmt(L.monthly_fmt, money(running.reduce((s, r) => s + r.amount * freqPerMonth(r.frequency), 0)))} · ${fmt(L.active_count, running.length)}`;
+      hd.sub.hidden = !hd.sub.textContent;
+      requestAnimationFrame(() => fitText(hd.sub, 0.8));
+      if (R.selecting) hd.nav.appendChild(headText(L.cancel, () => { R.selecting = false; R.sel.clear(); rRepaint(); }, 'last'));
+      else {
+        if (all.length) hd.nav.appendChild(circleBtn(L.select, ic('check-circle', 20, 'check'), () => { R.selecting = true; R.selEnter = true; R.sel.clear(); rRepaint(); R.selEnter = false; }));
+        hd.nav.appendChild(circleBtn(L.add_recurring, ic('plus', 20), () => openRecurringForm(null), true));
+      }
       if (!all.length) {
-        R.selecting = false;
-        const e = h(`<div class="xp-empty xp-grow"><h2>${esc(L.no_recurring)}</h2><p>${esc(L.setup_recurring)}</p>
-          <button class="xp-addbtn" style="margin-top:24px">${ic('plus', 18)}${esc(L.add_recurring)}</button></div>`);
-        e.querySelector('button').addEventListener('click', () => openRecurringForm(null));
-        e.prepend(streetEl('cyclist'));
-        root.append(e);
-        setTimeout(rPaintNav, 0);
-        fillHeight(root); return root;
+        const em = h('<div class="xp-emptytop"></div>');
+        em.append(streetEl('cyclist'), emptyBlock(L.no_recurring, L.setup_recurring, L.add_recurring, () => openRecurringForm(null)));
+        root.appendChild(em);
+        return root;
       }
-      const running = all.filter(rRunning);
-      if (R.selecting) root.appendChild(h(`<div class="xp-sub">${esc(fmt(L.selected, R.sel.size))}</div>`));
-      else if (running.length) {
-        const monthly = running.reduce((s, r) => s + r.amount * freqPerMonth(r.frequency), 0);
-        const parts = L.monthly_fmt.split('%@');
-        root.appendChild(h(`<div class="xp-sub">${esc(parts[0])}<b>${esc(money(monthly))}</b>${esc(parts[1] || '')} · ${esc(fmt(L.active_count, running.length))}</div>`));
-      }
-      // chips
-      const chips = h('<div class="xp-chips"></div>');
+      const visible = r => R.filter === 'all' || (R.filter === 'active' ? rRunning(r) : !rRunning(r));
+      const chips = h('<div class="xp-chips plain"></div>');
       [['all', L.all, all.length], ['active', L.active, running.length], ['inactive', L.inactive, all.length - running.length]].forEach(([k, label, n]) => {
-        const c = h(`<button class="xp-chip${R.filter === k ? ' on' : ''}"><span>${esc(label)}</span><span class="xp-count">${n}</span></button>`);
-        c.addEventListener('click', () => { R.filter = k; [...R.sel].forEach(id => { const r = all.find(x => x.id === id); if (r && !visible(r)) R.sel.delete(id); }); ctx.rerender(); });
+        const c = h(`<button class="xp-chip${R.filter === k ? ' on' : ''}"><i><span>${esc(label)}</span><span class="xp-count">${n}</span></i></button>`);
+        c.addEventListener('click', () => { R.filter = k; [...R.sel].forEach(id => { const r = all.find(x => x.id === id); if (r && !visible(r)) R.sel.delete(id); }); rRepaint(); });
         chips.appendChild(c);
       });
       root.appendChild(chips);
-      function visible(r) { return R.filter === 'all' || (R.filter === 'active' ? rRunning(r) : !rRunning(r)); }
       const sorted = all.filter(visible).sort((a, b) => {
         const ra = rRunning(a), rb = rRunning(b);
         if (ra !== rb) return ra ? -1 : 1;
         if (ra && rNext(a) - rNext(b)) return rNext(a) - rNext(b);
         return a.title.localeCompare(b.title);
       });
+      const wrap = h(`<div class="xp-lwrap${R.selecting ? ' selecting' : ''}"><div class="scroller"><div class="scroll-inner"><div class="xp-list"></div></div></div></div>`);
+      const list = wrap.querySelector('.xp-list'), scroll = wrap.firstElementChild;
       // attention row: due or overdue charges
       const notes = all.filter(r => rRunning(r) && rDue(r)).sort((a, b) => rNext(a) - rNext(b));
       if (notes.length && !R.selecting) {
@@ -1713,34 +1714,31 @@
           <span class="xp-rtext"><div class="xp-rtitle">${esc(notes.length > 1 ? fmt(L.and_more, f.title, notes.length - 1) : f.title)}</div><div class="xp-rsub">${esc(relDue(rNext(f)))}</div></span>
           <button class="xp-recordbtn">${esc(L.record)}</button></div>`);
         a.querySelector('button').addEventListener('click', recordDue);
-        root.appendChild(a);
+        list.appendChild(a);
       }
-      const list = h('<div class="xp-list xp-grow"></div>');
       if (!sorted.length) {
-        const inact = R.filter === 'inactive';
-        list.appendChild(h(`<div class="xp-empty" style="padding-top:54px"><h3>${esc(inact ? L.empty_inactive_t : L.empty_active_t)}</h3><p>${esc(inact ? L.empty_inactive_m : L.empty_active_m)}</p></div>`));
+        const inact = R.filter === 'inactive', e = emptyBlock(inact ? L.empty_inactive_t : L.empty_active_t, inact ? L.empty_inactive_m : L.empty_active_m);
+        e.classList.add('filtered'); list.appendChild(e);
       } else {
         const weekEnd = addDays(sod(new Date()), 7);
-        const groups = [['week', L.g_week], ['later', L.g_later], ['paused', L.g_paused]].map(([k, t]) => ({ k, t,
-          items: sorted.filter(r => (!rRunning(r) ? 'paused' : rNext(r) < weekEnd ? 'week' : 'later') === k) })).filter(g => g.items.length);
-        groups.forEach(g => {
-          const sec = h(`<section class="xp-group"><div class="xp-dayhdr"><span class="xp-daytitle">${esc(g.t)}</span><span class="xp-daytotal">${esc(g.k === 'paused' ? plural(g.items.length, L.bill_one, L.bills) : money(g.items.reduce((s, r) => s + r.amount, 0)))}</span></div><div class="xp-card"></div></section>`);
-          const card = sec.querySelector('.xp-card');
-          g.items.forEach(r => card.appendChild(recurringRow(r)));
+        [['week', L.g_week], ['later', L.g_later], ['paused', L.g_paused]].forEach(([k, t]) => {
+          const items = sorted.filter(r => (!rRunning(r) ? 'paused' : rNext(r) < weekEnd ? 'week' : 'later') === k); if (!items.length) return;
+          const sec = h(`<section class="xp-group"><div class="xp-dayhdr"><span class="xp-daytitle">${esc(t)}</span><span class="xp-daytotal">${esc(k === 'paused' ? plural(items.length, L.bill_one, L.bills) : money(items.reduce((s, r) => s + r.amount, 0)))}</span></div><div class="xp-card"></div></section>`);
+          items.forEach(r => sec.lastElementChild.appendChild(recurringRow(r)));
           list.appendChild(sec);
         });
       }
-      root.appendChild(list);
-      const dock = h('<div class="xp-dock"></div>');
+      root.appendChild(wrap);
       if (R.selecting) {
-        const bar = h(`<div class="xp-glassbar"><div class="xp-gtext">${esc(fmt(L.selected, R.sel.size))}<small>${esc(L.recurring_expenses)}</small></div>
-          <button class="xp-redpill" ${R.sel.size ? '' : 'disabled'}>${ic('trash', 18)}${esc(L.del)}</button></div>`);
-        bar.querySelector('button').addEventListener('click', () => rDelete([...R.sel]));
-        dock.appendChild(bar);
+        const dock = h('<div class="xp-dock"></div>');
+        const bar = selectionBar(R.sel.size, L.recurring_expenses, () => rDelete([...R.sel]));
+        if (R.selEnter) bar.classList.add('rise');
+        dock.appendChild(bar); root.appendChild(dock);
       }
-      root.appendChild(dock);
-      setTimeout(rPaintNav, 0);
-      fillHeight(root); return root;
+      R.scroll = scroll;
+      scroll.addEventListener('scroll', () => { R.y = scroll.scrollTop; }, { passive: true });
+      keepScroll(scroll, y);
+      return root;
     }
   });
 
@@ -1752,11 +1750,10 @@
     else { const n = dayDiff(new Date(), rNext(r)); sched = n <= 1 ? relDue(rNext(r)) : fmtShort(rNext(r)); tint = rOverdue(r) ? 'overdue' : rDue(r) ? 'due' : ''; }
     const selOn = R.sel.has(r.id);
     const row = h(`<div class="xp-row${R.selecting && selOn ? ' selected' : ''}" role="button">
-      ${R.selecting ? `<span class="xp-selmark${selOn ? ' on' : ''}${R.selEnter ? ' enter' : ''}">${selOn ? ic('check', 13) : ''}</span>` : ''}
       <span class="xp-ricon${run ? '' : ' muted'}">${ic(c.icon || 'tag', 18)}</span>
       <span class="xp-rtext"><div class="xp-rtitle${run ? '' : ' xp-muted'}">${esc(r.title || c.name)}</div>
-      <div class="xp-rsub xp-rsubrow"><span class="xp-rfreq">${esc(freqName(r.frequency))} ·</span><span class="xp-rtint ${tint}">${esc(sched)}</span></div></span>
-      <span class="xp-ramt${run ? '' : ' xp-muted'}${longAmt(r.amount) ? ' long' : ''}">${esc(money(r.amount))}</span></div>`);
+      <div class="xp-rsub">${esc(freqName(r.frequency))} · <span class="xp-rtint ${tint}">${esc(sched)}</span></div></span>
+      <span class="xp-ramt${run ? '' : ' xp-muted'}">${esc(money(r.amount))}</span>${R.selecting ? selMark(selOn, R.selEnter ? 'enter trail' : 'trail') : ''}</div>`);
     guardTap(row, () => {
       if (R.selecting) { selOn ? R.sel.delete(r.id) : R.sel.add(r.id); rRepaint(); return; }
       openRecurringForm(r.id);
@@ -1764,8 +1761,8 @@
     onLongPress(row, () => {
       if (R.selecting) return;
       const items = [{ label: L.edit, icon: 'pencil', noCheckCol: true, onTap: () => openRecurringForm(r.id) }];
-      if (!rExpired(r)) items.push({ label: r.active === false ? L.resume : L.pause, icon: r.active === false ? 'arrow-path' : 'clock', noCheckCol: true, onTap: () => toggleActive(r) });
-      items.push({ divider: true }, { label: L.del, icon: 'trash', noCheckCol: true, destructive: true, onTap: () => rDelete([r.id]) });
+      if (!rExpired(r)) items.push({ label: r.active === false ? L.resume : L.pause, icon: r.active === false ? 'play-circle' : 'pause-circle', noCheckCol: true, onTap: () => toggleActive(r) });
+      items.push({ label: L.del, icon: 'trash', noCheckCol: true, destructive: true, onTap: () => rDelete([r.id]) });
       contextMenu(row, items);
     });
     if (R.selecting) return row;
@@ -1795,8 +1792,7 @@
         freq: ex ? (ex.frequency || 'monthly') : 'monthly', start: ymd(start0), hasEnd: !!(ex && ex.endDate),
         end: ymd(ex && ex.endDate ? sod(ex.endDate) : addMonths(start0, 12)), active: ex ? ex.active !== false : true };
       if (s.end < s.start) s.end = s.start;
-      const { root, body, btn, preview } = formShell(L.save, save);
-      root.classList.add('sv-plain'); // a long form: only Save, no street
+      const shell = formShell({ ctx, label: L.save, onSave: save, street: false, done: true }), { root, body } = shell; // a long form: only Save, no street
 
       // Expense Details
       body.appendChild(sectionHdr(L.details, 'walker'));
@@ -1816,7 +1812,8 @@
       const paintGrid = () => {
         grid.innerHTML = '';
         FREQS.forEach(([k, name]) => {
-          const b = h(`<button class="${s.freq === k ? 'on' : ''}">${esc(name)}</button>`);
+          const b = h(`<button class="${s.freq === k ? 'on' : ''}"><span>${esc(name)}</span></button>`);
+          requestAnimationFrame(() => fitText(b.firstChild, 0.75));
           b.addEventListener('click', () => { s.freq = k; paintGrid(); paintPreview(); });
           grid.appendChild(b);
         });
@@ -1845,7 +1842,7 @@
       body.append(c3, h(`<div class="xp-ffoot">${esc(L.active_footer)}</div>`));
 
       if (ex) {
-        const c4 = h('<div class="xp-fcard" style="margin-top:var(--gap-group)"></div>');
+        const c4 = h('<div class="xp-fcard gap"></div>');
         if (ex.lastProcessed) c4.appendChild(h(`<div class="xp-frow"><span class="xp-lbl">${esc(L.last_processed)}</span><span class="xp-val">${esc(fmtShort(ex.lastProcessed))}</span></div>`));
         const nd = ex.active === false ? L.paused : rExpired(ex) ? L.expired : fmtShort(rNext(ex));
         c4.appendChild(h(`<div class="xp-frow"><span class="xp-lbl">${esc(L.next_due)}</span><span class="xp-val" style="${ex.active !== false && rOverdue(ex) ? 'color:var(--red)' : ''}">${esc(nd)}</span></div>`));
@@ -1858,9 +1855,8 @@
       const foot5 = h('<div class="xp-ffoot"></div>');
       body.append(c5, foot5);
       function pastCount() {
-        if (!s.active || ex) return 0; // editing never backfills; due charges are recorded from the list
-
-        if (ex && (ex.lastProcessed || ex.active === false)) return 0;
+        // a new bill, or an edited one that has never run
+        if (!s.active || (ex && (ex.lastProcessed || ex.active === false))) return 0;
         const today = sod(new Date()), start = fromYmd(s.start);
         const last = s.hasEnd ? new Date(Math.min(fromYmd(s.end), today)) : today;
         let n = 0; for (let i = 0; i < 1000; i++) { const d = occurrence(s.freq, start, i); if (!(d < today && d <= last)) break; n++; }
@@ -1873,7 +1869,7 @@
         for (let i = 0; dates.length < 3 && i < 20000; i++) { const d = occurrence(s.freq, start, i); if (end && d > end) break; if (d >= today) dates.push(d); }
         const v = validAmt(s.amount);
         dates.forEach((d, i) => c5.appendChild(h(`<div class="xp-occ"><span class="n">${i + 1}</span><span>${esc(fmtShort(d))}</span>${sameDay(d, start) ? `<small>(${esc(L.start)})</small>` : ''}${v ? `<span class="amt">${esc(money(v))}</span>` : ''}</div>`)));
-        if (!dates.length) c5.appendChild(h('<div class="xp-occ xp-muted">—</div>'));
+        c5.hidden = !dates.length;
         const n = pastCount(), since = fmtShort(start);
         const back = n === 0 ? '' : n === 1 ? fmt(L.backfill1, since) : fmt(L.backfillN, n, since);
         foot5.textContent = [dates.length > 2 ? L.then_every[s.freq] || '' : '', back].filter(Boolean).join(' ');
@@ -1881,7 +1877,7 @@
       }
 
       if (ex) {
-        const del = h(`<div class="xp-fcard" style="margin-top:var(--gap-group)"><div class="xp-frow destructive">${ic('trash', 18)}<span>${esc(L.rdel_button)}</span></div></div>`);
+        const del = h(`<div class="xp-fcard gap"><div class="xp-frow destructive">${ic('trash', 18)}<span>${esc(L.rdel_button)}</span></div></div>`);
         del.firstElementChild.addEventListener('click', () => App.actionSheet({ title: L.rdel_title, message: L.rdel_msg, actions: [
           { label: L.del, style: 'destructive', onTap: () => { Store.deleteRecurring(ex.id); App.dismiss(); } },
           { label: L.cancel, style: 'cancel' }
@@ -1891,7 +1887,7 @@
 
       function check() {
         const ok = validAmt(s.amount) && s.title.trim() && cat(s.catId) && !(s.hasEnd && s.end < s.start);
-        btn.disabled = !ok; preview(validAmt(s.amount));
+        shell.set({ enabled: !!ok, amount: validAmt(s.amount) || 0 });
       }
       ti.addEventListener('input', () => { s.title = ti.value; check(); });
       ti.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); ai.focus(); } });
@@ -1901,27 +1897,25 @@
         const start = fromYmd(s.start), end = s.hasEnd ? fromYmd(s.end < s.start ? s.start : s.end) : null;
         const base = { title: s.title.trim(), amount: v, categoryId: s.catId, frequency: s.freq,
           startDate: start.toISOString(), endDate: end ? end.toISOString() : null, active: s.active };
+        // Past charges since the start date go to Expenses (backfill), then the next one is scheduled.
+        const n = pastCount();
+        for (let i = 0; i < n; i++) {
+          const d = occurrence(s.freq, start, i); d.setHours(9, 0, 0, 0);
+          Store.addExpense({ title: base.title, amount: v, categoryId: s.catId, date: d.toISOString(), note: '', source: 'manual' });
+        }
+        if (n) base.lastProcessed = new Date().toISOString();
         if (ex) {
           const scheduleChanged = ex.frequency !== s.freq || ymd(rStart(ex)) !== s.start;
           if (scheduleChanged || (s.active && ex.active === false)) base.nextDate = nextFrom(s.freq, start, new Date(), end).toISOString();
           Store.updateRecurring(ex.id, base);
         } else {
-          // Past charges since the start date are added to expenses (backfill), then the next one is scheduled.
-          const n = pastCount(); const added = [];
-          for (let i = 0; i < n; i++) {
-            const d = occurrence(s.freq, start, i); d.setHours(9, 0, 0, 0);
-            const e = Store.addExpense({ title: base.title, amount: v, categoryId: s.catId, date: d.toISOString(), note: '', source: 'manual' });
-            if (e && e.id) added.push(e.id);
-          }
-          added.forEach(x => X.justAdded.add(x));
           base.nextDate = nextFrom(s.freq, start, new Date(), end).toISOString();
-          if (n) base.lastProcessed = new Date().toISOString();
           Store.addRecurring(base);
         }
         App.dismiss();
       }
       check(); paintPreview();
-      fillHeight(root); return root;
+      return root;
     }
   });
 })();

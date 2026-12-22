@@ -8,10 +8,10 @@
   // ------------------------------------------------------------------ text (Localizable.xcstrings, en)
   var T = {
     welcome_line: 'Know where your money goes.',
-    add_title: 'Add it in a second', add_body: 'Type it, say it, or scan a receipt. Cenzio fills in the rest.',
-    voice_title: 'Say several at once', voice_body: 'One sentence, three expenses. Cenzio splits them for you.',
-    smart_title: 'Categories that learn you', smart_body: 'After about 10 expenses, Cenzio picks the category for you.',
-    budget_title: 'See where it goes', budget_body: 'Set a monthly budget. Insights show what changed and why.',
+    add_title: 'Add it\nin a second', add_body: 'Type it, say it, or scan a receipt. Cenzio fills in the rest.',
+    voice_title: 'Say several\nat once', voice_body: 'One sentence, three expenses. Cenzio splits them for you.',
+    smart_title: 'Categories\nthat learn you', smart_body: 'After about 10 expenses, Cenzio picks the category for you.',
+    budget_title: 'See where\nit goes', budget_body: 'Set a monthly budget. Insights show what changed and why.',
     private_title: 'Only you can see it', private_body: 'No ads, no tracking. Sign in to sync between your devices.',
     budget_left: 'of this month’s budget left', daily_limit: 'Daily limit',
     tag_cinema: 'Cinema', tag_expense: 'Expense', chip_fun: 'Fun', tag_taxi_work: 'Taxi to work', tag_expense_added: 'Expense added',
@@ -20,8 +20,12 @@
     sign_food: 'Food', sign_transport: 'Transport', sign_health: 'Health',
     sign_in: 'Sign in with Apple',
     // PRODUCT.md: "Continue without account must be as available as Sign in with Apple"
-    no_account: 'Continue without account'
+    no_account: 'Continue without account',
+    sign_in_failed: "Sign in with Apple didn't complete. Please try again."
   };
+  // states the mockup cannot reach by tapping: ?signin=fail (Apple returns an error), ?voice=0 (the remote
+  // voice switch is off, FeatureFlags.voiceEnabled, so the voice page is not there)
+  var query = new URLSearchParams(location.search);
 
   // ------------------------------------------------------------------ city model
   var W = 390, H = 500, HY = 380;
@@ -442,7 +446,8 @@
     ctx.font = '400 13px ' + SANS; var w2 = ctx.measureText(sub).width;
     var w3 = 0;
     if (chip) { ctx.font = '600 12px ' + SANS; w3 = ctx.measureText(chip).width + 12; }
-    return { w: Math.ceil(Math.max(w1, w2, w3)) + 16, h: 10 + 16 + 16 + (chip ? 3 + 16 : 0) };
+    // SF line heights: 13 pt = 15.5, 12 pt = 14.3
+    return { w: Math.ceil(Math.max(w1, w2, w3)) + 16, h: 10 + 31 + (chip ? 3 + 16.3 : 0) };
   }
   function tagBox(ctx, x, y, title, sub, chip, chipOn, alpha) {
     if (alpha <= 0.001) return;
@@ -452,13 +457,13 @@
     ctx.fillStyle = 'rgba(' + INK_UI + ',.86)';
     ctx.beginPath(); ctx.roundRect(x, y, sz.w, sz.h, 8); ctx.fill();
     ctx.textBaseline = 'middle';
-    ctx.font = '600 13px ' + SANS; ctx.fillStyle = FG; ctx.fillText(title, x + 8, y + 5 + 8.5);
-    ctx.font = '400 13px ' + SANS; ctx.fillStyle = AMBER; ctx.fillText(sub, x + 8, y + 5 + 16 + 8.5);
+    ctx.font = '600 13px ' + SANS; ctx.fillStyle = FG; ctx.fillText(title, x + 8, y + 5 + 8);
+    ctx.font = '400 13px ' + SANS; ctx.fillStyle = AMBER; ctx.fillText(sub, x + 8, y + 5 + 15.5 + 8);
     if (chip && chipOn > 0) {
       ctx.globalAlpha = alpha * chipOn;
       ctx.font = '600 12px ' + SANS;
-      var cw = ctx.measureText(chip).width + 12, cy = y + 5 + 32 + 3 + 4 * (1 - chipOn);
-      ctx.fillStyle = AMBER; ctx.beginPath(); ctx.roundRect(x + 8, cy, cw, 16, 6); ctx.fill();
+      var cw = ctx.measureText(chip).width + 12, cy = y + 5 + 31 + 3 + 4 * (1 - chipOn);
+      ctx.fillStyle = AMBER; ctx.beginPath(); ctx.roundRect(x + 8, cy, cw, 16.3, 6); ctx.fill();
       ctx.fillStyle = 'rgb(' + INK_UI + ')'; ctx.fillText(chip, x + 14, cy + 8.5);
     }
     ctx.restore();
@@ -538,11 +543,11 @@
       var a2 = fadeIn(f, 0.6);
       ctx.save();
       ctx.globalAlpha = a2;
-      ctx.textBaseline = 'top';
+      ctx.textBaseline = 'alphabetic';
       ctx.font = '800 46px ' + DISPLAY; ctx.fillStyle = FG;
-      ctx.fillText('62%', 24 * sx, 84 * sy);
+      ctx.fillText('62%', 24 * sx, 84 * sy + 46 * 0.984); // font ascent 1968 / 2000
       ctx.font = '400 14px ' + SANS; ctx.fillStyle = SILVER;
-      ctx.fillText(T.budget_left, 24 * sx, 84 * sy + 54);
+      ctx.fillText(T.budget_left, 24 * sx, 84 * sy + 46 * 1.197 + 2 + 13.3);
       ctx.restore();
     } else if (f.page === 'privacy') anchored(ctx, f, WIN_TAXI, T.tag_iphone, T.tag_icloud, 1.2, sx, sy);
   }
@@ -569,8 +574,22 @@
     ctx.restore();
   }
 
+  // A still city without its labels, for the Settings and Account backgrounds by day
+  // (NightCityView(page:, reduceMotion: true, showsOverlay: false)). `width` in points, height follows 390 x 500.
+  window.NightCity = {
+    still: function (page, width) {
+      var cv = document.createElement('canvas'), k = width / W;
+      cv.width = Math.round(width); cv.height = Math.round(H * k); // drawn blurred, so 1x is enough
+      cv.style.cssText = 'display:block;width:' + width + 'px;height:' + (H * k) + 'px';
+      var c = cv.getContext('2d');
+      c.scale(k, k);
+      draw(c, frameAt(Change.first(page, 0, true), 0, true));
+      return cv;
+    }
+  };
+
   // ------------------------------------------------------------------ the gate screen
-  var STEPS = ['welcome', 'add', 'voice', 'smart', 'budget', 'privacy'];
+  var STEPS = ['welcome', 'add', 'voice', 'smart', 'budget', 'privacy'].filter(function (p) { return p !== 'voice' || query.get('voice') !== '0'; });
   var COPY = {
     welcome: ['Cenzio', T.welcome_line], add: [T.add_title, T.add_body], voice: [T.voice_title, T.voice_body],
     smart: [T.smart_title, T.smart_body], budget: [T.budget_title, T.budget_body], privacy: [T.private_title, T.private_body]
@@ -584,15 +603,17 @@
     '.ob-copy{position:relative;flex:1;min-height:0;overflow:hidden;padding-top:20px}',
     '.ob-track{display:flex;height:100%;will-change:transform}',
     '.ob-page{flex:none;height:100%;display:flex;flex-direction:column;padding:0 28px;box-sizing:border-box}',
-    '.ob-title{font-family:var(--font-display);font-weight:800;font-size:42px;line-height:1.05;color:#EEF1F6;margin:0;text-wrap:balance}',
-    '.ob-page.welcome .ob-title{font-size:76px;letter-spacing:.8px;line-height:1}',
-    '.ob-body{font-size:17px;line-height:26px;color:#C3CBDA;max-width:320px;margin-top:14px;letter-spacing:-.41px;text-wrap:pretty}',
-    '.ob-page.welcome .ob-body{margin-top:10px}',
+    '.ob-title{font-family:var(--font-display);font-weight:800;font-size:42px;line-height:normal;letter-spacing:0;color:#EEF1F6;margin:0;white-space:pre-line}',
+    '.ob-page.welcome .ob-title{font-size:76px;letter-spacing:.8px}',
+    '.ob-body{font-size:17px;line-height:24.3px;color:#C3CBDA;max-width:320px;margin-top:12px;text-wrap:pretty}',
+    '.ob-page.welcome .ob-body{margin-top:8px}',
     '.ob-spacer{flex:1;min-height:12px}',
-    '.ob-apple{display:flex;align-items:center;justify-content:center;gap:6px;height:52px;width:100%;border-radius:14px;background:#fff!important;color:#000!important;font-size:19px;font-weight:500;letter-spacing:-.3px;transition:opacity 150ms;flex:none}',
+    '.ob-apple{display:flex;align-items:center;justify-content:center;gap:6px;height:52px;width:100%;border-radius:14px;background:#fff!important;color:#000!important;font-size:19px;font-weight:500;transition:opacity 150ms;flex:none}',
     '.ob-apple:active,.ob-skip:active{opacity:.6;transition-duration:0ms}',
-    '.ob-skip{display:flex;align-items:center;justify-content:center;height:44px;width:100%;margin:6px 0 14px;color:#C9D3E0!important;font-size:17px;font-weight:600;letter-spacing:-.41px;transition:opacity 150ms;flex:none}',
-    '.ob-top{position:absolute;left:0;right:0;top:0;height:60px;background:linear-gradient(rgba(5,7,13,.35),rgba(5,7,13,0));opacity:0;transition:opacity 550ms ease;pointer-events:none}',
+    '.ob-skip{display:flex;align-items:center;justify-content:center;height:44px;width:100%;margin:6px 0 0;color:#C9D3E0!important;font-size:17px;font-weight:600;transition:opacity 150ms;flex:none}',
+    '.ob-err{flex:none;margin-bottom:6px;font-size:13px;line-height:1.38;text-align:center;color:#FF4245}',
+    '.ob-err:empty{display:none}',
+    '.ob-top{position:absolute;left:0;right:0;top:0;height:70px;background:linear-gradient(rgba(5,7,13,.35),rgba(5,7,13,0));opacity:0;transition:opacity 550ms ease-in-out;pointer-events:none}',
     '.ob.day .ob-top{opacity:1}',
     '.ob-apple svg{margin-top:-3px}',
     '.ob-dots{flex:none;display:flex;justify-content:center;gap:8px;padding:12px 0 calc(10px + 34px)}',
@@ -624,6 +645,13 @@
     var dots = document.createElement('div'); dots.className = 'ob-dots';
     root.appendChild(cityBox); root.appendChild(copy); root.appendChild(dots);
 
+    // the account state changes first, then the city fades out over the app (0.35 s, SmartSpendApp)
+    function leave(change) {
+      if (window.Store) change();
+      stop();
+      ctx.dismiss();
+    }
+
     STEPS.forEach(function (step) {
       var pg = document.createElement('div');
       pg.className = 'ob-page ' + step;
@@ -632,19 +660,18 @@
         var b = document.createElement('button');
         b.type = 'button'; b.className = 'ob-apple';
         b.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="' + APPLE + '"/></svg><span>' + T.sign_in + '</span>';
+        var err = document.createElement('div'); err.className = 'ob-err';
         b.addEventListener('click', function () {
-          if (window.Store) Store.setUser({ signedIn: true });
-          stop();
-          ctx.dismiss();
+          if (query.get('signin') === 'fail') { err.textContent = T.sign_in_failed; return; }
+          leave(function () { Store.signIn(); });
         });
+        pg.appendChild(err);
         pg.appendChild(b);
         var skip = document.createElement('button');
         skip.type = 'button'; skip.className = 'ob-skip';
         skip.textContent = T.no_account;
         skip.addEventListener('click', function () {
-          if (window.Store) Store.setUser({ signedIn: false });
-          stop();
-          ctx.dismiss();
+          leave(function () { Store.continueWithoutAccount(); });
         });
         pg.appendChild(skip);
       }
@@ -664,43 +691,60 @@
       width = root.clientWidth || 393;
       var fullH = root.clientHeight || 852;
       cityFull = width * 500 / 390;
-      cityH = Math.min(cityFull, fullH * 0.6);
+      cityH = Math.min(cityFull, fullH * (fullH < 740 ? 0.5 : 0.6)); // short phones keep room for the buttons
       cityBox.style.height = cityH + 'px';
       canvas.style.width = width + 'px';
       canvas.style.height = cityFull + 'px';
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(cityFull * dpr);
-      [].forEach.call(track.children, function (pg) { pg.style.width = width + 'px'; });
+      [].forEach.call(track.children, function (pg) {
+        pg.style.width = width + 'px';
+        pg.style.position = reduce ? 'absolute' : '';
+      });
       place(false);
     }
-    // animated: true (550 ms ease), or {dur, ease} from UI.releaseCurve after a drag
+    // animated: timingCurve(.2, .8, .2, 1, duration: .55), also after a swipe
     function place(animated) {
-      var tr = 'none';
-      if (animated) tr = animated === true ? 'transform ' + (reduce ? 250 : 550) + 'ms cubic-bezier(.2,.8,.2,1)' : 'transform ' + animated.dur + 'ms ' + animated.ease;
-      track.style.transition = tr;
-      track.style.transform = 'translateX(' + (-page * width + dragX) + 'px)';
+      var tr = animated ? 'transform 550ms cubic-bezier(.2,.8,.2,1)' : 'none';
+      if (reduce) {
+        // Reduce Motion: no sliding copy, the pages crossfade in place
+        [].forEach.call(track.children, function (pg, i) {
+          var on = i === page, was = pg.style.opacity;
+          pg.style.opacity = on ? '1' : '0';
+          pg.style.pointerEvents = on ? '' : 'none';
+          if (animated && was !== '' && was !== pg.style.opacity) pg.animate([{ opacity: was }, { opacity: pg.style.opacity }], { duration: 300, easing: 'ease-in-out' });
+        });
+      } else {
+        track.style.transition = tr;
+        track.style.transform = 'translateX(' + (-page * width + dragX) + 'px)';
+      }
       [].forEach.call(dots.children, function (d, i) { d.classList.toggle('on', i === page); });
       root.classList.toggle('day', STEPS[page] === 'privacy');
     }
-    function go(target, curve) {
+    function go(target) {
       var next = Math.max(0, Math.min(STEPS.length - 1, target));
       dragX = 0;
       if (next !== page) {
         page = next;
+        if (reduce) fadeOldCity();
         change = change.next(STEPS[page], now(), reduce);
         kick();
       }
-      place(curve || true);
+      place(true);
+    }
+    function fadeOldCity() {
+      var old = document.createElement('canvas');
+      old.width = canvas.width; old.height = canvas.height;
+      old.style.cssText = canvas.style.cssText;
+      old.getContext('2d').drawImage(canvas, 0, 0);
+      cityBox.insertBefore(old, topScrim);
+      old.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 350, easing: 'ease-in-out', fill: 'forwards' }).onfinish = function () { old.remove(); };
     }
     function kick() { if (!raf && running) raf = requestAnimationFrame(frame); }
 
-    var lastDraw = 0;
-    function frame(ts) {
+    function frame() {
       raf = 0;
       if (!running || !root.isConnected) { running = false; return; }
-      // 30 fps like NightCityView's TimelineView(minimumInterval: 1/30)
-      if (!reduce && ts && ts - lastDraw < 32) { raf = requestAnimationFrame(frame); return; }
-      lastDraw = ts || performance.now();
       var f = frameAt(change, reduce ? change.start : now(), reduce);
       var sx = width / W, sy = cityFull / H;
       c2d.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -741,8 +785,8 @@
         UI.gesture.claim('onboarding');
       }
       var edge = (page === 0 && dx > 0) || (page === STEPS.length - 1 && dx < 0);
-      dragX = edge ? dx * 0.3 : dx;
-      place(false);
+      dragX = reduce ? 0 : (edge ? dx * 0.3 : dx);
+      if (!reduce) place(false);
     }
     function up(e) {
       if (!drag || e.pointerId !== drag.id) return;
@@ -751,15 +795,14 @@
       var a = d.pts[0], b = d.pts[d.pts.length - 1];
       var v = performance.now() - b.t > 80 ? 0 : (b.x - a.x) / Math.max(8, b.t - a.t); // px per ms
       var dx = b.x - d.x0;
-      // iOS paging: past half the width, or a flick (> .3 px/ms) in the same direction
-      var fwd = (dx < -width * 0.5 || (v < -0.3 && dx < -20)) && page < STEPS.length - 1;
-      var bwd = (dx > width * 0.5 || (v > 0.3 && dx > 20)) && page > 0;
-      if (fwd || bwd) {
-        var rest = width - Math.abs(dragX);
-        go(page + (fwd ? 1 : -1), UI.releaseCurve(rest, Math.abs(v), 220, 450));
-      } else {
+      // SignInGateView.swipe: 50 pt dragged, or 160 pt predicted (iOS adds about a quarter second of the speed)
+      var predicted = dx + v * 250;
+      if ((dx < -50 || predicted < -160) && page < STEPS.length - 1) go(page + 1);
+      else if ((dx > 50 || predicted > 160) && page > 0) go(page - 1);
+      else if (!reduce) {
         dragX = 0;
-        track.style.transition = 'transform 300ms cubic-bezier(.25,1,.5,1)';
+        // .spring(response: 0.4, dampingFraction: 0.8)
+        track.style.transition = 'transform 700ms linear(0,0.062,0.202,0.366,0.526,0.664,0.776,0.861,0.922,0.964,0.99,1.005,1.012,1.015,1.015,1.013,1.01,1.008,1.006,1.004,1.002,1.001,1.001,1,1,1,1,1,1)';
         track.style.transform = 'translateX(' + (-page * width) + 'px)';
       }
     }

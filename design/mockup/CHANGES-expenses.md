@@ -98,3 +98,24 @@
 - A, keyboard up - no scene and no animation: the scene slides down and fades on the keyboard curve, then stops painting and every loop holds; a 52 pt save row in the keyboard's material sits flush on the keyboard (amount left, compact Save right). Ride height 104 -> 52. Keyboard down brings the scene back and the taxi loop carries on. Fixes the old breaks: the folded strip rose above its ride height and covered the fields (375x667), lamp glows and sky band stayed on the strip. Success with the keyboard up: the check in Save (560 ms). - FIX (port to Swift: keyboard up shows only the accessory save row)
 - Add / Edit / Voice result / Add recurring (formShell) - fixed, non-scrolling form while fields + save area fit: no scroll, no rubber band; a downward drag moves the cover and dismisses it when far or fast enough (else springs back), upward drag does nothing; content taller than the screen (e.g. 375x667 keyboard up, Add recurring at 375x667) falls back to scrolling the fields with the save bar sticky. - FIX (port to Swift: no ScrollView bounce when content fits, `.scrollBounceBehavior(.basedOnSize)`)
 - Variants B and C removed; A is the save area.
+
+## 2026-12-22 (match with app 2.0.4, the Swift is the source)
+- all screens - amounts use the app's short form from 100,000 so'm ("214K so'm"); only the strip over the keyboard and the voice total show the full number - SAME AS APP
+- Expenses and Recurring - the header (46 pt title, summary line, 44 pt round buttons), search and chips stay in place, only the list scrolls; 26 pt list corners, 70 pt rows, thin grey day titles, 44.5 pt empty band above the list - SAME AS APP (measured on 2.0.4 screenshots)
+- Expenses - a new query starts at the top, the chosen chip scrolls to the middle; new empty and no-results texts; selection, Undo toast, row menu (Add Again Today) and Load more follow the code - SAME AS APP
+- voice - no consent card and no capsule while recording: the state shows on the mic only, Add is off. A card appears for microphone access and "Try once more"; other notices are a pill that hides after 3 s. No speech-permission error before recording - SAME AS APP
+- save area - the city is a line-by-line port of StreetDrawing.swift on canvas (same seed, so the same street as the phone this month); the street stays at the bottom and fades when the keyboard opens; a 52 pt strip rides on the keyboard; new sheen, check mark and taxi drive-off - SAME AS APP
+- Add / Edit / Voice result / Recurring forms - row heights, 30/700 amount, date and category rows, footers and delete question follow the code; new expenses are stored at once, before the page closes; Edit saves with no success moment - SAME AS APP
+- "Create New Category" - opens the Categories sheet and picks the category made there - SAME AS APP
+- Filter and Custom Date Range - page colour behind them, no icon on All Categories, each day in a range has its own rounded box, always six week rows - SAME AS APP
+- Deleted Expenses - system search field and system empty states - SAME AS APP
+- Recurring - "Every 2 weeks", select marks on the trailing side, attention row colours, accent switches, past-charges note also for an edited bill that never ran - SAME AS APP
+- mockup only - `?voice=mic|silent|none|currency|person|retry` picks how the first voice input ends; `ExpenseScreens.voice('retry')` does it from the console
+
+Owner decisions and mockup ideas above that the app never adopted; the mockup now follows the app:
+- 110 ms title focus (app: 350 ms) and no Done bar on any form (app: Done on Edit, Voice result and Recurring, none on Add)
+- new row inserted with a warm flash after the page closes
+- one continuous band across a date range; an icon on All Categories; leading select marks in Recurring; status text in a recurring row never cut
+- voice capsule with a live wave while recording
+- drag down on a form to dismiss, form fixed in place; window swaps, parked receipt, exhaust puff and pulsing glow around Save
+- no past-charges note when editing a bill

@@ -11,7 +11,7 @@ var HERO = {"academic-cap":"<path d=\"M4.26 10.147a60.438 60.438 0 0 0-.491 6.34
   var NAV_H = 44;             // inline navigation bar
   var SHEET_NAV_H = 56;       // navigation bar inside a sheet
   var SHEET_TOP = 64;         // top of a large-detent sheet
-  var TAB_CLEAR = 'var(--tabbar-inset, 96px)'; // tab bar (56 - 10) + home indicator (34) + 16 breathing room, see tokens.css
+  var TAB_CLEAR = 'var(--tabbar-inset, 80px)'; // floating tab bar: 46 above the 34 safe area, see tokens.css
   var EASE = 'cubic-bezier(.32,.72,0,1)';
   var NAV_MS = 480;
   // Reduce Motion: slides become short crossfades, gestures still follow the finger.
@@ -408,32 +408,11 @@ var HERO = {"academic-cap":"<path d=\"M4.26 10.147a60.438 60.438 0 0 0-.491 6.34
     wg.timer = setTimeout(function () { var g = wg; wg = null; G.owner = null; edgeEnd(g, { x: 0, y: 0 }); }, 120);
   }
 
-  // ---- mouse drag scrolling with momentum and rubber band
+  // ---- mouse drag scrolling with momentum. Lists stop dead at both ends: the app turns bounces off
+  // (SmartSpendApp: UIScrollView.appearance().bounces = false)
   var momentum = null;
   function stopMomentum() { if (momentum) { cancelAnimationFrame(momentum.raf); momentum = null; } }
   function maxScroll(sc) { return Math.max(0, sc.scrollHeight - sc.clientHeight); }
-  function setPull(sc, y) {
-    var inner = sc.firstElementChild;
-    if (!inner) return;
-    sc._pull = y;
-    inner.style.transition = 'none';
-    inner.style.transform = y ? 'translateY(' + y + 'px)' : '';
-    var page = sc._page;
-    if (page && page.lt) {
-      var s = y > 0 ? 1 + Math.min(y / 900, 0.12) : 1;
-      page.lt.style.transform = s !== 1 ? 'scale(' + s + ')' : '';
-    }
-  }
-  function releasePull(sc) {
-    var inner = sc.firstElementChild;
-    if (!inner || !sc._pull) return;
-    inner.style.transition = 'transform ' + ms(500) + 'ms ' + EASE;
-    inner.style.transform = '';
-    var page = sc._page;
-    if (page && page.lt) { page.lt.style.transition = 'transform ' + ms(500) + 'ms ' + EASE; page.lt.style.transform = ''; }
-    sc._pull = 0;
-    setTimeout(function () { if (page && page.lt) page.lt.style.transition = ''; }, 520);
-  }
   function scrollStart(g) {
     g.sc = g.scroller;
     g.top0 = g.sc.scrollTop;
@@ -444,18 +423,15 @@ var HERO = {"academic-cap":"<path d=\"M4.26 10.147a60.438 60.438 0 0 0-.491 6.34
     var want = g.top0 - dy;
     // inside a sheet: pulling down past the top hands over to the sheet
     if (want < 0 && g.pres && g.pres.style === 'sheet' && g.pres.dismissible !== false && g.top0 <= 0) {
-      sc.scrollTop = 0; setPull(sc, 0);
+      sc.scrollTop = 0;
       G.owner = 'sheet'; g.y0 = g.y; sheetStart(g);
       return;
     }
-    if (want < 0) { sc.scrollTop = 0; setPull(sc, rubber(-want, sc.clientHeight)); }
-    else if (want > max) { sc.scrollTop = max; setPull(sc, -rubber(want - max, sc.clientHeight)); }
-    else { sc.scrollTop = want; if (sc._pull) setPull(sc, 0); }
+    sc.scrollTop = clamp(want, 0, max);
   }
   function scrollEnd(g, v) {
     var sc = g.sc;
     sc.classList.remove('dragging');
-    if (sc._pull) { releasePull(sc); return; }
     var vel = -v.y; // px per ms, positive = content scrolls up
     if (Math.abs(vel) < 0.08) return;
     var pos = sc.scrollTop, last = performance.now();
@@ -468,11 +444,6 @@ var HERO = {"academic-cap":"<path d=\"M4.26 10.147a60.438 60.438 0 0 0-.491 6.34
       if (pos < 0 || pos > max) {
         var edge = pos < 0 ? 0 : max;
         sc.scrollTop = edge;
-        var bounce = clamp(vel * 24, -70, 70);
-        var inner = sc.firstElementChild;
-        inner.style.transition = 'transform 160ms cubic-bezier(.2,.8,.4,1)';
-        inner.style.transform = 'translateY(' + (-bounce) + 'px)';
-        setTimeout(function () { inner.style.transition = 'transform ' + ms(480) + 'ms ' + EASE; inner.style.transform = ''; }, 160);
         momentum = null;
         return;
       }
@@ -587,37 +558,30 @@ var HERO = {"academic-cap":"<path d=\"M4.26 10.147a60.438 60.438 0 0 0-.491 6.34
     if (page.nav) requestAnimationFrame(function () { fitNav(page); });
   }
 
-  // Keep the inline title and the back label apart: the title gets a max width (ellipsis) that leaves
-  // room for the buttons, and the back label falls back from the previous title to "Back" to the chevron.
+  // Keep the inline title off the buttons: it gets a max width (ellipsis) that leaves room for them.
   function fitNav(page) {
     if (!page.nav || !page.el.isConnected) return;
     var bar = page.titleEl.parentNode;
-    var W = bar.clientWidth - 16;
+    var W = bar.clientWidth - 32;
     if (W <= 0) return;
-    var back = page.navLeft.querySelector('.nav-back');
-    var span = back && back.querySelector('span');
-    if (span) { span.textContent = back._label; span.style.display = ''; }
     // the side columns are 1fr wide, so measure what is in them, not the columns
     var contentW = function (el) {
       var w = 0, kids = el.children;
       for (var i = 0; i < kids.length; i++) w += kids[i].offsetWidth + (i ? 4 : 0);
       return w;
     };
-    var leftOther = back ? 0 : contentW(page.navLeft);
+    var leftW = contentW(page.navLeft);
     var rightW = contentW(page.navRight);
     page.titleEl.style.maxWidth = 'none';
     page.titleEl.style.minWidth = '0px';
     var natural = page.titleEl.scrollWidth;
-    var side = Math.max(rightW, leftOther, back ? 30 : 0);
-    var tMax = Math.max(64, W - 2 * side - 20);
+    // like the system bar: centred while it fits, else pushed to the side with more room
+    var gap = 8, l = leftW ? leftW + gap : 0, r = rightW ? rightW + gap : 0;
+    bar.style.gridTemplateColumns = 'minmax(' + l + 'px, 1fr) auto minmax(' + r + 'px, 1fr)';
+    var tMax = Math.max(64, W - l - r);
     page.titleEl.style.maxWidth = tMax + 'px';
     // the auto grid column would otherwise squeeze the title below its natural width
     page.titleEl.style.minWidth = Math.ceil(Math.min(natural, tMax)) + 'px';
-    if (!back) return;
-    var title = page.titleEl.textContent ? Math.min(natural, tMax) : 0;
-    var room = (W - title) / 2 - 6;
-    if (back.scrollWidth > room && span) span.textContent = 'Back';
-    if (back.scrollWidth > room && span) span.style.display = 'none';
   }
 
   function renderNav(page) {
@@ -628,16 +592,11 @@ var HERO = {"academic-cap":"<path d=\"M4.26 10.147a60.438 60.438 0 0 0-.491 6.34
     var left = def.navLeft ? call(def.navLeft, def, [page.params, page.ctx]) : null;
     if (left) put(page.navLeft, left);
     else if (page.index > 0) {
-      var prev = page.stack.pages[page.index - 1];
-      var pt = prev ? titleOf(prev) : '';
-      if (!pt) pt = 'Back';
       var b = document.createElement('button');
       b.type = 'button';
       b.className = 'nav-back';
-      b._label = pt;
       b.setAttribute('aria-label', 'Back');
-      b.innerHTML = '<svg width="13" height="21" viewBox="0 0 13 21" aria-hidden="true"><path d="M11 1.5 2.5 10.5 11 19.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span>';
-      b.lastChild.textContent = pt;
+      b.innerHTML = '<svg width="11" height="18" viewBox="0 0 13 21" aria-hidden="true"><path d="M11 1.5 2.5 10.5 11 19.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
       b.addEventListener('click', function () { page.stack.pop(); });
       page.navLeft.appendChild(b);
     }
@@ -696,8 +655,7 @@ var HERO = {"academic-cap":"<path d=\"M4.26 10.147a60.438 60.438 0 0 0-.491 6.34
   // k = how far the top page is in (1 = fully shown). The moving pages carry their own nav, so each
   // nav part is counter-translated by its page's offset; only opacity and the title slide remain.
   function navParts(page) {
-    var back = page.navLeft.querySelector('.nav-back');
-    return { back: back, chev: back && back.firstChild, span: back && back.lastChild };
+    return { back: page.navLeft.querySelector('.nav-back') };
   }
   function fadeIn(k) { return clamp((k - 0.4) / 0.6, 0, 1); }   // last 60%
   function fadeOut(k) { return clamp(1 - 2 * k, 0, 1); }         // first 50%
@@ -722,17 +680,14 @@ var HERO = {"academic-cap":"<path d=\"M4.26 10.147a60.438 60.438 0 0 0-.491 6.34
     var bb = bn ? (bn.bgOp != null ? bn.bgOp : navState(bn).bg) : 0;
     var bg = bb + (tb - bb) * k;
     var tp = tn && navParts(tn), bp = bn && navParts(bn);
-    var shareChev = tp && tp.back && bp && bp.back;
+    var shareBack = tp && tp.back && bp && bp.back;
     if (tn) {
       tn.navAnim = true; tn.el.classList.add('nav-anim');
       var off = (1 - k) * W;
       var tOp = tn.titleOp != null ? tn.titleOp : navState(tn).title;
       navSet(tn.titleEl, 'translateX(' + (-0.6 * off) + 'px)', tOp * k, dur, ease, 'full');
       navSet(tn.navLeft, 'translateX(' + (-off) + 'px)', tp.back ? null : fadeIn(k), dur, ease);
-      if (tp.back) {
-        navSet(tp.chev, null, shareChev ? 1 : fadeIn(k), dur, ease);
-        navSet(tp.span, null, fadeIn(k), dur, ease);
-      }
+      if (tp.back) navSet(tp.back, null, shareBack ? 1 : fadeIn(k), dur, ease);
       navSet(tn.navRight, 'translateX(' + (-off) + 'px)', fadeIn(k), dur, ease);
       navSet(tn.navBg, null, bg, dur, ease, 'full');
     }
@@ -742,10 +697,7 @@ var HERO = {"academic-cap":"<path d=\"M4.26 10.147a60.438 60.438 0 0 0-.491 6.34
       var bOp = bn.titleOp != null ? bn.titleOp : navState(bn).title;
       navSet(bn.titleEl, 'translateX(0px)', bOp * fadeOut(k), dur, ease);
       navSet(bn.navLeft, 'translateX(' + boff + 'px)', bp.back ? null : fadeOut(k), dur, ease);
-      if (bp.back) {
-        navSet(bp.chev, null, shareChev ? 0 : fadeOut(k), dur, ease);
-        navSet(bp.span, null, fadeOut(k), dur, ease);
-      }
+      if (bp.back) navSet(bp.back, null, shareBack ? 0 : fadeOut(k), dur, ease);
       navSet(bn.navRight, 'translateX(' + boff + 'px)', fadeOut(k), dur, ease);
       navSet(bn.navBg, 'translateX(' + boff + 'px)', bg, dur, ease, 'full');
     }
@@ -755,7 +707,7 @@ var HERO = {"academic-cap":"<path d=\"M4.26 10.147a60.438 60.438 0 0 0-.491 6.34
     page.navAnim = false;
     page.el.classList.remove('nav-anim');
     var pp = navParts(page);
-    [page.titleEl, page.navLeft, page.navRight, page.navBg, pp.chev, pp.span].forEach(function (el) {
+    [page.titleEl, page.navLeft, page.navRight, page.navBg, pp.back].forEach(function (el) {
       if (!el) return;
       el.style.transition = ''; el.style.transform = ''; el.style.opacity = '';
     });
@@ -886,11 +838,14 @@ var HERO = {"academic-cap":"<path d=\"M4.26 10.147a60.438 60.438 0 0 0-.491 6.34
     var large = 0;
     var medium = Math.round(H * 0.5) - SHEET_TOP;
     var hidden = H - SHEET_TOP + 24;
-    // detents: 'large', 'medium' (half the screen) or 'fraction:0.65' (that share of the screen height)
+    // detents: 'large', 'medium' (half the screen), 'fraction:0.65' (that share of the screen height)
+    // or 'height:360' (points)
     var list = p.detents.map(function (d) {
       if (d === 'medium') return medium;
       var m = /^fraction:\s*([\d.]+)$/.exec(String(d));
       if (m) return clamp(Math.round(H - SHEET_TOP - H * parseFloat(m[1])), large, H - SHEET_TOP - 120);
+      m = /^height:\s*(\d+)$/.exec(String(d));
+      if (m) return clamp(H - SHEET_TOP - Number(m[1]), large, H - SHEET_TOP - 120);
       return large;
     });
     var partial = list.filter(function (x) { return x > large; });
@@ -1230,11 +1185,18 @@ var HERO = {"academic-cap":"<path d=\"M4.26 10.147a60.438 60.438 0 0 0-.491 6.34
       var group = div('asheet-group');
       if (o.title || o.message) group.appendChild(div('asheet-head', (o.title ? '<div class="asheet-title">' + esc(o.title) + '</div>' : '') + (o.message ? '<div class="asheet-msg">' + esc(o.message) + '</div>' : '')));
       var cancel = null;
+      var leaving = false;
       var close = function (a) {
+        if (leaving) return;
+        leaving = true;
         layer.classList.remove('in');
-        setTimeout(function () { layer.remove(); if (restore && restore.focus && restore.isConnected) restore.focus({ preventScroll: true }); }, ms(280));
-        if (a) call(a.onTap, null, []);
-        resolve(a || null);
+        // like DeleteSheet.swift: the action runs once the question is gone
+        setTimeout(function () {
+          layer.remove();
+          if (restore && restore.focus && restore.isConnected) restore.focus({ preventScroll: true });
+          if (a) call(a.onTap, null, []);
+          resolve(a || null);
+        }, ms(260));
       };
       (o.actions || []).forEach(function (a) {
         if (a.style === 'cancel') { cancel = a; return; }
@@ -2109,7 +2071,8 @@ var HERO = {"academic-cap":"<path d=\"M4.26 10.147a60.438 60.438 0 0 0-.491 6.34
     if (i === currentTab) {
       if (st.pages.length > 1) st.popToRoot();
       else {
-        var sc = st.top() && st.top().scroller;
+        var pg = st.top();
+        var sc = pg && (pg.scroller || (pg.el && pg.el.querySelector('.scroller')));
         if (sc) { stopMomentum(); sc.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' }); }
       }
       return;
@@ -2262,7 +2225,10 @@ var HERO = {"academic-cap":"<path d=\"M4.26 10.147a60.438 60.438 0 0 0-.491 6.34
         if (def.length === 1) { e.preventDefault(); def[0].click(); }
       }
     });
-    if (q.get('onboarding') === '1') App.showOnboarding();
+    // SmartSpendApp: signed out and "Continue without account" never tapped -> the welcome screen comes first
+    var u = window.Store && Store.state && Store.state.user;
+    var gate = u && !u.signedIn && !u.skipped;
+    if (q.get('onboarding') === '1' || (gate && q.get('onboarding') !== '0')) App.showOnboarding();
     if (window.parent !== window) window.addEventListener('message', function (e) { if (e.data && e.data.cenzioNav) applyNav(e.data.cenzioNav); });
     updateStatusBar();
     // titles are measured for the back label: measure again once the display font is in

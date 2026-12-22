@@ -53,3 +53,20 @@
 ## Round 6 (toolbar glass buttons, swipe to delete)
 - toolbar text buttons - every sheet/page text nav button (Cancel, Done, Save, Reset, Add, Export; classes .nav-btn, .xp-textbtn, .ss-navbtn, .hm-navbtn inside .nav-left/.nav-right) is now an iOS 26 Liquid Glass capsule: 44 pt hit, 36 pt visible glass, 14 pt padding, 17 pt label in primary label color (--fg), Done/confirm semibold, Cancel/Reset regular; disabled keeps the capsule with a tertiary label; press scales the glass to .96 with a quick highlight; adjacent text items on one side share one capsule; long labels truncate instead of overlapping the centered title (tokens.css) - SAME AS APP
 - swipe to delete (UI.swipeRow, core.js) - full swipe now at 60 % of the row width; a touch anywhere outside an open row closes it, and a tap on another row only closes (does not open that row); delete slides the row off (220 ms) and collapses its height sooner - SAME AS APP
+
+## 2026-12-22 (match with app 2.0.4, the Swift is the source)
+- tokens - system colours moved to the iOS 26 palette (red, orange, and the 13 category colours as `--systemRed` ... `--systemGray`); `--fg` in dark is white like `.primary`, #EEF1F6 stays the accent - SAME AS APP
+- tokens - light separator and glass line rgba(0,0,0,.09), selected tab capsule #E5E5EA; `--tabbar-inset` 96 -> 80 px (CompactTabBar.clearance) - SAME AS APP
+- buttons - disabled primary button is the icon fill with a hairline and a secondary label; compact button padding 20, its quiet form is the icon fill with a hairline - SAME AS APP
+- tab bar - the capsule moves with `.snappy(duration: 0.3)` (`--snappy`) - SAME AS APP
+- scrolling - the extra rubber band and large-title stretch drawn by the mockup are gone - SAME AS APP
+- sheets - new detent `height:N` (the rate sheet is `height:360`); delete questions run their action after the sheet has left - SAME AS APP
+- data - amounts follow CurrencyFormatter for all 46 currencies; compact amounts follow formatChartCompact ("146K so'm", "€5.2M"); categories keep a colour name and one of the app's preset icons - SAME AS APP
+- profiles - signing out parks the account's data, shows the welcome screen and starts an empty guest profile; the same account gets its data back; the first sign-in takes the guest data over (ProfileStore) - SAME AS APP
+- welcome screen - shown at launch when nobody is signed in and "Continue without account" was not chosen - SAME AS APP
+- welcome screen - titles break where the app breaks them, body 17/24.3, 50 % city on phones shorter than 740 px, 70 px top scrim, pages turn at 50 px (or 160 px predicted) with one 550 ms curve, snap back on a .4/.8 spring, error line above the button - SAME AS APP. This replaces the balanced titles and the half-width paging from the first rounds.
+- welcome screen, Reduce Motion - pages crossfade (city .35 s, text .3 s) and nothing follows the finger - SAME AS APP
+- text - no letter-spacing anywhere; body, sub and footnote are one phone line high (20.33 / 18 / 15.67 px), wrapped text keeps 22 / 20 / 18 px - SAME AS APP (measured on a 2.0.4 screenshot)
+- colours - tertiary is .3 alpha like tertiaryLabel; the dark tab bar is lighter (rgb 48,49,52 over the page) with a thin bright rim - SAME AS APP (measured on a 2.0.4 screenshot)
+- toolbar - text buttons are 44 px glass capsules (were 36) with a medium accent label, 16 px from the edge (measured on Add Expense, Cancel); the back button is a glass circle with a chevron and no title, the iOS 26 default (not measured)
+- mockup only - `?signin=fail` shows the sign-in error, `?voice=0` hides the voice page (remote switch off), `?onboarding=0|1` hides or forces the welcome screen

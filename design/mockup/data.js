@@ -20,19 +20,20 @@
     };
   }
 
+  // Icons and colours are app presets (Models/UserCategory.swift). `color` is the stored colour name;
+  // screens draw it as var(--systemOrange) and so on (tokens.css has the light and dark values).
   var CATEGORIES = [
-    { id: 'cat-food', name: 'Food', icon: 'shopping-cart', color: '#FF9500', budget: 2500000 },
-    { id: 'cat-transport', name: 'Transport', icon: 'truck', color: '#F2C230', budget: 800000 },
-    { id: 'cat-home', name: 'Home', icon: 'home-modern', color: '#5AC8FA', budget: 3500000 },
-    { id: 'cat-bills', name: 'Utilities', icon: 'bolt', color: '#FFCC00', budget: 600000 },
-    { id: 'cat-internet', name: 'Internet & phone', icon: 'wifi', color: '#007AFF', budget: 300000 },
-    { id: 'cat-health', name: 'Health', icon: 'heart', color: '#FF2D55', budget: 500000 },
-    { id: 'cat-fun', name: 'Entertainment', icon: 'film', color: '#AF52DE', budget: 600000 },
-    { id: 'cat-shopping', name: 'Shopping', icon: 'credit-card', color: '#34C759', budget: 1000000 },
-    { id: 'cat-education', name: 'Education', icon: 'academic-cap', color: '#5856D6', budget: 700000 },
-    { id: 'cat-gifts', name: 'Gifts', icon: 'gift', color: '#FF3B30', budget: 400000 }
+    { id: 'cat-food', name: 'Food', icon: 'shopping-cart', color: 'systemOrange', budget: 2500000 },
+    { id: 'cat-transport', name: 'Transport', icon: 'truck', color: 'systemBlue', budget: 800000 },
+    { id: 'cat-home', name: 'Home', icon: 'home', color: 'systemIndigo', budget: 3500000 },
+    { id: 'cat-bills', name: 'Utilities', icon: 'bolt', color: 'systemYellow', budget: 600000 },
+    { id: 'cat-internet', name: 'Internet & phone', icon: 'wifi', color: 'systemCyan', budget: 300000 },
+    { id: 'cat-health', name: 'Health', icon: 'heart', color: 'systemRed', budget: 500000 },
+    { id: 'cat-fun', name: 'Entertainment', icon: 'ticket', color: 'systemMint', budget: 600000 },
+    { id: 'cat-shopping', name: 'Shopping', icon: 'shopping-bag', color: 'systemPink', budget: 1000000 },
+    { id: 'cat-education', name: 'Education', icon: 'book-open', color: 'systemPurple', budget: 700000 },
+    { id: 'cat-gifts', name: 'Gifts', icon: 'gift', color: 'systemGreen', budget: 400000 }
   ];
-
   // title, category, min, max (so'm), weight
   var TEMPLATES = [
     ['Korzinka groceries', 'cat-food', 120000, 420000, 6],
@@ -138,8 +139,11 @@
         currency: 'UZS', monthlyBudget: 9000000, salary: 14000000, language: 'en', appearance: 'system',
         notifications: true, iCloudSync: true, faceId: false, weekStart: 'monday'
       },
-      user: { name: 'Aziz Karimov', email: 'aziz.k@icloud.com', signedIn: true, photo: null },
-      streak: 12, level: 4, xp: 340
+      // skipped: "Continue without account" was tapped, so the welcome screen stays away
+      user: { name: 'Aziz Karimov', email: 'aziz.k@icloud.com', signedIn: true, skipped: false, photo: null },
+      streak: 12, level: 4, xp: 340,
+      // DataManager/ProfileStore.swift: which profile is on screen, and the parked ones by slot
+      slot: 'apple', profiles: {}
     };
   }
 
@@ -152,6 +156,10 @@
         Object.keys(base).forEach(function (k) { if (s[k] === undefined) s[k] = base[k]; });
         s.settings = Object.assign(base.settings, s.settings || {});
         s.user = Object.assign(base.user, s.user || {});
+        if (raw.indexOf('"slot"') < 0) s.slot = s.user.signedIn ? 'apple' : 'guest'; // saved by an older mockup
+        s.categories.forEach(function (c) { // older sample icons and hex colours
+          CATEGORIES.forEach(function (d) { if (d.id === c.id && c.color && c.color[0] === '#') { c.icon = d.icon; c.color = d.color; } });
+        });
         return s;
       }
     } catch (e) { /* bad data: fall back to the sample */ }
@@ -253,12 +261,57 @@
   Store.setSetting = function (key, value) { Store.state.settings[key] = value; changed('settings'); };
   Store.setUser = function (patch) { Object.assign(Store.state.user, patch); changed('user'); };
   Store.reset = function () { Store.state = sample(); changed('reset'); };
-  Store.clearAll = function () {
-    var s = Store.state;
-    Store.state = {
-      expenses: [], categories: clone(CATEGORIES), recurring: [], deleted: [],
-      settings: s.settings, user: s.user, streak: 0, level: 1, xp: 0
+  // DataManager.clearAllData: records, categories, budgets, salaries and progress go, the currency goes
+  // back to US dollars. The language and appearance of the app stay.
+  function emptyData(settings) {
+    return {
+      expenses: [], categories: [], recurring: [], deleted: [], streak: 0, level: 1, xp: 0,
+      settings: Object.assign({}, settings, { currency: 'USD', salary: 0, salaries: undefined, monthlyBudget: 0 })
     };
+  }
+  Store.clearAll = function () {
+    Object.assign(Store.state, emptyData(Store.state.settings));
+    Store.state.user.photo = null;
+    changed('reset');
+  };
+
+  // Profiles (ProfileStore.activate): signing out parks the account's data on the phone and shows the guest
+  // profile; the same Apple ID gets its data back. The first sign-in of an Apple ID takes the guest data over.
+  var PROFILE_KEYS = ['expenses', 'categories', 'recurring', 'deleted', 'streak', 'level', 'xp'];
+  var SHARED_SETTINGS = ['language', 'appearance', 'notifications', 'iCloudSync', 'faceId', 'weekStart'];
+  function activate(slot) {
+    var st = Store.state;
+    if (st.slot === slot) return;
+    var hasData = ['expenses', 'deleted', 'categories', 'recurring'].some(function (k) { return st[k].length; });
+    if (st.slot === 'guest' && hasData && !st.profiles[slot]) { st.slot = slot; return; }
+    var parked = { settings: clone(st.settings), photo: st.user.photo };
+    PROFILE_KEYS.forEach(function (k) { parked[k] = st[k]; });
+    st.profiles[st.slot] = parked;
+    var next = st.profiles[slot] || Object.assign(emptyData(st.settings), { photo: null });
+    delete st.profiles[slot];
+    PROFILE_KEYS.forEach(function (k) { st[k] = next[k]; });
+    SHARED_SETTINGS.forEach(function (k) { next.settings[k] = st.settings[k]; });
+    st.settings = next.settings;
+    st.user.photo = next.photo;
+    st.slot = slot;
+  }
+  Store.signIn = function () {
+    Object.assign(Store.state.user, { signedIn: true, skipped: false });
+    activate('apple');
+    changed('reset');
+  };
+  Store.signOut = function () {
+    Object.assign(Store.state.user, { signedIn: false, skipped: false });
+    activate('guest');
+    changed('reset');
+  };
+  Store.continueWithoutAccount = function () { Store.setUser({ signedIn: false, skipped: true }); };
+  // Delete Account: the data is cleared everywhere and the parked copy goes too
+  Store.deleteAccount = function () {
+    Object.assign(Store.state, emptyData(Store.state.settings));
+    Object.assign(Store.state.user, { signedIn: false, skipped: false, photo: null });
+    activate('guest');
+    delete Store.state.profiles.apple;
     changed('reset');
   };
 
@@ -268,12 +321,24 @@
     return i >= 0 ? Store.state.categories[i] : OTHER;
   };
 
+  // Models/Currency.swift: every currency the app offers and the locale it is written in.
   var CURRENCY = {
-    UZS: { locale: 'en-US', suffix: " so'm", digits: 0 },
-    USD: { locale: 'en-US', code: 'USD' }, EUR: { locale: 'de-DE', code: 'EUR' },
-    RUB: { locale: 'ru-RU', code: 'RUB' }, KZT: { locale: 'kk-KZ', code: 'KZT' },
-    GBP: { locale: 'en-GB', code: 'GBP' }, TRY: { locale: 'tr-TR', code: 'TRY' },
-    KRW: { locale: 'ko-KR', code: 'KRW' }
+    USD: { locale: 'en-US', code: 'USD' }, EUR: { locale: 'de-DE', code: 'EUR' }, GBP: { locale: 'en-GB', code: 'GBP' },
+    JPY: { locale: 'ja-JP', code: 'JPY' }, CNY: { locale: 'zh-CN', code: 'CNY' }, AUD: { locale: 'en-AU', code: 'AUD' },
+    CAD: { locale: 'en-CA', code: 'CAD' }, CHF: { locale: 'de-CH', code: 'CHF' }, INR: { locale: 'en-IN', code: 'INR' },
+    BRL: { locale: 'pt-BR', code: 'BRL' }, UZS: { locale: 'en-US', suffix: " so'm" }, KRW: { locale: 'ko-KR', code: 'KRW' },
+    SGD: { locale: 'en-SG', code: 'SGD' }, HKD: { locale: 'zh-HK', code: 'HKD' }, TWD: { locale: 'zh-TW', code: 'TWD' },
+    THB: { locale: 'th-TH', code: 'THB' }, MYR: { locale: 'ms-MY', code: 'MYR' }, IDR: { locale: 'id-ID', code: 'IDR' },
+    PHP: { locale: 'en-PH', code: 'PHP' }, VND: { locale: 'vi-VN', code: 'VND' }, AED: { locale: 'ar-AE', code: 'AED' },
+    SAR: { locale: 'ar-SA', code: 'SAR' }, ILS: { locale: 'he-IL', code: 'ILS' }, TRY: { locale: 'tr-TR', code: 'TRY' },
+    EGP: { locale: 'ar-EG', code: 'EGP' }, IRR: { locale: 'fa-IR', code: 'IRR' }, RUB: { locale: 'ru-RU', code: 'RUB' },
+    PLN: { locale: 'pl-PL', code: 'PLN' }, SEK: { locale: 'sv-SE', code: 'SEK' }, NOK: { locale: 'nb-NO', code: 'NOK' },
+    DKK: { locale: 'da-DK', code: 'DKK' }, CZK: { locale: 'cs-CZ', code: 'CZK' }, HUF: { locale: 'hu-HU', code: 'HUF' },
+    RON: { locale: 'ro-RO', code: 'RON' }, BGN: { locale: 'bg-BG', code: 'BGN' }, ZAR: { locale: 'en-ZA', code: 'ZAR' },
+    NGN: { locale: 'en-NG', code: 'NGN' }, KES: { locale: 'en-KE', code: 'KES' }, ETB: { locale: 'am-ET', code: 'ETB' },
+    GHS: { locale: 'en-GH', code: 'GHS' }, MXN: { locale: 'es-MX', code: 'MXN' }, ARS: { locale: 'es-AR', code: 'ARS' },
+    CLP: { locale: 'es-CL', code: 'CLP' }, COP: { locale: 'es-CO', code: 'COP' }, PEN: { locale: 'es-PE', code: 'PEN' },
+    NZD: { locale: 'en-NZ', code: 'NZD' }
   };
   var fmtCache = {};
   // Like the app's CurrencyFormatter.formatFull: "1,250,000 so'm" for UZS, locale currency style otherwise.
@@ -292,32 +357,37 @@
     return fmtCache[key].format(amount || 0) + (spec.suffix || '');
   };
 
-  // Compact amount for charts, legends and chips: "5M so'm", "5.2M so'm", "875K so'm", "1.3B so'm".
-  // One decimal at most, never a trailing ".0". Below 1,000 the full amount. opts.unit === false drops
-  // the unit (chart axes only). Other currencies: Intl compact currency ("$5.2K").
+  // CurrencyFormatter.formatChartCompact: "15.5M so'm", "146K so'm", "€5.2M", "CHF 5.2K". One decimal under
+  // 100 in its unit, whole numbers from 100 up, never a trailing ".0"; what rounds up to 1000 moves to the
+  // next unit. opts.unit === false drops the currency (chart axes only).
   Store.fmtCompact = function (amount, opts) {
     opts = opts || {};
     var code = opts.currency || Store.state.settings.currency || 'UZS';
     var n = Number(amount) || 0, a = Math.abs(n), sign = n < 0 ? '-' : '';
+    var units = [[1e9, 'B'], [1e6, 'M'], [1e3, 'K'], [1, '']];
+    function rounded(k) { var raw = a / units[k][0], f = raw < 100 ? 10 : 1; return Math.round(raw * f) / f; }
+    var i = 0;
+    while (i < 3 && a < units[i][0]) i++;
+    var v = rounded(i);
+    if (v >= 1000 && i > 0) v = rounded(--i);
+    var txt = String(v) + units[i][1];
+    if (opts.unit === false) return sign + txt;
     var spec = CURRENCY[code] || { locale: 'en-US', code: code };
-    if (!spec.suffix) {
-      try {
-        return new Intl.NumberFormat(spec.locale, opts.unit === false
-          ? { notation: 'compact', maximumFractionDigits: 1 }
-          : { style: 'currency', currency: spec.code, notation: 'compact', maximumFractionDigits: 1 }).format(n);
-      } catch (e) { /* fall through */ }
-    }
-    if (a < 1000) return opts.unit === false ? sign + Math.round(a) : Store.fmt(n, code);
-    var steps = [[1e9, 'B'], [1e6, 'M'], [1e3, 'K']], v = 0, u = '';
-    for (var i = 0; i < steps.length; i++) {
-      if (a >= steps[i][0]) { v = Math.round(a / steps[i][0] * 10) / 10; u = steps[i][1];
-        // 999,950 rounds to 1000K: move up a unit
-        if (v >= 1000 && i > 0) { v = Math.round(a / steps[i - 1][0] * 10) / 10; u = steps[i - 1][1]; }
-        break; }
-    }
-    var txt = sign + String(v).replace(/\.0$/, '') + u;
-    return opts.unit === false ? txt : txt + (spec.suffix || '');
+    if (spec.suffix) return sign + txt + spec.suffix;
+    var sym = symbolOf(code, spec);
+    return sign + sym + (sym === code ? ' ' : '') + txt;
   };
+  var symCache = {};
+  function symbolOf(code, spec) {
+    if (!symCache[code]) {
+      symCache[code] = code;
+      try {
+        new Intl.NumberFormat(spec.locale, { style: 'currency', currency: spec.code }).formatToParts(1)
+          .forEach(function (x) { if (x.type === 'currency') symCache[code] = x.value; });
+      } catch (e) { /* unknown code: written as it is */ }
+    }
+    return symCache[code];
+  }
   // Percent with no decimals and an explicit sign: Store.pct(27.4) -> "+27%", Store.pct(-3) -> "-3%".
   // Takes a percent number (27.4), not a ratio (.274). opts.sign === false drops the "+".
   Store.pct = function (n, opts) {

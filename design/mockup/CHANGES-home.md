@@ -73,3 +73,19 @@
 
 ## Round 4 (owner decisions, plan-mockup-port.md)
 - Add Expense pill while voice runs - shared disabled capsule (fill, hairline, dim label), same as Expenses, instead of 35% fade (decision 8) - IMPROVEMENT (port to Swift)
+
+## Sync with app 2.0.4 (2026-12-22)
+Every home screen was compared with the SwiftUI code (and the Dashboard with an iPhone screenshot). The app is the source; the lines below replace older entries that say otherwise.
+- Dashboard - month over month is a plain line under the meter, not a chip; one 20 pt margin for text and groups; the trio, meter legend, pace, week, spotlight and 6-month street use the app's sizes, strings, order and timing; the 6-month street lights up again on each visit
+- Dashboard - amounts step down like DisplayAmount (1 / .86 / .72, then short form), the unit keeps its size and stays secondary; data rows are 15 pt
+- Dashboard - no dark fade over the content behind the Add pill and the tab bar (none on the phone); the mic is gray glass
+- Dashboard - voice: the mic button is the only recording control (stop, spinner); a short pill for "nothing heard", a card only for errors
+- Text - single lines take their natural height (17/20.3, 15/18, 13/15.7, 12/14.3), letter spacing 0: both measured on the phone
+- Budget goals - info and More share one capsule, More opens a menu (Suggest from history, Reset category budgets); overview, rows, goals and empty states follow the app; bars no longer grow in
+- Category budget - Limit is its own card again with Edit / Set limit and an inline editor (was the Limit cell of the hero)
+- Add spending goal - opens at half height, "Add goal" is a button in the page, only Cancel in the bar; category is a menu; "Goal completed" alert added
+- Monthly income - the keypad block is centered in the sheet, keys 58 pt, delete is the x icon
+- How it works - app sizes, icons and hairlines; the text says "last 2 months" like the app
+- Goals count from the day they were made through the deadline day
+- Analytics, Insights, Achievements, Spending Goals card, info popup - follow their Swift files again (system and category colors, old cards, Title Case); nothing in the app opens them now
+- Earlier ideas the app did not take, removed here: neutral one-color Analytics, Achievements and Insights; Edit inside the Limit cell; "Add" in the goal sheet's nav bar; bottom-aligned income keypad; "last 3 months" in the info text; grow-in bar animations; status chips from the shared .pill

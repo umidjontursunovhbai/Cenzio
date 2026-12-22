@@ -14,6 +14,8 @@
   --font-body: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
   --spring: cubic-bezier(.32, .72, 0, 1);
   --ease-out: cubic-bezier(.2, .8, .2, 1);
+  /* SwiftUI .snappy(duration: 0.3): a spring (response .3, damping .85) over the 450 ms it needs to settle */
+  --snappy: linear(0, 0.062, 0.198, 0.356, 0.509, 0.642, 0.75, 0.833, 0.895, 0.938, 0.967, 0.985, 0.996, 1.003, 1.005, 1.006, 1.006, 1.005, 1.004, 1.003, 1.002, 1.002, 1.001, 1.001, 1);
   --nav-dur: 480ms;
   --press-dur: 200ms;
 
@@ -27,13 +29,14 @@
   --d-heading: 600 21px/1.1  var(--font-display);  /* content section heading, color --fg */
   --d-label:   600 17px/1.1  var(--font-display);  /* form / settings group label, color --fg-2 */
 
-  /* Text: SF. Sizes 17 / 15 / 13 / 11 only, weights 400 / 500 / 600 only. */
-  --t-body:    400 17px/1.29 var(--font-body);   /* row title, values, body */
-  --t-body-md: 500 17px/1.29 var(--font-body);   /* data row title (expense, recurring, deleted) */
-  --t-body-sb: 600 17px/1.29 var(--font-body);   /* row amount, primary button, nav Done/Save */
-  --t-sub:     400 15px/1.35 var(--font-body);   /* card lead text, popup text, empty-state text */
+  /* Text: SF. Sizes 17 / 15 / 13 / 11 only, weights 400 / 500 / 600 only.
+     Heights are one line on the phone; text that wraps sets 22 / 20 / 18 between lines. */
+  --t-body:    400 17px/20.33px var(--font-body);   /* row title, values, body */
+  --t-body-md: 500 17px/20.33px var(--font-body);   /* data row title (expense, recurring, deleted) */
+  --t-body-sb: 600 17px/20.33px var(--font-body);   /* row amount, primary button, nav Done/Save */
+  --t-sub:     400 15px/18px var(--font-body);   /* card lead text, popup text, empty-state text */
   --t-sub-sb:  600 15px/1.2  var(--font-body);   /* compact button, selected chip, summary line */
-  --t-foot:    400 13px/1.38 var(--font-body);   /* row subtitle, footer, legend, caption */
+  --t-foot:    400 13px/15.67px var(--font-body); /* row subtitle, footer, legend, caption */
   --t-foot-sb: 600 13px/1.2  var(--font-body);   /* status pill, segmented selected, delta chip */
   --t-micro:   500 11px/1.2  var(--font-body);   /* chart axis and chart key only */
 
@@ -53,7 +56,8 @@
   --sep-inset-icon: 60px;
 
   /* Radii */
-  --r-group: 22px;         /* every grouped list and card */
+  --r-group: 22px;         /* cards */
+  --r-list: 26px;          /* system inset grouped lists */
   --r-inner: 12px;         /* anything nested in a card: cells, tooltips, keypad keys, option tiles */
   --r-chip: 9px;           /* the row icon tile */
   --r-pill: 999px;         /* buttons, chips, pills, round icon buttons */
@@ -67,7 +71,7 @@
 
   /* Controls */
   --btn-h: 52px;           /* primary / secondary capsule, --t-body-sb */
-  --btn-h-compact: 44px;   /* Add Expense, Add goal, Edit: capsule, --t-sub-sb, padding 0 18px */
+  --btn-h-compact: 44px;   /* Add Expense, Add goal, Edit: capsule, --t-sub-sb, padding 0 20px */
   --chip-h: 34px;          /* filter chips */
   --nav-btn: 44px;         /* round glass icon button */
 
@@ -83,10 +87,10 @@
 }
 .phone {
   /* Bottom space a tab root needs so its last row clears the floating tab bar:
-     bar top (24 + 56 = 80 from the screen edge) plus 16 of breathing room.
+     the bar top, 24 + 56 = 80 from the screen edge (CompactTabBar.clearance 46 + the 34 safe area).
      core.js already pads every tab-stack scroller with it; use .tabbar-inset only
      for your own full-height scroll areas (screens with chrome:false). */
-  --tabbar-inset: 96px;
+  --tabbar-inset: 80px;
   --sheet-radius: 34px;
 }
 .tabbar-inset { padding-bottom: var(--tabbar-inset); }
@@ -98,15 +102,15 @@
   --bg-grouped: #05070D;
   --card: rgba(255, 255, 255, .07);
   --card-2: rgba(255, 255, 255, .12);
-  --fg: #EEF1F6;
+  --fg: #FFFFFF;           /* .primary; #EEF1F6 (NightTheme.fg) is the accent and the figures only */
   --fg-2: #C9D3E0;
-  --fg-3: rgba(201, 211, 224, .45);
+  --fg-3: rgba(235, 235, 245, .3); /* tertiaryLabel */
   --separator: rgba(238, 241, 246, .14);
   --accent: #EEF1F6;
   --accent-fg: #05070D;
-  --red: #FF453A;
+  --red: #FF4245;          /* iOS 26 system palette */
   --green: #30D158;
-  --orange: #FF9F0A;
+  --orange: #FF9230;
   --window: #FFC878;
   --taxi: #F2C230;
   --fill: rgba(118, 118, 128, .24);
@@ -120,10 +124,11 @@
   --nav-line: rgba(238, 241, 246, .12);
   --sheet-bg: #121620;
   --elevated: #1C1E24;
-  --tab-glass: rgba(33, 34, 38, .62);
+  --tab-glass: rgba(62, 62, 65, .76);
+  --bar-glass: rgba(255, 255, 255, .125);
+  --glass-rim: inset 0 .5px 0 rgba(255, 255, 255, .32), inset 0 -.5px 0 rgba(255, 255, 255, .32), inset 0 0 2px rgba(255, 255, 255, .24);
   --tab-sel: #2C2C2E;
   --tab-stroke: rgba(255, 255, 255, .08);
-  --tab-highlight: rgba(255, 255, 255, .06);
   --dim: rgba(0, 0, 0, .48);
   --alert-bg: rgba(36, 38, 44, .86);
   --alert-line: rgba(255, 255, 255, .12);
@@ -133,8 +138,12 @@
   --swipe-alt: var(--elevated);
   /* status TEXT colors (pills, "On track", "Over"): system values in dark */
   --status-green: #30D158;
-  --status-orange: #FF9F0A;
-  --status-red: #FF453A;
+  --status-orange: #FF9230;
+  --status-red: #FF4245;
+  /* category colours, by the name the app stores (UserCategory.colorName) */
+  --systemRed: #FF4245; --systemOrange: #FF9230; --systemYellow: #FFD600; --systemGreen: #30D158;
+  --systemMint: #00DAC3; --systemTeal: #00D2E0; --systemCyan: #3CD3FE; --systemBlue: #0091FF;
+  --systemIndigo: #6D7CFF; --systemPurple: #DB34F2; --systemPink: #FF375F; --systemBrown: #B78A66; --systemGray: #8E8E93;
 }
 
 .phone[data-theme="light"] {
@@ -145,17 +154,17 @@
   --card-2: #F2F2F7;
   --fg: #000000;
   --fg-2: rgba(60, 60, 67, .8); /* AA on white and on #E6E7EE */
-  --fg-3: rgba(60, 60, 67, .32);
-  --separator: rgba(60, 60, 67, .2);
+  --fg-3: rgba(60, 60, 67, .3);
+  --separator: rgba(0, 0, 0, .09); /* system separator as it shows on the phone: #E8E8E8 on white */
   --accent: #05070D;
   --accent-fg: #FFFFFF;
-  --red: #FF3B30;
+  --red: #FF383C;
   --green: #34C759;
-  --orange: #FF9500;
+  --orange: #FF8D28;
   --window: #FFC878;
   --taxi: #F2C230;
   --fill: rgba(118, 118, 128, .12);
-  --glass-line: rgba(5, 7, 13, .09);
+  --glass-line: rgba(0, 0, 0, .09);
   --icon-fill: rgba(0, 0, 0, .05);
   --choice: #DFE1EA;
   --track: rgba(0, 0, 0, .07);
@@ -165,9 +174,10 @@
   --sheet-bg: #E6E7EE;
   --elevated: #FFFFFF;
   --tab-glass: rgba(255, 255, 255, .62);
-  --tab-sel: #DCDDE5;
+  --bar-glass: var(--card);
+  --glass-rim: inset 0 0 0 .8px rgba(255, 255, 255, .82);
+  --tab-sel: #E5E5EA;
   --tab-stroke: rgba(0, 0, 0, .055);
-  --tab-highlight: rgba(255, 255, 255, .82);
   --dim: rgba(0, 0, 0, .3);
   --alert-bg: rgba(242, 242, 247, .86);
   --alert-line: rgba(60, 60, 67, .22);
@@ -179,6 +189,10 @@
   --status-green: #248A3D;
   --status-orange: #C93400;
   --status-red: #D70015;
+  /* yellow and mint take the high-contrast shade by day, like the app */
+  --systemRed: #FF383C; --systemOrange: #FF8D28; --systemYellow: #A16A00; --systemGreen: #34C759;
+  --systemMint: #008575; --systemTeal: #00C3D0; --systemCyan: #00C0E8; --systemBlue: #0088FF;
+  --systemIndigo: #6155F5; --systemPurple: #CB30E0; --systemPink: #FF2D55; --systemBrown: #AC7F5E; --systemGray: #8E8E93;
 }
 
 .phone {
@@ -187,7 +201,7 @@
   -webkit-font-smoothing: antialiased;
   font-size: 17px;
   line-height: 1.29;
-  letter-spacing: -.41px;
+  letter-spacing: 0; /* the SF font tracks itself */
 }
 .phone *, .phone *::before, .phone *::after { box-sizing: border-box; }
 .phone button { font: inherit; color: inherit; letter-spacing: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
@@ -201,11 +215,11 @@
 .phone :focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 
 /* ---------- Typography (tokens: --d-*, --t-*) ---------- */
-.large-title { font: var(--d-title); letter-spacing: .2px; margin: 0; color: var(--fg); }
+.large-title { font: var(--d-title); letter-spacing: 0; margin: 0; color: var(--fg); }
 /* content section heading: 21/600 Big Shoulders, --fg, at --text-x */
-.heading { font: var(--d-heading); letter-spacing: .1px; color: var(--fg); margin: 0; padding: var(--gap-section) var(--text-x) var(--gap-heading); }
+.heading { font: var(--d-heading); letter-spacing: 0; color: var(--fg); margin: 0; padding: var(--gap-section) var(--text-x) var(--gap-heading); }
 /* form / settings group label: 17/600 Big Shoulders, --fg-2 (sentence case, never uppercase) */
-.section-header { font: var(--d-label); letter-spacing: .1px; color: var(--fg-2); margin: 0; padding: var(--gap-group) var(--text-x) var(--gap-heading); }
+.section-header { font: var(--d-label); letter-spacing: 0; color: var(--fg-2); margin: 0; padding: var(--gap-group) var(--text-x) var(--gap-heading); }
 .list-section:first-child > .section-header { padding-top: 4px; }
 .amount-xl { font: var(--d-hero); letter-spacing: 0; font-variant-numeric: tabular-nums; }
 .amount { font: var(--d-amount); letter-spacing: 0; font-variant-numeric: tabular-nums; }
@@ -214,17 +228,17 @@
 .unit { font-weight: 600; color: var(--fg-2); font-size: .68em; margin-left: .12em; }
 .amount-xl .unit { font-size: .37em; }
 .tabular { font-variant-numeric: tabular-nums; }
-.caption { font: var(--t-foot); letter-spacing: -.08px; color: var(--fg-2); }
+.caption { font: var(--t-foot); color: var(--fg-2); }
 
 /* ---------- Inset grouped list ---------- */
 .inset-list { margin: 0 var(--page-x); }
 .inset-list .group {
   background: var(--card);
   border: 1px solid var(--glass-line);
-  border-radius: var(--r-group);
+  border-radius: var(--r-list);
   overflow: hidden;
 }
-.inset-list .footer { font: var(--t-foot); letter-spacing: -.08px; color: var(--fg-2); padding: 7px var(--row-pad-x) 0; }
+.inset-list .footer { font: var(--t-foot); line-height: 18px; color: var(--fg-2); padding: 7px var(--row-pad-x) 0; }
 .inset-list + .inset-list, .inset-list .group + .section-header { margin-top: 0; }
 .inset-list .row {
   position: relative;
@@ -288,7 +302,7 @@
 .btn-primary, .btn-secondary { width: 100%; min-height: var(--btn-h); font: var(--t-body-sb); }
 .btn-primary { background: var(--accent) !important; color: var(--accent-fg) !important; }
 .btn-primary:active { opacity: .8; }
-.btn-primary:disabled { background: var(--fill) !important; color: var(--fg-3) !important; opacity: 1; cursor: default; }
+.btn-primary:disabled { background: var(--icon-fill) !important; color: var(--fg-2) !important; box-shadow: inset 0 0 0 1px var(--separator); opacity: 1; cursor: default; }
 .btn-secondary {
   background: var(--fill) !important;
   color: var(--fg) !important;
@@ -298,11 +312,11 @@
 /* compact capsule: Add Expense, Add goal, Edit */
 .btn-compact {
   display: inline-flex;
-  height: var(--btn-h-compact); padding: 0 18px;
+  height: var(--btn-h-compact); padding: 0 20px;
   font: var(--t-sub-sb);
   background: var(--accent) !important; color: var(--accent-fg) !important;
 }
-.btn-compact.quiet { background: var(--card) !important; color: var(--fg) !important; border: 1px solid var(--glass-line) !important; }
+.btn-compact.quiet { background: var(--icon-fill) !important; color: var(--fg) !important; border: 1px solid var(--separator) !important; }
 .btn-compact:active { opacity: .8; }
 /* round glass icon button for nav bars and toolbars (44 px, 22 px glyph); .filled = the one primary action */
 .btn-icon {
@@ -424,12 +438,12 @@
   color: var(--fg-2);
 }
 .empty-state .title { font: var(--d-amount); color: var(--fg); }
-.empty-state .text { font: var(--t-sub); max-width: 290px; }
+.empty-state .text { font: var(--t-sub); line-height: 20px; max-width: 290px; }
 .empty-state .btn-compact { margin-top: 12px; }
 /* inside a card: smaller voice */
 .card .empty-state { padding: 20px 8px; }
 .card .empty-state .title { font: var(--t-body-sb); }
-.card .empty-state .text { font: var(--t-foot); }
+.card .empty-state .text { font: var(--t-foot); line-height: 18px; }
 .pressable { transition: transform var(--press-dur) var(--spring), opacity var(--press-dur); cursor: pointer; }
 .pressable:active, .pressable.pressed { transform: scale(.97); opacity: .7; }
 
@@ -554,7 +568,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  padding: 0 8px;
+  padding: 0 16px;
 }
 .nav-left, .nav-right { display: flex; align-items: center; gap: 4px; pointer-events: auto; min-width: 0; }
 .nav-right { justify-content: flex-end; }
@@ -574,45 +588,49 @@
   white-space: nowrap;
   transition: opacity 150ms;
 }
-.nav-back { padding-left: 0; gap: 6px; margin-left: -1px; }
-.nav-back svg { margin-left: 2px; }
-.nav-back span { overflow: hidden; text-overflow: ellipsis; max-width: 200px; } /* core fitNav shortens it */
+/* iOS 26 back button: a glass circle with the chevron, no title */
+.nav-back { width: 44px; padding: 0; justify-content: center; border-radius: var(--r-pill); }
+.nav-back svg { margin-left: -2px; }
+.phone :is(.nav-back, :is(.nav-left, .nav-right) .btn-icon:not(.filled)) {
+  background: var(--bar-glass) !important; border: 0 !important; box-shadow: var(--glass-rim);
+  -webkit-backdrop-filter: blur(12px) saturate(180%); backdrop-filter: blur(12px) saturate(180%);
+}
+.phone[data-theme="light"] :is(.nav-back, :is(.nav-left, .nav-right) .btn-icon:not(.filled)) { box-shadow: 0 1px 3px rgba(0, 0, 0, .08), inset 0 1px 0 rgba(255, 255, 255, .9); }
 .nav-btn.bold { font-weight: 600; }
 .nav-btn.icon-only { width: 44px; justify-content: center; padding: 0; }
 .nav-back:active, .nav-btn:active { opacity: .35; transition: none; }
 .nav-btn:disabled { opacity: .3; }
 
 /* iOS 26 toolbar text buttons (Cancel / Done / Save / Reset ...): Liquid Glass capsule.
-   44 pt hit area, 36 pt visible capsule drawn by ::before, 14 pt side padding, 17 pt label.
-   Same glass as .btn-icon. Disabled = same capsule, label in tertiary. Adjacent text items
+   44 pt capsule drawn by ::before, 16.5 pt side padding, 17 pt label in the accent colour. Disabled = same capsule, label in tertiary. Adjacent text items
    on one side share one capsule. Covers every screen's text nav button class. */
 .phone :is(.nav-left, .nav-right) :is(.nav-btn:not(.icon-only), .xp-textbtn, .ss-navbtn:not(.ss-close), .hm-navbtn) {
   all: unset;
   box-sizing: border-box;
   position: relative; isolation: isolate;
   display: inline-block; flex: 0 1 auto; min-width: 0; max-width: 100%;
-  height: 44px; line-height: 44px; padding: 0 14px; margin: 0;
-  font-size: 17px; letter-spacing: -.43px; text-align: center; color: var(--fg);
+  height: 44px; line-height: 44px; padding: 0 16.5px; margin: 0;
+  font-size: 17px; text-align: center; color: var(--accent);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   cursor: pointer; -webkit-tap-highlight-color: transparent;
 }
 .phone :is(.nav-left, .nav-right) :is(.nav-btn:not(.icon-only), .xp-textbtn, .ss-navbtn:not(.ss-close), .hm-navbtn) > span { overflow: hidden; text-overflow: ellipsis; }
 .phone :is(.nav-left, .nav-right) :is(.nav-btn:not(.icon-only), .xp-textbtn, .ss-navbtn:not(.ss-close), .hm-navbtn) > svg { vertical-align: middle; }
 .phone :is(.nav-left, .nav-right) :is(.nav-btn:not(.icon-only), .xp-textbtn, .ss-navbtn:not(.ss-close), .hm-navbtn)::before {
-  content: ''; position: absolute; inset: 4px 0; z-index: -1;
+  content: ''; position: absolute; inset: 0; z-index: -1;
   border-radius: var(--r-pill);
-  background: var(--card);
-  border: 1px solid var(--glass-line);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12);
+  background: var(--bar-glass);
+  border: 0;
+  box-shadow: var(--glass-rim);
   -webkit-backdrop-filter: blur(12px) saturate(180%);
   backdrop-filter: blur(12px) saturate(180%);
   transition: transform 220ms cubic-bezier(.32, .72, 0, 1), background-color 220ms;
 }
 .phone[data-theme="light"] :is(.nav-left, .nav-right) :is(.nav-btn:not(.icon-only), .xp-textbtn, .ss-navbtn:not(.ss-close), .hm-navbtn)::before {
-  border-color: transparent; box-shadow: 0 1px 3px rgba(0, 0, 0, .08), inset 0 1px 0 rgba(255, 255, 255, .9);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .08), inset 0 1px 0 rgba(255, 255, 255, .9);
 }
-/* weights: Cancel / Reset regular, confirm semibold (existing per-screen modifiers) */
-.phone :is(.nav-left, .nav-right) :is(.nav-btn, .xp-textbtn.medium, .ss-navbtn, .hm-navbtn) { font-weight: 400; }
+/* weights: Cancel / Reset medium, confirm semibold (existing per-screen modifiers) */
+.phone :is(.nav-left, .nav-right) :is(.nav-btn, .xp-textbtn.medium, .ss-navbtn, .hm-navbtn) { font-weight: 500; }
 .phone :is(.nav-left, .nav-right) :is(.nav-btn.bold, .xp-textbtn:not(.medium), .ss-navbtn.ss-bold, .hm-navbtn.bold) { font-weight: 600; }
 /* press: glass scales to .96 with a quick highlight */
 .phone :is(.nav-left, .nav-right) :is(.nav-btn:not(.icon-only), .xp-textbtn, .ss-navbtn:not(.ss-close), .hm-navbtn):active:not(:disabled):not([disabled])::before {
@@ -632,9 +650,9 @@
 /* list extras */
 .list-stack { padding-bottom: 8px; }
 .list-section { margin: 0; }
-.row-title.two-line { white-space: normal; }
+.row-title.two-line { white-space: normal; line-height: 22px; }
 .row-t1 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.row-sub { font: var(--t-foot); color: var(--fg-2); margin-top: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; letter-spacing: -.08px; }
+.row-sub { font: var(--t-foot); color: var(--fg-2); margin-top: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* swipe on a row: the row makes room, round buttons grow in at its end */
 .swipe-wrap { position: relative; overflow: hidden; }
@@ -667,7 +685,7 @@
   background: var(--tab-glass);
   -webkit-backdrop-filter: blur(24px) saturate(180%);
   backdrop-filter: blur(24px) saturate(180%);
-  box-shadow: inset 0 0 0 .8px var(--tab-highlight), 0 0 0 1px var(--tab-stroke), 0 6px 12px rgba(0, 0, 0, .08), 0 1px 2px rgba(0, 0, 0, .04);
+  box-shadow: var(--glass-rim), 0 0 0 1px var(--tab-stroke), 0 6px 12px rgba(0, 0, 0, .08), 0 1px 2px rgba(0, 0, 0, .04);
   z-index: 30;
 }
 .tab-btn {
@@ -685,7 +703,7 @@
   width: 76px; height: 44px;
   border-radius: 999px;
   background: var(--tab-sel);
-  transition: transform 260ms cubic-bezier(.3, 1.15, .5, 1);
+  transition: transform 450ms var(--snappy); /* .snappy(duration: 0.3) */
   pointer-events: none;
 }
 .tab-thumb.no-anim { transition: none; }
@@ -800,7 +818,7 @@
 .alert-layer.out .alert-box { opacity: 0; transform: scale(1); transition: opacity 200ms ease; }
 .alert-text { padding: 19px 16px 18px; text-align: center; }
 .alert-title { font-size: 17px; font-weight: 600; line-height: 1.3; }
-.alert-msg { font-size: 13px; line-height: 1.38; margin-top: 3px; letter-spacing: -.08px; }
+.alert-msg { font-size: 13px; line-height: 1.38; margin-top: 3px; }
 .alert-input { width: 100%; margin-top: 14px; height: 28px; border-radius: 7px; border: .5px solid var(--alert-line); background: var(--elevated); padding: 0 7px; font-size: 13px; outline: 0; }
 .alert-actions { display: flex; flex-direction: column; border-top: .5px solid var(--alert-line); }
 .alert-actions.two { flex-direction: row; }
@@ -815,7 +833,7 @@
 
 /* action sheet */
 .asheet-layer { position: absolute; inset: 0; z-index: 300; }
-.asheet-backdrop { position: absolute; inset: 0; background: rgba(0, 0, 0, .3); opacity: 0; transition: opacity 300ms ease; }
+.asheet-backdrop { position: absolute; inset: 0; background: rgba(0, 0, 0, .3); opacity: 0; transition: opacity 380ms var(--spring); }
 .asheet-layer.in .asheet-backdrop { opacity: 1; }
 .asheet {
   position: absolute; left: 8px; right: 8px; bottom: 30px;
@@ -826,7 +844,7 @@
 .asheet-layer.in .asheet { transform: translateY(0); }
 /* exits are quicker than entrances */
 .asheet-layer:not(.in) .asheet { transition: transform 260ms cubic-bezier(.4, 0, .6, 1); }
-.asheet-layer:not(.in) .asheet-backdrop { transition-duration: 200ms; }
+.asheet-layer:not(.in) .asheet-backdrop { transition: opacity 260ms cubic-bezier(.4, 0, .6, 1); }
 .asheet-group {
   border-radius: 14px;
   overflow: hidden;
@@ -842,7 +860,7 @@
 .asheet-btn + .asheet-btn { border-top: .5px solid var(--alert-line) !important; }
 .asheet-btn.cancel { font-weight: 600; }
 .asheet-btn.destructive { color: var(--red) !important; }
-.asheet-btn:active { background: var(--press) !important; }
+.asheet-btn:active { background: var(--icon-fill) !important; }
 
 /* toast */
 .toast {
