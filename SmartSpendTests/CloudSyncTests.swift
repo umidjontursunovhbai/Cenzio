@@ -325,9 +325,11 @@ struct CloudSyncTests {
         var b = FakeDevice(name: "B")
         a.sync(cloud); b.sync(cloud)
 
-        a.clock += 10; a.data.expenses[0].amount = 11       // A edits X
-        b.clock += 20; b.data.expenses[1].amount = 22       // B edits Y
-        b.data.expenses[0].title = "X from B"               // and X, later than A
+        // Fetched records arrive in any order.
+        func index(_ device: FakeDevice, _ expense: Expense) -> Int { device.data.expenses.firstIndex { $0.id == expense.id }! }
+        a.clock += 10; a.data.expenses[index(a, x)].amount = 11       // A edits X
+        b.clock += 20; b.data.expenses[index(b, y)].amount = 22       // B edits Y
+        b.data.expenses[index(b, x)].title = "X from B"               // and X, later than A
         a.sync(cloud); b.sync(cloud); a.sync(cloud)
 
         for device in [a, b] {
