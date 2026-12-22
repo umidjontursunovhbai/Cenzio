@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cenzio widgets</title>
+<meta name="claude:search" content="Mockup of the Cenzio expense tracker widgets for the iPhone Home Screen and Lock Screen, in dark and light mode. Each widget is drawn as a building where every window is a day of the month and the open part of the window shows how much was spent.">
+<link rel="icon" href="data:,">
+<style>
+@font-face { font-family: "Big Shoulders Display"; src: url("fonts/BigShouldersDisplay.ttf") format("truetype"); font-weight: 100 900; font-display: block; }
+* { box-sizing: border-box; margin: 0; }
+body { background: #D9DDE5; color: #05070D; font: 400 17px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif; padding: 48px 32px 80px; -webkit-font-smoothing: antialiased; }
+main { width: 924px; max-width: 100%; margin: 0 auto; }
+h1, h2 { font-family: "Big Shoulders Display", system-ui, sans-serif; line-height: 1.05; }
+h1 { font-weight: 800; font-size: 46px; }
+h2 { font-weight: 600; font-size: 28px; margin: 64px 0 20px; }
+.lead { max-width: 60ch; margin-top: 12px; }
+.pair { display: flex; flex-wrap: wrap; gap: 64px; }
+figcaption { font-size: 15px; margin-top: 12px; color: #3A4252; }
+
+/* one palette per time of day; the building itself never changes */
+.night { --wall: #0B101B; --glass: #1D273A; --sill: #3D4B69; --next: #2C384F; --bar: 1.5px; --light: #FFC878; --fg: #EEF1F6; --fg-2: #C9D3E0; --btn: #EEF1F6; --btn-fg: #05070D; --bad: #FF7A75; --paper: #333D52; --on-paper: #EEF1F6; }
+.day   { --wall: #FFFFFF; --glass: #D5DEEA; --sill: #97A6BB; --next: #C3CDDA; --bar: 1.5px; --light: #05070D; --fg: #05070D; --fg-2: #4A5160; --btn: #05070D; --btn-fg: #FFFFFF; --bad: #C4000F; --paper: #A9B8CB; --on-paper: #05070D; }
+
+.phone { width: 430px; height: 932px; border-radius: 56px; background: var(--paper); color: var(--on-paper); padding: 74px 33px 0; position: relative; overflow: hidden; }
+.bar { position: absolute; top: 20px; left: 48px; right: 40px; display: flex; justify-content: space-between; align-items: center; font: 600 17px/1 -apple-system, system-ui, sans-serif; }
+.batt { width: 25px; height: 12px; border: 1.5px solid currentColor; border-radius: 4px; padding: 1.5px; }
+.batt i { display: block; height: 100%; width: 80%; background: currentColor; border-radius: 1.5px; }
+.home { display: grid; grid-template-columns: 170px 170px; gap: 4px 24px; }
+.slot { display: grid; justify-items: center; }
+.slot.wide { grid-column: 1 / -1; }
+.name { font-size: 12px; line-height: 24px; }
+.apps { display: grid; grid-template-columns: 64px 64px; justify-content: space-between; align-content: space-between; height: 170px; padding: 0 9px; }
+.apps i { width: 64px; height: 64px; border-radius: 15px; background: currentColor; opacity: .13; }
+
+/* widget */
+.w { background: var(--wall); color: var(--fg); border-radius: 24px; padding: 16px; display: grid; text-align: left; font-size: 13px; line-height: 16px; }
+.s { width: 170px; height: 170px; grid-template-rows: auto 1fr; gap: 9px; }
+.m { width: 364px; height: 170px; grid-template-columns: 1fr 150px; gap: 18px; }
+.l { width: 364px; height: 382px; grid-template-rows: auto 1fr auto; gap: 14px; }
+.k { color: var(--fg-2); font-weight: 500; white-space: nowrap; }
+.k.bad { color: var(--bad); }
+.n { font-family: "Big Shoulders Display", system-ui, sans-serif; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; line-height: 1.08; }
+.n small { font-size: .56em; font-weight: 600; margin-left: .18em; }
+.n36 { font-size: 36px; } .n38 { font-size: 38px; } .n22 { font-size: 22px; } .n54 { font-size: 54px; }
+.text { display: flex; flex-direction: column; justify-content: space-between; min-width: 0; }
+.row { display: flex; justify-content: space-between; align-items: flex-end; }
+.add { width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--btn); color: var(--btn-fg); display: grid; place-items: center; flex: none; }
+.add svg { width: 20px; height: 20px; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+.top { display: flex; justify-content: space-between; align-items: flex-start; }
+.today { margin-top: 4px; font-size: 15px; line-height: 20px; }
+.today b, .cats b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.cats { display: grid; gap: 3px; font-size: 15px; line-height: 20px; }
+.cats div { display: flex; justify-content: space-between; }
+
+/* the building: seven windows to a floor, one floor to a week */
+.house { display: grid; grid-template-columns: repeat(7, 1fr); grid-auto-rows: 1fr; min-height: 0; gap: var(--gy) var(--gx); }
+.s .house { --gx: 6px; --gy: 5px; } .m .house { --gx: 7px; --gy: 7px; } .l .house { --gx: 14px; --gy: 8px; --bar: 2.5px; }
+.win { position: relative; background: var(--glass); border-bottom: 1.5px solid var(--sill); overflow: hidden; }
+.win i { position: absolute; inset: auto 0 0; background: var(--light); }
+.win::after { content: ""; position: absolute; inset: 0 auto 0 calc(50% - var(--bar) / 2); width: var(--bar); background: var(--wall); }
+.win.next { background: none; border: 1px solid var(--next); }
+.win.next::after { background: var(--next); width: 1px; }
+.win.now { overflow: visible; outline: 1.5px solid var(--fg); outline-offset: 1.5px; }
+.block { display: grid; grid-template-rows: auto 1fr; gap: 6px; min-height: 0; }
+.days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 14px; font-size: 11px; line-height: 13px; font-weight: 500; color: var(--fg-2); text-align: center; }
+
+/* lock screen: iOS draws it in one colour */
+.lock { height: 420px; color: #fff; text-align: center; }
+.lock.day { --paper: #55677F; }
+.inline { font-size: 17px; font-weight: 600; line-height: 24px; }
+.clock { font: 600 104px/1 -apple-system, system-ui, sans-serif; letter-spacing: -.03em; margin: 2px 0 20px; }
+.acc { display: flex; justify-content: center; gap: 14px; --glass: rgba(255,255,255,.26); --sill: rgba(255,255,255,.5); --light: #fff; --fg: #fff; --next: rgba(255,255,255,.4); --wall: var(--paper); }
+.rect { width: 172px; height: 76px; text-align: left; display: grid; grid-template-rows: auto 1fr; gap: 8px; }
+.rect p { display: flex; justify-content: space-between; align-items: baseline; font-size: 15px; line-height: 24px; font-weight: 600; }
+.rect .house { --gx: 7px; --gy: 0px; padding: 0 3px 4px; }
+.circ { width: 76px; height: 76px; border-radius: 50%; background: rgba(0,0,0,.24); display: grid; justify-items: center; align-content: center; gap: 5px; }
+.circ .win { width: 20px; height: 25px; }
+.circ b { font-size: 15px; line-height: 16px; font-weight: 700; }
+
+.key { display: flex; flex-wrap: wrap; gap: 20px 44px; margin-top: 28px; }
+.key div { display: flex; align-items: center; gap: 12px; font-size: 15px; }
+.key .win { width: 24px; height: 30px; flex: none; }
+.keybox { padding: 20px 24px; border-radius: 16px; background: var(--wall); color: var(--fg); }
+.states { display: grid; grid-template-columns: repeat(2, 430px); gap: 32px 64px; }
+@media (max-width: 860px) { body { padding: 32px 0 64px; } main > :not(.pair):not(.states) { margin-left: 20px; margin-right: 20px; } .pair, .states { justify-content: center; } .states { grid-template-columns: 364px; } }
+@media (max-width: 429px) { .phone { zoom: .87; } .states { zoom: .95; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Every day is a window</h1>
+  <p class="lead">Each widget is one building. A floor is a week and a window is a day. The more you spent that day, the further its blind is up. At night the open window is lit; by day you see the dark room behind it. The amounts are sample data.</p>
+  <div class="key" id="key"></div>
+  <h2>Home Screen</h2>
+  <div class="pair" id="home"></div>
+  <h2>Lock Screen</h2>
+  <div class="pair" id="lock"></div>
+  <h2>Other cases</h2>
+  <div class="states" id="states"></div>
+</main>
+<script>
+// Sample data. December 2026 starts on a Tuesday; today is the 22nd.
+const INCOME = 14000000, TODAY = 22;
+const SPENT = [186000,42000,0,518000,734000,96000,265000,38000,120000,455000,0,890000,310000,74000,205000,0,148000,1240000,392000,56000,447000,84000];
+const CATS = [['Food', 2184000], ['Shopping', 1490000], ['Transport', 806000]];
+const sum = a => a.reduce((x, y) => x + y, 0);
+const num = v => String(Math.round(v)).replace(/\B(?=(\d{3})+$)/g, '\u00A0');
+const money = (v, size) => `<div class="n ${size}">${num(v)}<small>so\u2019m</small></div>`;
+const plus = '<button class="add" aria-label="Add expense"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 3v14M3 10h14"/></svg></button>';
+
+// Three blind positions: under half the daily plan, up to the plan, over it.
+const open = (v, plan) => !v ? 0 : v < plan / 2 ? 34 : v <= plan ? 64 : 100;
+const win = (pct, cls = '') => `<span class="win ${cls}">${pct ? `<i style="height:${pct}%"></i>` : ''}</span>`;
+function house({ spent = SPENT, today = TODAY, days = 31, first = 1, income = INCOME } = {}) {
+  const plan = (income || INCOME) / days;
+  let h = '<span></span>'.repeat(first);
+  for (let d = 1; d <= days; d++) h += d > today ? win(0, 'next') : win(open(spent[d - 1], plan), d === today ? 'now' : '');
+  return `<div class="house" role="img" aria-label="Spending by day this month">${h}</div>`;
+}
+function head(o) {
+  const total = sum(o.spent), left = o.income - total;
+  if (!o.income) return ['Spent this month', total, ''];
+  return left < 0 ? ['Over your income by', -left, 'bad'] : ['Left this month', left, ''];
+}
+const base = { spent: SPENT, today: TODAY, income: INCOME };
+const now = o => o.spent[o.today - 1] || 0;
+const small = o => `<div class="w s"><div><div class="k">Today</div>${money(now(o), 'n36')}</div>${house(o)}</div>`;
+function medium(o) {
+  const [k, v, c] = head(o);
+  return `<div class="w m"><div class="text"><div><div class="k ${c}">${k}</div>${money(v, 'n38')}</div><div class="row"><div><div class="k">Today</div>${money(now(o), 'n22')}</div>${plus}</div></div>${house(o)}</div>`;
+}
+function large(o) {
+  const [k, v, c] = head(o);
+  return `<div class="w l"><div class="top"><div><div class="k ${c}">${k}</div>${money(v, 'n54')}<div class="today">Today <b>${num(now(o))} so\u2019m</b></div></div>${plus}</div>
+  <div class="block"><div class="days" aria-hidden="true">${['M','T','W','T','F','S','S'].map(d => `<span>${d}</span>`).join('')}</div>${house(o)}</div>
+  <div class="cats">${CATS.map(([n, a]) => `<div><span>${n}</span><b>${num(a)}</b></div>`).join('')}</div></div>`;
+}
+const bar = '<div class="bar"><span>12:40</span><span class="batt"><i></i></span></div>';
+const slot = (w, cls = '') => `<div class="slot ${cls}">${w}<span class="name">Cenzio</span></div>`;
+const both = f => ['night', 'day'].map(f).join('');
+const cap = t => t === 'night' ? 'Dark mode' : 'Light mode';
+
+document.getElementById('home').innerHTML = both(t => `<figure><div class="phone ${t}">${bar}<div class="home">${slot(small(base))}<div class="apps"><i></i><i></i><i></i><i></i></div>${slot(medium(base), 'wide')}${slot(large(base), 'wide')}</div></div><figcaption>${cap(t)}</figcaption></figure>`);
+
+const week = SPENT.slice(20).concat(Array(5).fill(null));
+const weekHouse = `<div class="house">${week.map((v, i) => i > 1 ? win(0, 'next') : win(open(v, INCOME / 31), i === 1 ? 'now' : '')).join('')}</div>`;
+document.getElementById('lock').innerHTML = both(t => `<figure><div class="phone lock ${t}"><div class="inline">Tue 22 \u00B7 Today 84\u00A0000 so\u2019m</div><div class="clock">12:40</div><div class="acc"><div class="rect"><p><span>Today</span><span>84\u00A0000 so\u2019m</span></p>${weekHouse}</div><div class="circ">${win(open(84000, INCOME / 31))}<b>84K</b></div></div></div><figcaption>${cap(t)}: the line above the clock, this week, and today</figcaption></figure>`);
+
+const over = SPENT.map(v => v * 2.4);
+const states = [
+  ['Spending is over income', { ...base, spent: over }],
+  ['No income set', { ...base, income: 0 }],
+  ['First day, nothing spent yet', { ...base, spent: [0], today: 1 }],
+  ['A month with six weeks', { ...base, first: 5, today: 30, spent: SPENT.concat(SPENT.slice(3, 11)) }],
+];
+document.getElementById('states').innerHTML = states.map(([c, o], i) => `<figure class="${i % 2 ? 'day' : 'night'}">${medium(o)}<figcaption>${c}</figcaption></figure>`).join('');
+
+const KEY = [[0, '', 'Nothing spent'], [34, '', 'A little'], [64, '', 'Up to the daily plan'], [100, '', 'Over the daily plan'], [34, 'now', 'Today'], [0, 'next', 'Still to come']];
+document.getElementById('key').innerHTML = both(t => `<div class="keybox ${t}" style="flex-wrap:wrap;gap:16px 22px">${KEY.map(([p, c, l]) => `<div>${win(p, c)}${l}</div>`).join('')}</div>`);
+
+// The number shrinks to fit, "so'm" keeps its size (the app's DisplayAmount does the same).
+document.fonts.ready.then(() => document.querySelectorAll('.w .n').forEach(n => {
+  const unit = n.querySelector('small'), max = n.parentElement.getBoundingClientRect().width, px = parseFloat(getComputedStyle(unit).fontSize);
+  unit.style.fontSize = px + 'px';
+  let size = parseFloat(getComputedStyle(n).fontSize);
+  const range = document.createRange(); range.selectNodeContents(n);
+  while (range.getBoundingClientRect().width > max && size > 20) n.style.fontSize = (size -= 1) + 'px';
+}));
+</script>
+</body>
+</html>
