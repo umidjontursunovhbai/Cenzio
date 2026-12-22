@@ -51,6 +51,15 @@ struct AddExpenseTests {
         #expect(AmountInputFormatter.formatEditingText("$12.50", previous: "") == "12.50")
         #expect(AmountInputFormatter.formatEditingText("1,50,000", previous: "") == "150,000") // Indian grouping
         #expect(AmountInputFormatter.formatEditingText("-5", previous: "") == "5")
+        // Pasted over the selected old amount.
+        #expect(AmountInputFormatter.formatEditingText("12,50", previous: "100") == "12.50")
+        #expect(AmountInputFormatter.formatEditingText("12,50", previous: "1,234") == "12.50")
+        #expect(AmountInputFormatter.formatEditingText("1.234,56", previous: "99") == "1,234.56")
+        #expect(AmountInputFormatter.formatEditingText("1,500", previous: "20") == "1,500")
+        #expect(AmountInputFormatter.formatEditingText("0.125", previous: "5", maxFractionDigits: 6) == "0.125")
+        // Deleting a selection is not a paste.
+        #expect(AmountInputFormatter.formatEditingText("1,50", previous: "1,250") == "150")
+        #expect(AmountInputFormatter.formatEditingText("1,5", previous: "1,234") == "15")
     }
 
     @Test("Integer digits are capped while typing, but parsing never truncates")

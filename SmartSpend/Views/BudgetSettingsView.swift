@@ -404,7 +404,7 @@ struct BudgetSettingsView: View {
             let months = calendar.dateComponents([.month], from: firstMonthStart, to: thisMonth.start).month ?? 1
             monthCount = Double(max(1, months))
         } else {
-            recentExpenses = dataManager.expenses.filter { thisMonth.contains($0.date) }
+            recentExpenses = BudgetPeriodCalculator.expenses(dataManager.expenses, in: thisMonth)
             let daysInMonth = Double(calendar.range(of: .day, in: .month, for: now)?.count ?? 30)
             let daysElapsed = Double(calendar.component(.day, from: now))
             monthCount = max(1, daysElapsed) / daysInMonth
