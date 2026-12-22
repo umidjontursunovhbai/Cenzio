@@ -3,7 +3,8 @@ import WidgetKit
 
 private extension SmartSpendEntry {
     static func sample(_ money: DayMoney, code: String = "UZS", usuals: [UsualTile] = [], bills: ComingBills = ComingBills([], from: .now)) -> SmartSpendEntry {
-        SmartSpendEntry(date: .now, monthTotal: 6_300_000, currencyCode: code, money: money, usuals: usuals, bills: bills)
+        SmartSpendEntry(date: .now, monthTotal: 6_300_000, currencyCode: code, money: money,
+                        week: .sample([420_000, 310_000, 690_000, 880_000, 240_000, 512_000, money.spent]), usuals: usuals, bills: bills)
     }
 
     /// Morning, an expense, half spent, almost gone, over today, over this month, no income.
@@ -97,7 +98,7 @@ private struct PreviewDay: TimelineProvider {
     func getTimeline(in context: Context, completion: @escaping (Timeline<SmartSpendEntry>) -> Void) {
         let entries = (SmartSpendEntry.day + [.long, .dollars]).enumerated().map { index, entry in
             SmartSpendEntry(date: .now.addingTimeInterval(Double(index) * 3), monthTotal: entry.monthTotal, currencyCode: entry.currencyCode,
-                            money: entry.money, usuals: entry.usuals, bills: entry.bills)
+                            money: entry.money, week: entry.week, usuals: entry.usuals, bills: entry.bills)
         }
         completion(Timeline(entries: entries, policy: .never))
     }

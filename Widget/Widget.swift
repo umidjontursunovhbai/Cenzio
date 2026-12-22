@@ -46,6 +46,7 @@ struct SmartSpendEntry: TimelineEntry {
     let monthTotal: Double
     let currencyCode: String
     let money: DayMoney
+    let week: SpendingWeek
     let usuals: [UsualTile]
     let bills: ComingBills
 
@@ -62,6 +63,7 @@ struct SmartSpendEntry: TimelineEntry {
             monthTotal: 350.00,
             currencyCode: "USD",
             money: .sample(plan: 60, spent: 17.50),
+            week: .sample([33, 25, 55, 70, 19, 41, 17.50]),
             usuals: UsualTile.samples(amounts: [12, 9, 36]),
             bills: .sample(amounts: [15, 24])
         )
@@ -86,6 +88,17 @@ extension DayMoney {
         let day = Calendar.current.date(from: DateComponents(year: 2026, month: 1, day: 31, hour: 12)) ?? .now
         let expense = Expense(title: "", amount: spent, categoryId: UUID(), date: day)
         return DayMoney(on: day, income: plan, expenses: [expense], bills: [])
+    }
+}
+
+extension SpendingWeek {
+    /// One expense a day, today last.
+    static func sample(_ amounts: [Double]) -> SpendingWeek {
+        let now = Date.now
+        let expenses = amounts.reversed().enumerated().filter { $0.element > 0 }.map { daysAgo, amount in
+            Expense(title: "", amount: amount, categoryId: UUID(), date: Calendar.current.date(byAdding: .day, value: -daysAgo, to: now) ?? now)
+        }
+        return SpendingWeek(endingOn: now, expenses: expenses, withBills: true)
     }
 }
 
@@ -171,11 +184,14 @@ private struct StoredData {
         let income = salaries
             .first { $0.month == month.month && $0.year == month.year && $0.currency == currencyCode }?.amount ?? 0
 
+        let money = DayMoney(on: date, income: income, expenses: expenses, bills: bills)
         return SmartSpendEntry(
             date: date,
             monthTotal: ofMonth.reduce(0) { $0 + $1.amount },
             currencyCode: currencyCode,
-            money: DayMoney(on: date, income: income, expenses: expenses, bills: bills),
+            money: money,
+            // With a plan, bills are not today's spending, so the buildings leave them out too.
+            week: SpendingWeek(endingOn: date, expenses: expenses, withBills: money.state == .noIncome),
             usuals: usuals.map { usual, added in
                 let shown = added.map { $0.date.addingTimeInterval(WidgetInbox.undoWindow) > date } ?? false
                 return SmartSpendEntry.UsualTile(
@@ -196,7 +212,7 @@ struct SmartSpendWidgetView: View {
     var body: some View {
         switch family {
         case .systemLarge:
-            SunLargeView(entry: entry).containerBackground(for: .widget) { SunBackground(shape: .large) }
+            SunLargeView(entry: entry).containerBackground(for: .widget) { SunBackground(shape: .large, mood: entry.money.mood) }
         case .accessoryCircular:
             SunCircularView(entry: entry).containerBackground(.fill.tertiary, for: .widget)
         case .accessoryRectangular:
@@ -204,9 +220,9 @@ struct SmartSpendWidgetView: View {
         case .accessoryInline:
             SunInlineView(entry: entry).containerBackground(.fill.tertiary, for: .widget)
         case .systemMedium:
-            SunMediumView(entry: entry).containerBackground(for: .widget) { SunBackground() }
+            SunMediumView(entry: entry).containerBackground(for: .widget) { SunBackground(shape: .medium, mood: entry.money.mood) }
         default:
-            SunSmallView(entry: entry).containerBackground(for: .widget) { SunBackground() }
+            SunSmallView(entry: entry).containerBackground(for: .widget) { SunBackground(shape: .small, mood: entry.money.mood) }
         }
     }
 }
@@ -288,7 +304,7 @@ struct QuickAddWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: Self.kind, provider: SmartSpendProvider()) { entry in
             QuickAddView(entry: entry)
-                .containerBackground(for: .widget) { QuickAddBackground() }
+                .containerBackground(for: .widget) { SunBackground(shape: .quickAdd, mood: entry.money.mood) }
         }
         .configurationDisplayName("Quick Add")
         .description("Save a usual expense with one tap.")
@@ -317,7 +333,7 @@ private struct BillsWidgetView: View {
         if family == .systemMedium {
             BillsMediumView(entry: entry).containerBackground(for: .widget) { SunBackground(shape: .billsMedium) }
         } else {
-            BillsSmallView(entry: entry).containerBackground(for: .widget) { SunBackground() }
+            BillsSmallView(entry: entry).containerBackground(for: .widget) { SunBackground(shape: .billsSmall) }
         }
     }
 }

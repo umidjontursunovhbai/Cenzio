@@ -2,8 +2,7 @@ import SwiftUI
 
 /// The small people, the street lamp and the taxi from the onboarding street.
 /// One drawing code for the onboarding city (`NightCityView`) and for the figures
-/// that stand on headings and buttons in the rest of the app (`StreetFigureView`),
-/// and for the people on the Home Screen widget.
+/// that stand on headings and buttons in the rest of the app (`StreetFigureView`).
 /// Units: 1 = one design point; the feet (or wheels) touch y = 0.
 enum StreetCast {
     struct Pose {
@@ -133,19 +132,14 @@ enum StreetCast {
         ctx.fill(circle(2.2, -22.6, 3), with: .color(color))
     }
 
-    /// A street lamp with its warm glow, 34 tall. `light` gives it an even glow of that
-    /// colour, which also shows on the widget's light sky.
-    static func lamp(_ ctx: GraphicsContext, color: Color, light: Color? = nil) {
-        if let light {
-            ctx.fill(circle(5, -31, 11), with: .color(light.opacity(0.45)))
-        } else {
-            ctx.fill(circle(5, -31, 14), with: .radialGradient(
-                Gradient(colors: [warmLight.opacity(0.55), warmLight.opacity(0)]),
-                center: CGPoint(x: 5, y: -31), startRadius: 0, endRadius: 14))
-        }
+    /// A street lamp with its warm glow, 34 tall.
+    static func lamp(_ ctx: GraphicsContext, color: Color) {
+        ctx.fill(circle(5, -31, 14), with: .radialGradient(
+            Gradient(colors: [warmLight.opacity(0.55), warmLight.opacity(0)]),
+            center: CGPoint(x: 5, y: -31), startRadius: 0, endRadius: 14))
         line(ctx, CGPoint(x: 0, y: 0), CGPoint(x: 0, y: -34), 1.8, color)
         line(ctx, CGPoint(x: 0, y: -34), CGPoint(x: 5, y: -34), 1.6, color)
         ctx.fill(Path(roundedRect: CGRect(x: 2.5, y: -33, width: 5, height: 2.6), cornerRadius: 1),
-                 with: .color(light ?? Color(red: 1, green: 214 / 255, blue: 150 / 255)))
+                 with: .color(Color(red: 1, green: 214 / 255, blue: 150 / 255)))
     }
 }
