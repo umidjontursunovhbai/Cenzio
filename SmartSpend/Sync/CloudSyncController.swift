@@ -168,7 +168,11 @@ final class CloudSyncController: ObservableObject {
             isEnabled = true // only offered to a signed-in owner
             await startEngineIfPossible()
         }
-        guard let engine else { return } // No iCloud account: nothing is stored there.
+        guard let engine else {
+            // No iCloud account: nothing is stored there. Otherwise iCloud just can't be reached now.
+            if status == .noAccount || status == .restricted { return }
+            throw CKError(.accountTemporarilyUnavailable)
+        }
         engine.state.remove(pendingRecordZoneChanges: engine.state.pendingRecordZoneChanges)
         engine.state.add(pendingDatabaseChanges: [.deleteZone(CloudSyncRecordMapper.zoneID)])
         try await engine.sendChanges()
