@@ -100,7 +100,7 @@ figcaption { margin-top: 12px; color: #3C4C70; }
     <div><h3>The buildings</h3><p>What you spent on each of the last 7 days. Taller means more. Today is the bright one.</p></div>
     <div><h3>The sky</h3><p>Clear in the morning, golden after half, night and a moon when you are over.</p></div></div></section>
   <section><h2>The drawings, up close</h2><p>Press Play a day above and they walk here too.</p><div class="panels" id="close"></div></section>
-  <section><h2>Now and new</h2><p>The top one is on your phone today.</p><div class="panels" id="vs"></div></section>
+  <section><h2>Old and new</h2><p>The top one is the old look.</p><div class="panels" id="vs"></div></section>
   <section><h2>A day, step by step</h2><div class="states" id="states"></div></section>
   <section><h2>Large</h2><p>The week with day names, one-tap tiles and the next bill.</p><div class="panels" data-k="large"></div></section>
   <section><h2>Next bills</h2><p>The road is the next 30 days. The further the sign, the later the bill.</p><div class="panels" data-k="bills"></div></section>
@@ -197,22 +197,22 @@ const letters = (o, y) => { const step = (o.to - o.from + o.gap) / 7, w = step -
 const SUNS = [];
 function scene(W, o, people, extra = '') {
   const id = SUNS.push(arc(o)) - 1, clip = 's' + ++uid;
-  return `<svg width="${W}" height="${o.h}" viewBox="0 0 ${W} ${o.h}" aria-hidden="true">${skies(W, o.h)}${extra}${o.moon ? who('over', put(moonArt(o.r * .82), ...o.moon)) : ''}<g data-plan>${path(o)}<g class="sun" data-sun="${id}">${sunArt(o.r)}</g></g>${o.city ? city({ ...o.city, h: o.h }) : ''}<rect y="${o.h - 1.2}" width="${W}" height="1.2" fill="var(--kerb)"/>${people}</svg>`;
+  return `<svg width="${W}" height="${o.h}" viewBox="0 0 ${W} ${o.h}" aria-hidden="true">${skies(W, o.h)}${extra}${o.moon ? who('over', put(moonArt(o.r * .9), ...o.moon)) : ''}<g data-plan>${path(o)}<g class="sun" data-sun="${id}">${sunArt(o.r)}</g></g>${o.city ? city({ ...o.city, h: o.h }) : ''}<rect y="${o.h - 1.2}" width="${W}" height="1.2" fill="var(--kerb)"/>${people}</svg>`;
 }
 const at = (style, html) => `<div class="at" style="${style}">${html}</div>`;
 const plus = '<svg class="plus" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v14M3 10h14"/></svg>';
 const label = '<div class="k" data-label></div>', main = (px, mt = 2) => `<div class="n" data-main style="font-size:${px}px;margin-top:${mt}px"></div>`;
 const who = (when, g) => `<g class="who" data-who="${when}" data-off>${g}</g>`;
 
-const S = { h: 96, r: 17, top: 10, x0: 78, x1: 64, dots: 9, moon: [72, 28], city: { from: 90, to: 154, gap: 2, tall: 52 } };
-const M = { h: 92, r: 21, top: 9, x0: 176, x1: 128, dots: 12, moon: [214, 26], city: { from: 168, to: 348, gap: 6, tall: 58 } };
-const L = { h: 142, r: 28, top: 14, x0: 196, x1: 134, dots: 15, moon: [232, 38], city: { from: 172, to: 348, gap: 7, tall: 92 } };
+const S = { h: 96, r: 10.5, top: 12, x0: 78, x1: 64, dots: 9, moon: [72, 28], city: { from: 90, to: 154, gap: 2, tall: 52 } };
+const M = { h: 92, r: 13, top: 11, x0: 176, x1: 128, dots: 12, moon: [214, 26], city: { from: 168, to: 348, gap: 6, tall: 58 } };
+const L = { h: 142, r: 15, top: 17, x0: 196, x1: 134, dots: 15, moon: [220, 34], city: { from: 172, to: 348, gap: 7, tall: 92 } };
 const small = () => `<div class="w s" style="--cut:95px">${scene(170, S, who('walk', man({ walk: 1 }, 28, 96, 1)) + who('bags', man({ walk: 1, bags: 1 }, 28, 96, 1)) + who('over', man({ stand: 1 }, 28, 96, 1)), stars([[58, 18, 1.1], [92, 30, .9], [132, 14, 1.2], [20, 28, .9]]))}${at('left:16px;top:106px', label + main(36))}</div>`;
 const add = '<button class="add" aria-label="Add expense in the app">' + plus + '</button>';
 const medium = () => `<div class="w m" style="--cut:91px">${scene(364, M, man({ walk: 1 }, 30, 92, 1) + man({ walk: 1, bags: 1 }, 76, 92, 1) + lampAt(118, 92, 1.2), stars([[40, 20, 1.2], [96, 14, .9], [186, 18, 1.2], [246, 28, .9], [318, 12, 1.1]]))}${letters(M.city, 95)}${at('left:16px;top:101px', label + main(38))}${at('left:168px;top:117px', '<div class="k">Spent today</div><div class="v" style="font-size:17px;line-height:22px" data-spent></div>')}${at('right:16px;top:114px', add)}</div>`;
 const PICS = [put(taxi(), 6, 57, 1.42), man({ eat: 1, stand: 1 }, 36, 59, 1.08), man({ bags: 1, stand: 1 }, 38.5, 59, 1.08)];
 const tiles = () => `<div class="tiles">${USUAL.map(([n, v], i) => `<button class="tile" data-tap="${i}" aria-pressed="false"><div class="pic"><svg width="77" height="60" viewBox="0 0 77 60" aria-hidden="true">${PICS[i]}</svg><div class="done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></div></div><span data-name>${n}</span><span class="v">${num(v)}</span></button>`).join('')}<button class="tile" aria-label="Other expense, in the app"><div class="pic mid">${plus}</div><span>Other</span></button></div>`;
-const Q = { h: 48, r: 15, top: 6, x0: 236, x1: 330, dots: 14, moon: [318, 24] };
+const Q = { h: 48, r: 9.5, top: 9, x0: 236, x1: 330, dots: 14, moon: [318, 24] };
 const quick = () => `<div class="w m" style="--cut:47px">${scene(364, Q, '')}${at('left:16px;top:8px;display:flex;align-items:baseline;gap:8px;color:var(--ink)', '<div class="n" data-main style="font-size:32px"></div><div data-short-label></div>')}${at('left:16px;right:16px;top:60px', tiles())}</div>`;
 const large = () => `<div class="w l" style="--cut:141px">${scene(364, L, man({ walk: 1 }, 34, 142, 1.35) + man({ walk: 1, bags: 1 }, 92, 142, 1.35) + lampAt(132, 142, 1.75), stars([[30, 34, 1.3], [84, 20, 1], [150, 44, 1], [214, 22, 1.3], [330, 26, 1.1]]))}${letters(L.city, 146)}${at('left:16px;top:154px', label + main(52, 3))}${at('right:16px;top:172px;text-align:right', '<div class="k">Spent today</div><div class="v" style="font-size:20px;line-height:26px" data-spent></div>')}${at('left:16px;right:16px;top:236px', tiles())}${at('left:16px;right:16px;bottom:13px', '<div class="row"><span class="k">Internet, in 2 days</span><span class="v">' + num(99000) + '</span></div>')}</div>`;
 
@@ -221,7 +221,7 @@ const sign = (day, x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k
 function road(W, h, bills, from, to) {
   let last = -99; const spots = bills.map(b => last = Math.max(from + b[3] / 30 * (to - from), last + 38));
   const weeks = [7, 14, 21, 28].map(d => from + d / 30 * (to - from));
-  return `<svg width="${W}" height="${h}" viewBox="0 0 ${W} ${h}" aria-hidden="true">${skies(W, h)}${put(sunArt(W > 200 ? 22 : 15), W - (W > 200 ? 46 : 32), h)}${put(cyclist(), 37, h - .6, 1.08)}${bills.map((b, i) => sign(b[2], spots[i], h)).join('')}</svg>` + weeks.map(x => `<i class="at" style="left:${x - 1}px;top:${h}px;width:2px;height:5px;background:var(--soft);opacity:.7"></i>`).join('');
+  return `<svg width="${W}" height="${h}" viewBox="0 0 ${W} ${h}" aria-hidden="true">${skies(W, h)}${put(sunArt(W > 200 ? 14 : 10), W - (W > 200 ? 36 : 28), h)}${put(cyclist(), 37, h - .6, 1.08)}${bills.map((b, i) => sign(b[2], spots[i], h)).join('')}</svg>` + weeks.map(x => `<i class="at" style="left:${x - 1}px;top:${h}px;width:2px;height:5px;background:var(--soft);opacity:.7"></i>`).join('');
 }
 const billS = () => `<div class="w s" data-mood="day" style="--cut:91px">${road(170, 92, BILLS.slice(0, 1), 80, 150)}${at('left:16px;top:102px', `<div class="k">Internet, in 2 days</div><div class="n" style="font-size:36px;margin-top:4px">${num(99000)}</div>`)}</div>`;
 const billM = () => `<div class="w m" data-mood="day" style="--cut:81px">${road(364, 82, BILLS, 72, 348)}${at('left:16px;top:94px', `<div class="k">Next 30 days</div><div class="n" style="font-size:36px;margin-top:4px">${num(399000)}</div>`)}${at('left:168px;right:16px;top:94px', BILLS.map(b => `<div class="row" style="line-height:21px"><span class="k">${b[0]}</span><span class="v">${num(b[1])}</span></div>`).join(''))}</div>`;
@@ -231,7 +231,7 @@ const slot = w => `<div class="slot wide">${w}<span class="name">Cenzio</span></
 $('home').innerHTML = both(t => `<figure><div class="phone ${t}"><div class="bar"><span>12:40</span><span class="batt"><i></i></span></div><div class="home"><div class="slot">${small()}<span class="name">Cenzio</span></div><div class="slot">${billS()}<span class="name">Cenzio</span></div>${slot(medium())}${slot(quick())}<div class="apps">${'<i></i>'.repeat(4)}</div></div></div><figcaption>${cap(t)}</figcaption></figure>`);
 const CLOSE = () => `<svg width="560" height="250" viewBox="0 0 224 100" style="max-width:100%;height:auto" aria-hidden="true">${put(sunArt(11), 200, 22)}${put(moonArt(9), 164, 22)}${man({ walk: 1 }, 18, 92, 1.3)}${man({ walk: 1, bags: 1 }, 56, 92, 1.3)}${man({ stand: 1 }, 88, 92, 1.3)}${man({ stand: 1, eat: 1 }, 112, 92, 1.3)}${put(lamp(), 134, 92, 1.3)}${put(cyclist(), 190, 92, 1.1)}</svg>`;
 $('close').innerHTML = both(t => `<div class="panel ${t}" style="background:var(--day1)">${CLOSE()}</div>`);
-$('vs').innerHTML = both(t => `<div class="panel ${t}"><div class="vs"><img src="now-${t}.png" alt="The medium widget as it is now"><span>Now</span></div><div class="vs">${medium()}<span>New</span></div></div>`);
+$('vs').innerHTML = both(t => `<div class="panel ${t}"><div class="vs"><img src="now-${t}.png" alt="The medium widget in the old look"><span>Old</span></div><div class="vs">${medium()}<span>New</span></div></div>`);
 const KINDS = { bills: () => billS() + billM(), large };
 document.querySelectorAll('.panels[data-k]').forEach(p => p.innerHTML = both(t => `<div class="panel ${t}">${KINDS[p.dataset.k]()}</div>`));
 const ring = () => { const R = 31, a = Math.PI * 1.5, len = R * a, p = (t, r = R) => { const g = Math.PI * .75 + a * t; return [38 + Math.cos(g) * r, 38 + Math.sin(g) * r]; }, [x0, y0] = p(0), [x1, y1] = p(1), d = `M${x0} ${y0}A${R} ${R} 0 1 1 ${x1} ${y1}`; return `<svg width="76" height="76" viewBox="0 0 76 76" aria-hidden="true"><path d="${d}" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="5" stroke-linecap="round"/><path data-ring="${len}" d="${d}" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" style="transition:stroke-dashoffset .9s" stroke-dasharray="${len} 400"/><path d="M31 31a7 7 0 0 1 14 0z" fill="#fff"/>${ln(27, 31, 49, 31, 1.6)}</svg>`; };
