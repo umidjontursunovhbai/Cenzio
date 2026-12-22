@@ -412,7 +412,7 @@ class DataImporter: ObservableObject {
             return nil
         }
         
-        // Remove currency symbols, commas, spaces, and keep only numbers, dots, and minus
+        // Remove currency symbols, spaces, and keep only numbers, separators, and minus
         var cleaned = trimmed
         
         // Handle common currency symbols
@@ -422,7 +422,6 @@ class DataImporter: ObservableObject {
         cleaned = cleaned.replacingOccurrences(of: "¥", with: "")
         cleaned = cleaned.replacingOccurrences(of: "₽", with: "")
         cleaned = cleaned.replacingOccurrences(of: "₹", with: "")
-        cleaned = cleaned.replacingOccurrences(of: ",", with: "")
         cleaned = cleaned.replacingOccurrences(of: " ", with: "")
         cleaned = cleaned.trimmingCharacters(in: .whitespacesAndNewlines)
         
@@ -431,8 +430,20 @@ class DataImporter: ObservableObject {
             cleaned = "-" + cleaned.dropFirst().dropLast()
         }
         
-        // Keep only numbers, dots, and minus
-        cleaned = cleaned.replacingOccurrences(of: "[^0-9.-]", with: "", options: .regularExpression)
+        // Keep only numbers, separators, and minus
+        cleaned = cleaned.replacingOccurrences(of: "[^0-9.,-]", with: "", options: .regularExpression)
+        
+        // "12,50" and "1.234,56" have a decimal comma; in "1,500" and "1,234.56" it groups thousands.
+        if let comma = cleaned.lastIndex(of: ",") {
+            let isDecimalComma: Bool
+            if let dot = cleaned.lastIndex(of: ".") {
+                isDecimalComma = comma > dot
+            } else {
+                isDecimalComma = cleaned.firstIndex(of: ",") == comma && cleaned[comma...].dropFirst().count != 3
+            }
+            if isDecimalComma { cleaned = cleaned.replacingOccurrences(of: ".", with: "") }
+            cleaned = cleaned.replacingOccurrences(of: ",", with: isDecimalComma ? "." : "")
+        }
         
         // Handle empty after cleaning
         guard !cleaned.isEmpty else {

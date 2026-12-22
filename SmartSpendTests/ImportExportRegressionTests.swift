@@ -197,6 +197,17 @@ struct ImportExportRegressionTests {
         #expect(manager.expenses.map(\.title) == [title])
     }
 
+    @Test("Amounts are read in both decimal notations", arguments: [
+        ("12,50", 12.5), ("1.234,56", 1_234.56), ("1 234,56 ₽", 1_234.56), ("0,5", 0.5),
+        ("1,234.56", 1_234.56), ("1,500", 1_500), ("1,234,567", 1_234_567), ("1,50,000", 150_000),
+        ("12.345", 12.345), ("(12,50)", 12.5),
+    ])
+    func amountNotations(text: String, expected: Double) throws {
+        let expenses = try DataImporter.shared.expensesFromCSV("Date;Title;Amount;Category\n2026-10-10;Bus;\(text);Food",
+                                                               categoryMap: ["food": UUID()])
+        #expect(expenses.map(\.amount) == [expected])
+    }
+
     @Test("Reports are real multi-page PDFs and include the final record")
     func multiPagePDF() throws {
         let content = (1...200).map { "Expense \($0): 15,800 so'm" }.joined(separator: "\n")
