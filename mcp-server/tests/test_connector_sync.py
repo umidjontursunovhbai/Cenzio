@@ -117,6 +117,33 @@ def test_explicit_single_delete_and_restore(tmp_path):
     assert not store.records[a["id"]]["archived"]
 
 
+def test_undeleted_row_imports_after_being_ignored_as_new_and_deleted(tmp_path):
+    a = item()
+    store, provider = Store(tmp_path / "store", []), Adapter([])
+    provider.records[a["id"]] = ExternalRecord(a, True)
+    result = reconcile(store, provider, "sheets")
+    assert result["conflicts"][a["id"]] == "new_deleted_record_ignored"
+    assert not store.records
+    provider.records[a["id"]] = ExternalRecord(a, False)
+    result = reconcile(store, provider, "sheets")
+    assert not result["conflicts"]
+    assert store.records[a["id"]]["expense"] == a
+
+
+def test_delete_applies_after_simultaneous_provider_edit_is_reverted(tmp_path):
+    a = item()
+    store, provider = Store(tmp_path / "store", [a]), Adapter([a])
+    reconcile(store, provider, "sheets")
+    provider.records[a["id"]] = ExternalRecord({**a, "title": "Edited"}, True)
+    result = reconcile(store, provider, "sheets")
+    assert result["conflicts"][a["id"]] == "archive_or_restore_with_edits_requires_review"
+    assert not store.records[a["id"]]["archived"]
+    provider.records[a["id"]] = ExternalRecord(a, True)
+    result = reconcile(store, provider, "sheets")
+    assert not result["conflicts"]
+    assert store.records[a["id"]]["archived"]
+
+
 def test_real_sync_store_history_and_category_validation(tmp_path):
     from smartspend_mcp.sync_store import SyncStore
     from conftest import snapshot, item as canonical_item, EXPENSE

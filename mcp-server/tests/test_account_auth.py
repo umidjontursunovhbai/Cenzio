@@ -163,6 +163,7 @@ def test_http_disabled_validation_apple_form_and_no_ledger_authority(tmp_path):
     service = AccountAuth(tmp_path, "https://sync.example", {"apple": provider})
     with TestClient(create_app(repository, public_url="https://sync.example", account_auth=service), base_url="https://sync.example", follow_redirects=False) as client:
         assert client.post("/v1/account/start", json={"provider": "apple", "redirectURI": "https://evil.example"}).status_code == 400
+        assert client.post("/v1/account/start", content=b"[" * 16384, headers={"Content-Type": "application/json"}).status_code == 400
         verifier, native_state = secrets.token_urlsafe(32), secrets.token_urlsafe(32)
         result = client.post("/v1/account/start", json={"provider": "apple", "state": native_state, "codeChallenge": challenge(verifier)}).json()
         state = parse_qs(urlsplit(result["authorizationURL"]).query)["state"][0]

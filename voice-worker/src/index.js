@@ -18,6 +18,8 @@ const AUDIO_TYPES = new Map([
 const MAX_BODY_BYTES = 65_536;
 const MAX_RESPONSE_BYTES = 65_536;
 const MAX_TRANSACTIONS = 10;
+const MAX_CATEGORIES = 100;
+const MAX_CATEGORY_NAME = 100;
 const CURRENCIES = new Set("USD EUR GBP JPY CNY AUD CAD CHF INR BRL UZS KRW SGD HKD TWD THB MYR IDR PHP VND AED SAR ILS TRY EGP IRR RUB PLN SEK NOK DKK CZK HUF RON BGN ZAR NGN KES ETB GHS MXN ARS CLP COP PEN NZD".split(" "));
 const KINDS = ["expense", "income", "loan_lent", "loan_received", "repayment_received", "repayment_paid", "transfer", "unknown"];
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -140,12 +142,14 @@ function parseRequest(data) {
   if (data.consent !== true || typeof data.request_id !== "string" || !UUID_RE.test(data.request_id)) throw new InputError();
   const transcript = boundedText(data.transcript, 4000);
   if (!CURRENCIES.has(data.currency) || !validDate(data.reference_date) || !validZone(data.time_zone)) throw new InputError();
-  if (!Array.isArray(data.categories) || data.categories.length > 100) throw new InputError();
-  const categories = data.categories.map((category) => {
+  if (!Array.isArray(data.categories)) throw new InputError();
+  // The app does not limit category count or name length, so extra data is cut, not refused.
+  const categories = data.categories.slice(0, MAX_CATEGORIES).map((category) => {
     if (!category || typeof category !== "object" || typeof category.id !== "string") throw new InputError();
     const id = category.id.toLowerCase();
     if (!UUID_RE.test(id)) throw new InputError();
-    return { id, name: boundedText(category.name, 100) };
+    const name = boundedText(category.name, MAX_BODY_BYTES).trim();
+    return { id, name: [...name].slice(0, MAX_CATEGORY_NAME).join("") };
   });
   const categoryIDs = new Set(categories.map((item) => item.id));
   if (categoryIDs.size !== categories.length) throw new InputError();
@@ -256,7 +260,7 @@ async function interpret(input, env) {
     const choices = envelope.choices;
     if (!Array.isArray(choices) || choices.length !== 1 || choices[0].finish_reason !== "stop") throw new ProviderError();
     const message = choices[0].message;
-    if (message.refusal || message.tool_calls || typeof message.content !== "string") throw new ProviderError();
+    if (message.refusal || message.tool_calls?.length || typeof message.content !== "string") throw new ProviderError();
     return validateDrafts(JSON.parse(message.content), input);
   } catch {
     throw new ProviderError();

@@ -135,6 +135,14 @@ def test_oversized_and_compressed_input_rejected(gateway):
     assert response.status_code == 400 and not calls
 
 
+def test_deeply_nested_json_is_invalid_input(gateway):
+    state, client, calls = gateway
+    headers = {**pairing(state, client), "Content-Type": "application/json"}
+    assert client.post("/v1/pair", headers=headers, content=b"[" * 60000).status_code == 400
+    assert client.post("/v1/drafts", headers=headers, content=b"[" * 60000).status_code == 400
+    assert not calls
+
+
 def test_rate_limit_survives_midnight(gateway, monkeypatch):
     import smartspend_mcp.voice_api as api
 

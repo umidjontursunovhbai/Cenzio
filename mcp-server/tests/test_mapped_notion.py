@@ -120,6 +120,11 @@ def test_duplicate_page_and_bad_amount_no_partial_preview():
         preview([p])
 
 
+def test_date_outside_utc_range_is_a_safe_error():
+    with pytest.raises(ConnectorError, match="unsupported"):
+        preview([page(date="0001-01-01")])
+
+
 def test_full_pagination_and_capped_samples():
     count = 0
     def request(method, path, **kwargs):

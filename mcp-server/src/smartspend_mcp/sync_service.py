@@ -182,7 +182,10 @@ def create_app(repository: SyncRepository, *, public_url: str, oauth: OAuthVerif
                 value.extend(chunk)
                 if len(value)>maximum:
                     raise LedgerError("Request exceeds size limit")
-        result = json.loads(value)
+        try:
+            result = json.loads(value)
+        except RecursionError:
+            raise LedgerError("JSON is nested too deeply") from None
         if not isinstance(result,dict):
             raise LedgerError("Expected JSON object")
         return result
@@ -383,7 +386,8 @@ def create_app(repository: SyncRepository, *, public_url: str, oauth: OAuthVerif
                 try:
                     await asyncio.to_thread(poll)
                     connection_attention[key] = False
-                except (ConnectorError, LedgerError, ValueError, OSError, sqlite3.Error):
+                except Exception:
+                    # One bad connection must never stop polling for the others.
                     connection_attention[key] = True
         while True:
             try:

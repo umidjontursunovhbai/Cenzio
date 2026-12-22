@@ -103,7 +103,7 @@ def mapped_record(page, ledger_id, mapping, schema, time_zone):
         record = expense_data({"id": str(uuid5(UUID(ledger_id), "notion-page:" + page_id)),
             "title": title, "amount": amount, "categoryId": mapping["categoryMap"][label], "date": canonical_date})
         return record, None
-    except (KeyError, TypeError, ValueError, InvalidOperation, LedgerError):
+    except (KeyError, TypeError, ValueError, OverflowError, InvalidOperation, LedgerError):
         raise ConnectorError("A Notion row has missing or unsupported mapped values") from None
 
 
