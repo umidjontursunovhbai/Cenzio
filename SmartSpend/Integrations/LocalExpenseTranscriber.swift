@@ -2,7 +2,7 @@ import Foundation
 import AVFoundation
 import Speech
 
-enum LocalSpeechFailure: Error { case unsupportedLanguage, modelDownloadFailed, emptyRecording, noSpeech }
+enum LocalSpeechFailure: Error { case notAuthorized, unsupportedLanguage, modelDownloadFailed, emptyRecording, noSpeech }
 
 /// Audio never leaves the device. Modern speech assets are explicitly prepared.
 @MainActor

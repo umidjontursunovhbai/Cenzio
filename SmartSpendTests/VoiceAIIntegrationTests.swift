@@ -126,4 +126,11 @@ struct VoiceAIIntegrationTests {
         #expect(SpeechToTextFallback.outcome(server: .network, local: .other) == .local)
         #expect(SpeechToTextFallback.outcome(server: .service, local: .other) == .local)
     }
+
+    @Test("Without speech permission the server failure decides the message")
+    func fallbackWithoutSpeechPermission() {
+        #expect(SpeechToTextFallback.localFailure(for: LocalSpeechFailure.notAuthorized) == .notAuthorized)
+        #expect(SpeechToTextFallback.outcome(server: .network, local: .notAuthorized) == .network)
+        #expect(SpeechToTextFallback.outcome(server: .service, local: .notAuthorized) == .local)
+    }
 }
