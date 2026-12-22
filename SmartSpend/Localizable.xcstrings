@@ -9669,19 +9669,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Suggest from history sets each limit to your average monthly spending in that category over the last 2 months, plus 5%."
+            "value": "Suggest from history sets each limit to your average monthly spending in that category over the last 3 full months, plus 5%."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "«Предложить по истории» ставит каждому лимиту ваш средний месячный расход в этой категории за последние 2 месяца плюс 5%."
+            "value": "«Предложить по истории» ставит каждому лимиту ваш средний месячный расход в этой категории за последние 3 полных месяца плюс 5%."
           }
         },
         "uz": {
           "stringUnit": {
             "state": "translated",
-            "value": "«Tarixdan taklif» har bir limitni shu kategoriyadagi oxirgi 2 oylik o‘rtacha oylik xarajatingiz va yana 5% qilib belgilaydi."
+            "value": "«Tarixdan taklif» har bir limitni shu kategoriyadagi oxirgi 3 to‘liq oydagi o‘rtacha oylik xarajatingiz va yana 5% qilib belgilaydi."
           }
         }
       }
