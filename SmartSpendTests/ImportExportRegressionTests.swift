@@ -251,6 +251,19 @@ struct ImportExportRegressionTests {
         #expect(try ExpenseCSVDocument.parse(csv).rows == [["2026-10-10", "Coffee\nlarge", "5", "Food"]])
     }
 
+    @Test("Exports are temporary files, not permanent copies in Documents")
+    func exportsAreTemporary() throws {
+        let suiteName = "SmartSpend.ExportTest.Location.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+        let manager = DataManager(defaults: defaults, activityManager: GamificationManager(defaults: defaults))
+        for format in DataExporter.ExportFormat.allCases {
+            let url = try #require(DataExporter.shared.exportData(dataTypes: [.expenses], format: format, data: DataExporter.Snapshot(manager)))
+            defer { try? FileManager.default.removeItem(at: url) }
+            #expect(url.deletingLastPathComponent().standardizedFileURL == FileManager.default.temporaryDirectory.standardizedFileURL)
+        }
+    }
+
     @Test("Reports are real multi-page PDFs and include the final record")
     func multiPagePDF() throws {
         let content = (1...200).map { "Expense \($0): 15,800 so'm" }.joined(separator: "\n")
