@@ -234,6 +234,11 @@ struct UsualSpendingTests {
         #expect(over.send?.kind == .over)
         #expect(plan(.entry, [spend(151, date(12, 15))], usual: high, sent: over.sent).send?.kind == .usual)
         #expect(plan(.quiet, usual: high).send == nil)
+        // This one goes before "close to the limit", which then comes with the next expense.
+        let near = [spend(85, date(12, 15))]
+        let both = plan(.entry, near, usual: high)
+        #expect(both.send?.kind == .usual)
+        #expect(plan(.entry, near, usual: high, sent: both.sent).send?.kind == .near)
     }
 }
 
@@ -353,6 +358,27 @@ struct SpendingAlertPathTests {
             data.categoryBudgets[0].amount = 55
             data.saveBudgets()
         }
+        defaults.removePersistentDomain(forName: suiteName)
+    }
+
+    @Test("A high month seen during an iCloud sync is not used up; it is said afterwards")
+    func syncing() async throws {
+        var isSyncing = true
+        let alerts = SpendingAlerts(dataManager: data, defaults: defaults, scheduler: scheduler, isSyncing: { isSyncing })
+        alerts.start()
+        #expect(await alerts.turnOn())
+        let other = UUID()
+        let start = try #require(Calendar.current.dateInterval(of: .month, for: Date())?.start)
+        let past = try (1...3).flatMap { back in
+            let date = try #require(Calendar.current.date(byAdding: .month, value: -back, to: start))
+            return (0..<5).map { _ in Expense(title: "x", amount: 10, categoryId: other, date: date) }
+        }
+        data.addExpensesBatch(past + (0..<5).map { _ in Expense(title: "x", amount: 20, categoryId: other) })
+        data.addExpense(Expense(title: "x", amount: 20, categoryId: other))
+        #expect(scheduler.added.isEmpty)
+        isSyncing = false
+        data.addExpense(Expense(title: "x", amount: 20, categoryId: other))
+        #expect(scheduler.added.map(\.route) == [.home])
         defaults.removePersistentDomain(forName: suiteName)
     }
 

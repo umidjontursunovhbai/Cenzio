@@ -96,8 +96,9 @@ enum SpendingAlertPlanner {
         }
 
         plan.send = alert
-        // It lost to a budget alert: still true at the next expense, it is said then.
-        if alert.kind != .usual, known[usualKey] == nil { plan.sent[usualKey] = nil }
+        // The month's alert and a budget's do not replace each other: the one that lost is
+        // said at the next expense, if it is still true.
+        for other in new where (other.kind == .usual) != (alert.kind == .usual) { plan.sent[other.key] = nil }
         plan.sent[alert.key] = now.addingTimeInterval(delay)
         if alert.kind == .over, let category = alert.categoryId {
             // "Over" replaces this category's earlier "close to the limit".

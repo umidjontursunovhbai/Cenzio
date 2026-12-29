@@ -72,7 +72,9 @@ final class SpendingAlerts: ObservableObject {
             guard budget.isEnabled, budget.amount > 0, names[budget.categoryId] != nil else { return }
             limits[budget.categoryId] = budget.amount
         }
-        let usual = change == .entry && isSyncing() ? nil : UsualSpending(expenses: dataManager.expenses, on: now)
+        var usual = UsualSpending(expenses: dataManager.expenses, on: now)
+        // Half-filled past months look low, so a high result is not trusted yet.
+        if usual?.isHigh == true, isSyncing() { usual = nil }
         let plan = SpendingAlertPlanner.plan(change, expenses: dataManager.expenses, limits: limits,
                                              usual: usual, sent: sent, delay: Self.delay, now: now)
         if plan.sent != sent { sent = plan.sent }
