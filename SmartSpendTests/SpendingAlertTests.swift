@@ -24,7 +24,7 @@ struct SpendingAlertPlannerTests {
         let date = date ?? now
         return SpendingAlertPlanner.plan(
             change, expenses: amounts.map { Expense(title: "x", amount: $0.1, categoryId: $0.0, date: date) },
-            limits: limits, sent: sent, delay: 10, now: date, calendar: calendar)
+            limits: limits, usual: nil, sent: sent, delay: 10, now: date, calendar: calendar)
     }
 
     @Test("Levels", arguments: [
@@ -98,7 +98,7 @@ struct SpendingAlertPlannerTests {
     @Test("Only this month and only categories with a limit count")
     func scope() {
         let old = Expense(title: "x", amount: 500, categoryId: food, date: day(11, 30))
-        let result = SpendingAlertPlanner.plan(.entry, expenses: [old], limits: [food: 100, fun: 0], sent: [:],
+        let result = SpendingAlertPlanner.plan(.entry, expenses: [old], limits: [food: 100, fun: 0], usual: nil, sent: [:],
                                                delay: 10, now: now, calendar: calendar)
         #expect(result.send == nil)
         #expect(result.sent.isEmpty)
@@ -109,11 +109,136 @@ struct SpendingAlertPlannerTests {
         let expenses = (0..<10_000).map {
             Expense(title: "x", amount: 1, categoryId: food, date: now.addingTimeInterval(Double(-$0) * 3_600))
         }
+        let calendar = calendar, now = now
         let time = ContinuousClock().measure {
-            _ = SpendingAlertPlanner.plan(.entry, expenses: expenses, limits: [food: 100], sent: [:],
+            _ = SpendingAlertPlanner.plan(.entry, expenses: expenses, limits: [food: 100], usual: UsualSpending(expenses: expenses, on: now, calendar: calendar), sent: [:],
                                           delay: 10, now: now, calendar: calendar)
         }
         #expect(time < .milliseconds(100))
+    }
+}
+
+@Suite("Spending alerts: higher than usual")
+struct UsualSpendingTests {
+    private let food = UUID()
+    private let home = UUID()
+    private var calendar: Calendar {
+        var value = Calendar(identifier: .gregorian)
+        value.timeZone = TimeZone(secondsFromGMT: 5 * 3600)!
+        return value
+    }
+
+    private func date(_ month: Int, _ day: Int, year: Int = 2026) -> Date {
+        calendar.date(from: DateComponents(year: year, month: month, day: day, hour: 12))!
+    }
+
+    private func spend(_ amount: Double, _ date: Date, _ category: UUID? = nil) -> Expense {
+        Expense(title: "x", amount: amount, categoryId: category ?? food, date: date)
+    }
+
+    /// The same amount on each of the days.
+    private func daily(_ amount: Double, month: Int, days: ClosedRange<Int>) -> [Expense] {
+        days.map { spend(amount, date(month, $0)) }
+    }
+
+    /// 10 a day in September, October and November.
+    private var history: [Expense] { [9, 10, 11].flatMap { daily(10, month: $0, days: 1...30) } }
+
+    private func usual(_ expenses: [Expense], on day: Date? = nil) -> UsualSpending? {
+        UsualSpending(expenses: expenses, on: day ?? date(12, 15), calendar: calendar)
+    }
+
+    @Test("Compares with the same day of past months, from 30% up")
+    func ratio() throws {
+        let below = try #require(usual(history + daily(12.9, month: 12, days: 1...15)))
+        #expect(below.usual == 150)
+        #expect(!below.isHigh)
+        let high = try #require(usual(history + daily(13, month: 12, days: 1...15)))
+        #expect(high.isHigh)
+        #expect(high.percentMore == 30)
+        #expect(high.grewMost == food)
+    }
+
+    @Test("Needs two full months with at least 5 expenses; a thinner month is skipped")
+    func historyNeeded() {
+        let november = daily(10, month: 11, days: 1...30)
+        #expect(usual(november) == nil)
+        #expect(usual(november + daily(10, month: 10, days: 1...4)) == nil)
+        #expect(usual(november + daily(10, month: 9, days: 1...5))?.usual == 100) // (150 + 50) / 2
+        #expect(usual([]) == nil)
+    }
+
+    @Test("One strange month does not move the usual")
+    func median() {
+        #expect(usual(history + daily(500, month: 10, days: 1...10))?.usual == 150)
+    }
+
+    @Test("One big purchase alone is not growth, also next to a yearly-size rent")
+    func bigPurchase() {
+        let normal = history + daily(10, month: 12, days: 1...15)
+        #expect(usual(normal + [spend(400, date(12, 10), home)])?.isHigh == false)
+        let rent = [9, 10, 11, 12].map { spend(300, date($0, 2), home) }
+        #expect(usual(normal + rent + [spend(400, date(12, 10))])?.isHigh == false)
+    }
+
+    @Test("Rent paid early is not growth; real growth next to rent is")
+    func rent() {
+        let late = [9, 10, 11].map { spend(300, date($0, 20), home) }
+        #expect(usual(history + late + daily(10, month: 12, days: 1...15) + [spend(300, date(12, 3), home)])?.isHigh == false)
+        let onTime = [9, 10, 11, 12].map { spend(100, date($0, 2), home) }
+        #expect(usual(history + onTime + daily(18, month: 12, days: 1...15))?.isHigh == true)
+    }
+
+    @Test("The first days of a month are too small to matter")
+    func firstDays() {
+        #expect(usual(history + daily(20, month: 12, days: 1...1), on: date(12, 1))?.isHigh == false)
+    }
+
+    @Test("Day 31 compares with the end of shorter months")
+    func lastDay() {
+        #expect(usual(history, on: date(12, 31))?.usual == 300)
+    }
+
+    @Test("Amounts in another currency are not compared")
+    func currency() {
+        #expect(usual(history + daily(120_000, month: 12, days: 1...15))?.isHigh == false)
+    }
+
+    @Test("Said once a month, after budget alerts, and not again as the days pass")
+    func planning() {
+        let high = usual(history + daily(20, month: 12, days: 1...15))
+        func plan(_ change: SpendingChange = .entry, _ expenses: [Expense] = [], usual: UsualSpending?,
+                  sent: SpendingAlertPlanner.Sent = [:], day: Int = 15) -> SpendingAlertPlanner.Plan {
+            SpendingAlertPlanner.plan(change, expenses: expenses, limits: [food: 100], usual: usual, sent: sent,
+                                      delay: 10, now: date(12, day), calendar: calendar)
+        }
+        let key = "2026-12/usual"
+        let first = plan(usual: high)
+        #expect(first.send?.kind == .usual)
+        #expect(first.sent.keys.contains(key))
+        // A few days later the ratio falls below 30%, then rises again: silence.
+        let lower = usual(history + daily(20, month: 12, days: 1...15), on: date(12, 28))
+        #expect(lower?.isHigh == false)
+        let later = plan(usual: lower, sent: first.sent, day: 28)
+        #expect(later.cancel.isEmpty && later.sent.keys.contains(key))
+        #expect(plan(usual: high, sent: later.sent, day: 29).send == nil)
+        // Undone while the message is still waiting: cancelled and forgotten.
+        let undone = SpendingAlertPlanner.plan(.quiet, expenses: [], limits: [:], usual: lower, sent: first.sent,
+                                               delay: 10, now: date(12, 15).addingTimeInterval(5), calendar: calendar)
+        #expect(undone.cancel == [key] && undone.sent.isEmpty)
+        // While iCloud syncs there is no comparison: a waiting message stays.
+        let syncing = plan(usual: nil, sent: first.sent)
+        #expect(syncing.cancel.isEmpty && syncing.sent == first.sent)
+        // A budget alert goes first; this one comes with the next expense.
+        let over = plan(.entry, [spend(150, date(12, 15))], usual: high)
+        #expect(over.send?.kind == .over)
+        #expect(plan(.entry, [spend(151, date(12, 15))], usual: high, sent: over.sent).send?.kind == .usual)
+        #expect(plan(.quiet, usual: high).send == nil)
+        // This one goes before "close to the limit", which then comes with the next expense.
+        let near = [spend(85, date(12, 15))]
+        let both = plan(.entry, near, usual: high)
+        #expect(both.send?.kind == .usual)
+        #expect(plan(.entry, near, usual: high, sent: both.sent).send?.kind == .near)
     }
 }
 
@@ -236,6 +361,27 @@ struct SpendingAlertPathTests {
         defaults.removePersistentDomain(forName: suiteName)
     }
 
+    @Test("A high month seen during an iCloud sync is not used up; it is said afterwards")
+    func syncing() async throws {
+        var isSyncing = true
+        let alerts = SpendingAlerts(dataManager: data, defaults: defaults, scheduler: scheduler, isSyncing: { isSyncing })
+        alerts.start()
+        #expect(await alerts.turnOn())
+        let other = UUID()
+        let start = try #require(Calendar.current.dateInterval(of: .month, for: Date())?.start)
+        let past = try (1...3).flatMap { back in
+            let date = try #require(Calendar.current.date(byAdding: .month, value: -back, to: start))
+            return (0..<5).map { _ in Expense(title: "x", amount: 10, categoryId: other, date: date) }
+        }
+        data.addExpensesBatch(past + (0..<5).map { _ in Expense(title: "x", amount: 20, categoryId: other) })
+        data.addExpense(Expense(title: "x", amount: 20, categoryId: other))
+        #expect(scheduler.added.isEmpty)
+        isSyncing = false
+        data.addExpense(Expense(title: "x", amount: 20, categoryId: other))
+        #expect(scheduler.added.map(\.route) == [.home])
+        defaults.removePersistentDomain(forName: suiteName)
+    }
+
     @Test("Deleting the expense takes the message back; clearing everything turns alerts off")
     func takenBack() async {
         #expect(await alerts.turnOn())
@@ -271,6 +417,11 @@ struct SpendingAlertPathTests {
             #expect(message.body.contains("84%"))
             #expect(!SpendingAlerts.notification(over, category: "Food").body.contains("alert_"))
             #expect(!message.hiddenText.contains("alert_"))
+            let usual = SpendingAlert(kind: .usual, categoryId: food.id, percent: 35, key: "k")
+            let named = SpendingAlerts.notification(usual, category: "Food")
+            #expect(named.body.contains("35%") && named.body.contains("Food"))
+            #expect(named.route == .home)
+            #expect(SpendingAlerts.notification(usual, category: nil).body.contains("35%"))
         }
         #expect(titles.count == Language.allCases.count)
     }
@@ -279,6 +430,7 @@ struct SpendingAlertPathTests {
     func route() {
         let route = NotificationRoute.budget(food.id)
         #expect(NotificationRoute(userInfo: route.userInfo) == route)
+        #expect(NotificationRoute(userInfo: NotificationRoute.home.userInfo) == .home)
         #expect(NotificationRoute(userInfo: ["ck": 1]) == nil)
     }
 }

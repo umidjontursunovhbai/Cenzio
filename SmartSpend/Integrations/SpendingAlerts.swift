@@ -1,11 +1,13 @@
 import Foundation
 
-/// Sends a local message when a category gets close to or over its monthly budget.
+/// Sends a local message when a category gets close to or over its monthly budget, and when
+/// the month is well above the usual.
 /// The check runs when data changes; nothing runs on a timer and nothing leaves the device.
 @MainActor
 final class SpendingAlerts: ObservableObject {
     static let shared = SpendingAlerts(dataManager: .shared, defaults: AppLanguage.defaults,
-                                       scheduler: NotificationScheduler.shared)
+                                       scheduler: NotificationScheduler.shared,
+                                       isSyncing: { CloudSyncController.shared.status == .syncing })
 
     /// Belongs to this device; not synced and not part of a profile.
     static let enabledKey = "notifications.spendingAlerts"
@@ -20,11 +22,15 @@ final class SpendingAlerts: ObservableObject {
     private let dataManager: DataManager
     private let defaults: UserDefaults
     private let scheduler: NotificationScheduling
+    /// While iCloud is still bringing records in, past months may be incomplete.
+    private let isSyncing: () -> Bool
 
-    init(dataManager: DataManager, defaults: UserDefaults, scheduler: NotificationScheduling) {
+    init(dataManager: DataManager, defaults: UserDefaults, scheduler: NotificationScheduling,
+         isSyncing: @escaping () -> Bool = { false }) {
         self.dataManager = dataManager
         self.defaults = defaults
         self.scheduler = scheduler
+        self.isSyncing = isSyncing
         isEnabled = defaults.bool(forKey: Self.enabledKey)
     }
 
@@ -66,28 +72,37 @@ final class SpendingAlerts: ObservableObject {
             guard budget.isEnabled, budget.amount > 0, names[budget.categoryId] != nil else { return }
             limits[budget.categoryId] = budget.amount
         }
+        var usual = UsualSpending(expenses: dataManager.expenses, on: now)
+        // Half-filled past months look low, so a high result is not trusted yet.
+        if usual?.isHigh == true, isSyncing() { usual = nil }
         let plan = SpendingAlertPlanner.plan(change, expenses: dataManager.expenses, limits: limits,
-                                             sent: sent, delay: Self.delay, now: now)
+                                             usual: usual, sent: sent, delay: Self.delay, now: now)
         if plan.sent != sent { sent = plan.sent }
         scheduler.remove(ids: plan.cancel.map { Self.idPrefix + $0 })
-        if let alert = plan.send { scheduler.add(Self.notification(alert, category: names[alert.categoryId] ?? "")) }
+        if let alert = plan.send { scheduler.add(Self.notification(alert, category: alert.categoryId.flatMap { names[$0] })) }
     }
 
     /// No money amounts: the text can show on the Lock Screen.
-    static func notification(_ alert: SpendingAlert, category: String) -> PlannedNotification {
+    static func notification(_ alert: SpendingAlert, category: String?) -> PlannedNotification {
         let title: String
         let body: String
+        let name = category ?? ""
         switch alert.kind {
         case .near:
-            title = (alert.percent >= 100 ? "alert_budget_used_title" : "alert_budget_near_title").localized(with: category)
+            title = (alert.percent >= 100 ? "alert_budget_used_title" : "alert_budget_near_title").localized(with: name)
             body = "alert_budget_near_body".localized(with: alert.percent)
         case .over:
-            title = "alert_budget_over_title".localized(with: category)
+            title = "alert_budget_over_title".localized(with: name)
             body = "alert_budget_over_body".localized
+        case .usual:
+            title = "alert_usual_title".localized
+            body = category.map { "alert_usual_body_category".localized(with: alert.percent, $0) }
+                ?? "alert_usual_body".localized(with: alert.percent)
         }
+        let route = alert.kind == .usual ? .home : alert.categoryId.map(NotificationRoute.budget) ?? .home
         return PlannedNotification(id: idPrefix + alert.key, title: title, body: body,
                                    hiddenText: "alert_hidden_text".localized,
-                                   moment: .after(delay), route: .budget(alert.categoryId))
+                                   moment: .after(delay), route: route)
     }
 
     private var sent: SpendingAlertPlanner.Sent {
