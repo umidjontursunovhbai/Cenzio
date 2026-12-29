@@ -53,9 +53,9 @@ struct SmartSpendTests {
         let food = UserCategory.imported(name: "Food")
         let other = UserCategory.imported(name: "Other")
 
-        #expect(food.iconSystemName == "shopping-cart")
+        #expect(food.iconSystemName == "cart.fill")
         #expect(food.colorName == "systemOrange")
-        #expect(other.iconSystemName == "tag")
+        #expect(other.iconSystemName == "tag.fill")
         #expect(other.colorName == "systemGray")
     }
 
@@ -64,17 +64,6 @@ struct SmartSpendTests {
         for color in UserCategory.presetColors {
             #expect(!UserCategory.colorAccessibilityName(color).hasPrefix("color_"))
         }
-    }
-
-    @Test("Category icon presets are unique Heroicons")
-    @MainActor
-    func categoryIconPresetsAreUniqueHeroicons() async throws {
-        let icons = UserCategory.presetIcons
-        let resolvedIcons = icons.map { HeroIcon.resolvedName($0) }
-
-        #expect(Set(icons).count == icons.count)
-        #expect(Set(resolvedIcons).count == icons.count)
-        #expect(HeroIcon.resolvedName("fork.knife") == "shopping-cart")
     }
 
     @Test("Amount input formatter groups while preserving typed decimals")

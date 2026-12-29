@@ -1073,12 +1073,12 @@ private struct TilePicture: View {
             } else {
                 taxi
             }
-        case "shopping-cart", "cart", "cart.fill", "fork.knife":
+        case "shopping-cart", "cart", "cart.fill", "fork.knife", "takeoutbag.and.cup.and.straw.fill":
             SunPerson(figure: .eater, scale: 1.08 * k, colors: palette.tilePeople).padding(.bottom, k)
-        case "shopping-bag", "bag", "bag.fill", "building-storefront", "storefront", "storefront.fill":
+        case "shopping-bag", "bag", "bag.fill", "building-storefront", "storefront", "storefront.fill", "tshirt.fill":
             SunPerson(figure: .buyer, scale: 1.08 * k, colors: palette.tilePeople).padding(.bottom, k)
         default:
-            symbol(symbolName(for: icon))
+            symbol(CategorySymbol.name(for: icon))
         }
     }
 

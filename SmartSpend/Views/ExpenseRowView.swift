@@ -20,7 +20,7 @@ struct ExpenseRowView: View {
             }
 
             // White icon on a glass tile, like the dashboard rows.
-            IconChip(heroIcon: category.iconSystemName, tint: NightTheme.accent)
+            IconChip(categoryIcon: category.iconSystemName, tint: NightTheme.accent)
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(displayTitle)

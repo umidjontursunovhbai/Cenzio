@@ -262,23 +262,6 @@ func dayText(_ day: Date, from now: Date) -> String {
     return formatter.localizedString(from: DateComponents(day: days))
 }
 
-/// The app stores its own icon names; the widget has only SF Symbols.
-/// Older categories hold an SF Symbol name already.
-func symbolName(for icon: String) -> String {
-    let symbols = [
-        "tag": "tag.fill", "shopping-cart": "cart.fill", "shopping-bag": "bag.fill",
-        "credit-card": "creditcard.fill", "banknotes": "banknote.fill", "home": "house.fill",
-        "truck": "truck.box.fill", "building-storefront": "storefront.fill", "briefcase": "briefcase.fill",
-        "academic-cap": "graduationcap.fill", "book-open": "book.fill", "musical-note": "music.note",
-        "ticket": "ticket.fill", "heart": "heart.fill", "beaker": "flask.fill", "bolt": "bolt.fill",
-        "fire": "flame.fill", "gift": "gift.fill", "cake": "birthday.cake.fill",
-        "wrench": "wrench.adjustable.fill", "paint-brush": "paintbrush.fill", "phone": "phone.fill",
-        "envelope": "envelope.fill", "flag": "flag.fill", "star": "star.fill"
-    ]
-    if let symbol = symbols[icon] { return symbol }
-    return UIImage(systemName: icon) == nil ? "tag.fill" : icon
-}
-
 // MARK: - Widget Declaration
 
 struct SmartSpendWidget: Widget {

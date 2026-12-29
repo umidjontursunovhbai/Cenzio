@@ -402,7 +402,7 @@ struct CategoryMenuRow: View {
                     Label {
                         Text(category.name)
                     } icon: {
-                        Image("hero-\(HeroIcon.resolvedName(category.iconSystemName))")
+                        Image(systemName: CategorySymbol.name(for: category.iconSystemName))
                     }
                     .tag(Optional(category.id))
                 }
@@ -423,7 +423,7 @@ struct CategoryMenuRow: View {
                     .foregroundStyle(.primary)
                 Spacer()
                 if let category = selected {
-                    HeroIcon(systemName: category.iconSystemName)
+                    CategoryIcon(category.iconSystemName)
                         .foregroundStyle(.primary)
                     Text(category.name)
                         .foregroundStyle(.secondary)
@@ -471,7 +471,7 @@ struct SmartSuggestionChips: View {
                         onCategory(item.category)
                     } content: {
                         HStack(spacing: 4) {
-                            HeroIcon(systemName: item.category.iconSystemName)
+                            CategoryIcon(item.category.iconSystemName)
                                 .foregroundStyle(.primary)
                             Text(item.category.name)
                         }

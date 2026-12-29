@@ -179,7 +179,7 @@ struct CategoryBudgetDetailView: View {
 
         return VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 12) {
-                IconChip(heroIcon: category.iconSystemName, tint: .primary)
+                IconChip(categoryIcon: category.iconSystemName, tint: .primary)
                 Text(Date().formatted(.dateTime.month(.wide).locale(.app)).capitalizedFirst)
                     .font(.body.weight(.semibold))
                 Spacer(minLength: 8)
