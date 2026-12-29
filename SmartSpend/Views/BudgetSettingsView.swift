@@ -13,6 +13,8 @@ struct BudgetSettingsView: View {
     @State private var completedGoalTitle: String?
     /// One id space for the rows of both cards, so a row is seen moving from one to the other.
     @Namespace private var categoryRows
+    /// A category row grows into its page and the page closes back into the row.
+    @Namespace private var categoryZoom
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.floatingTabBarClearance) private var tabBarClearance
     /// The goal deleted last, while it can still come back.
@@ -167,6 +169,7 @@ struct BudgetSettingsView: View {
             }
             .navigationDestination(item: $detailCategory) { category in
                 CategoryBudgetDetailView(categoryID: category.id)
+                    .navigationTransition(.zoom(sourceID: category.id, in: categoryZoom))
             }
             .alert("budget_reset_title".localized, isPresented: $showingResetConfirmation) {
                 Button("cancel".localized, role: .cancel) { }
@@ -326,6 +329,7 @@ struct BudgetSettingsView: View {
                 // Reduce Motion: another id per card, so a row that changes card fades instead of travelling.
                 .matchedGeometryEffect(id: reduceMotion ? "\(category.id)-\(limit(for: category.id) > 0)" : "\(category.id)",
                                        in: categoryRows, isSource: true)
+                .matchedTransitionSource(id: category.id, in: categoryZoom)
                 .id(category.id)
             }
         }

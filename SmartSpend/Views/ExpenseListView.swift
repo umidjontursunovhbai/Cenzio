@@ -35,6 +35,7 @@ struct ExpenseListView: View {
     @State private var restoredIds: Set<UUID> = []
     /// The row swiped open, if any.
     @State private var openRow: UUID?
+    @State private var addButtonScroll = AddButtonScroll()
 
     private static let initialPageSize = 40
     private static let pageSize = 60
@@ -63,7 +64,7 @@ struct ExpenseListView: View {
                 content
             }
             .background(NightGround())
-            .expenseEntryBar(ExpenseEntryBar(accessibilityPrefix: "expenses", compact: true, isRecording: voice.isRecording, isProcessing: voice.isProcessing, onAdd: {
+            .expenseEntryBar(ExpenseEntryBar(accessibilityPrefix: "expenses", compact: true, scroll: addButtonScroll, isRecording: voice.isRecording, isProcessing: voice.isProcessing, onAdd: {
                 showingAddExpense = true
             }, onVoice: {
                 voice.start()
@@ -504,6 +505,7 @@ struct ExpenseListView: View {
             .listStyle(.insetGrouped)
             .listSectionSpacing(12)
             .closesRowSwipeOnScroll($openRow)
+            .shortensAddButton(addButtonScroll)
             .scrollContentBackground(.hidden)
             .scrollDismissesKeyboard(.immediately)
             // Keeps the last rows scrollable above the entry bar and floating tab bar.

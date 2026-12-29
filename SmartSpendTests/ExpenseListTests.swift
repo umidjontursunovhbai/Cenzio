@@ -19,6 +19,33 @@ struct ExpenseListTests {
         Expense(title: title, amount: amount, categoryId: category, date: date)
     }
 
+    // MARK: - Add button
+
+    @MainActor
+    @Test("The Add button drops its text on the way down, brings it back on a real turn up or at the top")
+    func addButtonFollowsScroll() {
+        let scroll = AddButtonScroll()
+        scroll.moved(to: 16)
+        #expect(!scroll.isCollapsed)
+        scroll.moved(to: 32)
+        #expect(scroll.isCollapsed)
+        scroll.moved(to: 400)
+        scroll.moved(to: 384) // a tremble
+        #expect(scroll.isCollapsed)
+        scroll.moved(to: 368)
+        #expect(!scroll.isCollapsed)
+        scroll.moved(to: 384)
+        #expect(!scroll.isCollapsed)
+        scroll.moved(to: 400)
+        #expect(scroll.isCollapsed)
+        scroll.moved(to: 0) // status bar tap, new filter
+        #expect(!scroll.isCollapsed)
+        scroll.moved(to: 200)
+        #expect(scroll.isCollapsed)
+        scroll.scrollViewGone() // a filter with no results has no list to scroll
+        #expect(!scroll.isCollapsed)
+    }
+
     // MARK: - Query
 
     @Test("Period filters use the injected 'now' and calendar days")

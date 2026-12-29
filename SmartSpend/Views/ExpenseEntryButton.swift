@@ -13,6 +13,8 @@ struct ExpenseEntryBar: View {
     var figure: StreetFigure?
     /// Dashboard style: a 44 pt "Add expense" pill beside a 44 pt mic, no figure.
     var compact = false
+    /// Compact only: scrolling down leaves just the plus.
+    var scroll: AddButtonScroll?
     var isRecording = false
     var isProcessing = false
     var onAdd: () -> Void
@@ -21,6 +23,9 @@ struct ExpenseEntryBar: View {
     /// When set, the voice button turns into a cancel (xmark) button while the expense is prepared.
     var onCancel: (() -> Void)? = nil
 
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverEnabled
+
+    private var showsLabel: Bool { voiceOverEnabled || scroll?.isCollapsed != true }
     private var isBusy: Bool { isRecording || isProcessing }
 
     var body: some View {
@@ -40,13 +45,18 @@ struct ExpenseEntryBar: View {
                         .resizable()
                         .scaledToFit()
                         .frame(width: 16, height: 16)
-                    Text("add_expense".localized)
-                        .font(.system(size: 15, weight: .semibold))
-                        .lineLimit(1)
+                    if showsLabel {
+                        Text("add_expense".localized)
+                            .font(.system(size: 15, weight: .semibold))
+                            .lineLimit(1)
+                            .transition(.opacity)
+                    }
                 }
                 .foregroundStyle(isBusy ? NightTheme.secondaryLabel : (colorScheme == .dark ? NightTheme.ink : .white))
-                .padding(.horizontal, 18)
+                // 14 + the 16 pt plus + 14: a 44 pt circle without the text.
+                .padding(.horizontal, showsLabel ? 18 : 14)
                 .frame(height: 44)
+                .clipShape(Capsule())
                 // Disabled during voice: the shared empty capsule with a hairline, no shadow.
                 .background(Capsule().fill(isBusy ? NightTheme.iconFill : NightTheme.figure(colorScheme)))
                 .overlay { if isBusy { Capsule().strokeBorder(NightTheme.hair, lineWidth: 1) } }
@@ -55,6 +65,7 @@ struct ExpenseEntryBar: View {
             }
             .buttonStyle(PressEffectButtonStyle())
             .disabled(isRecording || isProcessing)
+            .accessibilityLabel("add_expense".localized)
             .accessibilityIdentifier("\(accessibilityPrefix).add-expense")
 
             if flags.voiceEnabled || isRecording || isProcessing {
