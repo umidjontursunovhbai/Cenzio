@@ -301,6 +301,12 @@ struct CloudSyncChanges: Equatable {
 }
 
 enum CloudSyncTracker {
+    /// Leaves out the default categories only this device has. One that also came from iCloud has
+    /// an entry and must stay in, or it would look deleted here.
+    static func withoutUnsentDefaults(_ items: [String: CloudSyncItem], metadata: CloudSyncMetadata) -> [String: CloudSyncItem] {
+        items.filter { metadata.entries[$0.key] != nil || !$0.value.isUntouchedDefault }
+    }
+
     /// Diffs local values against metadata. New or changed values get `modifiedAt = now`
     /// and become pending saves; vanished ones become tombstones and pending deletions.
     /// Values written by a remote apply already match their metadata, so they never echo.

@@ -326,7 +326,7 @@ final class CloudSyncController: ObservableObject {
         guard let engine else { return }
         debounce?.cancel()
         var items = dataManager.cloudSyncDataset.items()
-        if waitsForFirstAnswer { items = items.filter { !$0.value.isUntouchedDefault } }
+        if waitsForFirstAnswer { items = CloudSyncTracker.withoutUnsentDefaults(items, metadata: metadata) }
         let changes = CloudSyncTracker.capture(items, metadata: &metadata, now: Date())
         guard !changes.isEmpty else { return }
         saveMetadata()

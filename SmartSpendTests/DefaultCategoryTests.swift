@@ -137,6 +137,17 @@ struct DefaultCategoryTests {
         #expect(changes.deletes.isEmpty)
     }
 
+    @Test("While waiting for iCloud, defaults that arrive from it are not taken for deleted")
+    func arrivingDefaults() throws {
+        var dataset = newDevice()
+        var metadata = CloudSyncMetadata()
+        _ = CloudSyncMerge.apply(saves: [try serverRecord(DefaultCategory.all[0].category(in: .english))], deletions: [],
+                                 to: &dataset, metadata: &metadata)
+        let items = CloudSyncTracker.withoutUnsentDefaults(dataset.items(), metadata: metadata)
+        #expect(items.values.filter { $0.kind == .category }.count == 1)
+        #expect(CloudSyncTracker.capture(items, metadata: &metadata, now: Date()).deletes.isEmpty)
+    }
+
     @Test("Two new devices end with one set, and an unedited default never beats an edit")
     func twoDevices() throws {
         var dataset = newDevice(.english)
