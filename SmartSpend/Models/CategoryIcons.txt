@@ -81,7 +81,7 @@ sprinkler.and.droplets.fill: watering полив sugorish
 building.2.fill: office building company офис компания здание ofis kompaniya bino
 building.fill: tower business бизнес biznes
 building.columns.fill: government museum tax налог налоги музей государство soliq muzey davlat
-storefront.fill: marketplace kiosk outlet лавка ларек dokoncha savdo
+storefront.fill: market marketplace kiosk outlet лавка ларек dokoncha savdo
 shippingbox.fill: parcel package shipping box посылка коробка почта posilka quti
 truck.box.fill: truck cargo moving грузовик переезд груз yuk kochish
 suitcase.fill: luggage baggage suitcase чемодан багаж chamadon

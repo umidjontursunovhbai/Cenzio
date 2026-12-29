@@ -226,7 +226,12 @@ struct CategoryEditorView: View {
 
     private func show(_ symbol: String) {
         iconSystemName = symbol
-        if !CategoryIconCatalog.gridIcons.contains(symbol) { extraIcon = symbol }
+        if !CategoryIconCatalog.gridIcons.contains(symbol) {
+            extraIcon = symbol
+        } else if symbol == CategoryIconCatalog.gridIcons.last {
+            // The extra icon sits in this one's place.
+            extraIcon = nil
+        }
     }
 
     private var colorGrid: some View {
