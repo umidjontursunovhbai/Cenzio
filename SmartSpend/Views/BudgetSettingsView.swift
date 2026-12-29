@@ -11,6 +11,9 @@ struct BudgetSettingsView: View {
     /// Title of a goal that became completed by the goal just added; shown once the sheet closes.
     @State private var pendingCompletedGoal: String?
     @State private var completedGoalTitle: String?
+    /// One id space for the rows of both cards, so a row is seen moving from one to the other.
+    @Namespace private var categoryRows
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// Category whose detail page is pushed.
     @State private var detailCategory: UserCategory?
 
@@ -104,7 +107,7 @@ struct BudgetSettingsView: View {
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
-                        Button(action: suggestBudgets) {
+                        Button { withAnimation(motion) { suggestBudgets() } } label: {
                             Label("budget_suggest_title".localized, systemImage: "sparkles")
                         }
                         .disabled(!canSuggestBudgets)
@@ -296,6 +299,9 @@ struct BudgetSettingsView: View {
                     )
                 }
                 .buttonStyle(.plain)
+                // Reduce Motion: another id per card, so a row that changes card fades instead of travelling.
+                .matchedGeometryEffect(id: reduceMotion ? "\(category.id)-\(limit(for: category.id) > 0)" : "\(category.id)",
+                                       in: categoryRows, isSource: true)
                 .id(category.id)
             }
         }
@@ -377,13 +383,17 @@ struct BudgetSettingsView: View {
         .frame(maxWidth: .infinity, minHeight: 32, alignment: .leading)
     }
 
+    private var motion: Animation { reduceMotion ? .easeInOut(duration: 0.2) : .snappy }
+
     private func resetAllBudgets() {
-        for index in dataManager.categoryBudgets.indices {
-            dataManager.categoryBudgets[index].amount = 0
-            dataManager.categoryBudgets[index].isEnabled = false
+        withAnimation(motion) {
+            for index in dataManager.categoryBudgets.indices {
+                dataManager.categoryBudgets[index].amount = 0
+                dataManager.categoryBudgets[index].isEnabled = false
+            }
+            dataManager.saveBudgets()
+            dataManager.objectWillChange.send()
         }
-        dataManager.saveBudgets()
-        dataManager.objectWillChange.send()
         Haptics.deleted()
     }
 

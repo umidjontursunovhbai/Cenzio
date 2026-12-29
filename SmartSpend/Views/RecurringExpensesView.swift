@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct RecurringExpensesView: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ObservedObject private var dataManager = DataManager.shared
     @Environment(\.floatingTabBarClearance) private var tabBarClearance
     @Environment(\.colorScheme) private var colorScheme
@@ -146,13 +147,18 @@ struct RecurringExpensesView: View {
                     selectionBar
                         .padding(.horizontal, iOSDesignSystem.Spacing.screenMargin)
                         .padding(.bottom, 12 + tabBarClearance)
-                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                        .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
                 }
             }
             .onAppear {
                 dataManager.processRecurringExpenses()
             }
         }
+    }
+
+    /// Reduce Motion keeps the fades but drops the springs and slides.
+    private func motion(_ duration: Double) -> Animation {
+        reduceMotion ? .easeInOut(duration: 0.2) : .snappy(duration: duration)
     }
 
     // MARK: - Header
@@ -184,7 +190,7 @@ struct RecurringExpensesView: View {
                 } else {
                     if !dataManager.recurringExpenses.isEmpty {
                         Button {
-                            withAnimation(.snappy(duration: 0.25)) {
+                            withAnimation(motion(0.25)) {
                                 isSelectionMode = true
                             }
                         } label: {
@@ -231,7 +237,7 @@ struct RecurringExpensesView: View {
                 .foregroundStyle(NightTheme.secondaryLabel)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
-                .contentTransition(.numericText())
+                .rollingNumber(monthly, animatesItself: false)
                 .accessibilityIdentifier("recurringMonthlyTotal")
         }
     }
@@ -264,7 +270,7 @@ struct RecurringExpensesView: View {
         let isOn = filter == item
         let count = recurringCount(for: item)
         return Button {
-            withAnimation(.snappy(duration: 0.24)) {
+            withAnimation(motion(0.24)) {
                 filter = item
             }
         } label: {
@@ -335,8 +341,8 @@ struct RecurringExpensesView: View {
         .scrollContentBackground(.hidden)
         .scrollIndicators(.hidden)
         .contentMargins(.bottom, (isSelectionMode ? 88 : 12) + tabBarClearance, for: .scrollContent)
-        .animation(.snappy(duration: 0.28), value: sortedRecurringExpenses.map(\.id))
-        .animation(.snappy(duration: 0.25), value: isSelectionMode)
+        .animation(motion(0.28), value: sortedRecurringExpenses.map(\.id))
+        .animation(motion(0.25), value: isSelectionMode)
     }
 
     private func groupHeader(_ group: RecurringGroup, items: [RecurringExpense]) -> some View {
@@ -538,7 +544,7 @@ struct RecurringExpensesView: View {
     }
 
     private func toggleSelection(_ recurring: RecurringExpense) {
-        withAnimation(.snappy(duration: 0.2)) {
+        withAnimation(motion(0.2)) {
             if selectedRecurringExpenses.contains(recurring.id) {
                 selectedRecurringExpenses.remove(recurring.id)
             } else {
@@ -548,7 +554,7 @@ struct RecurringExpensesView: View {
     }
 
     private func endSelectionMode() {
-        withAnimation(.snappy(duration: 0.25)) {
+        withAnimation(motion(0.25)) {
             isSelectionMode = false
             selectedRecurringExpenses.removeAll()
         }
@@ -561,7 +567,7 @@ struct RecurringExpensesView: View {
 
     private func confirmDeletion() {
         let ids = pendingDeletion
-        withAnimation(.snappy(duration: 0.28)) {
+        withAnimation(motion(0.28)) {
             dataManager.deleteRecurringExpenses(ids: ids)
             selectedRecurringExpenses.subtract(ids)
             if isSelectionMode {
@@ -577,7 +583,7 @@ struct RecurringExpensesView: View {
     private func toggleActive(_ recurring: RecurringExpense) {
         var updated = recurring
         updated.isActive.toggle()
-        withAnimation(.snappy(duration: 0.25)) {
+        withAnimation(motion(0.25)) {
             dataManager.updateRecurringExpense(updated)
         }
     }
@@ -610,6 +616,7 @@ private struct RecurringRowView: View {
     var selection: Bool?
 
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var isRunning: Bool { recurringExpense.isActive && !recurringExpense.isExpired }
 
@@ -642,7 +649,7 @@ private struct RecurringRowView: View {
 
             if let isSelected = selection {
                 selectionMark(isSelected)
-                    .transition(.move(edge: .trailing).combined(with: .opacity))
+                    .transition(reduceMotion ? .opacity : .move(edge: .trailing).combined(with: .opacity))
             }
         }
         .padding(.vertical, 2)
