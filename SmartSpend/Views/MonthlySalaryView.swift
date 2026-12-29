@@ -6,6 +6,8 @@ struct MonthlySalaryView: View {
     @State private var selectedYear: Int
     @State private var selectedMonth: Int
     @State private var salaryAmount: String = ""
+    @State private var monthDirection = StepDirection()
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init(year: Int? = nil, month: Int? = nil) {
         let cal = Calendar.current
@@ -45,12 +47,13 @@ struct MonthlySalaryView: View {
                     .foregroundStyle(.tint)
                     .accessibilityLabel("previous_month".localized)
 
-                    Spacer()
-
-                    Text(monthYearLabel)
-                        .font(.headline)
-
-                    Spacer()
+                    ZStack {
+                        Text(monthYearLabel)
+                            .font(.headline)
+                            .id(monthYearLabel)
+                            .transition(StepSlide(direction: monthDirection, reduceMotion: reduceMotion))
+                    }
+                    .frame(maxWidth: .infinity)
 
                     Button { stepMonth(by: 1) } label: {
                         HeroIcon(systemName: "chevron.right")
@@ -68,17 +71,22 @@ struct MonthlySalaryView: View {
                 Divider()
 
                 // Amount display
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(displayAmount)
-                        .font(NightTheme.display(64, weight: .heavy, relativeTo: .largeTitle))
-                        .monospacedDigit()
-                        .foregroundStyle(salaryAmount.isEmpty ? NightTheme.secondaryLabel : .primary)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.4)
-                    Text(dataManager.user.currency == .uzs ? "so'm" : dataManager.user.currency.rawValue)
-                        .font(NightTheme.display(28, weight: .semibold, relativeTo: .title2))
-                        .foregroundStyle(NightTheme.secondaryLabel)
-                        .fixedSize()
+                // Belongs to the month, so it slides with it; typed digits appear at once.
+                ZStack {
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        Text(displayAmount)
+                            .font(NightTheme.display(64, weight: .heavy, relativeTo: .largeTitle))
+                            .monospacedDigit()
+                            .foregroundStyle(salaryAmount.isEmpty ? NightTheme.secondaryLabel : .primary)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.4)
+                        Text(dataManager.user.currency == .uzs ? "so'm" : dataManager.user.currency.rawValue)
+                            .font(NightTheme.display(28, weight: .semibold, relativeTo: .title2))
+                            .foregroundStyle(NightTheme.secondaryLabel)
+                            .fixedSize()
+                    }
+                    .id(monthYearLabel)
+                    .transition(StepSlide(direction: monthDirection, reduceMotion: reduceMotion))
                 }
                 .padding(.horizontal)
                 .accessibilityElement(children: .combine)
@@ -118,9 +126,12 @@ struct MonthlySalaryView: View {
         var y = selectedYear
         if m > 12 { m = 1;  y += 1 }
         if m < 1  { m = 12; y -= 1 }
-        selectedMonth = m
-        selectedYear  = y
-        loadExistingSalary()
+        monthDirection.isForward = delta > 0
+        withAnimation(reduceMotion ? .easeInOut(duration: 0.2) : .snappy(duration: 0.3)) {
+            selectedMonth = m
+            selectedYear  = y
+            loadExistingSalary()
+        }
     }
 
     private func loadExistingSalary() {

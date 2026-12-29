@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct DeletedExpensesView: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ObservedObject private var dataManager = DataManager.shared
     @Environment(\.dismiss) private var dismiss
     @State private var searchText = ""
@@ -39,13 +40,13 @@ struct DeletedExpensesView: View {
                                 // Delete sits at the edge, Restore next to the row.
                                 .rowSwipe(expense.id, open: $openRow, actions: [
                                     RowSwipeAction(title: "restore_button".localized, icon: "arrow-uturn-left", isQuiet: true) {
-                                        withAnimation { dataManager.restoreExpense(expense) }
+                                        withAnimation(reduceMotion ? .easeInOut(duration: 0.2) : .snappy) { dataManager.restoreExpense(expense) }
                                     },
                                     RowSwipeAction(title: "delete_button".localized, icon: "trash") { pendingPermanentDelete = expense },
                                 ])
                                 .contextMenu {
                                     Button {
-                                        withAnimation { dataManager.restoreExpense(expense) }
+                                        withAnimation(reduceMotion ? .easeInOut(duration: 0.2) : .snappy) { dataManager.restoreExpense(expense) }
                                     } label: {
                                         Label("restore_button".localized, systemImage: "arrow.uturn.backward")
                                     }
@@ -86,7 +87,7 @@ struct DeletedExpensesView: View {
                 )
             ) {
                 guard let expense = pendingPermanentDelete else { return }
-                withAnimation { dataManager.permanentlyDeleteExpense(expense) }
+                withAnimation(reduceMotion ? .easeInOut(duration: 0.2) : .snappy) { dataManager.permanentlyDeleteExpense(expense) }
                 Haptics.deleted()
             }
             // The row waits open while the question is on screen.

@@ -264,6 +264,7 @@ struct ExpenseListView: View {
                 .foregroundStyle(NightTheme.secondaryLabel)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
+                .rollingNumber(resultsTotal, animatesItself: false)
         }
     }
 
@@ -523,6 +524,7 @@ struct ExpenseListView: View {
                 .monospacedDigit()
                 .foregroundStyle(NightTheme.secondaryLabel)
                 .lineLimit(1)
+                .rollingNumber(group.total, animatesItself: false)
         }
         .textCase(nil)
         .padding(.top, 14)
@@ -620,11 +622,14 @@ struct ExpenseListView: View {
             VStack(alignment: .leading, spacing: 1) {
                 Text(String(format: "selected_count".localized, selected.count))
                     .font(.subheadline.weight(.semibold))
+                    .monospacedDigit()
+                    .rollingNumber(Double(selected.count))
                 if !selected.isEmpty {
                     Text(CurrencyFormatter.format(total, currency: currency))
                         .font(.caption)
                         .monospacedDigit()
                         .foregroundStyle(.secondary)
+                        .rollingNumber(total)
                 }
             }
             Spacer(minLength: 0)
@@ -735,6 +740,8 @@ struct CalendarPickerView: View {
     @Binding var selectedEndDate: Date
     @Binding var selectedPeriod: ExpensePeriod
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var monthDirection = StepDirection()
     
     @State private var currentMonth: Date = Date()
     @State private var selectionStep: SelectionStep = .startDate
@@ -935,25 +942,29 @@ struct CalendarPickerView: View {
             VStack(spacing: 12) {
                 weekdayHeader
                 
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 0), count: 7), spacing: 6) {
-                    ForEach(Array(calendarDays.enumerated()), id: \.offset) { _, date in
-                        if let date = date {
-                            CalendarDayView(
-                                date: date,
-                                state: dayState(for: date),
-                                isCurrentMonth: Calendar.current.isDate(date, equalTo: currentMonth, toGranularity: .month),
-                                action: { selectDate(date) }
-                            )
-                        } else {
-                            Color.clear
-                                .frame(height: 40)
+                ZStack(alignment: .top) {
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 0), count: 7), spacing: 6) {
+                        ForEach(Array(calendarDays.enumerated()), id: \.offset) { _, date in
+                            if let date = date {
+                                CalendarDayView(
+                                    date: date,
+                                    state: dayState(for: date),
+                                    isCurrentMonth: Calendar.current.isDate(date, equalTo: currentMonth, toGranularity: .month),
+                                    action: { selectDate(date) }
+                                )
+                            } else {
+                                Color.clear
+                                    .frame(height: 40)
+                            }
                         }
                     }
+                    // Cells are keyed by grid slot, so a month change would morph days in place.
+                    // A new grid per month slides in instead, the way the month moved.
+                    .id(currentMonth)
+                    .transition(StepSlide(direction: monthDirection, reduceMotion: reduceMotion))
                 }
-                // Cells are keyed by grid slot, so a month change would morph days in place.
-                // A new grid per month appears at once instead; the month title still cross-fades.
-                .id(currentMonth)
-                .transaction(value: currentMonth) { $0.animation = nil }
+                // Sliding days stop at the card's edges.
+                .mask { Rectangle().padding(.horizontal, -iOSDesignSystem.Spacing.medium) }
             }
         }
         .padding(iOSDesignSystem.Spacing.medium)
@@ -1026,12 +1037,14 @@ struct CalendarPickerView: View {
     }
     
     private func previousMonth() {
+        monthDirection.isForward = false
         withAnimation(.snappy(duration: 0.22)) {
             currentMonth = Calendar.current.date(byAdding: .month, value: -1, to: currentMonth) ?? currentMonth
         }
     }
     
     private func nextMonth() {
+        monthDirection.isForward = true
         withAnimation(.snappy(duration: 0.22)) {
             currentMonth = Calendar.current.date(byAdding: .month, value: 1, to: currentMonth) ?? currentMonth
         }

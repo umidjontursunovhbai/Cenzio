@@ -24,8 +24,20 @@ struct DashboardView: View {
     /// Raw scroll visibility of the history card, kept across leaving the screen so the
     /// bars grow in again on return (covers and pushes do not send a new scroll event).
     @State private var historyOnScreen = false
-    /// False while the Dashboard is covered, pushed over, or on another tab.
+    /// False while the Dashboard is pushed over or on another tab.
     @State private var isOnScreen = false
+    /// True until Add Expense or the voice result has fully slid away. A cover does not reliably
+    /// send `onDisappear` and `onAppear` to the page under it.
+    @State private var isCovered = false
+    /// Changes are shown at once before this moment (launch) ...
+    @State private var launchedAt: Date?
+    /// ... and count from the old figures to the new ones after this one (the page is in view again).
+    @State private var inViewAt = Date.distantPast
+    @State private var countUp: Task<Void, Never>?
+    /// What the figures on screen were made from. Kept while the page is out of sight, so the
+    /// change is seen after coming back.
+    @State private var recurring = DataManager.shared.recurringExpenses
+    @State private var figuresContext = ""
     /// Weekly highlights: the insight shown, whether the card is on screen, and a token
     /// bumped on manual changes so the 5 s timer starts over.
     @State private var insightIndex = 0
@@ -128,10 +140,10 @@ struct DashboardView: View {
             .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar(.hidden, for: .navigationBar)
-            .fullScreenCover(isPresented: $showingAddExpense) {
+            .fullScreenCover(isPresented: $showingAddExpense, onDismiss: uncovered) {
                 AddExpenseView()
             }
-            .fullScreenCover(item: $voice.batch, onDismiss: { voice.batchDidDismiss() }) { batch in
+            .fullScreenCover(item: $voice.batch, onDismiss: { voice.batchDidDismiss(); uncovered() }) { batch in
                 VoiceResultView(batch: batch)
             }
             .sheet(isPresented: $showingMonthlySalary) {
@@ -155,9 +167,17 @@ struct DashboardView: View {
             .onAppear {
                 isOnScreen = true
                 if historyOnScreen { monthsShown = true }
-                // Fresh overview first: the pay scene's tick starts from it.
-                refreshOverview()
-                playPayScene()
+                if launchedAt == nil { launchedAt = .now }
+                inViewAt = .now + 0.5
+                if isCovered || figuresCount {
+                    // A real change counts instead of the pay scene's replay of the last expense.
+                    payRun += 1
+                    updateFigures()
+                } else {
+                    // Fresh overview first: the pay scene's tick starts from it.
+                    refreshOverview()
+                    playPayScene()
+                }
             }
             #if DEBUG
             .onAppear {
@@ -174,12 +194,26 @@ struct DashboardView: View {
                 voice.cancel()
                 isOnScreen = false
                 monthsShown = false
+                countUp?.cancel()
             }
-            .onChange(of: dataManager.expenses) { _, _ in
-                refreshOverview()
+            .onChange(of: showingAddExpense || voice.batch != nil) { _, covered in
+                // Cleared in `uncovered`, once the cover has slid away.
+                if covered {
+                    isCovered = true
+                    countUp?.cancel()
+                } else {
+                    // In case the cover never opened and so never says it was dismissed.
+                    Task {
+                        try? await Task.sleep(for: .seconds(1.5))
+                        if isCovered, !showingAddExpense, voice.batch == nil { uncovered() }
+                    }
+                }
             }
+            .onChange(of: dataManager.expenses) { _, _ in updateFigures() }
+            .onReceive(dataManager.$recurringExpenses.dropFirst().receive(on: RunLoop.main)) { _ in updateFigures() }
+            .onChange(of: currency) { _, _ in updateFigures() }
             .onChange(of: scenePhase) { _, phase in
-                if phase == .active { refreshOverview() }
+                if phase == .active { updateFigures() }
             }
         }
     }
@@ -211,13 +245,56 @@ struct DashboardView: View {
 
     private func refreshOverview() {
         overview = DashboardOverview(expenses: dataManager.expenses, now: Date(), calendar: calendar)
+        recurring = dataManager.recurringExpenses
+        figuresContext = currentContext
     }
 
-    private var spendableSnapshot: SpendableTodaySnapshot {
+    /// Figures of another currency or month are not a change to count from.
+    private var currentContext: String {
+        let parts = calendar.dateComponents([.year, .month], from: Date())
+        return "\(currency.rawValue) \(parts.year ?? 0) \(parts.month ?? 0)"
+    }
+
+    /// The money on screen is behind the data, and the difference may be counted.
+    private var figuresCount: Bool {
+        guard !reduceMotion, figuresContext == currentContext,
+              let launchedAt, Date.now.timeIntervalSince(launchedAt) > 1.5 else { return false }
+        let fresh = DashboardOverview(expenses: dataManager.expenses, now: Date(), calendar: calendar)
+        return fresh.categoryTotals != overview.categoryTotals
+            || spendable(fresh, recurring: dataManager.recurringExpenses).availableAfterBills != spendableSnapshot.availableAfterBills
+    }
+
+    /// The expense is saved at once; only the figures wait until the page can be seen.
+    private func updateFigures() {
+        countUp?.cancel()
+        guard isOnScreen, !isCovered else { return }
+        guard figuresCount else { return refreshOverview() }
+        let wait = max(inViewAt.timeIntervalSinceNow, 0)
+        countUp = Task { @MainActor in
+            try? await Task.sleep(for: .seconds(wait))
+            guard !Task.isCancelled, isOnScreen, !isCovered else { return }
+            withAnimation(.snappy(duration: 0.8)) {
+                refreshOverview()
+                heroTick = 0
+            }
+        }
+    }
+
+    private func uncovered() {
+        isCovered = false
+        inViewAt = .now + 0.15
+        // Nothing was saved, but the cover may have stopped the pay scene's tick halfway.
+        if heroTick != 0, !figuresCount { withAnimation(.snappy(duration: 0.5)) { heroTick = 0 } }
+        updateFigures()
+    }
+
+    private var spendableSnapshot: SpendableTodaySnapshot { spendable(overview, recurring: recurring) }
+
+    private func spendable(_ overview: DashboardOverview, recurring: [RecurringExpense]) -> SpendableTodaySnapshot {
         BudgetPeriodCalculator.spendableToday(
             monthlyIncome: monthlySalary,
             expenses: overview.monthExpenses,
-            recurringExpenses: dataManager.recurringExpenses
+            recurringExpenses: recurring
         )
     }
 
@@ -234,7 +311,7 @@ struct DashboardView: View {
     private var upcomingBills: [RecurringExpense] {
         let now = calendar.startOfDay(for: Date())
         let limit = calendar.date(byAdding: .day, value: 7, to: now) ?? now
-        return dataManager.recurringExpenses
+        return recurring
             .filter { $0.isActive && !$0.isExpired && $0.nextDueDate >= now && $0.nextDueDate <= limit }
             .sorted { $0.nextDueDate < $1.nextDueDate }
     }
@@ -350,7 +427,8 @@ struct DashboardView: View {
         let run = payRun
         Task { @MainActor in
             try? await Task.sleep(for: .seconds(PayScene.billLands))
-            guard run == payRun else { return }
+            // Out of sight the number stays, so a change counts on from what was last seen.
+            guard run == payRun, isOnScreen, !isCovered else { return }
             withAnimation(.snappy(duration: 0.5)) { heroTick = 0 }
         }
     }
@@ -448,15 +526,15 @@ struct DashboardView: View {
             .clipShape(Capsule())
 
             HStack(spacing: 14) {
-                legendItem("dash_legend_spent".localized, value: compactMoney(overview.monthTotal)) {
+                legendItem("dash_legend_spent".localized, amount: overview.monthTotal) {
                     Capsule().fill(overspent ? NightTheme.statusRed : NightTheme.accent)
                 }
                 if snapshot.upcomingRecurring > 0 {
-                    legendItem("dash_legend_bills".localized, value: compactMoney(snapshot.upcomingRecurring)) {
+                    legendItem("dash_legend_bills".localized, amount: snapshot.upcomingRecurring) {
                         DashedFill(color: NightTheme.secondaryLabel).clipShape(Capsule())
                     }
                 }
-                legendItem("dash_legend_free".localized, value: compactMoney(free)) {
+                legendItem("dash_legend_free".localized, amount: free) {
                     Capsule().fill(NightTheme.track)
                 }
                 Spacer(minLength: 0)
@@ -486,11 +564,12 @@ struct DashboardView: View {
         }
     }
 
-    private func legendItem<Swatch: View>(_ title: String, value: String, @ViewBuilder swatch: () -> Swatch) -> some View {
+    private func legendItem<Swatch: View>(_ title: String, amount: Double, @ViewBuilder swatch: () -> Swatch) -> some View {
         HStack(spacing: 4) {
             swatch().frame(width: 10, height: 6)
             Text(title).foregroundStyle(NightTheme.secondaryLabel)
-            Text(value).foregroundStyle(.primary).monospacedDigit()
+            Text(compactMoney(amount)).foregroundStyle(.primary).monospacedDigit()
+                .rollingNumber(amount, animatesItself: false)
         }
         .font(.caption.weight(.medium))
         .lineLimit(1)
@@ -728,6 +807,7 @@ struct DashboardView: View {
                     Text(fullMoney(item.amount))
                         .font(.subheadline.weight(.semibold))
                         .monospacedDigit()
+                        .rollingNumber(item.amount, animatesItself: false)
                         .foregroundStyle(isOver ? NightTheme.statusRed : .primary)
                         .lineLimit(1)
                     if let caption {

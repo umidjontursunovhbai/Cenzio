@@ -79,6 +79,7 @@ struct DisplayAmount: View {
                 .font(NightTheme.display(size * scale, weight: .heavy, relativeTo: relativeTo))
                 .foregroundStyle(color)
                 .monospacedDigit()
+                .rollingNumber(amount)
             if let unit = parts.unit {
                 Text(unit)
                     .font(NightTheme.display(size * 0.68, weight: .semibold, relativeTo: relativeTo))
@@ -94,6 +95,55 @@ struct DisplayAmount: View {
         let unit = " so'm"
         guard text.hasSuffix(unit) else { return (text, nil) }
         return (String(text.dropLast(unit.count)), "so'm")
+    }
+}
+
+// MARK: - Rolling number
+
+private struct RollingNumberModifier: ViewModifier {
+    let value: Double
+    let animatesItself: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        // Reduce Motion needs the fade here: an outer `withAnimation` would still roll the digits.
+        let rolling = content.contentTransition(reduceMotion ? .opacity : .numericText(value: value))
+        if animatesItself {
+            rolling.animation(reduceMotion ? nil : .snappy, value: value)
+        } else {
+            rolling
+        }
+    }
+}
+
+extension View {
+    /// The digits of a number text roll to the new value.
+    /// - Parameter animatesItself: false rolls only inside a `withAnimation`, so typing, search
+    ///   and filters change the number at once.
+    func rollingNumber(_ value: Double, animatesItself: Bool = true) -> some View {
+        modifier(RollingNumberModifier(value: value, animatesItself: animatesItself))
+    }
+}
+
+// MARK: - Step slide
+
+/// Which way the last step went. A class, so the page that leaves also sees the new direction:
+/// SwiftUI removes a view with the transition it was last drawn with.
+@MainActor
+final class StepDirection {
+    var isForward = true
+}
+
+/// The next page comes in from the right, the previous one from the left, like the weekly
+/// highlights. Put the page in a `ZStack` and give it an `id`. Reduce Motion only fades.
+struct StepSlide: Transition {
+    let direction: StepDirection
+    let reduceMotion: Bool
+
+    func body(content: Content, phase: TransitionPhase) -> some View {
+        content
+            .offset(x: reduceMotion ? 0 : -phase.value * (direction.isForward ? 48 : -48))
+            .opacity(phase.isIdentity ? 1 : 0)
     }
 }
 
