@@ -45,6 +45,9 @@ struct DashboardView: View {
     @State private var insightTimerToken = 0
     /// Direction of the last highlight change: forward slides in from the right.
     @State private var insightForward = true
+    @State private var addButtonScroll = AddButtonScroll()
+    /// A category row grows into its page and the page closes back into the row.
+    @Namespace private var categoryZoom
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverEnabled
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -127,11 +130,12 @@ struct DashboardView: View {
                 .padding(.bottom, 96)
 
             }
+            .shortensAddButton(addButtonScroll)
             .background(NightGround())
             // content fades under the status bar, the Add pill and the tab bar
             .scrollEdgeFade(.top)
             .scrollEdgeFade(.bottom)
-            .expenseEntryBar(ExpenseEntryBar(accessibilityPrefix: "dashboard", compact: true, isRecording: voice.isRecording, isProcessing: voice.isProcessing, onAdd: {
+            .expenseEntryBar(ExpenseEntryBar(accessibilityPrefix: "dashboard", compact: true, scroll: addButtonScroll, isRecording: voice.isRecording, isProcessing: voice.isProcessing, onAdd: {
                 showingAddExpense = true
             }, onVoice: {
                 voice.start()
@@ -153,6 +157,7 @@ struct DashboardView: View {
             // Full pages in the Dashboard stack: the system back button returns here.
             .navigationDestination(item: $selectedBudgetCategory) { category in
                 CategoryBudgetDetailView(categoryID: category.id)
+                    .navigationTransition(.zoom(sourceID: category.id, in: categoryZoom))
             }
             .navigationDestination(isPresented: $showingBudgetSettings) {
                 BudgetSettingsView()
@@ -825,6 +830,7 @@ struct DashboardView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .matchedTransitionSource(id: category.id, in: categoryZoom)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel([category.name, fullMoney(item.amount), caption].compactMap { $0 }.joined(separator: ", "))
         .accessibilityHint("dash_category_hint".localized)
