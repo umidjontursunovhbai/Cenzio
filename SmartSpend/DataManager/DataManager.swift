@@ -193,9 +193,6 @@ class DataManager: ObservableObject {
             self.dataLastChangedAt = savedDataLastChangedAt
         }
         
-        // No longer auto-creating default categories.
-        // Categories must be explicitly created by the user or imported.
-        
         // Load custom date range
         if let savedStartDate = sharedDefaults.object(forKey: "customStartDate") as? Date {
             self.customStartDate = savedStartDate
@@ -213,12 +210,14 @@ class DataManager: ObservableObject {
         "expenses", "user", "archivedExpenses", "categoryBudgets", "spendingGoals", "monthlySalaries",
         "recurringExpenses", "learnedPatterns", "userCategories", "customStartDate", "customEndDate",
         "dataLastChangedAt", "mcpLedgerId", "mcpAppliedOperations", "mcpPendingCommit",
-        SpendingAlerts.sentKey,
+        SpendingAlerts.sentKey, "defaultCategoriesState",
     ]
 
-    /// True when the owner has added anything (settings alone do not count).
+    /// True when the owner has added anything (settings and default categories they never used
+    /// do not count).
     var hasUserData: Bool {
-        !expenses.isEmpty || !deletedExpenses.isEmpty || !userCategories.isEmpty || !categoryBudgets.isEmpty
+        !expenses.isEmpty || !deletedExpenses.isEmpty
+            || userCategories.contains { DefaultCategory.untouched($0) == nil } || !categoryBudgets.isEmpty
             || !spendingGoals.isEmpty || !monthlySalaries.isEmpty || !recurringExpenses.isEmpty
     }
 
@@ -1268,6 +1267,74 @@ class DataManager: ObservableObject {
         saveData()
     }
     
+    // MARK: - Default Categories
+
+    private(set) var defaultCategoriesState: DefaultCategory.State? {
+        get { sharedDefaults.string(forKey: "defaultCategoriesState").flatMap(DefaultCategory.State.init) }
+        set { sharedDefaults.set(newValue?.rawValue, forKey: "defaultCategoriesState") }
+    }
+
+    /// Gives a brand-new profile the default categories, once. A profile that has data or was
+    /// synced before gets nothing, so existing users see no change and deleted defaults stay deleted.
+    func addDefaultCategoriesIfNew(hasSyncHistory: Bool, language: Language = AppLanguage.current) {
+        guard defaultCategoriesState == nil else { return }
+        // Looks at what is stored, not at the lists: data that could not be read is not "empty".
+        let isNew = ["expenses", "archivedExpenses", "categoryBudgets", "spendingGoals", "monthlySalaries",
+                     "recurringExpenses", "userCategories"].allSatisfy { key in
+            sharedDefaults.data(forKey: key).map { $0 == Data("[]".utf8) } ?? true
+        }
+        guard isNew, !hasSyncHistory else {
+            defaultCategoriesState = .done
+            return
+        }
+        defaultCategoriesState = .provisional
+        userCategories = DefaultCategory.all.map { $0.category(in: language) }
+        saveData()
+    }
+
+    /// iCloud answered for the first time: the defaults are now ordinary categories.
+    func finishDefaultCategories() {
+        defaultCategoriesState = .done
+    }
+
+    /// Defaults the owner does not have, by id or by name in any language.
+    var missingDefaultCategories: [DefaultCategory] {
+        DefaultCategory.all.filter { item in
+            !userCategories.contains { $0.id == item.id || item.isNamed($0.name) }
+        }
+    }
+
+    /// The owner asked for them, so they get today's date and count as their own categories.
+    func addMissingDefaultCategories(language: Language = AppLanguage.current) {
+        let added = missingDefaultCategories.map { item in
+            UserCategory(id: item.id, name: item.name(in: language), iconSystemName: item.icon, colorName: item.color)
+        }
+        guard !added.isEmpty else { return }
+        userCategories += added
+        saveData()
+    }
+
+    /// The app language changed: defaults the owner never edited follow it, unless the name is taken.
+    func translateDefaultCategories(to language: Language) {
+        var updated = userCategories
+        for index in updated.indices {
+            guard let item = DefaultCategory.untouched(updated[index]) else { continue }
+            let name = item.name(in: language)
+            let isTaken = updated.contains { $0.id != item.id && $0.name.lowercased() == name.lowercased() }
+            if !isTaken { updated[index].name = name }
+        }
+        guard updated != userCategories else { return }
+        userCategories = updated
+        saveData()
+    }
+
+    /// The category an imported name means: same name, or an unedited default in another language.
+    func category(named name: String) -> UserCategory? {
+        let wanted = name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        return userCategories.first { $0.name.lowercased() == wanted }
+            ?? userCategories.first { DefaultCategory.untouched($0)?.isNamed(wanted) == true }
+    }
+
     // MARK: - User Categories
     func addUserCategory(_ category: UserCategory) {
         // Prevent duplicates by name (case-insensitive)

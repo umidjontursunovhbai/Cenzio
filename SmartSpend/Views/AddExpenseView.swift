@@ -289,7 +289,7 @@ struct AddExpenseView: View {
 
     private func categoriesChanged(from oldValue: [UserCategory], to newValue: [UserCategory]) {
         let oldIDs = Set(oldValue.map(\.id))
-        if showingCategoryManagement, let created = newValue.last(where: { !oldIDs.contains($0.id) }) {
+        if showingCategoryManagement, case let added = newValue.filter({ !oldIDs.contains($0.id) }), added.count == 1, let created = added.first {
             // Created via "Create New Category" from this form: use it.
             selectedCategoryID = created.id
             categoryChosenByUser = true

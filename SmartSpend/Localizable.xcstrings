@@ -17847,6 +17847,29 @@
         }
       }
     },
+    "category_add_defaults": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add default categories"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tayyor kategoriyalarni qo‘shish"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавить готовые категории"
+          }
+        }
+      }
+    },
     "notifications": {
       "extractionState": "manual",
       "localizations": {

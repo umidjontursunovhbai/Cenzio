@@ -119,7 +119,7 @@ class DataImporter: ObservableObject {
                     
                     // Always treat as UserCategory now.
                     // Check if UserCategory already exists
-                    if let existingCategory = dataManager.userCategories.first(where: { $0.name.lowercased() == normalized }) {
+                    if let existingCategory = dataManager.category(named: categoryName) {
                         categoryMap[normalized] = existingCategory.id
                         debugLog("   Mapped '\(categoryName)' to existing user category")
                     } else {

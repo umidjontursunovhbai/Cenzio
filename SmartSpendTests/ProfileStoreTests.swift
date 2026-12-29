@@ -227,6 +227,35 @@ struct ProfileStoreTests {
         }
     }
 
+    @Test("Unused defaults do not make a guest look like an owner with data, and each profile gets its own once")
+    func defaultCategoriesPerProfile() throws {
+        try withFixture { fixture in
+            fixture.store.migrateIfNeeded(currentSlot: ProfileStore.guestSlot)
+            fixture.manager.addDefaultCategoriesIfNew(hasSyncHistory: false)
+            #expect(fixture.manager.userCategories.count == 12)
+
+            // The guest is parked, not given to the account.
+            #expect(try fixture.activate(Self.slotA))
+            #expect(fixture.manager.userCategories.isEmpty)
+            #expect(fixture.manager.defaultCategoriesState == nil)
+            fixture.manager.addDefaultCategoriesIfNew(hasSyncHistory: false)
+            #expect(fixture.manager.defaultCategoriesState == .provisional)
+
+            // The app is closed before iCloud answers: the next launch still waits for the answer.
+            fixture.manager.reloadFromStorage()
+            #expect(fixture.manager.defaultCategoriesState == .provisional)
+            fixture.manager.finishDefaultCategories()
+            fixture.manager.userCategories.forEach(fixture.manager.deleteUserCategory)
+
+            try fixture.activate(ProfileStore.guestSlot)
+            #expect(fixture.manager.userCategories.count == 12)
+            #expect(fixture.manager.defaultCategoriesState == .provisional)
+            try fixture.activate(Self.slotA)
+            fixture.manager.addDefaultCategoriesIfNew(hasSyncHistory: false)
+            #expect(fixture.manager.userCategories.isEmpty)
+        }
+    }
+
     @Test("Removing a deleted account's saved slot leaves the active data alone")
     func removeSavedSlot() throws {
         try withFixture { fixture in

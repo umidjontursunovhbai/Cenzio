@@ -275,6 +275,7 @@ struct SettingsView: View {
                 get: { AppLanguage.current },
                 set: {
                     AppLanguage.override = $0
+                    dataManager.translateDefaultCategories(to: $0)
                     WidgetCenter.shared.reloadAllTimelines()
                 }
             )) {
