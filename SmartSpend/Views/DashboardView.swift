@@ -699,7 +699,7 @@ struct DashboardView: View {
             selectedBudgetCategory = category
         } label: {
             HStack(spacing: 12) {
-                IconChip(heroIcon: category.iconSystemName, tint: .primary)
+                IconChip(categoryIcon: category.iconSystemName, tint: .primary)
 
                 VStack(alignment: .leading, spacing: 7) {
                     Text(category.name)
@@ -799,7 +799,7 @@ struct DashboardView: View {
 
     private func rankedRow(rank: Int, icon: String, title: String, subtitle: String, amount: Double) -> some View {
         HStack(spacing: 12) {
-            IconChip(heroIcon: icon, tint: .primary)
+            IconChip(categoryIcon: icon, tint: .primary)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                     .font(.subheadline.weight(.medium))
@@ -1083,7 +1083,7 @@ struct DashboardView: View {
                     if index > 0 { rowDivider }
                     let category = dataManager.resolveCategory(id: bill.categoryId)
                     HStack(spacing: 12) {
-                        IconChip(heroIcon: category.iconSystemName, tint: .primary)
+                        IconChip(categoryIcon: category.iconSystemName, tint: .primary)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(bill.title)
                                 .font(.subheadline.weight(.medium))
@@ -2060,7 +2060,7 @@ struct CategoryBreakdownRow: View {
     
     var body: some View {
         HStack(spacing: 12) {
-            HeroIcon(systemName: icon)
+            CategoryIcon(icon)
                 .foregroundStyle(color)
                 .font(.title3)
                 .frame(width: 32, height: 32)
