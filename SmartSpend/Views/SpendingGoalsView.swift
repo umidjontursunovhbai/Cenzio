@@ -80,7 +80,7 @@ struct GoalProgressRow: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
                 // Category Icon
-                HeroIcon(systemName: category.iconSystemName)
+                CategoryIcon(category.iconSystemName, size: 15)
                     .font(.caption)
                     .foregroundStyle(category.color)
                     .frame(width: 24, height: 24)

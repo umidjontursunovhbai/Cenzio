@@ -35,7 +35,13 @@ struct SupportChatView: View {
                 Section("Insights") {
                     ForEach(insights) { insight in
                         HStack(alignment: .top, spacing: 12) {
-                            HeroIcon(systemName: insight.icon)
+                            Group {
+                                if insight.isCategoryIcon {
+                                    CategoryIcon(insight.icon)
+                                } else {
+                                    HeroIcon(systemName: insight.icon)
+                                }
+                            }
                                 .foregroundStyle(insight.iconColor)
                                 .frame(width: 24)
                                 .padding(.top, 1)
@@ -155,7 +161,8 @@ struct SupportChatView: View {
                 iconColor: top.color,
                 title: "Most spent: \(top.name)",
                 detail: "\(CurrencyFormatter.format(top.amount, currency: dataManager.user.currency)) — \(pct)% of this month's total",
-                type: .info
+                type: .info,
+                isCategoryIcon: true
             ))
         }
 
@@ -274,6 +281,8 @@ struct SpendingInsight: Identifiable {
     let title: String
     let detail: String
     let type: InsightType
+    /// True when `icon` is the name stored on a category, not one of the app's own icons.
+    var isCategoryIcon = false
 
     enum InsightType {
         case warning, info, positive

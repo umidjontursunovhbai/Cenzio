@@ -1278,7 +1278,7 @@ struct ExpenseFilterSheet: View {
                                 Label {
                                     Text(category.name)
                                 } icon: {
-                                    HeroIcon(systemName: category.iconSystemName, size: 20)
+                                    CategoryIcon(category.iconSystemName, size: 20)
                                         .foregroundStyle(NightTheme.accent)
                                 }
                             } action: {

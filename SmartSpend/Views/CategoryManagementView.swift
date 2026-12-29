@@ -15,7 +15,7 @@ struct CategoryManagementView: View {
             } else {
                 ForEach(dataManager.userCategories) { category in
                     HStack(spacing: 12) {
-                        IconChip(heroIcon: category.iconSystemName, tint: category.color)
+                        IconChip(categoryIcon: category.iconSystemName, tint: category.color)
                         Text(category.name)
                             .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
                         Spacer()
@@ -125,7 +125,7 @@ struct CategoryEditorView: View {
     init(category: UserCategory?) {
         self.category = category
         _name             = State(initialValue: category?.name ?? "")
-        _iconSystemName   = State(initialValue: HeroIcon.resolvedName(category?.iconSystemName ?? "tag"))
+        _iconSystemName   = State(initialValue: category?.iconSystemName ?? "tag")
         _selectedColorName = State(initialValue: category?.colorName ?? "systemBlue")
     }
 
@@ -139,7 +139,7 @@ struct CategoryEditorView: View {
                 Section {
                     HStack(spacing: 12) {
                         // Live preview of the chosen icon and color.
-                        HeroIcon(iconSystemName, size: 20)
+                        CategoryIcon(iconSystemName, size: 20)
                             .foregroundStyle(selectedColor)
                             .frame(width: 36, height: 36)
                             .background(selectedColor.opacity(0.15), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
@@ -192,11 +192,11 @@ struct CategoryEditorView: View {
         let columns = Array(repeating: GridItem(.flexible(), spacing: iOSDesignSystem.Spacing.small), count: 6)
         return LazyVGrid(columns: columns, spacing: iOSDesignSystem.Spacing.small) {
             ForEach(UserCategory.presetIcons, id: \.self) { iconName in
-                let isSelected = iconSystemName == iconName
+                let isSelected = CategorySymbol.name(for: iconSystemName) == CategorySymbol.name(for: iconName)
                 Button {
                     iconSystemName = iconName
                 } label: {
-                    HeroIcon(iconName, size: 22)
+                    CategoryIcon(iconName, size: 22)
                         .foregroundStyle(isSelected ? selectedColor : .primary)
                         .frame(width: iOSDesignSystem.Size.minimumTapTarget, height: iOSDesignSystem.Size.minimumTapTarget)
                         .liquidGlassSurface(RoundedRectangle(cornerRadius: iOSDesignSystem.Radius.small, style: .continuous))
