@@ -633,7 +633,7 @@ extension String {
             "budget_info_state_over": "Spent more than the limit. The amount over is shown in red.",
             "budget_info_example": "Example: %@ has a %@ limit, so the warning starts at %@.",
             "budget_info_alerts_title": "Where you'll see alerts",
-            "budget_info_alerts_body": "On the Dashboard, the Categories card turns a category orange or red when it is near or over its limit, and Insights lists them too. Tap a category on the Dashboard to jump straight to its budget here. Alerts stay inside the app; Cenzio doesn't send notifications for budgets.",
+            "budget_info_alerts_body": "On the Dashboard, the Categories card turns a category orange or red when it is near or over its limit, and Insights lists them too. Tap a category on the Dashboard to jump straight to its budget here. You can also turn on notifications in Settings > Notifications.",
             "budget_info_more_title": "Good to know",
             "budget_info_more_goals": "Spending goals are separate: they add up every expense ever recorded in their category, not just this month, and compare it with your target.",
             "budget_info_more_suggest": "Suggest from history sets each limit to your average monthly spending in that category over the last 3 full months, plus 5%."

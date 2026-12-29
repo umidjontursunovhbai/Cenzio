@@ -9485,19 +9485,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "On the Dashboard, the Categories card turns a category orange or red when it is near or over its limit, and Insights lists them too. Tap a category on the Dashboard to jump straight to its budget here. Alerts stay inside the app; Cenzio doesn't send notifications for budgets."
+            "value": "On the Dashboard, the Categories card turns a category orange or red when it is near or over its limit, and Insights lists them too. Tap a category on the Dashboard to jump straight to its budget here. You can also turn on notifications in Settings > Notifications."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "На панели «Обзор» в карточке «Категории» категория становится оранжевой или красной, когда она близка к лимиту или превышает его. В «Аналитике» такие категории тоже видны. Нажмите на категорию на панели, чтобы сразу открыть ее бюджет. Предупреждения видны только в приложении: Cenzio не присылает уведомления о бюджетах."
+            "value": "На панели «Обзор» в карточке «Категории» категория становится оранжевой или красной, когда она близка к лимиту или превышает его. В «Аналитике» такие категории тоже видны. Нажмите на категорию на панели, чтобы сразу открыть ее бюджет. Уведомления можно включить в разделе «Настройки» > «Уведомления»."
           }
         },
         "uz": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bosh sahifadagi Kategoriyalar kartasida limitga yaqin yoki undan oshgan kategoriya to‘q sariq yoki qizil bo‘ladi. Ular Tahlil bo‘limida ham ko‘rsatiladi. Bosh sahifada kategoriyani bossangiz, shu yerdagi byudjeti ochiladi. Ogohlantirishlar faqat ilova ichida bo‘ladi, Cenzio byudjet bo‘yicha bildirishnoma yubormaydi."
+            "value": "Bosh sahifadagi Kategoriyalar kartasida limitga yaqin yoki undan oshgan kategoriya to‘q sariq yoki qizil bo‘ladi. Ular Tahlil bo‘limida ham ko‘rsatiladi. Bosh sahifada kategoriyani bossangiz, shu yerdagi byudjeti ochiladi. Bildirishnomalarni Sozlamalar > Bildirishnomalar bo‘limida yoqish mumkin."
           }
         }
       }
@@ -17820,6 +17820,259 @@
           "stringUnit": {
             "state": "translated",
             "value": "деньги"
+          }
+        }
+      }
+    },
+    "notifications": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notifications"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bildirishnomalar"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Уведомления"
+          }
+        }
+      }
+    },
+    "spending_alerts": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spending alerts"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xarajat ogohlantirishlari"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Предупреждения о расходах"
+          }
+        }
+      }
+    },
+    "spending_alerts_footer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cenzio tells you when a category reaches 80% of its budget and when it goes over. Messages show no amounts."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kategoriya byudjetining 80% i ishlatilganda va byudjetdan oshganda Cenzio xabar beradi. Xabarda summa ko'rsatilmaydi."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cenzio сообщит, когда в категории израсходовано 80% бюджета и когда бюджет превышен. Суммы в сообщениях не показываются."
+          }
+        }
+      }
+    },
+    "notifications_blocked": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notifications for Cenzio are turned off in iPhone Settings."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone sozlamalarida Cenzio bildirishnomalari o'chirilgan."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Уведомления Cenzio отключены в настройках iPhone."
+          }
+        }
+      }
+    },
+    "notifications_open_settings": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open iPhone Settings"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone sozlamalarini ochish"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открыть настройки iPhone"
+          }
+        }
+      }
+    },
+    "alert_hidden_text": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spending alert"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xarajat haqida xabar"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Предупреждение о расходах"
+          }
+        }
+      }
+    },
+    "alert_budget_near_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: budget is almost used"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: byudjet tugayapti"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: бюджет почти израсходован"
+          }
+        }
+      }
+    },
+    "alert_budget_used_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: budget is used up"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: byudjet tugadi"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: бюджет израсходован"
+          }
+        }
+      }
+    },
+    "alert_budget_near_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d%% of this month's limit is used."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shu oylik limitning %d%% qismi ishlatildi."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Использовано %d%% лимита на этот месяц."
+          }
+        }
+      }
+    },
+    "alert_budget_over_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: over budget"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: byudjetdan oshdi"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: сверх бюджета"
+          }
+        }
+      }
+    },
+    "alert_budget_over_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You have gone over this month's limit."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shu oylik limitdan oshdingiz."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вы превысили лимит на этот месяц."
           }
         }
       }
