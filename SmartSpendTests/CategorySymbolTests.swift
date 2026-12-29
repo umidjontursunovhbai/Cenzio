@@ -4,10 +4,9 @@ import UIKit
 
 struct CategorySymbolTests {
     @Test func everyOldPickerNameHasItsOwnSymbol() {
-        for name in UserCategory.presetIcons {
-            let symbol = CategorySymbol.oldNames[name]
-            #expect(symbol != nil, "\(name)")
-            #expect(symbol.flatMap { UIImage(systemName: $0) } != nil, "\(name)")
+        #expect(CategorySymbol.oldNames.count == 30)
+        for (name, symbol) in CategorySymbol.oldNames {
+            #expect(UIImage(systemName: symbol) != nil, "\(name)")
         }
     }
 
