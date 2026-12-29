@@ -8,6 +8,7 @@
 import Siren
 import SwiftUI
 import UIKit
+import UserNotifications
 
 @main
 struct SmartSpendApp: App {
@@ -51,6 +52,9 @@ final class SmartSpendAppDelegate: NSObject, UIApplicationDelegate {
         // Also covers UIKit-backed scrolling (Form, List) that SwiftUI's modifier may not reach.
         UIScrollView.appearance().showsVerticalScrollIndicator = false
         UIScrollView.appearance().showsHorizontalScrollIndicator = false
+        // Before launch ends, so a tap that starts the app is not lost.
+        UNUserNotificationCenter.current().delegate = NotificationRouter.shared
+        SpendingAlerts.shared.start()
         // Shows the stored Apple ID's own data; sync runs only while signed in.
         let userID = AppleAccountStore.shared.account?.userID
         ProfileSwitcher.shared.prepareAtLaunch(userID: userID)

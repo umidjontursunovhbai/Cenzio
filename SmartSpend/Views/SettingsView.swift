@@ -22,6 +22,7 @@ struct SettingsView: View {
     @State private var showingAccount = false
     @State private var showingPrivacyPolicy = false
     @State private var showingClearData = false
+    @State private var showingNotifications = false
     @AppStorage(AppearanceMode.storageKey) private var appearance = AppearanceMode.system
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// When the stars started to fly, for a moment after the moon came up.
@@ -67,6 +68,7 @@ struct SettingsView: View {
             .navigationDestination(isPresented: $showingDataImport) { DataImportView() }
             .navigationDestination(isPresented: $showingBudgetGoals) { BudgetSettingsView() }
             .navigationDestination(isPresented: $showingClearData) { ClearDataView() }
+            .navigationDestination(isPresented: $showingNotifications) { NotificationSettingsView() }
         }
         .task(id: starsStart) {
             guard starsStart != nil else { return }
@@ -293,6 +295,11 @@ struct SettingsView: View {
                 SettingsRow(symbol: "moon.stars", title: "settings_appearance_iphone".localized, showsChevron: false)
             }
             .accessibilityIdentifier("settings.appearance.system")
+
+            Button { showingNotifications = true } label: {
+                SettingsRow(symbol: "bell", title: "notifications".localized)
+            }
+            .accessibilityIdentifier("settings.notifications")
         } header: {
             StreetSectionHeader(title: "settings_app".localized)
         }

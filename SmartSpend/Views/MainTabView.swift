@@ -4,6 +4,7 @@ import Combine
 struct MainTabView: View {
     @ObservedObject private var dataManager = DataManager.shared
     @ObservedObject private var tabManager = TabManager.shared
+    @ObservedObject private var notifications = NotificationRouter.shared
     @Environment(\.scenePhase) private var scenePhase
     @State private var showingAddExpense = false
     /// Bottom safe-area inset of this device: 34 on Face ID iPhones, 0 on Home-button ones.
@@ -51,6 +52,16 @@ struct MainTabView: View {
         .onReceive(NotificationCenter.default.publisher(for: .smartSpendOpenAddExpense)) { _ in
             checkAddExpenseIntent()
         }
+        .task(id: notifications.route) {
+            guard let route = notifications.route else { return }
+            // An open form may hold typed text: wait until the user closes it.
+            while Self.isShowingModal {
+                try? await Task.sleep(for: .milliseconds(300))
+                if Task.isCancelled { return }
+            }
+            tabManager.open(route)
+            notifications.route = nil
+        }
         .onChange(of: scenePhase) { _, newPhase in
             if newPhase == .active {
                 dataManager.reloadFromSharedStorage()
@@ -59,6 +70,12 @@ struct MainTabView: View {
                 checkAddExpenseIntent()
             }
         }
+    }
+
+    private static var isShowingModal: Bool {
+        UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+            .flatMap(\.windows)
+            .contains { $0.rootViewController?.presentedViewController != nil }
     }
 
     private func checkAddExpenseIntent() {
