@@ -17738,19 +17738,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cenzio tells you when a category reaches 80% of its budget, when it goes over, and when the month is at least 30% above your usual by that day. Messages show no amounts."
+            "value": "Cenzio tells you when a category reaches 80% of its budget, when it goes over, and when the month is at least 30% above your usual by that day. Messages show no amounts. Expenses added from the widget are checked when you next open Cenzio."
           }
         },
         "uz": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kategoriya byudjetining 80% i ishlatilganda, byudjetdan oshganda va oy xarajati odatda shu kungacha bo'lganidan kamida 30% ko'p bo'lganda Cenzio xabar beradi. Xabarda summa ko'rsatilmaydi."
+            "value": "Kategoriya byudjetining 80% i ishlatilganda, byudjetdan oshganda va oy xarajati odatda shu kungacha bo'lganidan kamida 30% ko'p bo'lganda Cenzio xabar beradi. Xabarda summa ko'rsatilmaydi. Vidjetdan qo'shilgan xarajatlar Cenzio keyingi safar ochilganda tekshiriladi."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cenzio сообщит, когда в категории израсходовано 80% бюджета, когда бюджет превышен и когда расходы за месяц хотя бы на 30% выше обычных к этому дню. Суммы в сообщениях не показываются."
+            "value": "Cenzio сообщит, когда в категории израсходовано 80% бюджета, когда бюджет превышен и когда расходы за месяц хотя бы на 30% выше обычных к этому дню. Суммы в сообщениях не показываются. Расходы, добавленные из виджета, проверяются при следующем открытии Cenzio."
           }
         }
       }
