@@ -16,6 +16,7 @@ class TabManager: ObservableObject {
     func open(_ route: NotificationRoute) {
         selectedTab = 0
         switch route {
+        case .home: break
         case .budget(let id): budgetToOpen = id
         }
     }

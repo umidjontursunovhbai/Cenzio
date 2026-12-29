@@ -3,18 +3,26 @@ import Foundation
 
 /// Where a tap on a notification leads.
 enum NotificationRoute: Equatable {
+    case home
     case budget(UUID)
 
     var userInfo: [String: String] {
         switch self {
+        case .home: return ["route": "home"]
         case .budget(let id): return ["route": "budget", "id": id.uuidString]
         }
     }
 
     init?(userInfo: [AnyHashable: Any]) {
-        guard userInfo["route"] as? String == "budget",
-              let id = (userInfo["id"] as? String).flatMap(UUID.init(uuidString:)) else { return nil }
-        self = .budget(id)
+        switch userInfo["route"] as? String {
+        case "home":
+            self = .home
+        case "budget":
+            guard let id = (userInfo["id"] as? String).flatMap(UUID.init(uuidString:)) else { return nil }
+            self = .budget(id)
+        default:
+            return nil
+        }
     }
 }
 

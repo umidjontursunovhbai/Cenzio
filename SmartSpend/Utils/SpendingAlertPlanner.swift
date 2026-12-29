@@ -6,15 +6,19 @@ enum SpendingChange {
     case entry, quiet
 }
 
-/// One message about a category's monthly budget.
+/// One message about this month's spending.
 struct SpendingAlert: Equatable {
     enum Kind: String {
+        /// Close to, or past, a category's budget.
         case near, over
+        /// The whole month is well above the usual (see `UsualSpending`).
+        case usual
     }
 
     let kind: Kind
-    let categoryId: UUID
-    /// Share of the budget used, rounded down.
+    /// The budget's category; for `usual`, the one that grew most.
+    let categoryId: UUID?
+    /// Share of the budget used, or how much more than usual; rounded down.
     let percent: Int
     let key: String
 }
@@ -41,6 +45,8 @@ enum SpendingAlertPlanner {
         _ change: SpendingChange,
         expenses: [Expense],
         limits: [UUID: Double],
+        /// Nil when there is nothing to compare with.
+        usual: UsualSpending?,
         sent: Sent,
         delay: TimeInterval,
         now: Date = Date(),
@@ -64,10 +70,23 @@ enum SpendingAlertPlanner {
             if amount > limit + tolerance { add(.over) }
         }
 
+        let usualKey = "\(prefix)/\(SpendingAlert.Kind.usual.rawValue)"
+        if let usual, usual.isHigh {
+            active[usualKey] = SpendingAlert(kind: .usual, categoryId: usual.grewMost, percent: usual.percentMore, key: usualKey)
+        }
+
         // Keys of past months are forgotten without touching their messages.
         let known = sent.filter { $0.key.hasPrefix(prefix + "/") }
         var plan = Plan(sent: known.filter { active[$0.key] != nil })
         plan.cancel = known.keys.filter { active[$0] == nil }
+        // The usual total grows day by day, so this alert could switch off and on by itself.
+        // Once shown, it is over only when spending is back at the usual.
+        // Without a comparison (iCloud is still syncing) nothing changes.
+        if let shownAt = known[usualKey], active[usualKey] == nil,
+           usual.map({ shownAt <= now && $0.now > $0.usual }) ?? true {
+            plan.sent[usualKey] = shownAt
+            plan.cancel.removeAll { $0 == usualKey }
+        }
 
         let new = active.values.filter { known[$0.key] == nil }
         new.forEach { plan.sent[$0.key] = now }
@@ -77,10 +96,12 @@ enum SpendingAlertPlanner {
         }
 
         plan.send = alert
+        // It lost to a budget alert: still true at the next expense, it is said then.
+        if alert.kind != .usual, known[usualKey] == nil { plan.sent[usualKey] = nil }
         plan.sent[alert.key] = now.addingTimeInterval(delay)
-        if alert.kind == .over {
+        if alert.kind == .over, let category = alert.categoryId {
             // "Over" replaces this category's earlier "close to the limit".
-            let near = "\(prefix)/\(SpendingAlert.Kind.near.rawValue)/\(alert.categoryId.uuidString)"
+            let near = "\(prefix)/\(SpendingAlert.Kind.near.rawValue)/\(category.uuidString)"
             if known[near] != nil {
                 plan.cancel.append(near)
                 plan.sent[near] = now
@@ -90,9 +111,10 @@ enum SpendingAlertPlanner {
         return plan
     }
 
-    /// Over before near, then the one furthest along; the key keeps ties stable.
+    /// Over, then usual, then near; then the one furthest along. The key keeps ties stable.
     private static func isMoreUrgent(_ a: SpendingAlert, _ b: SpendingAlert) -> Bool {
-        if a.kind != b.kind { return a.kind == .over }
+        let order: [SpendingAlert.Kind] = [.over, .usual, .near]
+        if a.kind != b.kind { return order.firstIndex(of: a.kind)! < order.firstIndex(of: b.kind)! }
         if a.percent != b.percent { return a.percent > b.percent }
         return a.key < b.key
     }

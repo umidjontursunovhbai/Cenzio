@@ -17738,19 +17738,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cenzio tells you when a category reaches 80% of its budget and when it goes over. Messages show no amounts."
+            "value": "Cenzio tells you when a category reaches 80% of its budget, when it goes over, and when the month is at least 30% above your usual by that day. Messages show no amounts."
           }
         },
         "uz": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kategoriya byudjetining 80% i ishlatilganda va byudjetdan oshganda Cenzio xabar beradi. Xabarda summa ko'rsatilmaydi."
+            "value": "Kategoriya byudjetining 80% i ishlatilganda, byudjetdan oshganda va oy xarajati odatda shu kungacha bo'lganidan kamida 30% ko'p bo'lganda Cenzio xabar beradi. Xabarda summa ko'rsatilmaydi."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cenzio сообщит, когда в категории израсходовано 80% бюджета и когда бюджет превышен. Суммы в сообщениях не показываются."
+            "value": "Cenzio сообщит, когда в категории израсходовано 80% бюджета, когда бюджет превышен и когда расходы за месяц хотя бы на 30% выше обычных к этому дню. Суммы в сообщениях не показываются."
           }
         }
       }
@@ -17935,6 +17935,75 @@
           "stringUnit": {
             "state": "translated",
             "value": "Вы превысили лимит на этот месяц."
+          }
+        }
+      }
+    },
+    "alert_usual_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spending is higher than usual"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xarajatlar odatdagidan ko'p"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Расходы выше обычного"
+          }
+        }
+      }
+    },
+    "alert_usual_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d%% more than you usually spend by this day."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odatda shu kungacha sarflaganingizdan %d%% ko'p."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На %d%% больше, чем обычно к этому дню."
+          }
+        }
+      }
+    },
+    "alert_usual_body_category": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$d%% more than you usually spend by this day. It grew most in: %2$@."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odatda shu kungacha sarflaganingizdan %1$d%% ko'p. Eng ko'p o'sgani: %2$@."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На %1$d%% больше, чем обычно к этому дню. Больше всего выросло: %2$@."
           }
         }
       }
