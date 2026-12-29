@@ -190,7 +190,7 @@ struct RecurringExpensesView: View {
                         } label: {
                             headerCircle(filled: false) { HeroIcon("check-circle", size: 20) }
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(PressEffectButtonStyle())
                         .accessibilityLabel("recurring_select".localized)
                         .accessibilityIdentifier("recurringSelectButton")
                     }
@@ -200,7 +200,7 @@ struct RecurringExpensesView: View {
                     } label: {
                         headerCircle(filled: true) { HeroIcon("plus", size: 20) }
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(PressEffectButtonStyle())
                     .accessibilityLabel("add_recurring_expense".localized)
                     .accessibilityIdentifier("addRecurringButton")
                 }
@@ -284,7 +284,7 @@ struct RecurringExpensesView: View {
             .frame(minHeight: iOSDesignSystem.Size.minimumTapTarget)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressEffectButtonStyle())
         .accessibilityLabel("\(item.title), \(count)")
         .accessibilityAddTraits(isOn ? .isSelected : [])
     }
@@ -447,17 +447,19 @@ struct RecurringExpensesView: View {
 
             Spacer(minLength: 8)
 
-            Button("recurring_record".localized) {
+            Button {
                 dataManager.processRecurringExpenses()
+            } label: {
+                Text("recurring_record".localized)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(colorScheme == .dark ? NightTheme.ink : Color.white)
+                    .padding(.horizontal, 14)
+                    .frame(height: 36)
+                    .background(NightTheme.accent, in: Capsule())
+                    .frame(minHeight: iOSDesignSystem.Size.minimumTapTarget)
+                    .contentShape(Capsule())
             }
-            .font(.subheadline.weight(.semibold))
-            .foregroundStyle(colorScheme == .dark ? NightTheme.ink : Color.white)
-            .padding(.horizontal, 14)
-            .frame(height: 36)
-            .background(NightTheme.accent, in: Capsule())
-            .frame(minHeight: iOSDesignSystem.Size.minimumTapTarget)
-            .contentShape(Capsule())
-            .buttonStyle(.plain)
+            .buttonStyle(PressEffectButtonStyle())
         }
         .padding(.leading, 16)
         .padding(.trailing, 10)
@@ -505,7 +507,7 @@ struct RecurringExpensesView: View {
                     .frame(height: 40)
                     .background(Color(.systemRed).opacity(selectedRecurringExpenses.isEmpty ? 0.35 : 1), in: Capsule())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(PressEffectButtonStyle())
             .disabled(selectedRecurringExpenses.isEmpty)
             .accessibilityIdentifier("recurringDeleteSelectedButton")
         }

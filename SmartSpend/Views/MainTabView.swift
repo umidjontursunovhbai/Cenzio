@@ -136,7 +136,7 @@ private struct CompactTabBar: View {
                         }
                         .contentShape(Capsule())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PressEffectButtonStyle())
                 .accessibilityLabel(item.key.localized)
                 .accessibilityIdentifier(item.id)
                 .accessibilityAddTraits(isSelected ? .isSelected : [])

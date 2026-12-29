@@ -56,7 +56,7 @@ struct PrimaryCapsuleButtonStyle: ButtonStyle {
             .background(isEnabled ? (dark ? NightTheme.fg : NightTheme.ink) : NightTheme.iconFill, in: Capsule())
             // Disabled: a quiet fill with a hairline and a dim label, not a faded button.
             .overlay { if !isEnabled { Capsule().strokeBorder(NightTheme.hair, lineWidth: 1) } }
-            .opacity(configuration.isPressed ? 0.8 : 1)
+            .pressEffect(configuration.isPressed, scale: 0.97)
             .contentShape(Capsule())
     }
 }

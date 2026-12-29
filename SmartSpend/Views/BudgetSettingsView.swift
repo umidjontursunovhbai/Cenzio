@@ -333,7 +333,7 @@ struct BudgetSettingsView: View {
                         .liquidGlassSurface(Circle())
                         .contentShape(Circle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PressEffectButtonStyle())
                 .accessibilityLabel("budget_add_goal".localized)
                 }
             }

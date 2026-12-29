@@ -287,7 +287,7 @@ struct ExpenseListView: View {
         } label: {
             headerCircle { HeroIcon("funnel", size: 22) }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressEffectButtonStyle())
         .overlay(alignment: .topTrailing) {
             if query.hasFilters {
                 Circle()
@@ -415,15 +415,18 @@ struct ExpenseListView: View {
                     Image(systemName: "xmark").font(.caption2.weight(.bold))
                 }
             }
-            .foregroundStyle(isOn ? (colorScheme == .dark ? NightTheme.ink : Color.white) : Color.primary)
             .padding(.horizontal, 14)
             .frame(height: 34)
-            .background(isOn ? NightTheme.accent : NightTheme.glassFill, in: Capsule())
-            .overlay(Capsule().stroke(isOn ? Color.clear : NightTheme.glassLine, lineWidth: 1))
+            // Only the colors fade, so the chips row and the list below never move with them.
+            .animation(.easeInOut(duration: 0.2)) {
+                $0.foregroundStyle(isOn ? (colorScheme == .dark ? NightTheme.ink : Color.white) : Color.primary)
+                    .background(isOn ? NightTheme.accent : NightTheme.glassFill, in: Capsule())
+                    .overlay(Capsule().stroke(isOn ? Color.clear : NightTheme.glassLine, lineWidth: 1))
+            }
             .frame(minHeight: iOSDesignSystem.Size.minimumTapTarget)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressEffectButtonStyle())
         .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 
@@ -635,7 +638,7 @@ struct ExpenseListView: View {
                     .frame(height: 40)
                     .background(Color(.systemRed).opacity(selected.isEmpty ? 0.35 : 1), in: Capsule())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(PressEffectButtonStyle())
             .disabled(selected.isEmpty)
             .accessibilityIdentifier("expenses.delete-selected")
         }

@@ -242,14 +242,17 @@ struct CategoryBudgetDetailView: View {
                 }
                 Spacer(minLength: 8)
                 if !isEditing {
-                    Button(limit > 0 ? "edit".localized : "budget_set_limit".localized, action: startEditing)
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(.primary)
-                        .padding(.horizontal, 16)
-                        .frame(minHeight: iOSDesignSystem.Size.minimumTapTarget)
-                        .background(NightTheme.iconFill, in: Capsule())
-                        .overlay(Capsule().stroke(NightTheme.glassLine, lineWidth: 1))
-                        .buttonStyle(.plain)
+                    Button(action: startEditing) {
+                        Text(limit > 0 ? "edit".localized : "budget_set_limit".localized)
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.primary)
+                            .padding(.horizontal, 16)
+                            .frame(minHeight: iOSDesignSystem.Size.minimumTapTarget)
+                            .background(NightTheme.iconFill, in: Capsule())
+                            .overlay(Capsule().stroke(NightTheme.glassLine, lineWidth: 1))
+                            .contentShape(Capsule())
+                    }
+                    .buttonStyle(PressEffectButtonStyle())
                         .accessibilityIdentifier("budgetDetail.edit")
                 }
             }
@@ -309,21 +312,27 @@ struct CategoryBudgetDetailView: View {
             }
 
             HStack(spacing: 10) {
-                Button("cancel".localized) { withAnimation(.easeInOut(duration: 0.2)) { isEditing = false; amountFocused = false } }
-                    .frame(maxWidth: .infinity, minHeight: 46)
-                    .background(NightTheme.iconFill, in: Capsule())
-                    .overlay(Capsule().stroke(NightTheme.glassLine, lineWidth: 1))
-                Button("save".localized, action: saveLimit)
-                    .fontWeight(.semibold)
-                    .foregroundStyle(NightTheme.ink)
-                    .frame(maxWidth: .infinity, minHeight: 46)
-                    .background(NightTheme.fg, in: Capsule())
-                    .opacity((AmountInputFormatter.parse(draftAmount) ?? 0) > 0 ? 1 : 0.4)
-                    .disabled((AmountInputFormatter.parse(draftAmount) ?? 0) <= 0)
-                    .accessibilityIdentifier("budgetDetail.save")
+                Button { withAnimation(.easeInOut(duration: 0.2)) { isEditing = false; amountFocused = false } } label: {
+                    Text("cancel".localized)
+                        .frame(maxWidth: .infinity, minHeight: 46)
+                        .background(NightTheme.iconFill, in: Capsule())
+                        .overlay(Capsule().stroke(NightTheme.glassLine, lineWidth: 1))
+                        .contentShape(Capsule())
+                }
+                Button(action: saveLimit) {
+                    Text("save".localized)
+                        .fontWeight(.semibold)
+                        .foregroundStyle(NightTheme.ink)
+                        .frame(maxWidth: .infinity, minHeight: 46)
+                        .background(NightTheme.fg, in: Capsule())
+                        .contentShape(Capsule())
+                }
+                .opacity((AmountInputFormatter.parse(draftAmount) ?? 0) > 0 ? 1 : 0.4)
+                .disabled((AmountInputFormatter.parse(draftAmount) ?? 0) <= 0)
+                .accessibilityIdentifier("budgetDetail.save")
             }
             .font(.body)
-            .buttonStyle(.plain)
+            .buttonStyle(PressEffectButtonStyle())
 
             if limit > 0 {
                 Button("budget_remove_limit".localized, role: .destructive, action: removeLimit)
@@ -350,7 +359,7 @@ struct CategoryBudgetDetailView: View {
                 .background(NightTheme.glassFill, in: Capsule())
                 .overlay(Capsule().stroke(NightTheme.glassLine, lineWidth: 1))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressEffectButtonStyle())
     }
 
     private func startEditing() {

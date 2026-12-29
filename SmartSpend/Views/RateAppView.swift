@@ -10,6 +10,7 @@ struct RateAppView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var stars = 0
 
     var body: some View {
@@ -30,11 +31,12 @@ struct RateAppView: View {
                     } label: {
                         Image(systemName: i <= stars ? "star.fill" : "star")
                             .font(.system(size: 30, weight: .medium))
+                            .contentTransition(reduceMotion ? .opacity : .symbolEffect(.replace))
                             .foregroundStyle(i <= stars ? NightTheme.accent : NightTheme.secondaryLabel.opacity(0.6))
                             .frame(width: 48, height: 48)
                             .background(NightTheme.iconFill, in: Circle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(PressEffectButtonStyle())
                     .sensoryFeedback(.selection, trigger: stars)
                     .accessibilityLabel("\(i)")
                 }
@@ -48,7 +50,7 @@ struct RateAppView: View {
                     .padding(.vertical, 14)
                     .background(NightTheme.accent, in: Capsule())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(PressEffectButtonStyle())
             .opacity(stars == 0 ? 0.35 : 1)
             .disabled(stars == 0)
             Button("rate_popup_not_now".localized) { dismiss() }

@@ -90,6 +90,35 @@ struct DisplayAmount: View {
     }
 }
 
+// MARK: - Press
+
+private struct PressEffectModifier: ViewModifier {
+    let isPressed: Bool
+    let scale: CGFloat
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        content
+            .scaleEffect(isPressed && !reduceMotion ? scale : 1)
+            .opacity(isPressed ? 0.85 : 1)
+            .animation(reduceMotion ? nil : .spring(response: 0.2, dampingFraction: 0.6), value: isPressed)
+    }
+}
+
+extension View {
+    /// Shrinks a little while pressed, then springs back. Reduce Motion only dims.
+    func pressEffect(_ isPressed: Bool, scale: CGFloat = 0.96) -> some View {
+        modifier(PressEffectModifier(isPressed: isPressed, scale: scale))
+    }
+}
+
+/// For buttons that draw their own shape inside the label. Not for full-width rows.
+struct PressEffectButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label.pressEffect(configuration.isPressed)
+    }
+}
+
 // MARK: - Compact capsule button
 
 /// A 44 pt capsule for secondary actions (empty states, inline actions). `quiet` drops the fill.
@@ -108,7 +137,7 @@ struct CompactCapsuleButtonStyle: ButtonStyle {
             .frame(minHeight: 44)
             .background(filled ? (dark ? NightTheme.fg : NightTheme.ink) : NightTheme.iconFill, in: Capsule())
             .overlay { if !filled { Capsule().strokeBorder(NightTheme.hair, lineWidth: 1) } }
-            .opacity(configuration.isPressed ? 0.8 : 1)
+            .pressEffect(configuration.isPressed, scale: 0.97)
             .contentShape(Capsule())
     }
 }
