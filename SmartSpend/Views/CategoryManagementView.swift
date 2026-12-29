@@ -121,12 +121,20 @@ struct CategoryEditorView: View {
     @State private var iconSystemName: String
     @State private var selectedColorName: String
     @State private var showValidationError = false
+    /// An icon from search, or an older one the grid does not have. It sits just before "+".
+    @State private var extraIcon: String?
+    /// Until the user picks an icon, a new category's icon follows its name.
+    @State private var iconChosenByUser: Bool
+    @State private var showingIconSearch = false
 
     init(category: UserCategory?) {
         self.category = category
         _name             = State(initialValue: category?.name ?? "")
-        _iconSystemName   = State(initialValue: category?.iconSystemName ?? "tag")
+        _iconSystemName   = State(initialValue: category?.iconSystemName ?? CategorySymbol.fallback)
         _selectedColorName = State(initialValue: category?.colorName ?? "systemBlue")
+        _iconChosenByUser = State(initialValue: category != nil)
+        let current = category.map { CategorySymbol.name(for: $0.iconSystemName) }
+        _extraIcon = State(initialValue: current.flatMap { CategoryIconCatalog.gridIcons.contains($0) ? nil : $0 })
     }
 
     private var selectedColor: Color { color(for: selectedColorName) }
@@ -146,6 +154,10 @@ struct CategoryEditorView: View {
                             .accessibilityHidden(true)
                         TextField("category_name".localized, text: $name)
                             .textInputAutocapitalization(.words)
+                            .onChange(of: name) { _, newName in
+                                guard !iconChosenByUser else { return }
+                                show(CategoryIconCatalog.shared.suggestion(for: newName) ?? CategorySymbol.fallback)
+                            }
                     }
                 }
 
@@ -177,6 +189,11 @@ struct CategoryEditorView: View {
                     .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
             }
+            .sheet(isPresented: $showingIconSearch) {
+                IconSearchView(selected: CategorySymbol.name(for: iconSystemName), tint: selectedColor) { pick($0) }
+                    .presentationDetents([.large])
+                    .nightSheet()
+            }
             .alert("category_invalid_name".localized, isPresented: $showValidationError) {
                 Button("ok".localized, role: .cancel) { }
             } message: {
@@ -188,28 +205,28 @@ struct CategoryEditorView: View {
     // MARK: - Grids
 
     private var iconGrid: some View {
-        // 6 columns: the 30 icons fill 5 full rows.
-        let columns = Array(repeating: GridItem(.flexible(), spacing: iOSDesignSystem.Spacing.small), count: 6)
-        return LazyVGrid(columns: columns, spacing: iOSDesignSystem.Spacing.small) {
-            ForEach(UserCategory.presetIcons, id: \.self) { iconName in
-                let isSelected = CategorySymbol.name(for: iconSystemName) == CategorySymbol.name(for: iconName)
-                Button {
-                    iconSystemName = iconName
-                } label: {
-                    CategoryIcon(iconName, size: 22)
-                        .foregroundStyle(isSelected ? selectedColor : .primary)
-                        .frame(width: iOSDesignSystem.Size.minimumTapTarget, height: iOSDesignSystem.Size.minimumTapTarget)
-                        .liquidGlassSurface(RoundedRectangle(cornerRadius: iOSDesignSystem.Radius.small, style: .continuous))
-                        .overlay(
-                            RoundedRectangle(cornerRadius: iOSDesignSystem.Radius.small)
-                                .stroke(isSelected ? selectedColor : Color.clear, lineWidth: 1.5)
-                        )
+        // 35 icons and "+": 6 full rows of 6.
+        LazyVGrid(columns: IconTile.columns, spacing: iOSDesignSystem.Spacing.small) {
+            ForEach(CategoryIconCatalog.grid(extra: extraIcon), id: \.self) { symbol in
+                IconTile(symbol: symbol, isSelected: CategorySymbol.name(for: iconSystemName) == symbol, tint: selectedColor) {
+                    pick(symbol)
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel(("icon_" + iconName.replacingOccurrences(of: "-", with: "_")).localized)
-                .accessibilityAddTraits(isSelected ? .isSelected : [])
             }
+            IconTile(symbol: "plus", isSelected: false, tint: selectedColor) { showingIconSearch = true }
+                .accessibilityLabel("icon_search".localized)
         }
+    }
+
+    private func pick(_ symbol: String) {
+        iconChosenByUser = true
+        // Tapping the icon the category already has keeps the name it was stored with.
+        guard symbol != CategorySymbol.name(for: iconSystemName) else { return }
+        show(symbol)
+    }
+
+    private func show(_ symbol: String) {
+        iconSystemName = symbol
+        if !CategoryIconCatalog.gridIcons.contains(symbol) { extraIcon = symbol }
     }
 
     private var colorGrid: some View {
