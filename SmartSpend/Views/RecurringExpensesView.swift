@@ -613,7 +613,7 @@ private struct RecurringRowView: View {
 
     var body: some View {
         HStack(spacing: iOSDesignSystem.Spacing.medium) {
-            IconChip(heroIcon: category.iconSystemName, tint: isRunning ? NightTheme.accent : NightTheme.secondaryLabel)
+            IconChip(categoryIcon: category.iconSystemName, tint: isRunning ? NightTheme.accent : NightTheme.secondaryLabel)
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(recurringExpense.title.isEmpty ? category.name : recurringExpense.title)

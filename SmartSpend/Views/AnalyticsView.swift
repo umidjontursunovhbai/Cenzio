@@ -389,7 +389,7 @@ struct AnalyticsView: View {
         let share = snapshot.total > 0 ? category.amount / snapshot.total : 0
 
         return HStack(spacing: 12) {
-            HeroIcon(systemName: category.category.iconSystemName, size: 20)
+            CategoryIcon(category.category.iconSystemName, size: 20)
                 .foregroundStyle(category.category.color)
                 .frame(width: 42, height: 42)
                 .background(

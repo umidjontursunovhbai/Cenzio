@@ -1,0 +1,607 @@
+cart.fill: groceries grocery supermarket food products cart продукты супермаркет еда рынок базар магнит oziq ovqat bozor mahsulot korzinka
+fork.knife: eating restaurant dining lunch dinner breakfast meal kitchen ресторан обед ужин завтрак кухня столовая питание restoran tushlik nonushta oshxona taom kechki
+cup.and.saucer.fill: coffee cafe tea latte кофе кафе чай чайхана kofe qahva kafe choy choyxona
+takeoutbag.and.cup.and.straw.fill: fastfood takeaway takeout delivery burger lavash pizza doner фастфуд доставка бургер лаваш пицца донер fastfud yetkazib pitsa
+birthday.cake.fill: birthday cake dessert sweets торт десерт сладости tugilgan tort shirinlik pishiriq
+wineglass.fill: wine bar alcohol drinks вино бар алкоголь vino ichimlik alkogol
+car.fill: car taxi uber auto transport машина такси авто транспорт автомобиль mashina taksi avto avtomobil yandex
+bus.fill: bus автобус маршрутка avtobus marshrutka
+tram.fill: metro subway train tram railway метро поезд трамвай электричка poyezd tramvay
+fuelpump.fill: fuel petrol gasoline benzine бензин заправка топливо benzin yoqilgi zapravka metan propan
+bicycle: bicycle bike cycling велосипед velosiped
+airplane: travel flight trip vacation holiday airplane путешествие самолет перелет отпуск поездка sayohat samolyot parvoz tatil safar
+house.fill: home rent house apartment mortgage дом аренда квартира ипотека жилье uy ijara kvartira ipoteka
+bolt.fill: electricity utilities utility power электричество свет коммунальные коммуналка энергия elektr svet kommunal tok
+flame.fill: gas heating fire газ отопление огонь gaz isitish olov
+drop.fill: water вода suv
+wifi: internet wifi provider интернет вайфай провайдер vayfay aloqa
+phone.fill: phone mobile telephone cellular телефон связь мобильный telefon mobil sim
+bag.fill: shopping shop store purchases покупки магазин шопинг xarid xaridlar dokon shoping
+tshirt.fill: clothes clothing fashion shirt одежда футболка мода kiyim futbolka moda
+gift.fill: gift present donation подарок подарки сюрприз sovga sovgalar hadya
+laptopcomputer: laptop computer electronics gadget tech ноутбук компьютер электроника техника noutbuk kompyuter elektronika texnika
+sofa.fill: furniture sofa couch мебель диван mebel divan
+tag.fill: other misc tag price sale другое прочее разное скидка boshqa turli chegirma narx
+cross.case.fill: health medical doctor hospital clinic здоровье врач больница клиника медицина salomatlik soglik shifokor kasalxona klinika tibbiyot
+pills.fill: pharmacy medicine pills drugs vitamins аптека лекарства таблетки витамины dorixona dori vitamin
+scissors: haircut barber salon beauty scissors парикмахерская стрижка барбер салон красота ножницы sartarosh soch gozallik qaychi
+dumbbell.fill: gym fitness sport workout спортзал фитнес спорт тренировка fitnes zal mashgulot
+figure.and.child.holdinghands: child children kids family baby дети ребенок семья садик bola bolalar oila farzand bogcha
+pawprint.fill: pet pets dog cat animal vet питомец животные собака кошка ветеринар hayvon it mushuk veterinar hayvoni
+ticket.fill: entertainment ticket cinema concert event развлечения билет кино концерт kongilochar chipta kino konsert teatr
+gamecontroller.fill: game games gaming playstation игра игры приставка oyin oyinlar pristavka
+graduationcap.fill: education school university course study tuition образование школа университет курсы учеба talim maktab universitet kurs oqish kontrakt
+creditcard.fill: card credit loan debt bank payment карта кредит долг банк платеж karta kredit qarz tolov
+banknote.fill: money cash salary income savings деньги наличные зарплата доход pul naqd oylik maosh daromad
+book.fill: book books reading книга книги чтение kitob kitoblar
+basket.fill: basket корзина savat
+carrot.fill: vegetables carrot fruit овощи фрукты морковь sabzavot meva sabzi
+fish.fill: fish seafood рыба морепродукты baliq
+frying.pan.fill: cooking pan готовка сковорода pishirish tova
+mug.fill: mug beer кружка пиво krujka pivo
+waterbottle.fill: bottle drink бутылка напиток shisha ichimlik
+popcorn.fill: popcorn snacks попкорн снэки popkorn
+fork.knife.circle.fill: dinnerware canteen посуда idish
+refrigerator.fill: fridge refrigerator холодильник muzlatgich
+oven.fill: oven bakery духовка пекарня nonvoyxona pech non хлеб bread
+stove.fill: stove cooker плита plita
+microwave.fill: microwave микроволновка mikrotolqin
+cooktop.fill: cooktop варочная gazplita
+dishwasher.fill: dishwasher посудомойка idishyuvgich
+washer.fill: laundry washer стирка прачечная стиральная yuvish kirmashina
+dryer.fill: dryer сушилка quritgich
+sink.fill: sink plumbing раковина сантехника rakovina santexnika
+shower.fill: shower bath душ баня dush hammom
+bathtub.fill: bathtub ванна vanna
+toilet.fill: toilet туалет hojatxona
+bed.double.fill: bed hotel sleep hostel кровать отель гостиница сон krovat mehmonxona otel karavot
+chair.fill: chair стул stul
+chair.lounge.fill: armchair кресло kreslo
+table.furniture.fill: table стол stol
+cabinet.fill: cabinet wardrobe шкаф shkaf
+lamp.table.fill: lamp лампа lampa
+lightbulb.fill: light bulb idea лампочка освещение идея chiroq lampochka
+fan.fill: fan вентилятор ventilyator
+air.conditioner.horizontal.fill: conditioner кондиционер konditsioner
+heater.vertical.fill: heater обогреватель isitgich
+door.left.hand.closed: door дверь eshik
+window.vertical.closed: window окно deraza oyna
+key.fill: key keys ключ ключи kalit
+lock.fill: lock security замок безопасность qulf xavfsizlik
+wrench.adjustable.fill: repair maintenance fix ремонт сервис обслуживание tamir tamirlash servis usta remont
+hammer.fill: tools construction hammer инструменты стройка строительство молоток asbob qurilish bolga
+screwdriver.fill: screwdriver отвертка otvyortka
+paintbrush.fill: paint art painting краска рисование искусство boyoq rasm sanat
+paintpalette.fill: palette colors палитра хобби xobbi hobby
+trash.fill: garbage trash waste мусор chiqindi axlat
+leaf.fill: plants garden eco растения сад экология osimlik bog
+tree.fill: tree nature park дерево природа парк daraxt tabiat
+camera.macro: flowers flower цветы букет gul gullar
+sprinkler.and.droplets.fill: watering полив sugorish
+building.2.fill: office building company офис компания здание ofis kompaniya bino
+building.fill: tower business бизнес biznes
+building.columns.fill: government museum tax налог налоги музей государство soliq muzey davlat
+storefront.fill: market marketplace kiosk outlet лавка ларек dokoncha savdo
+shippingbox.fill: parcel package shipping box посылка коробка почта posilka quti
+truck.box.fill: truck cargo moving грузовик переезд груз yuk kochish
+suitcase.fill: luggage baggage suitcase чемодан багаж chamadon
+suitcase.rolling.fill: tour tourism туризм тур turizm
+briefcase.fill: work job business freelance работа дело фриланс ish frilans
+beach.umbrella.fill: beach sea resort пляж море курорт plyaj dengiz dam
+tent.fill: camping tent палатка поход chodir tog
+mountain.2.fill: mountains hiking горы toglar
+map.fill: map местность xarita yer
+ferry.fill: ship boat ferry корабль паром лодка kema qayiq
+scooter: scooter самокат samokat skuter
+box.truck.fill: van фургон furgon
+bus.doubledecker.fill: excursion экскурсия ekskursiya
+cablecar.fill: cablecar skiing канатка чанги changi
+parkingsign.circle.fill: parking парковка стоянка avtoturargoh toxtash
+ev.charger.fill: charging charger зарядка zaryad quvvatlash
+car.side.fill: vehicle автосервис avtoservis
+engine.combustion.fill: engine двигатель dvigatel motor
+oilcan.fill: oil масло yog
+tire: tire wheel шина колесо shina gildirak
+road.lanes: road toll дорога yol
+figure.walk: walk walking прогулка пешком yurish piyoda
+figure.run: running run marathon бег yugurish
+figure.pool.swim: swimming pool плавание бассейн suzish basseyn hovuz
+figure.yoga: yoga йога
+figure.dance: dance танцы raqs
+figure.martial.arts: boxing karate бокс каратэ boks kurash
+figure.skiing.downhill: ski лыжи
+soccerball: football soccer футбол futbol
+basketball.fill: basketball баскетбол basketbol
+tennis.racket: tennis теннис
+volleyball.fill: volleyball волейбол voleybol
+sportscourt.fill: stadium court стадион stadion maydon
+trophy.fill: trophy award prize приз награда sovrin mukofot
+medal.fill: medal медаль
+heart.fill: heart love date любовь сердце sevgi yurak
+stethoscope: checkup осмотр tekshiruv korik
+syringe.fill: vaccine injection прививка укол emlash ukol
+bandage.fill: bandage injury травма пластырь jarohat plastir
+cross.vial.fill: tests lab analysis анализы лаборатория tahlil laboratoriya
+mouth.fill: dentist teeth стоматолог зубы stomatolog tish
+eye.fill: eye optics глаза оптика koz optika
+eyeglasses: glasses очки kozoynak
+ear.fill: ear hearing ухо quloq
+lungs.fill: lungs легкие opka
+comb.fill: cosmetics hair comb косметика волосы kosmetika taroq
+hands.and.sparkles.fill: hygiene soap гигиена gigiyena sovun
+bubbles.and.sparkles.fill: cleaning clean уборка чистка tozalash tozalik
+shoe.fill: shoes sneakers footwear обувь кроссовки oyoq kiyim poyabzal krossovka
+handbag.fill: handbag bag сумка sumka
+hanger: wardrobe drycleaning химчистка вешалка ximchistka
+jacket.fill: jacket coat куртка пальто kurtka palto
+hat.widebrim.fill: hat шляпа shlyapa qalpoq
+crown.fill: luxury jewelry роскошь украшения taqinchoq zargarlik
+watch.analog: watch часы soat
+sunglasses.fill: sunglasses очки
+desktopcomputer: desktop pc монитор monitor
+keyboard.fill: keyboard клавиатура klaviatura
+printer.fill: printer print печать принтер
+headphones: headphones audio наушники quloqchin naushnik
+hifispeaker.fill: speaker колонка kolonka
+tv.fill: tv television netflix телевизор тв televizor
+play.rectangle.fill: subscription streaming youtube подписка подписки obuna
+film.fill: movie film фильм
+music.note: music spotify музыка musiqa
+guitars.fill: guitar гитара gitara
+pianokeys: piano пианино pianino
+theatermasks.fill: theater theatre театр
+camera.fill: photo camera фото камера foto kamera surat
+puzzlepiece.fill: toy puzzle игрушки пазл oyinchoq
+teddybear.fill: toys teddy игрушка мишка oyinchoqlar
+stroller.fill: stroller newborn коляска aravacha chaqaloq
+dice.fill: boardgames настольные кости stol
+party.popper.fill: party wedding celebration праздник свадьба вечеринка bayram toy marosim ziyofat
+balloon.fill: balloon шарик shar
+fireworks: fireworks newyear
+backpack.fill: backpack рюкзак ryukzak
+pencil: stationery pencil канцелярия карандаш kanselyariya qalam
+pencil.and.ruler.fill: drawing design чертеж дизайн dizayn
+books.vertical.fill: library библиотека kutubxona
+newspaper.fill: news newspaper новости газета gazeta yangilik
+character.book.closed.fill: language english язык английский словарь til ingliz lugat
+globe: world abroad web мир заграница сайт dunyo xorij chet
+person.fill: personal личное shaxsiy ozim
+person.2.fill: friends people друзья люди dostlar odamlar
+person.3.fill: team community команда jamoa
+figure.2.and.child.holdinghands: parents родители ota ona
+hands.clap.fill: tips чаевые choychaqa
+hand.raised.fill: charity help благотворительность помощь xayriya yordam sadaqa
+dollarsign.circle.fill: dollar currency exchange доллар валюта обмен valyuta ayirboshlash
+percent: interest percent commission процент комиссия foiz komissiya
+chart.line.uptrend.xyaxis: investment investments stocks инвестиции акции investitsiya aksiya
+bitcoinsign.circle.fill: crypto bitcoin крипта биткоин kripto bitkoin
+building.columns.circle.fill: deposit вклад депозит depozit omonat
+wallet.bifold.fill: wallet кошелек hamyon
+doc.text.fill: documents fees document документы пошлина hujjat boj notarius
+signature: contract договор подпись shartnoma imzo
+shield.fill: insurance страховка страхование sugurta
+exclamationmark.triangle.fill: fine penalty штраф jarima
+envelope.fill: mail post email письмо pochta xat
+bubble.left.fill: chat messages сообщения xabar
+cloud.fill: cloud hosting облако хостинг bulut
+antenna.radiowaves.left.and.right: signal roaming антенна роуминг antenna
+simcard.fill: simcard симкарта simkarta
+flask.fill: science chemistry наука химия kimyo
+atom: physics физика fizika
+star.fill: favorite star избранное звезда yulduz sevimli
+flag.fill: goal flag цель флаг maqsad bayroq
+calendar: monthly calendar календарь ежемесячно taqvim
+clock.fill: time overtime время vaqt
+sparkles: magic maxsus
+sun.max.fill: summer sun лето солнце yoz quyosh
+snowflake: winter зима снег qish qor
+moon.fill: night ramadan ночь рамадан tun ramazon
+moon.stars.fill: religion mosque hajj мечеть хадж masjid haj zakot umra
+umbrella.fill: umbrella rain зонт soyabon
+bird.fill: bird chicken poultry птица курица tovuq qush
+cat.fill: kitten котенок mushukcha
+dog.fill: puppy щенок kuchuk
+lizard.fill: reptile рептилия
+hare.fill: rabbit кролик quyon
+tortoise.fill: turtle черепаха toshbaqa
+ant.fill: insects насекомые hasharot
+wrench.and.screwdriver.fill: mechanic механик mexanik
+smoke.fill: smoking cigarettes tobacco vape сигареты табак курение sigaret tamaki chekish
+ellipsis.circle.fill: rest остальное qolgan
+questionmark.circle.fill: unknown неизвестно nomalum
+archivebox.fill: archive storage архив склад arxiv ombor
+paperclip: скрепка
+magnifyingglass: search поиск qidiruv
+bell.fill: reminder напоминание eslatma
+bookmark.fill: saved закладка saqlangan
+infinity: forever бесконечность
+air.conditioner.vertical.fill
+air.purifier.fill
+airplane.arrival
+airplane.departure
+alarm.fill
+alarm.waves.left.and.right.fill
+allergens.fill
+american.football.fill
+american.football.professional.fill
+amplifier
+arcade.stick
+arcade.stick.console.fill
+australian.football.fill
+balloon.2.fill
+barometer
+baseball.diamond.bases
+baseball.diamond.bases.outs.indicator
+baseball.fill
+binoculars.fill
+bolt.car.fill
+bolt.fill.batteryblock.fill
+bolt.heart.fill
+bolt.house.fill
+bolt.shield.fill
+book.and.wrench.fill
+book.closed.fill
+book.pages.fill
+brain.fill
+brain.head.profile.fill
+bubble.fill
+bubble.left.and.bubble.right.fill
+bubble.left.and.text.bubble.right.fill
+bubble.right.fill
+burn
+burst.fill
+cable.coaxial
+calendar.and.person
+candybarphone
+captions.bubble.fill
+car.2.fill
+car.ferry.fill
+car.rear.fill
+carbon.dioxide.cloud.fill
+carbon.monoxide.cloud.fill
+case.fill
+chandelier.fill
+chart.bar.fill
+chart.line.downtrend.xyaxis
+chart.line.text.clipboard.fill
+chart.pie.fill
+chart.xyaxis.line
+clipboard.fill
+cloud.bolt.fill
+cloud.drizzle.fill
+cloud.fog.fill
+cloud.hail.fill
+cloud.heavyrain.fill
+cloud.rain.fill
+cloud.rainbow.crop.fill
+cloud.rainbow.half.fill
+cloud.sleet.fill
+cloud.snow.fill
+coat.fill
+computermouse.fill
+cone.fill
+convertible.side.fill
+cpu.fill
+cricket.ball.fill
+cross.fill
+cube.box.fill
+cube.fill
+cube.transparent.fill
+cup.and.heat.waves.fill
+dehumidifier.fill
+deskclock.fill
+die.face.1.fill
+die.face.2.fill
+die.face.3.fill
+die.face.4.fill
+die.face.5.fill
+die.face.6.fill
+display
+doc.fill
+doc.text.below.ecg.fill
+dollarsign
+door.french.closed
+door.french.open
+door.left.hand.open
+door.right.hand.closed
+door.right.hand.open
+drone.fill
+duffle.bag.fill
+ear.and.waveform
+earbuds
+earbuds.case.fill
+ecg.text.page.fill
+envelope.front.fill
+envelope.stack.fill
+esim.fill
+eyes
+face.smiling.fill
+facemask.fill
+fan.ceiling.fill
+fan.desk.fill
+fan.floor.fill
+fanblades.fill
+faxmachine.fill
+figure.2.arms.open
+figure.2.left.holdinghands
+figure.2.right.holdinghands
+figure.american.football
+figure.archery
+figure.arms.open
+figure.australian.football
+figure.badminton
+figure.barre
+figure.baseball
+figure.basketball
+figure.bowling
+figure.boxing
+figure.child
+figure.climbing
+figure.cooldown
+figure.core.training
+figure.cricket
+figure.cross.training
+figure.curling
+figure.disc.sports
+figure.elliptical
+figure.fall
+figure.fencing
+figure.field.hockey
+figure.fishing
+figure.flexibility
+figure.golf
+figure.gymnastics
+figure.hand.cycling
+figure.handball
+figure.highintensity.intervaltraining
+figure.hiking
+figure.hockey
+figure.hunting
+figure.ice.hockey
+figure.ice.skating
+figure.indoor.cycle
+figure.indoor.rowing
+figure.indoor.soccer
+figure.jumprope
+figure.kickboxing
+figure.lacrosse
+figure.mind.and.body
+figure.mixed.cardio
+figure.outdoor.cycle
+figure.outdoor.rowing
+figure.outdoor.soccer
+figure.pickleball
+figure.pilates
+figure.play
+figure.racquetball
+figure.rower
+figure.rugby
+figure.run.treadmill
+figure.sailing
+figure.skateboarding
+figure.skating
+figure.skiing.crosscountry
+figure.snowboarding
+figure.soccer
+figure.socialdance
+figure.softball
+figure.squash
+figure.stair.stepper
+figure.stairs
+figure.step.training
+figure.strengthtraining.functional
+figure.strengthtraining.traditional
+figure.surfing
+figure.table.tennis
+figure.taichi
+figure.tennis
+figure.track.and.field
+figure.volleyball
+figure.walk.treadmill
+figure.water.fitness
+figure.waterpolo
+figure.wave
+figure.wrestling
+film.stack.fill
+fire.extinguisher.fill
+fireplace.fill
+flag.2.crossed.fill
+flag.checkered
+flag.checkered.2.crossed
+flashlight.on.fill
+folder.fill
+football.fill
+formfitting.gamecontroller.fill
+fossil.shell.fill
+gear
+gearshape.2.fill
+gearshape.fill
+giftcard.fill
+globe.americas.fill
+globe.asia.australia.fill
+globe.central.south.asia.fill
+globe.desk.fill
+globe.europe.africa.fill
+greetingcard.fill
+gym.bag.fill
+gyroscope
+hand.palm.facing.fill
+hand.raised.fingers.spread.fill
+hand.raised.palm.facing.fill
+hand.thumbsdown.fill
+hand.thumbsup.fill
+hand.wave.fill
+hands.sparkles.fill
+hat.cap.fill
+headset
+heart.text.clipboard.fill
+helmet.fill
+hifireceiver.fill
+hifispeaker.2.fill
+hockey.puck.fill
+horn.blast.fill
+horn.fill
+hourglass
+house.lodge.fill
+humidifier.and.droplets.fill
+humidifier.fill
+humidity.fill
+hurricane
+inhaler.fill
+ivfluid.bag.fill
+key.2.on.ring.fill
+keyboard.macwindow
+ladybug.fill
+lamp.ceiling.fill
+lamp.desk.fill
+lamp.floor.fill
+lanyardcard.fill
+laser.burst
+laurel.leading
+laurel.leading.laurel.trailing
+laurel.trailing
+licenseplate.fill
+lifepreserver.fill
+light.cylindrical.ceiling.fill
+lightbulb.2.fill
+lightbulb.led.fill
+lightbulb.led.wide.fill
+lightbulb.max.fill
+lightbulb.min.fill
+lightrail.fill
+lightswitch.on.fill
+magazine.fill
+mappin
+mappin.and.ellipse
+mecca
+medal.star.fill
+medical.thermometer.fill
+megaphone.fill
+memorychip.fill
+message.and.waveform.fill
+metronome.fill
+microphone.fill
+moon.dust.fill
+moon.haze.fill
+moon.zzz.fill
+moonrise.fill
+moonset.fill
+moped.fill
+motorcycle.fill
+movieclapper.fill
+music.house.fill
+music.microphone
+music.note.house.fill
+music.note.list
+music.note.tv.fill
+network
+note.text
+oar.2.crossed
+oilcan.and.thermometer.fill
+paperplane.fill
+parkingsign
+peacesign
+pencil.and.list.clipboard
+person.bubble.fill
+photo.artframe
+photo.fill
+pill.fill
+pin.fill
+powercord.fill
+powermeter
+powerplug.fill
+powerplug.portrait.fill
+printer.dotmatrix.fill
+printer.dotmatrix.fill.and.paper.fill
+printer.fill.and.paper.fill
+puzzlepiece.extension.fill
+pyramid.fill
+radio.fill
+road.lanes.curved.left
+road.lanes.curved.right
+robotic.vacuum.and.ellipsis.fill
+robotic.vacuum.fill
+rosette
+rugbyball.fill
+ruler.fill
+sailboat.fill
+scanner.fill
+scroll.fill
+sdcard.fill
+shoe.2.fill
+shoeprints.fill
+shower.handheld.fill
+shower.sidejet.fill
+signpost.left.fill
+signpost.right.and.left.fill
+signpost.right.fill
+simcard.2.fill
+skateboard.fill
+skis.fill
+sleep
+smartphone
+smiley.fill
+snow
+snowboard.fill
+sparkle
+sparkle.magnifyingglass
+sparkles.tv.fill
+speedometer
+spoon.serving
+sprinkler.fill
+stairs
+star.bubble.fill
+star.hexagon.fill
+staroflife.fill
+staroflife.shield.fill
+studentdesk
+suit.club.fill
+suit.diamond.fill
+suit.heart.fill
+suit.spade.fill
+suitcase.cart.fill
+sun.and.horizon.fill
+sun.dust.fill
+sun.haze.fill
+sun.horizon.fill
+sun.rain.fill
+sun.snow.fill
+sunrise.fill
+sunset.fill
+surfboard.fill
+suv.side.fill
+swatchpalette.fill
+table.fill
+target
+tennisball.fill
+tent.2.fill
+terminal.fill
+theatermask.and.paintbrush.fill
+thermometer
+thermometer.snowflake
+thermometer.sun.fill
+timer
+tornado
+train.side.front.car
+train.side.middle.car
+train.side.rear.car
+tram.fill.tunnel
+tram.tunnel.fill
+tray.2.fill
+tray.fill
+tray.full.fill
+tropicalstorm
+truck.pickup.side.fill
+umbrella.percent.fill
+wallet.pass.fill
+wand.and.stars
+water.waves
+web.camera.fill
+wheelchair
+wind
+wind.snow
+window.shade.closed
+window.shade.open
+window.vertical.open
+wrench.fill
+zzz

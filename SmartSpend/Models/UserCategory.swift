@@ -31,93 +31,32 @@ struct UserCategory: Identifiable, Codable, Equatable, Hashable {
 }
 
 extension UserCategory {
+    /// The icon that fits the name (English, Russian or Uzbek), or a tag.
     static func defaultIconName(for categoryName: String) -> String {
-        let normalized = categoryName.lowercased()
-
-        if normalized.contains("food") || normalized.contains("restaurant") || normalized.contains("dining") || normalized.contains("meal") || normalized.contains("grocery") {
-            return "shopping-cart"
-        }
-        if normalized.contains("coffee") || normalized.contains("cafe") || normalized.contains("tea") {
-            return "beaker"
-        }
-        if normalized.contains("transport") || normalized.contains("taxi") || normalized.contains("uber") || normalized.contains("fuel") || normalized.contains("gas") || normalized.contains("car") {
-            return "truck"
-        }
-        if normalized.contains("home") || normalized.contains("rent") || normalized.contains("house") || normalized.contains("utilities") {
-            return "home"
-        }
-        if normalized.contains("health") || normalized.contains("medical") || normalized.contains("doctor") || normalized.contains("pharmacy") {
-            return "heart"
-        }
-        if normalized.contains("education") || normalized.contains("school") || normalized.contains("book") || normalized.contains("course") {
-            return "book-open"
-        }
-        if normalized.contains("shopping") || normalized.contains("clothes") || normalized.contains("store") || normalized.contains("market") {
-            return "shopping-bag"
-        }
-        if normalized.contains("entertainment") || normalized.contains("movie") || normalized.contains("game") || normalized.contains("music") {
-            return "ticket"
-        }
-        if normalized.contains("travel") || normalized.contains("flight") || normalized.contains("hotel") || normalized.contains("trip") {
-            return "briefcase"
-        }
-        if normalized.contains("gift") || normalized.contains("donation") {
-            return "gift"
-        }
-        if normalized.contains("salary") || normalized.contains("income") || normalized.contains("pay") {
-            return "banknotes"
-        }
-        if normalized.contains("other") || normalized.contains("misc") || normalized.contains("unknown") {
-            return "tag"
-        }
-
-        return "tag"
+        CategoryIconCatalog.shared.suggestion(for: categoryName) ?? CategorySymbol.fallback
     }
 
+    /// A color for the kind of category the name suggests; names nothing is known about get a
+    /// steady color of their own.
     static func defaultColorName(for categoryName: String) -> String {
-        let normalized = categoryName.lowercased()
-
-        if normalized.contains("food") || normalized.contains("restaurant") || normalized.contains("dining") || normalized.contains("meal") || normalized.contains("grocery") {
-            return "systemOrange"
+        if let icon = CategoryIconCatalog.shared.suggestion(for: categoryName), let color = iconColors[icon] {
+            return color
         }
-        if normalized.contains("coffee") || normalized.contains("cafe") || normalized.contains("tea") {
-            return "systemBrown"
-        }
-        if normalized.contains("transport") || normalized.contains("taxi") || normalized.contains("uber") || normalized.contains("fuel") || normalized.contains("gas") || normalized.contains("car") {
-            return "systemBlue"
-        }
-        if normalized.contains("home") || normalized.contains("rent") || normalized.contains("house") || normalized.contains("utilities") {
-            return "systemIndigo"
-        }
-        if normalized.contains("health") || normalized.contains("medical") || normalized.contains("doctor") || normalized.contains("pharmacy") {
-            return "systemRed"
-        }
-        if normalized.contains("education") || normalized.contains("school") || normalized.contains("book") || normalized.contains("course") {
-            return "systemPurple"
-        }
-        if normalized.contains("shopping") || normalized.contains("clothes") || normalized.contains("store") || normalized.contains("market") {
-            return "systemPink"
-        }
-        if normalized.contains("entertainment") || normalized.contains("movie") || normalized.contains("game") || normalized.contains("music") {
-            return "systemMint"
-        }
-        if normalized.contains("travel") || normalized.contains("flight") || normalized.contains("hotel") || normalized.contains("trip") {
-            return "systemCyan"
-        }
-        if normalized.contains("gift") || normalized.contains("donation") {
-            return "systemGreen"
-        }
-        if normalized.contains("salary") || normalized.contains("income") || normalized.contains("pay") {
-            return "systemGreen"
-        }
-        if normalized.contains("other") || normalized.contains("misc") || normalized.contains("unknown") {
-            return "systemGray"
-        }
-
         let colors = presetColors.filter { $0 != "systemGray" }
-        let unicodeTotal = normalized.unicodeScalars.reduce(0) { $0 + Int($1.value) }
+        let unicodeTotal = categoryName.lowercased().unicodeScalars.reduce(0) { $0 + Int($1.value) }
         return colors[unicodeTotal % colors.count]
     }
+
+    private static let iconColors: [String: String] = [
+        "cart.fill": "systemOrange", "fork.knife": "systemOrange", "takeoutbag.and.cup.and.straw.fill": "systemOrange",
+        "cup.and.saucer.fill": "systemBrown", "car.fill": "systemBlue", "bus.fill": "systemBlue",
+        "tram.fill": "systemBlue", "fuelpump.fill": "systemBlue", "house.fill": "systemIndigo",
+        "bolt.fill": "systemIndigo", "cross.case.fill": "systemRed", "pills.fill": "systemRed",
+        "graduationcap.fill": "systemPurple", "book.fill": "systemPurple", "bag.fill": "systemPink",
+        "tshirt.fill": "systemPink", "ticket.fill": "systemMint", "gamecontroller.fill": "systemMint",
+        "airplane": "systemCyan", "gift.fill": "systemGreen", "banknote.fill": "systemGreen",
+        "tag.fill": "systemGray",
+    ]
 
     var color: Color { Self.color(named: colorName) }
 
@@ -159,13 +98,5 @@ extension UserCategory {
         "systemRed", "systemOrange", "systemYellow", "systemGreen", "systemMint",
         "systemTeal", "systemCyan", "systemBlue", "systemIndigo", "systemPurple",
         "systemPink", "systemBrown", "systemGray"
-    ]
-
-    static let presetIcons: [String] = [
-        "tag", "shopping-cart", "shopping-bag", "credit-card", "banknotes",
-        "home", "truck", "building-storefront", "briefcase", "academic-cap",
-        "book-open", "pencil", "musical-note", "ticket", "sparkles", "heart",
-        "beaker", "bolt", "fire", "gift", "cake", "wrench", "paint-brush",
-        "scissors", "phone", "envelope", "wifi", "flag", "star", "calendar"
     ]
 }

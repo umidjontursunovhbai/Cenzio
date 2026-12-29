@@ -7,7 +7,7 @@ import SwiftUI
 /// A 32 pt rounded tile with an 18 pt glyph, at the start of a list row. Rows that use it
 /// start their separator at `IconChip.separatorInset`.
 struct IconChip: View {
-    private enum Glyph { case symbol(String), hero(String) }
+    private enum Glyph { case symbol(String), hero(String), category(String) }
     private let glyph: Glyph
     var tint: Color = NightTheme.accent
 
@@ -20,7 +20,13 @@ struct IconChip: View {
         self.tint = tint
     }
 
-    /// A HeroIcon asset glyph (category icons); takes the stored icon name.
+    /// A category's icon; takes the icon name stored on the category.
+    init(categoryIcon: String, tint: Color = NightTheme.accent) {
+        glyph = .category(categoryIcon)
+        self.tint = tint
+    }
+
+    /// A HeroIcon asset glyph.
     init(heroIcon: String, tint: Color = NightTheme.accent) {
         glyph = .hero(heroIcon)
         self.tint = tint
@@ -38,6 +44,7 @@ struct IconChip: View {
         switch glyph {
         case .symbol(let name): Image(systemName: name).font(.system(size: 18, weight: .medium))
         case .hero(let name): HeroIcon(systemName: name, size: 18)
+        case .category(let name): CategoryIcon(name, size: 18)
         }
     }
 }
