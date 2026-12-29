@@ -14,8 +14,17 @@ struct BudgetSettingsView: View {
     /// One id space for the rows of both cards, so a row is seen moving from one to the other.
     @Namespace private var categoryRows
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.floatingTabBarClearance) private var tabBarClearance
+    /// The goal deleted last, while it can still come back.
+    @State private var removedGoal: RemovedGoal?
     /// Category whose detail page is pushed.
     @State private var detailCategory: UserCategory?
+
+    private struct RemovedGoal {
+        let token = UUID()
+        let goal: SpendingGoal
+        let index: Int
+    }
 
     init(focusCategoryID: UUID? = nil) {
         self.focusCategoryID = focusCategoryID
@@ -84,6 +93,21 @@ struct BudgetSettingsView: View {
                         scrollToFocusedCategory(using: proxy)
                     }
                 }
+            }
+            .overlay(alignment: .bottom) {
+                if let removedGoal {
+                    UndoBar(message: "goal_deleted_format".localized(with: removedGoal.goal.title),
+                            identifier: "budgetGoals.undo-delete") { undoRemove(removedGoal) }
+                        .padding(.horizontal, iOSDesignSystem.Spacing.screenMargin)
+                        .padding(.bottom, 12 + tabBarClearance)
+                        .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
+                }
+            }
+            .task(id: removedGoal?.token) {
+                guard removedGoal != nil else { return }
+                try? await Task.sleep(for: UndoBar.duration)
+                guard !Task.isCancelled else { return }
+                withAnimation(motion) { removedGoal = nil }
             }
             .navigationTitle("budget_goals".localized)
             .navigationBarTitleDisplayMode(.inline)
@@ -358,8 +382,7 @@ struct BudgetSettingsView: View {
                             Rectangle().fill(NightTheme.hair).frame(height: 1).padding(.leading, IconChip.separatorInset)
                         }
                         SpendingGoalRow(goal: goal) {
-                            dataManager.spendingGoals.removeAll { $0.id == goal.id }
-                            dataManager.saveSpendingGoals()
+                            removeGoal(goal, at: index)
                         }
                     }
                 }
@@ -384,6 +407,22 @@ struct BudgetSettingsView: View {
     }
 
     private var motion: Animation { reduceMotion ? .easeInOut(duration: 0.2) : .snappy }
+
+    private func removeGoal(_ goal: SpendingGoal, at index: Int) {
+        withAnimation(motion) {
+            dataManager.deleteSpendingGoal(goal)
+            removedGoal = RemovedGoal(goal: goal, index: index)
+        }
+        Haptics.removed()
+    }
+
+    private func undoRemove(_ removed: RemovedGoal) {
+        withAnimation(motion) {
+            dataManager.restoreSpendingGoal(removed.goal, at: removed.index)
+            removedGoal = nil
+        }
+        Haptics.restored()
+    }
 
     private func resetAllBudgets() {
         withAnimation(motion) {

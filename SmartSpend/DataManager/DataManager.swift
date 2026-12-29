@@ -684,6 +684,13 @@ class DataManager: ObservableObject {
         spendingGoals.removeAll { $0.id == goal.id }
         saveData()
     }
+
+    /// Undo of a delete: the same goal, with its id, back at its old place.
+    func restoreSpendingGoal(_ goal: SpendingGoal, at index: Int) {
+        guard !spendingGoals.contains(where: { $0.id == goal.id }) else { return }
+        spendingGoals.insert(goal, at: min(max(index, 0), spendingGoals.count))
+        saveData()
+    }
     
     func addMonthlySalary(_ salary: MonthlySalary) {
         if let existingIndex = monthlySalaries.firstIndex(where: { $0.month == salary.month && $0.year == salary.year }) {

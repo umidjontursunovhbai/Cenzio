@@ -4,6 +4,31 @@ import Testing
 
 @Suite("Release persistence regressions")
 struct DataManagerReleaseRegressionTests {
+    @Test("Undo puts a deleted goal back at its old place with the same id, once")
+    @MainActor
+    func goalUndoRestoresPlace() throws {
+        let suite = "SmartSpendTests.GoalUndo.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let manager = DataManager(defaults: defaults, activityManager: GamificationManager(defaults: defaults))
+        let goals = ["Camera", "Trip", "Bike"].map {
+            SpendingGoal(title: $0, targetAmount: 900, deadline: Date(), categoryId: UUID())
+        }
+        manager.spendingGoals = goals
+
+        manager.deleteSpendingGoal(goals[1])
+        #expect(manager.spendingGoals.map(\.id) == [goals[0].id, goals[2].id])
+        manager.restoreSpendingGoal(goals[1], at: 1)
+        manager.restoreSpendingGoal(goals[1], at: 1)
+        #expect(manager.spendingGoals.map(\.id) == goals.map(\.id))
+
+        // The list can be shorter by the time undo is tapped (iCloud removed other goals).
+        manager.spendingGoals = []
+        manager.restoreSpendingGoal(goals[2], at: 2)
+        let reopened = DataManager(defaults: defaults, activityManager: GamificationManager(defaults: defaults))
+        #expect(reopened.spendingGoals.map(\.id) == [goals[2].id])
+    }
+
     @Test("Recurring catch-up persists due dates and cursor together without duplicates on relaunch")
     @MainActor
     func recurringCatchUpSurvivesRelaunch() throws {
