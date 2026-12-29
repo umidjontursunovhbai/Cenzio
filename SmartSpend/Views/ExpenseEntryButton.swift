@@ -6,6 +6,7 @@ import UIKit
 struct ExpenseEntryBar: View {
     @Environment(\.floatingTabBarClearance) private var tabBarClearance
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ObservedObject private var flags = FeatureFlags.shared
     var accessibilityPrefix: String
     /// A street figure standing on the Add button (dashboard only).
@@ -52,7 +53,7 @@ struct ExpenseEntryBar: View {
                 .shadow(color: .black.opacity(isBusy ? 0 : 0.25), radius: 10, x: 0, y: 5)
                 .contentShape(Capsule())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(PressEffectButtonStyle())
             .disabled(isRecording || isProcessing)
             .accessibilityIdentifier("\(accessibilityPrefix).add-expense")
 
@@ -78,21 +79,26 @@ struct ExpenseEntryBar: View {
             ZStack {
                 if isProcessing {
                     ProgressView()
+                        .transition(.opacity)
                 } else {
                     Image(systemName: isRecording ? "stop.fill" : "mic.fill")
                         .font(.system(size: iconSize, weight: .semibold))
                         .foregroundStyle(isRecording ? Color.white : tint)
+                        .contentTransition(reduceMotion ? .opacity : .symbolEffect(.replace))
+                        .transition(.opacity)
                 }
             }
             .frame(width: size, height: size)
             .background {
-                if isRecording { Circle().fill(Color(.systemRed)) }
+                Circle().fill(Color(.systemRed)).opacity(isRecording ? 1 : 0)
             }
+            .animation(.snappy(duration: 0.25), value: isRecording)
+            .animation(.snappy(duration: 0.25), value: isProcessing)
             .liquidGlassSurface(Circle())
             .elevatedBackdrop(Circle())
             .contentShape(Circle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressEffectButtonStyle())
         // The mic is the one stop control; while the expense is prepared it shows a spinner.
         .disabled(isProcessing)
         .accessibilityIdentifier("\(accessibilityPrefix).voice-expense")
@@ -119,7 +125,7 @@ struct ExpenseEntryBar: View {
                     .contentShape(Circle())
             }
             .modifier(OptionalKerbFigure(figure: figure))
-            .buttonStyle(.plain)
+            .buttonStyle(PressEffectButtonStyle())
             .disabled(isRecording || isProcessing)
             .accessibilityIdentifier("\(accessibilityPrefix).add-expense")
             .accessibilityLabel("add_expense".localized)

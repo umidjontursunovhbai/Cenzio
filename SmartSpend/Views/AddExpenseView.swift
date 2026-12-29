@@ -492,7 +492,7 @@ struct SmartSuggestionChips: View {
                 .liquidGlassSurface(Capsule())
                 .foregroundStyle(.primary)
         }
-        .liquidGlassButtonStyle()
+        .buttonStyle(PressEffectButtonStyle())
     }
 }
 

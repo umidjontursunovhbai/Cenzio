@@ -41,7 +41,7 @@ struct MonthlySalaryView: View {
                             .frame(width: 44, height: 44)
                             .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(PressEffectButtonStyle())
                     .foregroundStyle(.tint)
                     .accessibilityLabel("previous_month".localized)
 
@@ -58,7 +58,7 @@ struct MonthlySalaryView: View {
                             .frame(width: 44, height: 44)
                             .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(PressEffectButtonStyle())
                     .foregroundStyle(.tint)
                     .accessibilityLabel("next_month".localized)
                 }
@@ -176,7 +176,7 @@ private struct SalaryNumberPad: View {
                             .background(NightTheme.glassFill, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                             .foregroundStyle(.primary)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(PressEffectButtonStyle())
                         .accessibilityLabel(key == "⌫" ? "delete".localized : key)
                         }
                     }
