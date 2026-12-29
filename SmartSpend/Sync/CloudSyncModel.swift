@@ -55,6 +55,11 @@ struct CloudSyncItem {
         guard kind == .expense, let id = UUID(uuidString: recordName) else { return false }
         return id.isBillCharge
     }
+    /// True for a default category the app added and nobody edited.
+    var isUntouchedDefault: Bool {
+        guard kind == .category, let category = try? CloudSyncCoding.decode(UserCategory.self, from: payload) else { return false }
+        return DefaultCategory.untouched(category) != nil
+    }
 }
 
 enum CloudSyncCoding {
@@ -123,6 +128,20 @@ struct CloudSyncDataset {
         for recurring in recurringExpenses { put(.recurring, CloudSyncCoding.uuidKey(recurring.id), recurring) }
         put(.settings, Self.settingsKey, user)
         return result
+    }
+
+    /// iCloud's first answer for a profile that started with the default categories. An account
+    /// that already has data keeps its own list: defaults only this device has go away unless
+    /// something uses them. (Deletions made before are not visible to a new device, so uploading
+    /// the defaults here would bring deleted ones back.)
+    mutating func settleDefaultCategories(accountHasData: Bool, metadata: CloudSyncMetadata) {
+        guard accountHasData else { return }
+        let used = Set(expenses.map(\.categoryId) + deletedExpenses.map(\.categoryId)
+            + recurringExpenses.map(\.categoryId) + categoryBudgets.map(\.categoryId) + spendingGoals.map(\.categoryId))
+        userCategories.removeAll { category in
+            let name = CloudSyncRecordKind.category.recordName(key: CloudSyncCoding.uuidKey(category.id))
+            return DefaultCategory.untouched(category) != nil && !used.contains(category.id) && metadata.entries[name] == nil
+        }
     }
 
     func item(named recordName: String) -> CloudSyncItem? {
@@ -265,6 +284,8 @@ struct CloudSyncMetadata: Codable, Equatable {
     /// `distantPast`, so on a first-sync overlap the iCloud copy wins over a stale local one
     /// (a fresh device never overrides real settings with its defaults).
     var hasCapturedOnce = false
+    /// True once any record of this profile was seen in iCloud.
+    var knowsServerRecords: Bool { entries.values.contains { $0.systemFields != nil } }
 
     /// After an account change or zone reset: nothing is known on the server any more.
     /// `keepingDeletions` keeps local deletions iCloud has not confirmed yet.
@@ -307,8 +328,8 @@ enum CloudSyncTracker {
                 metadata.entries[name] = entry
             } else {
                 // Same for a charge this device recorded by itself: another device may already
-                // have uploaded it, corrected by the owner.
-                metadata.entries[name] = CloudSyncEntry(hash: hash, modifiedAt: item.isGeneratedCharge ? .distantPast : baseline,
+                // have uploaded it, corrected by the owner. And for an unedited default category.
+                metadata.entries[name] = CloudSyncEntry(hash: hash, modifiedAt: item.isGeneratedCharge || item.isUntouchedDefault ? .distantPast : baseline,
                                                         archived: item.isArchived, scheduleHash: item.scheduleHash)
             }
             changes.saves.insert(name)

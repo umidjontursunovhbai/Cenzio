@@ -49,6 +49,15 @@ struct CategoryManagementView: View {
                     }
                 }
             }
+            if !dataManager.missingDefaultCategories.isEmpty {
+                Section {
+                    Button("category_add_defaults".localized) {
+                        withAnimation { dataManager.addMissingDefaultCategories() }
+                    }
+                    .foregroundStyle(NightTheme.accent)
+                    .frame(minHeight: iOSDesignSystem.Size.minimumTapTarget)
+                }
+            }
         }
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)

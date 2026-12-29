@@ -232,6 +232,7 @@ final class ProfileSwitcher {
         store.migrateIfNeeded(currentSlot: target)
         changed = activate(target) || changed
         if changed { reloadAll() }
+        addDefaultCategoriesIfNew()
     }
 
     /// Stops sync and shows `userID`'s data (guest when nil). The caller starts sync again
@@ -243,6 +244,7 @@ final class ProfileSwitcher {
             await CloudSyncController.shared.stop()
             self.drainWidgetInbox()
             if self.activate(ProfileStore.slot(forUserID: userID)) { self.reloadAll() }
+            self.addDefaultCategoriesIfNew()
         }
         lastSwitch = task
         await task.value
@@ -258,6 +260,12 @@ final class ProfileSwitcher {
     func drainWidgetInbox() {
         guard !store.isActiveSlotParked else { return }
         DataManager.shared.drainWidgetInbox()
+    }
+
+    /// While another profile is still loading, the stored data is not this profile's.
+    private func addDefaultCategoriesIfNew() {
+        guard !store.isActiveSlotParked else { return }
+        DataManager.shared.addDefaultCategoriesIfNew(hasSyncHistory: CloudSyncController.shared.hasSyncHistory)
     }
 
     private func activate(_ target: String) -> Bool {

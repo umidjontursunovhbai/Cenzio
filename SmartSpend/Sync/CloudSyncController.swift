@@ -157,6 +157,7 @@ final class CloudSyncController: ObservableObject {
         Task {
             do {
                 try await engine.fetchChanges()
+                if settleDefaultCategories(engine) { try await engine.sendChanges() }
             } catch {
                 guard engine === self.engine else { return } // stopped meanwhile
                 fail(error)
@@ -167,7 +168,8 @@ final class CloudSyncController: ObservableObject {
     func didReceiveRemoteNotification() async {
         guard let engine else { return }
         lastForegroundFetch = Date()
-        try? await engine.fetchChanges()
+        guard (try? await engine.fetchChanges()) != nil else { return }
+        if settleDefaultCategories(engine) { try? await engine.sendChanges() }
     }
 
     /// The whole zone was deleted (account deletion): forget what this device knew, so clearing
@@ -238,6 +240,7 @@ final class CloudSyncController: ObservableObject {
         lastForegroundFetch = Date()
         do {
             try await engine.fetchChanges()
+            settleDefaultCategories(engine)
             try await engine.sendChanges()
             guard engine === self.engine else { return } // stopped meanwhile
             markSynced()
@@ -289,6 +292,25 @@ final class CloudSyncController: ObservableObject {
         return false
     }
 
+    /// True when this profile was synced before, so it is not a new user's.
+    var hasSyncHistory: Bool { !metadata.entries.isEmpty || lastSyncedAt != nil }
+
+    /// Default categories added on this device wait for iCloud's first answer; until then nothing
+    /// is uploaded, so whatever the metadata knows about the server came from the owner's account.
+    private var waitsForFirstAnswer: Bool { dataManager.defaultCategoriesState == .provisional }
+
+    /// Call after a fetch succeeded. Returns true when uploads were waiting for it.
+    @discardableResult
+    private func settleDefaultCategories(_ engine: CKSyncEngine) -> Bool {
+        guard engine === self.engine, waitsForFirstAnswer, lastError == nil else { return false }
+        var dataset = dataManager.cloudSyncDataset
+        dataset.settleDefaultCategories(accountHasData: metadata.knowsServerRecords, metadata: metadata)
+        if dataset.userCategories != dataManager.userCategories { dataManager.applyCloudSyncDataset(dataset) }
+        dataManager.finishDefaultCategories()
+        captureLocalChanges()
+        return true
+    }
+
     private func localDataDidChange() {
         guard engine != nil else { return }
         debounce?.cancel()
@@ -303,7 +325,9 @@ final class CloudSyncController: ObservableObject {
     private func captureLocalChanges() {
         guard let engine else { return }
         debounce?.cancel()
-        let changes = CloudSyncTracker.capture(dataManager.cloudSyncDataset.items(), metadata: &metadata, now: Date())
+        var items = dataManager.cloudSyncDataset.items()
+        if waitsForFirstAnswer { items = items.filter { !$0.value.isUntouchedDefault } }
+        let changes = CloudSyncTracker.capture(items, metadata: &metadata, now: Date())
         guard !changes.isEmpty else { return }
         saveMetadata()
         engine.state.add(pendingRecordZoneChanges:
@@ -420,7 +444,7 @@ final class CloudSyncController: ObservableObject {
     }
 
     fileprivate func nextBatch(_ context: CKSyncEngine.SendChangesContext, engine: CKSyncEngine) async -> CKSyncEngine.RecordZoneChangeBatch? {
-        guard engine === self.engine else { return nil }
+        guard engine === self.engine, !waitsForFirstAnswer else { return nil }
         captureLocalChanges()
         let pending = engine.state.pendingRecordZoneChanges.filter { context.options.scope.contains($0) }
         guard !pending.isEmpty else { return nil }
