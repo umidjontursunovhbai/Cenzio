@@ -6,7 +6,7 @@ struct PrivacyPolicyView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var expanded: Set<String> = []
 
-    private let effectiveDate = "Dec 22, 2026"
+    private let effectiveDate = "Dec 29, 2026"
 
     var body: some View {
         Group { // pushed from Settings: the Settings stack gives the back button
@@ -223,6 +223,8 @@ struct PrivacyPolicyView: View {
                       text: "After the speech is turned into text, the text, current category names and IDs, currency, reference date and timezone are sent automatically through Cenzio's server to OpenRouter/OpenAI, which prepares a draft. This happens every time you record an expense by voice. If you don't want this, don't use the microphone; you can type every expense instead. Past expenses, salary and budgets are not sent, and audio is not sent to OpenRouter/OpenAI. Provider retention policies apply; this is not a zero-retention guarantee. Cenzio's server does not store or log this text. Nothing is saved until you review and tap Save."),
         PolicySection(icon: .symbol("key"), title: "No keys on your iPhone",
                       text: "The AI and speech-to-text provider keys stay on Cenzio's server. The app stores no AI credential and sends no account or device identifier with the request."),
+        PolicySection(icon: .symbol("bell"), title: "Notifications",
+                      text: "Spending alerts are off until you turn them on in Settings > Notifications. Your iPhone checks your spending itself and shows the message; nothing is sent to a server. A message can include a category name and a percent, never an amount. You can turn alerts off at any time."),
         PolicySection(icon: .hero("arrow-down-tray"), title: "Imports and exports",
                       text: "CSV imports are read and processed on your device. Export files are created in Cenzio's local app storage only when you request an export. You decide if and where an export is shared."),
         PolicySection(icon: .symbol("person.crop.circle"), title: "Sign in with Apple",
