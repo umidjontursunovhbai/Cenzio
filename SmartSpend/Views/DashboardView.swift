@@ -145,6 +145,13 @@ struct DashboardView: View {
             .navigationDestination(isPresented: $showingBudgetSettings) {
                 BudgetSettingsView()
             }
+            .onChange(of: tabManager.budgetToOpen, initial: true) { _, id in
+                guard let id else { return }
+                tabManager.budgetToOpen = nil
+                showingBudgetSettings = false
+                // A category deleted since then: Home is enough.
+                selectedBudgetCategory = dataManager.getCategory(id: id)
+            }
             .onAppear {
                 isOnScreen = true
                 if historyOnScreen { monthsShown = true }

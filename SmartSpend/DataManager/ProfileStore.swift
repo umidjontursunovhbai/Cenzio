@@ -280,6 +280,7 @@ final class ProfileSwitcher {
     private func reloadAll() {
         DataManager.shared.reloadFromStorage()
         GamificationManager.shared.reload()
+        SpendingAlerts.shared.profileDidChange()
         CloudSyncController.shared.reloadSlotState()
         WidgetCenter.shared.reloadAllTimelines()
     }

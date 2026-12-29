@@ -56,6 +56,11 @@ class DataManager: ObservableObject {
     private var isApplyingRemoteSnapshot = false
     /// Called after every local persist so iCloud sync can diff and upload (debounced there).
     var onLocalDataPersisted: (() -> Void)?
+    /// Called once after expenses or budgets changed, on the main thread. `.entry` only for an
+    /// expense that was just written down (see `SpendingAlerts`). Not part of `saveData()`,
+    /// which also runs in the middle of an entry.
+    var onSpendingChanged: ((SpendingChange) -> Void)?
+    var onSettingsCleared: (() -> Void)?
 
     private convenience init() {
         self.init(
@@ -204,7 +209,8 @@ class DataManager: ObservableObject {
     static let persistedKeys = [
         "expenses", "user", "archivedExpenses", "categoryBudgets", "spendingGoals", "monthlySalaries",
         "recurringExpenses", "learnedPatterns", "userCategories", "customStartDate", "customEndDate",
-        "dataLastChangedAt", "mcpLedgerId", "mcpAppliedOperations", "mcpPendingCommit", "defaultCategoriesState",
+        "dataLastChangedAt", "mcpLedgerId", "mcpAppliedOperations", "mcpPendingCommit",
+        SpendingAlerts.sentKey, "defaultCategoriesState",
     ]
 
     /// True when the owner has added anything (settings and default categories they never used
@@ -253,7 +259,7 @@ class DataManager: ObservableObject {
         let known = Set(expenses.map(\.id)).union(deletedExpenses.map(\.id))
         let new = pending.filter { !known.contains($0.id) }
         if !new.isEmpty {
-            addExpensesBatch(new)
+            addExpensesBatch(new, change: .entry)
             new.forEach { gamificationManager.recordExpense(on: $0.date) }
         }
         guard flushMCPStorage() else { return }
@@ -382,6 +388,7 @@ class DataManager: ObservableObject {
         deletedExpenses = updatedArchived
         rebuildLearnedPatternsFromRecentExpenses()
         saveData()
+        onSpendingChanged?(.quiet)
         return plan.changes.count
     }
 
@@ -432,6 +439,7 @@ class DataManager: ObservableObject {
         user = dataset.user
         rebuildLearnedPatternsFromRecentExpenses()
         saveData()
+        onSpendingChanged?(.quiet)
     }
 
     // MARK: - Expense Management
@@ -467,6 +475,7 @@ class DataManager: ObservableObject {
         gamificationManager.recordExpense()
         WidgetCenter.shared.reloadAllTimelines()
         onLocalDataPersisted?()
+        onSpendingChanged?(.entry)
     }
     
     func addExpense(_ expense: Expense) {
@@ -480,10 +489,12 @@ class DataManager: ObservableObject {
         }
     }
 
-    func addExpensesBatch(_ newExpenses: [Expense]) {
+    /// Quiet unless the caller says otherwise, so an import never sends alerts.
+    func addExpensesBatch(_ newExpenses: [Expense], change: SpendingChange = .quiet) {
         expenses.append(contentsOf: newExpenses)
         saveData()
         rebuildLearnedPatternsFromRecentExpenses()
+        onSpendingChanged?(change)
     }
 
     private func addExpenseInternal(_ expense: Expense) {
@@ -493,18 +504,21 @@ class DataManager: ObservableObject {
         updateLearnedPatterns(for: expense)
         // Gamification tracking
         gamificationManager.recordExpense()
+        onSpendingChanged?(.entry)
     }
     
     func updateExpense(_ expense: Expense) {
         if let index = expenses.firstIndex(where: { $0.id == expense.id }) {
             expenses[index] = expense
             saveData()
+            onSpendingChanged?(.entry)
         }
     }
     
     func deleteExpense(_ expense: Expense) {
         expenses.removeAll { $0.id == expense.id }
         saveData()
+        onSpendingChanged?(.quiet)
     }
     
     func moveToDeletedExpenses(_ expense: Expense) {
@@ -521,6 +535,7 @@ class DataManager: ObservableObject {
         deletedExpenses.append(contentsOf: toArchive.map { ArchivedExpense(from: $0) })
         expenses.removeAll { ids.contains($0.id) }
         saveData()
+        onSpendingChanged?(.quiet)
     }
 
     func restoreExpense(_ deletedExpense: ArchivedExpense) {
@@ -547,6 +562,7 @@ class DataManager: ObservableObject {
         })
         deletedExpenses.removeAll { restoredIds.contains($0.id) }
         saveData()
+        onSpendingChanged?(.quiet)
     }
     
     func permanentlyDeleteExpense(_ deletedExpense: ArchivedExpense) {
@@ -636,19 +652,19 @@ class DataManager: ObservableObject {
     
     func addCategoryBudget(_ budget: CategoryBudget) {
         categoryBudgets.append(budget)
-        saveData()
+        saveBudgets()
     }
     
     func updateCategoryBudget(_ budget: CategoryBudget) {
         if let index = categoryBudgets.firstIndex(where: { $0.id == budget.id }) {
             categoryBudgets[index] = budget
-            saveData()
+            saveBudgets()
         }
     }
     
     func deleteCategoryBudget(_ budget: CategoryBudget) {
         categoryBudgets.removeAll { $0.id == budget.id }
-        saveData()
+        saveBudgets()
     }
     
     func addSpendingGoal(_ goal: SpendingGoal) {
@@ -1047,8 +1063,10 @@ class DataManager: ObservableObject {
             selectedTimePeriod = .currentMonth
             customStartDate = Date()
             customEndDate = customStartDate
+            onSettingsCleared?()
         }
         saveData()
+        onSpendingChanged?(.quiet)
     }
 
     func clearAllData() {
@@ -1069,6 +1087,7 @@ class DataManager: ObservableObject {
         sharedDefaults.removeObject(forKey: "mcpAppliedOperations")
         sharedDefaults.removeObject(forKey: "mcpLedgerId")
         activityManager.reset()
+        onSettingsCleared?()
         saveData()
     }
     
@@ -1126,7 +1145,7 @@ class DataManager: ObservableObject {
             return
         }
         // Persist the occurrence cursors and their records together, before another refresh.
-        addExpensesBatch(generated)
+        addExpensesBatch(generated, change: .entry)
     }
     
     // MARK: - Manager Access
@@ -1223,6 +1242,7 @@ class DataManager: ObservableObject {
     
     func saveBudgets() {
         saveData()
+        onSpendingChanged?(.quiet)
     }
     
     func saveSpendingGoals() {
@@ -1328,7 +1348,7 @@ class DataManager: ObservableObject {
     func deleteUserCategory(_ category: UserCategory) {
         userCategories.removeAll { $0.id == category.id }
         categoryBudgets.removeAll { $0.categoryId == category.id }
-        saveData()
+        saveBudgets()
     }
     
     func renameUserCategory(_ category: UserCategory, to newName: String) {
