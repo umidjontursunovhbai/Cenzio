@@ -8,6 +8,10 @@ enum Haptics {
     static func saved() { UINotificationFeedbackGenerator().notificationOccurred(.success) }
     /// Something was deleted for good, after a confirmation.
     static func deleted() { UINotificationFeedbackGenerator().notificationOccurred(.warning) }
+    /// Something was deleted and can still be undone.
+    static func removed() { UINotificationFeedbackGenerator().notificationOccurred(.success) }
+    /// A deleted item came back.
+    static func restored() { UIImpactFeedbackGenerator(style: .light).impactOccurred() }
     /// A selection moved one step.
     static func tick() { UISelectionFeedbackGenerator().selectionChanged() }
 }

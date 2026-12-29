@@ -31,6 +31,8 @@ struct ExpenseListView: View {
     @State private var isSelecting = false
     @State private var selection: Set<UUID> = []
     @State private var undoBatch: UndoBatch?
+    /// Rows an undo just brought back, lit for a moment.
+    @State private var restoredIds: Set<UUID> = []
     /// The row swiped open, if any.
     @State private var openRow: UUID?
 
@@ -148,9 +150,15 @@ struct ExpenseListView: View {
             }
             .task(id: undoBatch?.id) {
                 guard undoBatch != nil else { return }
-                try? await Task.sleep(for: .seconds(5))
+                try? await Task.sleep(for: UndoBar.duration)
                 guard !Task.isCancelled else { return }
                 withAnimation(motion) { undoBatch = nil }
+            }
+            .task(id: restoredIds) {
+                guard !restoredIds.isEmpty else { return }
+                try? await Task.sleep(for: .seconds(1))
+                guard !Task.isCancelled else { return }
+                withAnimation(.easeOut(duration: 0.4)) { restoredIds = [] }
             }
         }
         .tint(NightTheme.accent)
@@ -557,7 +565,7 @@ struct ExpenseListView: View {
         .rowSwipe(expense.id, open: $openRow, fullPull: .remove, isEnabled: !isSelecting, actions: [
             RowSwipeAction(title: "delete".localized, icon: "trash") { archive([expense]) },
         ])
-        .listRowBackground(isSelecting && isSelected ? NightTheme.accent.opacity(0.14) : NightTheme.glassFill)
+        .listRowBackground(isSelecting && isSelected || restoredIds.contains(expense.id) ? NightTheme.accent.opacity(0.14) : NightTheme.glassFill)
         .listRowSeparatorTint(NightTheme.hair)
         .contextMenu {
             if !isSelecting {
@@ -607,7 +615,8 @@ struct ExpenseListView: View {
                 .padding(.bottom, 12 + tabBarClearance)
                 .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
         } else if let undoBatch {
-            undoToast(undoBatch)
+            UndoBar(message: String(format: "exp_moved_to_deleted_format".localized, undoBatch.expenseIds.count),
+                    identifier: "expenses.undo-delete") { undo(undoBatch) }
                 // Sits above the entry bar's 44pt buttons.
                 .padding(.horizontal, iOSDesignSystem.Spacing.screenMargin)
                 .padding(.bottom, 12 + 44 + 12 + tabBarClearance)
@@ -654,25 +663,6 @@ struct ExpenseListView: View {
         .elevatedBackdrop(Capsule())
     }
 
-    private func undoToast(_ batch: UndoBatch) -> some View {
-        HStack(spacing: iOSDesignSystem.Spacing.medium) {
-            HeroIcon("trash", size: 18)
-                .foregroundStyle(NightTheme.secondaryLabel)
-            Text(String(format: "exp_moved_to_deleted_format".localized, batch.expenseIds.count))
-                .font(.subheadline.weight(.medium))
-                .lineLimit(1)
-            Spacer(minLength: 0)
-            Button("exp_undo".localized) { undo(batch) }
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(.primary)
-                .frame(minHeight: iOSDesignSystem.Size.minimumTapTarget)
-                .accessibilityIdentifier("expenses.undo-delete")
-        }
-        .padding(.horizontal, iOSDesignSystem.Spacing.large)
-        .liquidGlassSurface(Capsule())
-        .elevatedBackdrop(Capsule())
-    }
-
     // MARK: - Actions
 
     private func clearFilters() {
@@ -713,7 +703,7 @@ struct ExpenseListView: View {
             refresh()
             undoBatch = UndoBatch(expenseIds: expenses.map(\.id))
         }
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        Haptics.removed()
     }
 
     private func undo(_ batch: UndoBatch) {
@@ -721,7 +711,9 @@ struct ExpenseListView: View {
             dataManager.restoreExpenses(ids: Set(batch.expenseIds))
             refresh()
             undoBatch = nil
+            restoredIds = Set(batch.expenseIds)
         }
+        Haptics.restored()
     }
 
     private func duplicate(_ expense: Expense) {

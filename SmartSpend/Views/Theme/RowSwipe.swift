@@ -38,6 +38,38 @@ extension View {
     }
 }
 
+/// Where the row is on screen right now. While it animates, `shown` already holds the target.
+@MainActor
+private final class RowPosition {
+    var value: CGFloat = 0
+}
+
+/// Writes every step of a running animation of `shown` into `position`. Has to be a view: an
+/// animatable `ViewModifier` that only returns its content is never asked for the steps.
+private struct RowPositionReader: View, Animatable {
+    var shown: CGFloat
+    let position: RowPosition
+
+    nonisolated var animatableData: CGFloat {
+        get { shown }
+        set { shown = newValue }
+    }
+
+    var body: some View {
+        let _ = position.value = shown
+        Color.clear
+    }
+}
+
+/// Ends the running animation and stands at the new value. A plain change would not: SwiftUI adds
+/// it to the animation still running, and the row jumps back by the way that was left.
+private struct StopHere: CustomAnimation {
+    func animate<V: VectorArithmetic>(value: V, time: TimeInterval, context: inout AnimationContext<V>) -> V? { nil }
+
+    func shouldMerge<V: VectorArithmetic>(previous: Animation, value: V, time: TimeInterval,
+                                          context: inout AnimationContext<V>) -> Bool { true }
+}
+
 private struct RowSwipeModifier: ViewModifier {
     let id: UUID
     @Binding var openRow: UUID?
@@ -48,13 +80,13 @@ private struct RowSwipeModifier: ViewModifier {
     /// How much room the row has made, in points.
     @State private var shown: CGFloat = 0
     @State private var startShown: CGFloat = 0
+    @State private var position = RowPosition()
     @State private var width: CGFloat = 360
     @State private var armed = false
 
     private static let button: CGFloat = 44
     private static let gap: CGFloat = 8
     private static let edge: CGFloat = 12
-    private static let move = Animation.timingCurve(0.32, 0.72, 0, 1, duration: 0.38)
 
     private var openWidth: CGFloat {
         Self.edge + CGFloat(actions.count) * Self.button + CGFloat(actions.count - 1) * Self.gap
@@ -79,8 +111,9 @@ private struct RowSwipeModifier: ViewModifier {
             }
             .overlay(alignment: .trailing) { buttons }
             .clipped()
+            .background(RowPositionReader(shown: shown, position: position))
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
-            .gesture(RowPan(isOpen: shown > 0, isEnabled: isEnabled, changed: pull, ended: release, cancelled: close))
+            .gesture(RowPan(isOpen: shown > 0, isEnabled: isEnabled, changed: pull, ended: release, cancelled: { close() }))
             .onChange(of: openRow) { _, row in if row != id, shown != 0 { settle(0) } }
             .onChange(of: isEnabled) { _, enabled in if !enabled, shown != 0 { close() } }
             .accessibilityActions {
@@ -150,7 +183,9 @@ private struct RowSwipeModifier: ViewModifier {
 
     private func pull(_ translation: CGFloat, began: Bool) {
         if began {
-            startShown = shown
+            // From where the row is, so one caught halfway does not jump to where it was going.
+            startShown = position.value
+            withAnimation(Animation(StopHere())) { shown = startShown }
             if let openRow, openRow != id { self.openRow = nil }
         }
         var next = startShown - translation
@@ -168,22 +203,26 @@ private struct RowSwipeModifier: ViewModifier {
         if armed {
             run(actions.count - 1)
         } else if shown > openWidth * 0.5 && velocity < 300 || velocity < -400 {
-            settle(openWidth)
+            settle(openWidth, velocity: -velocity)
             openRow = id
         } else {
-            close()
+            close(velocity: -velocity)
         }
     }
 
     private func rubber(_ over: CGFloat) -> CGFloat { (1 - 1 / (over * 0.55 / 120 + 1)) * 60 }
 
-    private func settle(_ value: CGFloat) {
+    /// Goes on at the finger's speed. `velocity` is in points per second, positive while opening.
+    private func settle(_ value: CGFloat, velocity: CGFloat = 0) {
         armed = false
-        withAnimation(Self.move) { shown = value }
+        let distance = value - position.value
+        // The spring counts speed in distances per second. Up to 15 it cannot overshoot.
+        let speed = abs(distance) < 1 ? 0 : min(max(velocity / distance, -10), 15)
+        withAnimation(.interpolatingSpring(duration: 0.38, bounce: 0, initialVelocity: speed)) { shown = value }
     }
 
-    private func close() {
-        settle(0)
+    private func close(velocity: CGFloat = 0) {
+        settle(0, velocity: velocity)
         if openRow == id { openRow = nil }
     }
 

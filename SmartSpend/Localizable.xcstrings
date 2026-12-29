@@ -17272,6 +17272,29 @@
         }
       }
     },
+    "goal_deleted_format": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ deleted"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O‘chirildi: %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалено: %@"
+          }
+        }
+      }
+    },
     "goal_new_title": {
       "extractionState": "manual",
       "localizations": {
