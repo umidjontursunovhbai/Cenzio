@@ -54,7 +54,8 @@ enum SpendingAlertPlanner {
         for (id, limit) in limits where limit > 0 {
             let amount = spent[id] ?? 0
             guard amount >= limit * nearShare - tolerance else { continue }
-            let percent = Int(((amount + tolerance) / limit * 100).rounded(.down))
+            // Capped first: `Int` traps on a value it cannot hold, and amounts have no upper limit.
+            let percent = Int(min((amount + tolerance) / limit * 100, 9_999).rounded(.down))
             func add(_ kind: SpendingAlert.Kind) {
                 let key = "\(prefix)/\(kind.rawValue)/\(id.uuidString)"
                 active[key] = SpendingAlert(kind: kind, categoryId: id, percent: percent, key: key)

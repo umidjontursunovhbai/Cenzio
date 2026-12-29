@@ -36,6 +36,11 @@ struct SpendingAlertPlannerTests {
         if let alert { #expect(alert.percent == percent) }
     }
 
+    @Test("An absurdly large amount does not crash")
+    func hugeAmount() {
+        #expect(plan([(food, 1e300)], limits: [food: 0.01]).send?.kind == .over)
+    }
+
     @Test("Sums of cents that miss 100 by a fraction are not over")
     func cents() {
         #expect(plan([(food, 0.1), (food, 0.2)], limits: [food: 0.3]).send?.kind == .near)
